@@ -96,6 +96,27 @@ describe("executeTask", () => {
     assert.equal(outcome.output, "bonjour");
   });
 
+  test("command + args : le binaire de command est utilise, pas le premier arg", async () => {
+    setup();
+    // Regression 2026-11-24 : wifi-monitor stocke command:"node" et
+    // args:["tools/watch-wireless.mjs"]. L'ancien code executait le .mjs comme
+    // binaire (spawn EFTYPE sur Windows) et perdait l'echec sans journal.
+    const outcome = await executeTask(
+      shellTask({ command: process.execPath, args: ["--version"] })
+    );
+    assert.equal(outcome.status, "completed", outcome.error);
+    assert.match(outcome.output, /^v\d+/);
+  });
+
+  test("spawn EFTYPE/ENOENT : echec journalisable, pas une exception", async () => {
+    setup();
+    const outcome = await executeTask(
+      shellTask({ command: "script-qui-nest-pas-un-binaire.mjs" })
+    );
+    assert.equal(outcome.status, "failed");
+    assert.match(outcome.error ?? "", /spawn|ENOENT|EFTYPE/);
+  });
+
   test("shell : commande inexistante = echec, pas de crash", async () => {
     setup();
     const outcome = await executeTask(

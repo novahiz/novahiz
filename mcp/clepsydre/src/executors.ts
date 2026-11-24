@@ -62,38 +62,68 @@ export function tokenize(command: string): string[] {
 
 function runShell(task: Task): Promise<ExecOutcome> {
   const timeoutMs = task.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const args = task.args ?? (task.command ? tokenize(task.command) : []);
+  // `args` is documented as "explicit arguments, priority over command". A
+  // task that stores BOTH `command: "node"` and `args: ["script.mjs"]` used to
+  // execute "script.mjs" as the executable — on Windows that raises EFTYPE
+  // before execFile's callback, so no journal line was ever written and the
+  // scheduler silently advanced nextRunAt. Prefer the binary in `command`
+  // whenever both are present; only fall back to tokenizing the command when
+  // there is no explicit argv.
+  let args: string[];
+  if (task.command && Array.isArray(task.args) && task.args.length > 0) {
+    args = [task.command, ...task.args];
+  } else if (Array.isArray(task.args) && task.args.length > 0) {
+    args = task.args;
+  } else if (task.command) {
+    args = tokenize(task.command);
+  } else {
+    args = [];
+  }
   if (args.length === 0) {
     return Promise.resolve({ status: "failed", output: "", exitCode: null, error: "aucune commande fournie" });
   }
   const [command, ...rest] = args;
   return new Promise((resolve) => {
-    execFile(
-      command,
-      rest,
-      {
-        cwd: task.cwd,
-        timeout: timeoutMs,
-        windowsHide: true,
-        maxBuffer: 1024 * 1024,
-        env: process.env
-      },
-      (error, stdout, stderr) => {
-        const output = truncate(`${stdout}${stderr ? `\n${stderr}` : ""}`.trimEnd());
-        if (error) {
-          const code = typeof error.code === "number" ? error.code : null;
-          const killed = error.killed === true || error.signal !== undefined;
-          resolve({
-            status: "failed",
-            output,
-            exitCode: code,
-            error: killed ? `exécution interrompue (timeout ${timeoutMs} ms ou signal)` : error.message
-          });
-          return;
+    // execFile can throw synchronously (EFTYPE when the executable is a .mjs
+    // script, ENOENT when the binary is missing). That throw used to escape
+    // before the callback, so executeAndRecord never reached appendExecution:
+    // the failure vanished and nextRunAt advanced anyway. Capture it here so
+    // the journal always gets a line.
+    try {
+      execFile(
+        command,
+        rest,
+        {
+          cwd: task.cwd,
+          timeout: timeoutMs,
+          windowsHide: true,
+          maxBuffer: 1024 * 1024,
+          env: process.env
+        },
+        (error, stdout, stderr) => {
+          const output = truncate(`${stdout}${stderr ? `\n${stderr}` : ""}`.trimEnd());
+          if (error) {
+            const code = typeof error.code === "number" ? error.code : null;
+            const killed = error.killed === true || error.signal !== undefined;
+            resolve({
+              status: "failed",
+              output,
+              exitCode: code,
+              error: killed ? `exécution interrompue (timeout ${timeoutMs} ms ou signal)` : error.message
+            });
+            return;
+          }
+          resolve({ status: "completed", output, exitCode: 0 });
         }
-        resolve({ status: "completed", output, exitCode: 0 });
-      }
-    );
+      );
+    } catch (error) {
+      resolve({
+        status: "failed",
+        output: "",
+        exitCode: null,
+        error: error instanceof Error ? `${error.message} (${(error as NodeJS.ErrnoException).code ?? "erreur"})` : String(error)
+      });
+    }
   });
 }
 
