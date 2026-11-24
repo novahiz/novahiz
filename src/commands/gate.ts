@@ -12,6 +12,7 @@ import { classify } from "../classify.ts";
 import { enforceLedgerChecks, evaluateGate, mergeTargetReasons } from "../gate.ts";
 import { extractTargetPaths } from "../targets.ts";
 import { isReadOnlyCommand } from "../readonly.ts";
+import { detectDestructive } from "../destructive.ts";
 import { isValidSessionId, readSessionClassification } from "../session.ts";
 import { recordProjectSession, isProjectRoot, projectRootForPath } from "../sessions.ts";
 
@@ -129,6 +130,35 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
       const record = args as Record<string, unknown>;
       const command =
         typeof record.command === "string" ? record.command : typeof record.cmd === "string" ? record.cmd : "";
+      // R20: a confirmed destructive command is never exempt, even when it
+      // looks like a reader (`delete from … --yes` contains "from …"). It must
+      // carry the Supabase roadmap before it can destroy production data.
+      const signal = detectDestructive(command);
+      if (signal.destructive) {
+        const missing = signal.kind === "file" ? [] : ["novahiz-supabase", "novahiz-postgres"];
+        const loadedSet = new Set(loaded);
+        const missingSkills = missing.filter((skill) => !loadedSet.has(skill));
+        if (missingSkills.length > 0 || signal.confirmed) {
+          print({
+            allow: false,
+            tool,
+            destructive: true,
+            kind: signal.kind,
+            confirmed: signal.confirmed,
+            requiredSkills: missing,
+            missingSkills,
+            reasons: [
+              `destructive ${signal.kind ?? "command"} detected${signal.confirmed ? " with confirmation flag" : ""}`,
+              ...missingSkills.map(
+                (skill) => `R20-destructive: load ${skill} with skill({id: "${skill}"}) before destroying data`
+              ),
+              "An inventory in read-only mode and an explicit confirmation are required before any deletion."
+            ]
+          });
+          process.exitCode = 2;
+          return;
+        }
+      }
       if (isReadOnlyCommand(command)) {
         print({ allow: true, tool, readonly: true, reason: "read-only shell command" });
         return;

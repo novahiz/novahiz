@@ -927,6 +927,29 @@ export function isSpecConfigPath(path: string): boolean {
   return base === "novahiz.config.json" || base === "novahiz.config.example.json";
 }
 
+/**
+ * R6: the gate already reports `plan review due (...)` in its `warnings`.
+ * Until now the plugin read the status only, so the signal never reached the
+ * agent and the ledger stayed unreconciled. Extract it into one actionable
+ * directive. Pure and exported so the test can pin the exact wording.
+ */
+export function reviewDirectiveFromGate(stdout: string): string | null {
+  if (stdout.trim().length === 0) return null;
+  let payload: unknown;
+  try {
+    payload = JSON.parse(stdout);
+  } catch {
+    return null;
+  }
+  const warnings = (payload as { warnings?: unknown })?.warnings;
+  if (!Array.isArray(warnings)) return null;
+  const review = warnings.find(
+    (entry): entry is string => typeof entry === "string" && entry.startsWith("plan review due")
+  );
+  if (!review) return null;
+  return `${review} — run novahiz_task action=review to reconcile the ledger before the next edit.`;
+}
+
 // S-AUTO: contenu deterministe des faits auto-ecrits. Meme payload + meme
 // session → meme bloc (la dedup sha256 de memory_write encaisse les replays).
 export function buildAutoWrite(
@@ -1420,6 +1443,13 @@ async function setup(ctx: Context): Promise<Cleanup> {
       sessionID,
       `Task ${taskId} finished (${status}) — synthesis directive (T3): write ONE structured handoff entry to project-memory now (memory_write), provenance (session + date) first, then four sections: ## Decisions / ## Details techniques / ## Questions ouvertes / ## Prochaines etapes (agent-handoff standard).`
     );
+    // Rétrospective obligatoire en fin de tâche (demande permanente du projet) :
+    // une friction vécue dans la session doit devenir une proposition écrite,
+    // pas une question oubliée. Une seule directive, intrinsèquement idempotente.
+    appendDirective(
+      sessionID,
+      `Workflow retrospective (mandatory at task end): ask the user in their language what Novahiz workflow should improve, based on observed friction (gate, roadmap, enforcement, classification, MCP). Append concrete findings with evidence to .novahiz/RETRO.md. Do not invent friction that was not observed.`
+    );
     void log("info", `task end directive posted (T3) for ${taskId}: ${status}`);
   };
 
@@ -1877,6 +1907,9 @@ async function setup(ctx: Context): Promise<Cleanup> {
         enforcedSkills?: string[];
         providers?: string[];
         continuedFrom?: string;
+        inheritedFrom?: string;
+        lowConfidence?: boolean;
+        supersededCategories?: string[];
         roadmaps?: { id: string; steps: { label: string; kind: string; requireSkills?: string[] }[] }[];
       };
       try {
@@ -1915,6 +1948,15 @@ async function setup(ctx: Context): Promise<Cleanup> {
       ];
       if (parsed.continuedFrom) {
         lines.push(`Continuing the previous task: ${parsed.continuedFrom.slice(0, 160)}`);
+      }
+      if (parsed.inheritedFrom) {
+        lines.push(`Follow-up with its own domain; previous context kept as secondary: ${parsed.inheritedFrom.slice(0, 160)}`);
+      }
+      if (parsed.lowConfidence) {
+        lines.push("Low classification confidence — ask the user before locking the plan on this verdict.");
+      }
+      if (parsed.supersededCategories?.length) {
+        lines.push(`Roadmap precedence: ${parsed.supersededCategories.join(", ")} superseded by ${primary ?? "the domain category"} (no skills imposed).`);
       }
       if (rewrite.sourceLanguage !== "en") {
         lines.push(`User language: ${rewrite.sourceLanguage} — respond in this language, not English.`);
@@ -2170,6 +2212,12 @@ async function setup(ctx: Context): Promise<Cleanup> {
           `Novahiz gate unavailable (exit ${result.status}). Fix the install (run sync, check catalog/) or set the escape variable to disable.\n${result.stderr}`
         );
       }
+      // R6: surface the ledger review signal as an actionable directive. It is
+      // injected once per session into the enforcement block, so the agent can
+      // reconcile with novahiz_task action=review instead of ignoring a warning
+      // it never saw. Fail-open: a parse issue never blocks the tool call.
+      const reviewDirective = reviewDirectiveFromGate(result.stdout);
+      if (reviewDirective) appendDirective(event.sessionID, reviewDirective);
       // The call is allowed: the repair converged — drop this session's
       // denial counters so the next task starts a fresh cycle.
       const allowedPrefix = `${event.sessionID}|${event.tool.toLowerCase()}|`;

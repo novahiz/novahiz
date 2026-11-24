@@ -102,11 +102,29 @@ export function commandClassify(parsed: Parsed): void {
     // task of this session. Without this the plugin overwrote its categories
     // with general/trivial and the gate allowed every edit (missing: []).
     if (result.tier === "trivial" && stored && isContinuation(stored)) {
-      const continued = classify(spec, stored.prompt, {
+      // A short follow-up can still carry a domain signal ("delete in supabase",
+      // "clean up the account"). Inheriting the previous prompt then hides the
+      // real work and re-applies a stale roadmap — measured 2026-11-24: "continu"
+      // inherited a planning classification while the active work was a Supabase
+      // deletion. Only inherit when the current prompt has no such signal.
+      const ownsDirection = classify(spec, text, { minScore: 2 });
+      // `general` is the no-match fallback, not a direction.
+      const hasOwnDirection = ownsDirection.categories.some((entry) => entry.id !== "general");
+      if (!hasOwnDirection) {
+        const continued = classify(spec, stored.prompt, {
+          minScore: numberFlag(parsed, "min-score", { min: 0 }),
+          maxCategories: numberFlag(parsed, "max-categories", { min: 1, integer: true })
+        });
+        print({ prompt: text, ...continued, continuedFrom: stored.prompt });
+        return;
+      }
+      // The follow-up names its own domain: classify it on its own terms, and
+      // keep the previous categories only as a secondary signal.
+      const merged = classify(spec, `${text} ${stored.prompt}`, {
         minScore: numberFlag(parsed, "min-score", { min: 0 }),
         maxCategories: numberFlag(parsed, "max-categories", { min: 1, integer: true })
       });
-      print({ prompt: text, ...continued, continuedFrom: stored.prompt });
+      print({ prompt: text, ...merged, inheritedFrom: stored.prompt });
       return;
     }
     if (result.tier !== "trivial") {

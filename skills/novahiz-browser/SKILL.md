@@ -50,6 +50,7 @@ The MCP server owns the browser process. Tools are stateless calls against the c
 - Never accept unexpected dialogs without checking what they carry.
 - The persistent profile holds real sessions. Do not clear cookies or storage without asking.
 - If the profile causes startup failures, propose a backup before any reset.
+- **Test accounts leave autofill behind.** When a test ends and an account is deleted, the browser keeps its email/password in the autofill profile. After deleting a test account, open the login page, clear the stored credentials for that address (or report that the profile keeps them), and say so explicitly in the handoff. Observed 2026-11-24: a deleted account's email and password were still pre-filled on `/fr/connexion` after the database was clean.
 
 ## When the page never loads
 

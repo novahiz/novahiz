@@ -38,7 +38,32 @@ type Classification = {
   invocations: SkillInvocation[];
   providers: string[];
   roadmaps: RoadmapView[];
+  /** Categories whose roadmap was superseded by a more specific category.
+   * They stay visible in `categories` for transparency but impose no skills. */
+  supersededCategories: string[];
+  /** Below the confidence floor: the caller should ask rather than lock a plan. */
+  lowConfidence: boolean;
 };
+
+/**
+ * A generic action category (cleanup, general) must not stack its roadmap on a
+ * domain category. Measured 2026-11-24: "supprimer une réservation Supabase"
+ * classified as database-supabase + cleanup and demanded 7 skills from two
+ * roadmaps for three targeted DELETEs. The domain category carries the
+ * destructive safeguards; the generic one only adds process noise.
+ */
+const GENERIC_CATEGORIES = new Set(["cleanup", "general"]);
+
+export function applyRoadmapPrecedence(selected: CategoryScore[]): {
+  active: CategoryScore[];
+  superseded: string[];
+} {
+  if (selected.length < 2) return { active: selected, superseded: [] };
+  const domain = selected.filter((entry) => !GENERIC_CATEGORIES.has(entry.id));
+  if (domain.length === 0) return { active: selected, superseded: [] };
+  const superseded = selected.filter((entry) => GENERIC_CATEGORIES.has(entry.id)).map((entry) => entry.id);
+  return { active: selected.filter((entry) => !GENERIC_CATEGORIES.has(entry.id)), superseded };
+}
 
 type ClassifyOptions = {
   minScore?: number;
@@ -290,10 +315,11 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
     }
   }
 
+  const { active: activeCategories, superseded: supersededCategories } = applyRoadmapPrecedence(selected);
   const requiredSkills: string[] = [];
   const invocations: SkillInvocation[] = [];
   const roadmaps: RoadmapView[] = [];
-  for (const item of selected) {
+  for (const item of activeCategories) {
     const category = spec.categories.find((entry) => entry.id === item.id);
     if (!category) continue;
 
@@ -342,8 +368,9 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
     }
   }
 
-  const primary = selected[0]?.id ?? null;
+  const primary = activeCategories[0]?.id ?? null;
   const primaryCategory = primary ? spec.categories.find((entry) => entry.id === primary) : undefined;
+  const lowConfidence = (activeCategories[0]?.confidence ?? 0) < 0.4 || (activeCategories[0]?.margin ?? 0) < 1;
   // C1: enforcedSkills must respect tier gating — trivial prompts should not
   // expose enforced skills, otherwise downstream consumers load skills unnecessarily.
   // Audit 2026-09-25 (finding 10): lite must mirror the gate's lite filter too,
@@ -368,6 +395,8 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
     enforcedSkills,
     invocations,
     providers,
-    roadmaps
+    roadmaps,
+    supersededCategories,
+    lowConfidence
   };
 }

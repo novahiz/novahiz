@@ -70,6 +70,32 @@ describe("readonly: commandes shell en lecture seule", () => {
     }
   });
 
+  test("pipes de formatage sur une source read-only restent exemptes", () => {
+    for (const command of [
+      "Get-ChildItem -Recurse -Path src | Select-Object FullName",
+      "Get-ChildItem -Recurse | Select-Object -ExpandProperty FullName",
+      "git status --short | Select-Object -First 10",
+      "Get-Content package.json | Select-String name",
+      "rg gate src | Select-Object -First 5",
+      "ls -la | head -20",
+      "cat README.md | wc -l"
+    ]) {
+      assert.equal(isReadOnlyCommand(command), true, command);
+    }
+  });
+
+  test("un pipe ne rend pas write une commande qui ecrit, ni n'autorise un staging", () => {
+    for (const command of [
+      "git status | Set-Content out.txt",
+      "Get-ChildItem | Out-File x",
+      "rm -rf src | Select-Object FullName",
+      "git status || rm -rf src",
+      "Get-Content a | ForEach-Object { Remove-Item $_ }"
+    ]) {
+      assert.equal(isReadOnlyCommand(command), false, command);
+    }
+  });
+
   test("runtimes: version seulement, jamais un script", () => {
     for (const command of ["node --version", "node -v", "python --version", "dart --version", "flutter --version", "npm --version"]) {
       assert.equal(isReadOnlyCommand(command), true, command);

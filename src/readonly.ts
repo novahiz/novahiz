@@ -9,8 +9,74 @@
  * loaded skill; a false positive would let a write through.
  */
 
-/** Chaining, redirection, substitution, or a multi-line script. */
-const SHELL_METACHARACTERS = /[;&|`<>\n\r]|\$\(|\$\{/;
+/** Chaining, redirection, substitution, or a multi-line script. A lone `|` is
+ * handled separately: a formatting pipeline over a read-only source stays
+ * read-only (see splitPipeline below), while `||`, `;&` and every redirect
+ * remain forbidden. */
+const SHELL_METACHARACTERS = /[;&`<>\n\r]|\|\||\$\(|\$\{/;
+
+/**
+ * A pipe stage that only reshapes or displays what it reads. Commands that can
+ * create, move or delete files (`Out-File`, `Set-Content`, `Tee-Object`,
+ * `Remove-Item`, `ForEach-Object` with arbitrary script) are deliberately
+ * absent, so a write at the end of a pipeline stays gated.
+ */
+const SAFE_PIPE_STAGES = new Set([
+  "select-object",
+  "select",
+  "where-object",
+  "where",
+  "sort-object",
+  "sort",
+  "group-object",
+  "measure-object",
+  "format-table",
+  "format-list",
+  "format-wide",
+  "convertto-json",
+  "convertto-csv",
+  "out-string",
+  "head",
+  "tail",
+  "wc",
+  "jq",
+  "grep",
+  "findstr",
+  "select-string",
+  "cut",
+  "sort"
+]);
+
+/** Split on unquoted, non-escaped `|`. A `|` inside quotes belongs to the
+ * argument (e.g. `rg "a|b" src`) and must not be treated as a pipeline. */
+function splitPipeline(command: string): string[] | null {
+  const parts: string[] = [];
+  let current = "";
+  let quote: "'" | '"' | null = null;
+  for (let index = 0; index < command.length; index += 1) {
+    const char = command[index];
+    if (quote) {
+      current += char;
+      if (char === quote && command[index - 1] !== "\\") quote = null;
+      continue;
+    }
+    if (char === "'" || char === '"') {
+      quote = char;
+      current += char;
+      continue;
+    }
+    if (char === "|") {
+      if (command[index + 1] === "|") return null;
+      parts.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  if (quote) return null;
+  parts.push(current.trim());
+  return parts;
+}
 
 /** Flags that turn an otherwise read-only tool into a writer. */
 const WRITE_FLAGS =
@@ -134,6 +200,20 @@ export function isReadOnlyCommand(command: string): boolean {
   if (trimmed.length === 0) return false;
   if (SHELL_METACHARACTERS.test(trimmed)) return false;
   if (WRITE_FLAGS.test(trimmed)) return false;
+
+  // A pipeline is exempt only when its source is a known read-only command and
+  // every downstream stage is a pure formatter. The first stage can never be a
+  // formatter alone: `Select-Object x` with no source proves nothing.
+  if (trimmed.includes("|")) {
+    const stages = splitPipeline(trimmed);
+    if (!stages || stages.length < 2) return false;
+    if (!isReadOnlyCommand(stages[0])) return false;
+    return stages.slice(1).every((stage) => {
+      if (stage.length === 0) return false;
+      const stageCmd = normalizeCommand(stage.split(/\s+/)[0]);
+      return SAFE_PIPE_STAGES.has(stageCmd);
+    });
+  }
 
   const tokens = trimmed.split(/\s+/);
   const cmd = normalizeCommand(tokens[0]);
