@@ -21,7 +21,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const underNodeModules = root.replace(/\\/g, "/").toLowerCase().includes("/node_modules/");
 const dist = join(root, "dist", "cli.js");
-const src = join(root, "src", "cli.ts");
 
 // npm 11.16+ blocks install scripts unless `allowScripts` covers them, and a
 // global install (`npm install -g`) has no package.json to record that
@@ -73,19 +72,26 @@ if (underNodeModules && process.env.NOVAHIZ_AUTOINSTALL !== "0") {
   }
 }
 
+// The compiled CLI is the portable entrypoint on every platform, not just
+// under node_modules: Node 24 on Linux is built without TypeScript support
+// (ERR_NO_TYPESCRIPT), and a checkout may not carry the strip-types flag.
+// dist/cli.js is produced by `prepare` and copied into the installed home,
+// so it works identically on Windows, Linux and macOS.
 let target;
-if (underNodeModules) {
-  if (!existsSync(dist)) {
-    process.stderr.write(
-      "novahiz: dist/cli.js is missing from this package copy.\n" +
-        "novahiz: npm blocked the `prepare` script (allow-scripts). Reinstall with:\n" +
-        "novahiz:   npm install -g --allow-scripts=novahiz novahiz\n"
-    );
-    process.exit(1);
-  }
+if (existsSync(dist)) {
   target = dist;
+} else if (underNodeModules) {
+  process.stderr.write(
+    "novahiz: dist/cli.js is missing from this package copy.\n" +
+      "novahiz: npm blocked the `prepare` script (allow-scripts). Reinstall with:\n" +
+      "novahiz:   npm install -g --allow-scripts=novahiz novahiz\n"
+  );
+  process.exit(1);
 } else {
-  target = src;
+  process.stderr.write(
+    "novahiz: dist/cli.js is missing from this checkout. Build it with `npm run prepare`.\n"
+  );
+  process.exit(1);
 }
 
 await import(pathToFileURL(target).href);

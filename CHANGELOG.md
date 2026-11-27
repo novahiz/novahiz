@@ -5,6 +5,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-11-27
+
+### Added
+
+- **Cross-platform installer.** One profile driven by `process.platform` and, under Linux, `/etc/os-release`: `winget` on Windows, `brew` on macOS, `apt` / `dnf` / `pacman` / `apk` on Debian-family, Fedora-family, Arch and Alpine. The official OpenCode CLI placed in `~/.opencode/bin` is detected even from a non-login shell (WSL), and `~/.local/bin` plus `~/.opencode/bin` join the toolchain PATH probe.
+- **Léa agent shipped.** `adapters/opencode/agent/lea.md` travels with the other agents and is copied into `~/.config/opencode/agent/`. It works in French, requires Playwright MCP with a persistent profile, saves every page before navigation, and carries the product-research, real-margin, local-benchmark, SEO and rejected-product rules. Its external e-commerce skills are installed with the commands named in the agent, never invented.
+- **Portable test suite.** `tests/cross-platform.test.mjs` reads the compiled `dist/` modules and runs on Node builds compiled without TypeScript support (Node 24 in Kali WSL). 11/11 pass on Windows and Linux.
+
+### Changed
+
+- **One primary agent.** `novahiz-orchestrator.md` was merged into `novahiz.md`: ordered V2 `permissions` grant `question` and `plan_enter`, allow only executor / researcher / reviewer as subagents, and drop the V1 `permission` and `temperature` fields. The retired agent is listed in `install/retired.json`, so `novahiz-install --clean` removes it from older installs.
+- **Browser policy follows the platform.** Windows requires `--browser=msedge`; Linux and macOS accept WebKit or Firefox as the sanctioned non-Chromium fallback, with the persistent `--user-data-dir` still mandatory. `novahiz doctor` no longer reports a healthy Linux configuration as a failure.
+- **The CLI launcher always prefers `dist/cli.js`.** A Node 24 built without TypeScript support used to fail with `ERR_UNKNOWN_FILE_EXTENSION` / `ERR_NO_TYPESCRIPT` when the binary ran from the installed home. The compiled entrypoint is now the single portable path.
+- **The lockfile ships under an alias.** npm never publishes `package-lock.json`; `novahiz-package-lock.json` is restored as `package-lock.json` in the installed home, so npm health is accurate before `npm install` runs.
+- **README and installation guide** describe the single detected install path, the two shipped agents, the platform browser rule and the Node-without-TypeScript case.
+
+### Fixed
+
+- **Bootstrap commands are no longer concatenated.** `catalog/providers.json` used to give two argv arrays for one platform key, which `bootstrap.join(" ")` turned into `sudo apt-get install -y adb sudo apt-get install -y android-sdk`. Each platform now carries exactly one valid command.
+
 ## [0.13.2] - 2026-11-27
 
 ### Added

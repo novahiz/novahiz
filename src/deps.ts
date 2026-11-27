@@ -1,16 +1,34 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { expandHome, type Provider, type Spec } from "./spec.ts";
 
 // PATH scan plutot qu'un appel a `which`/`where` : ces binaires ne sont pas
 // garantis (Debian minimal, conteneurs, Alpine sans which) et un spawn par
 // verification ajoutait un echec silencieux. Meme semantique, sans dependance.
-export function commandExists(command: string): boolean {
-  const separator = process.platform === "win32" ? ";" : ":";
-  const dirs = String(process.env.PATH ?? process.env.Path ?? process.env.path ?? "")
+/**
+ * Repertoires de recherche, avec les chemins utilisateurs que les shells non
+ * login ne voient pas : `~/.local/bin` (uv, pip) et `~/.opencode/bin` (installer
+ * officiel OpenCode v2). Sous WSL, un process lance depuis Windows herite d'un
+ * PATH qui ne source pas `.bashrc` — sans ces deux entrees, uv et opencode
+ * etaient declares absents alors qu'ils sont installes.
+ */
+export function pathDirectories(env: NodeJS.ProcessEnv = process.env, platform: string = process.platform): string[] {
+  const separator = platform === "win32" ? ";" : ":";
+  const dirs = String(env.PATH ?? env.Path ?? env.path ?? "")
     .split(separator)
     .filter(Boolean);
+  if (platform !== "win32") {
+    for (const extra of [join(homedir(), ".local", "bin"), join(homedir(), ".opencode", "bin")]) {
+      if (!dirs.includes(extra)) dirs.push(extra);
+    }
+  }
+  return dirs;
+}
+
+export function commandExists(command: string): boolean {
+  const dirs = pathDirectories();
   if (dirs.length === 0) return false;
   const hasExtension = /\.(exe|cmd|bat|com)$/i.test(command);
   const extensions =
@@ -69,10 +87,55 @@ export function checkDependencies(spec: Spec): DependencyStatus[] {
   });
 }
 
-export function bootstrapFor(provider: Provider, platform: string = process.platform): string[] | null {
+/**
+ * Famille Linux pour un `/etc/os-release` donne. Pure et injectable : les tests
+ * couvrent Debian/Kali, Fedora, Arch et Alpine sans lire la machine.
+ */
+export function linuxBootstrapKey(osRelease: string | null): string {
+  if (!osRelease) return "linux";
+  const id = osRelease.match(/^\s*ID\s*=\s*"?([^"\n]+)"?/m)?.[1]?.trim().toLowerCase() ?? "";
+  const like = osRelease.match(/^\s*ID_LIKE\s*=\s*"?([^"\n]+)"?/m)?.[1]?.toLowerCase() ?? "";
+  const family = `${id} ${like}`;
+  const has = (names: string[]) => names.some((name) => new RegExp(`(^|\\s)${name}(\\s|$)`).test(family));
+  if (has(["debian", "ubuntu", "kali", "linuxmint", "raspbian", "pop"])) return "linux-debian";
+  if (has(["fedora", "rhel", "centos", "rocky", "almalinux"])) return "linux-rpm";
+  if (has(["arch", "manjaro", "endeavouros"])) return "linux-arch";
+  if (has(["alpine"])) return "linux-alpine";
+  return "linux";
+}
+
+function readOsReleaseDefault(): string | null {
+  try {
+    const path = "/etc/os-release";
+    return existsSync(path) ? readFileSync(path, "utf8") : null;
+  } catch {
+    return null;
+  }
+}
+
+export function bootstrapPlatformKey(
+  platform: string = process.platform,
+  readOsRelease: () => string | null = readOsReleaseDefault
+): string {
+  return platform === "linux" ? linuxBootstrapKey(readOsRelease()) : platform;
+}
+
+/**
+ * Une seule commande par plateforme : `bootstrap` est un argv, pas une liste de
+ * commandes. Le catalogue livrait deux argv pour la meme cle, ce qui donnait
+ * `sudo apt-get install -y adb sudo apt-get install -y android-sdk` (un seul
+ * apt-get avec des paquets nommes sudo/apt-get/install/...). Les variantes de
+ * distribution sont des cles distinctes, resolues avant la cle generique.
+ */
+export function bootstrapFor(
+  provider: Provider,
+  platform: string = process.platform,
+  readOsRelease: () => string | null = readOsReleaseDefault
+): string[] | null {
   const bootstrap = provider.bootstrap;
   if (!bootstrap) return null;
-  return bootstrap[platform] ?? bootstrap.default ?? null;
+  const key = bootstrapPlatformKey(platform, readOsRelease);
+  return bootstrap[key] ?? bootstrap[platform] ?? bootstrap.default ?? null;
 }
 
 export function missingPrerequisites(spec: Spec): { provider: Provider; missing: string[] }[] {

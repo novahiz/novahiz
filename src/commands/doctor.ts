@@ -34,7 +34,18 @@ function hasCommand(name: string): boolean {
 }
 
 export function grantsQuestionIn(agentFile: string): boolean {
-  return /^\s*question:\s*allow\s*$/m.test(agentFile);
+  // V1: `permission: { question: allow }`. V2: ordered rules where the last
+  // match wins — `- action: question` followed by `effect: allow`.
+  if (/^\s*question:\s*allow\s*$/m.test(agentFile)) return true;
+  const lines = agentFile.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*-\s*action:\s*question\s*$/.test(lines[i])) continue;
+    for (let j = i + 1; j < Math.min(i + 6, lines.length); j++) {
+      if (/^\s*-\s*action:/.test(lines[j])) break;
+      if (/^\s*effect:\s*allow\s*$/.test(lines[j])) return true;
+    }
+  }
+  return false;
 }
 
 // S5: probe reel du cycle memoire (init -> write -> get -> rebuild) sur une
@@ -787,7 +798,20 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
   // Phase 0 of auto-improvement: the safety net must be measurable before
   // anything is allowed to change on its own. These three rows answer "can we
   // go back?" without trusting a single file on disk.
-  checks.push(manifestHealth(root), backupHealth(root), evolutionHealth(root));
+  // Files listed in install/retired.json were removed on purpose by
+  // `install --clean`: their absence is not drift from the safety net.
+  let retiredPaths: string[] = [];
+  try {
+    const retired = JSON.parse(readFileSync(join(root, "install", "retired.json"), "utf8"));
+    if (Array.isArray(retired?.files)) {
+      retiredPaths = retired.files
+        .map((entry: { path?: unknown }) => (typeof entry?.path === "string" ? entry.path : ""))
+        .filter(Boolean);
+    }
+  } catch {
+    retiredPaths = [];
+  }
+  checks.push(manifestHealth(root, retiredPaths), backupHealth(root), evolutionHealth(root));
 
   const adapterSource = join(root, "adapters", "opencode", "novahiz-plugin.ts");
   const opencodeDir =
@@ -942,7 +966,9 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
   const remoteLoopback =
     commandePlaywright === null &&
     /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/.test(urlPlaywright);
-  const problemesNavigateur = remoteLoopback ? [] : verifierPolitiquePlaywright(commandePlaywright);
+  const problemesNavigateur = remoteLoopback
+    ? []
+    : verifierPolitiquePlaywright(commandePlaywright, process.platform);
   const dossierProfils = join(process.env.LOCALAPPDATA ?? homedir(), "ms-playwright-mcp");
   let profilsHistoriques = 0;
   try {
@@ -964,8 +990,8 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
       problemesNavigateur.length > 0
         ? problemesNavigateur.join("; ")
         : remoteLoopback
-          ? `serveur partagé sur ${new URL(urlPlaywright).host} — flags (msedge, profil) portés par le lanceur, pas par opencode.jsonc${noteProfils}`
-          : `Edge et profil explicite${noteProfils}`,
+          ? `serveur partagé sur ${new URL(urlPlaywright).host} — flags (navigateur, profil) portés par le lanceur, pas par opencode.jsonc${noteProfils}`
+          : `Navigateur conforme (${process.platform === "win32" ? "msedge" : "msedge/webkit/firefox"}) et profil explicite${noteProfils}`,
     blocking: false
   });
 

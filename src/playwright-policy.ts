@@ -7,9 +7,11 @@
  * session qui se connecte dans l'un ne l'est plus dans l'autre. Deux sessions
  * qui se partagent l'outil se marchent dessus sans qu'aucun message ne le dise.
  *
- * La règle est courte : Edge uniquement, un profil explicite et unique, jamais
- * `--isolated` pour le travail qui a besoin d'une session. Ce module la vérifie
- * sur le texte de la configuration, sans lancer de navigateur.
+ * La règle est courte : Edge quand il est disponible, un profil explicite et
+ * unique, jamais `--isolated` pour le travail qui a besoin d'une session. Sur
+ * Linux et macOS, Edge n'est pas livré par défaut : la règle de la maison
+ * autorise alors un moteur non-Chromium (WebKit ou Firefox) comme repli.
+ * Ce module vérifie la configuration sur son texte, sans lancer de navigateur.
  */
 
 /**
@@ -34,20 +36,34 @@ export function commandePlaywright(texteConfig: string): string[] | null {
   return commande.length > 0 ? commande : null;
 }
 
-/** Les problèmes de politique, vides quand la configuration est saine. */
-export function verifierPolitiquePlaywright(commande: readonly string[] | null): string[] {
+/**
+ * Les problèmes de politique, vides quand la configuration est saine.
+ *
+ * `platform` est injectable pour que la règle soit testable sur les trois
+ * systèmes : Windows exige Edge, les autres acceptent aussi le repli
+ * non-Chromium posé par `playwrightBrowserFlag()` dans l'installateur.
+ */
+export function verifierPolitiquePlaywright(
+  commande: readonly string[] | null,
+  platform: string = process.platform,
+): string[] {
   if (!commande || commande.length === 0) {
     return ["aucune commande Playwright dans la configuration"];
   }
 
   const texte = commande.join(" ").toLowerCase();
   const problemes: string[] = [];
+  const autorises = platform === "win32" ? ["msedge"] : ["msedge", "webkit", "firefox"];
 
   if (/--browser[= ](chrome|chromium)\b/.test(texte)) {
-    problemes.push("Chromium/Chrome demandé explicitement : Edge est le seul navigateur autorisé");
+    problemes.push("Chromium/Chrome demandé explicitement : Edge est le seul navigateur autorisé sous Windows, et aucun moteur Chromium n'est autorisé ailleurs");
   }
-  if (!/--browser[= ]msedge\b/.test(texte)) {
-    problemes.push("navigateur non imposé : ajouter --browser=msedge");
+  if (!autorises.some((nom) => new RegExp(`--browser[= ]${nom}\\b`).test(texte))) {
+    problemes.push(
+      platform === "win32"
+        ? "navigateur non imposé : ajouter --browser=msedge"
+        : "navigateur non imposé : ajouter --browser=webkit (ou msedge/firefox si disponible)"
+    );
   }
   if (!/--user-data-dir[= ]/.test(texte)) {
     problemes.push("aucun --user-data-dir : chaque démarrage crée un profil, donc une session différente");

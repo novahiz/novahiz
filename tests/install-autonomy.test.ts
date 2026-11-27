@@ -4,7 +4,7 @@
 // complet (et non le seul novahiz.md) copie chez l'utilisateur.
 
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,8 @@ import {
   AUTONOMY_POLICIES,
   reconcileAutonomyPolicy
 } from "../install/lib.mjs";
+import { grantsQuestionIn } from "../src/commands/doctor.ts";
+import { manifestHealth, writeManifest } from "../src/manifest.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -91,5 +93,72 @@ describe("contrat du paquet : agents et serveur git", () => {
   test("le serveur git dedie est livre et configure par l'installateur", () => {
     assert.equal(existsSync(join(root, "mcp", "git-mcp", "index.mjs")), true);
     assert.match(source, /join\(home, "mcp", "git-mcp", "index\.mjs"\)/);
+  });
+
+  test("le lockfile est livre sous un alias, npm ne le publiant pas", () => {
+    assert.equal(existsSync(join(root, "novahiz-package-lock.json")), true);
+    assert.match(source, /"novahiz-package-lock\.json"/);
+    assert.match(source, /item === "novahiz-package-lock\.json" \? "package-lock\.json"/);
+  });
+
+  test("le CLI installe par le script officiel est detecte hors PATH", () => {
+    assert.match(source, /harnessCliPresent\(name\)/);
+  });
+
+  test("un seul agent primaire est livre : l'orchestrateur a ete fusionne", () => {
+    const agentDir = join(root, "adapters", "opencode", "agent");
+    assert.equal(existsSync(join(agentDir, "novahiz-orchestrator.md")), false);
+    const agent = readFileSync(join(agentDir, "novahiz.md"), "utf8");
+    for (const worker of ["novahiz-executor", "novahiz-researcher", "novahiz-reviewer"]) {
+      assert.match(agent, new RegExp(`resource: ${worker}`));
+    }
+    assert.match(agent, /permissions:/);
+    assert.doesNotMatch(agent, /^permission:/m);
+    assert.doesNotMatch(agent, /^temperature:/m);
+    const retired = JSON.parse(readFileSync(join(root, "install", "retired.json"), "utf8"));
+    assert.ok(retired.files.some((entry: { path: string }) => entry.path.endsWith("novahiz-orchestrator.md")));
+  });
+
+  test("l'agent Lea est livre avec des permissions V2 ordonnees", () => {
+    const lea = readFileSync(join(root, "adapters", "opencode", "agent", "lea.md"), "utf8");
+    assert.match(lea, /^description:.*[Ll]ea/m);
+    assert.match(lea, /^mode: all/m);
+    assert.match(lea, /- action: question\n\s+resource: "\*"\n\s+effect: allow/);
+    assert.match(lea, /browser_navigate/);
+    assert.doesNotMatch(lea, /^permission:\n\s+question:/m);
+  });
+
+  test("un fichier retire n'est pas une derive du manifeste natif", () => {
+    const dir = mkdtempSync(join(tmpdir(), "novahiz-manifest-retired-"));
+    try {
+      const agentDir = join(dir, "adapters", "opencode", "agent");
+      mkdirSync(agentDir, { recursive: true });
+      writeFileSync(join(agentDir, "old-agent.md"), "contenu publie", "utf8");
+      writeManifest(dir);
+      rmSync(join(agentDir, "old-agent.md"));
+      assert.equal(manifestHealth(dir).ok, false);
+      const health = manifestHealth(dir, ["adapters/opencode/agent/old-agent.md"]);
+      assert.equal(health.ok, true);
+      assert.match(health.detail, /1 retired/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("le nettoyage retire aussi la copie configDir d'un agent retire", () => {
+    assert.match(source, /join\(configDir, "agent", name\)/);
+    assert.match(source, /normalisedSha256\(readFileSync\(target\)\)/);
+  });
+
+  test("le doctor reconnait la permission question en V1 et en V2", () => {
+    assert.equal(grantsQuestionIn("permission:\n  question: allow\n"), true);
+    assert.equal(
+      grantsQuestionIn('permissions:\n  - action: question\n    resource: "*"\n    effect: allow\n'),
+      true
+    );
+    assert.equal(
+      grantsQuestionIn('permissions:\n  - action: question\n    resource: "*"\n    effect: deny\n'),
+      false
+    );
   });
 });

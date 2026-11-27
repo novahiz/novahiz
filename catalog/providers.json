@@ -123,18 +123,16 @@
     "requires": ["adb"],
     "bootstrap": {
       "win32": [
-        "winget install --id Google.PlatformTools",
-        "winget install --id Google.AndroidStudio"
+        "winget", "install", "--id", "Google.PlatformTools", "-e",
+        "--accept-package-agreements", "--accept-source-agreements"
       ],
-      "darwin": [
-        "brew install --cask android-platform-tools",
-        "brew install --cask android-commandlinetools"
-      ],
-      "linux": [
-        "sudo apt-get install -y adb",
-        "sudo apt-get install -y android-sdk"
-      ],
-      "default": ["install Android platform-tools (adb) and the Android emulator on PATH"]
+      "darwin": ["brew", "install", "--cask", "android-platform-tools"],
+      "linux-debian": ["sudo", "apt-get", "install", "-y", "adb"],
+      "linux-rpm": ["sudo", "dnf", "install", "-y", "android-tools"],
+      "linux-arch": ["sudo", "pacman", "-S", "--noconfirm", "android-tools"],
+      "linux-alpine": ["sudo", "apk", "add", "android-tools"],
+      "linux": ["install", "android", "platform-tools", "(adb)", "with", "your", "package", "manager"],
+      "default": ["install", "Android", "platform-tools", "(adb)", "on", "PATH"]
     },
     "source": "https://github.com/novahiz/novahiz",
     "license": "Apache-2.0",

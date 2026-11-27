@@ -131,7 +131,7 @@ export function diffManifest(home: string): ManifestDiff {
 export type HealthCheck = { id: string; label: string; ok: boolean; detail: string; blocking: boolean };
 
 /** Doctor row: does a baseline exist, and how far has the disk moved from it? */
-export function manifestHealth(home: string): HealthCheck {
+export function manifestHealth(home: string, retiredPaths: readonly string[] = []): HealthCheck {
   if (!existsSync(manifestPath(home))) {
     return {
       id: "manifest",
@@ -142,16 +142,21 @@ export function manifestHealth(home: string): HealthCheck {
     };
   }
   const diff = diffManifest(home);
-  // A missing system file means the baseline cannot be trusted as a reference;
-  // edits and additions are expected and only reported.
+  // A file deliberately removed by `install --clean` is listed in
+  // install/retired.json: its absence is expected, not drift. A missing system
+  // file that is NOT retired means the baseline can no longer be trusted.
+  const retired = new Set(retiredPaths.map((path) => path.replace(/\\/g, "/")));
+  const missing = diff.missing.filter((path) => !retired.has(path.replace(/\\/g, "/")));
+  const retiredMissing = diff.missing.length - missing.length;
   return {
     id: "manifest",
     label: "Native manifest",
-    ok: diff.missing.length === 0,
+    ok: missing.length === 0,
     detail:
       `${diff.origin} ${diff.version ?? ""}`.trim() +
       ` — ${diff.total} tracked, ${diff.unchanged} untouched, ${diff.modified.length} modified, ` +
-      `${diff.added.length} added, ${diff.missing.length} missing`,
+      `${diff.added.length} added, ${missing.length} missing` +
+      (retiredMissing > 0 ? ` (${retiredMissing} retired)` : ""),
     blocking: false,
   };
 }

@@ -1,6 +1,8 @@
 # Install
 
-Novahiz needs Node.js 22.18 or later. There are no runtime dependencies.
+Novahiz needs Node.js 22.18 or later. There are no runtime dependencies. The same installer runs on Windows, Linux and macOS: it detects the platform (and the Linux distribution from `/etc/os-release`) and adapts the shell, the browser flag, the user-local bin directories and the printed system commands. An OpenCode CLI installed by the official script into `~/.opencode/bin` is detected even when the current shell's `PATH` does not include it — common under WSL.
+
+If your Node build has no TypeScript support (observed with Node 24 in Kali WSL), use the compiled entrypoint `node ~/.config/novahiz/dist/cli.js ...`; the `novahiz` launcher already prefers it on every platform.
 
 ## Quick install
 
@@ -43,8 +45,10 @@ The installer runs `git`-free and never deletes your files. When run in a termin
 4. Writes `novahiz.config.json` only if it does not exist.
 5. Builds the catalog with `sync`.
 6. Verifies provider dependencies, and installs them when you confirm or `--install-providers` is set.
-7. Installs the Novahiz agent into `~/.config/opencode/agent/novahiz.md` and the four slash commands into `~/.config/opencode/commands/`.
+7. Installs the whole `adapters/opencode/agent/` directory into `~/.config/opencode/agent/`: `novahiz.md` (the single primary agent, orchestration merged in) and `lea.md` (e-commerce and dropshipping), plus the four slash commands into `~/.config/opencode/commands/`.
 8. Installs the global MCP servers and creates or verifies the Obsidian vault at `~/Documents/second-memory` — both are extras, so they run at the first CLI call when the install was core-only.
+
+On Windows the Playwright MCP uses `--browser=msedge`; on Linux and macOS it uses the non-Chromium fallback `--browser=webkit` with a persistent `--user-data-dir`. If WebKit cannot start on Linux, run `npx playwright install-deps webkit` yourself — the installer never elevates privileges.
 
 Nothing privileged is ever executed. Commands that need `sudo`, or that pipe a downloaded script into a shell, are printed with the exact line to run; the installer does not ask for a password and does not execute them. This is what makes `--core` safe to run from a postinstall, a CI job, or an agent with no terminal.
 
@@ -76,8 +80,8 @@ The installer configures opencode — the only harness Novahiz supports — merg
 Two commands keep the install healthy:
 
 ```
-node ~/.config/novahiz/src/cli.ts doctor
-node ~/.config/novahiz/src/cli.ts clean --dry-run
+node ~/.config/novahiz/dist/cli.js doctor
+node ~/.config/novahiz/dist/cli.js clean --dry-run
 ```
 
 `doctor` runs thirteen checks (fourteen with `--deep`): Node 22.18+, `npx`, the installed-skills index, the referenced skills, the external CLIs the skills call, a gate smoke test, the registry database, the schema version, whether the installed plugin copy matches the source, the memory module limits, the five MCP `memory_*` tools, whether the installed agent is in sync and grants the `question` tool, and the MCP config (every `opencode.jsonc` server entry resolved against the catalog). With `--deep` it additionally live-probes each configured MCP server with a JSON-RPC `initialize` handshake — all probes run in parallel, 10 s budget each. It exits non-zero when a blocking check fails, so it works as a pre-flight in scripts.
@@ -93,9 +97,9 @@ Any key you omit from `novahiz.config.json` falls back to its default, so a file
 ## Verify
 
 ```
-node ~/.config/novahiz/src/cli.ts check
-node ~/.config/novahiz/src/cli.ts classify "add a supabase migration with an rls policy"
-node ~/.config/novahiz/src/cli.ts gate --file src/hero.css --tool edit
+node ~/.config/novahiz/dist/cli.js check
+node ~/.config/novahiz/dist/cli.js classify "add a supabase migration with an rls policy"
+node ~/.config/novahiz/dist/cli.js gate --file src/hero.css --tool edit
 ```
 
 The last command should report missing skills and exit with code 2.

@@ -48,6 +48,12 @@ test("Edge avec un profil explicite ne pose aucun problème", () => {
   );
 });
 
+test("WebKit est conforme sur Linux mais pas sous Windows", () => {
+  const commande = ["npx", "-y", "@playwright/mcp", "--browser=webkit", "--user-data-dir=/home/kali/.opencode/playwright-profile"];
+  assert.deepEqual(verifierPolitiquePlaywright(commande, "linux"), []);
+  assert.ok(verifierPolitiquePlaywright(commande, "win32").some((probleme) => probleme.includes("--browser=msedge")));
+});
+
 test("un profil absent est signalé", () => {
   const problemes = verifierPolitiquePlaywright(["npx", "-y", "@playwright/mcp@0.0.83", "--browser=msedge"]);
   assert.equal(problemes.length, 1);

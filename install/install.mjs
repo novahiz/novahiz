@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cpSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
@@ -14,11 +14,13 @@ import {
   deferOpencodePhase,
   detectedHarnesses,
   findNpmAncestorPid,
+  harnessCliPresent,
   installMode,
   loadManifest,
   mergeBackups,
   mergeCreated,
   nodeVersionOk,
+  normalisedSha256,
   NovahizHome,
   opencodeConfigDir,
   parseArgs,
@@ -101,6 +103,11 @@ const CORE_ITEMS = [
   "scripts",
   "dist",
   "package.json",
+  // npm ne publie jamais `package-lock.json`. Le lockfile est donc livre sous
+  // un alias et restaure sous son vrai nom dans le home: sans lui, le rapport
+  // de sante npm annonce trois dependances manquantes avant meme que
+  // `npm install` n'ait tourne (observe sous WSL avec 0.13.2).
+  "novahiz-package-lock.json",
   "tsconfig.json",
   "LICENSE",
   "README.md",
@@ -265,7 +272,7 @@ async function main() {
   // is never installed nor configured. Failures stay non-blocking, like the
   // historical opencode behaviour.
   for (const name of configured) {
-    const hasCli = which(name);
+    const hasCli = harnessCliPresent(name);
     const hasDir = existsSync(harnessDirs[name]);
     if (hasCli) {
       note(`${name} detected.`);
@@ -326,10 +333,11 @@ async function main() {
       const source = join(root, item);
       if (!existsSync(source)) continue;
       if (dryRun) {
-        note(`  + ${item}`);
+        note(`  + ${item === "novahiz-package-lock.json" ? "package-lock.json" : item}`);
         continue;
       }
-      const target = join(home, item);
+      const targetName = item === "novahiz-package-lock.json" ? "package-lock.json" : item;
+      const target = join(home, targetName);
       // Audit 2026-10-13: le home du novahiz est une COPIE du paquet npm.
       // Sauvegarder les anciens fichiers du paquet ne peut rien sauver (npm en
       // possede l'original) et ne fait qu'accumuler du litter: 235 des 320
@@ -729,6 +737,14 @@ async function main() {
     } else {
       note("  WARNING: Dart SDK not on PATH — MCP `dart` will not start until `dart` is installed");
     }
+    // Edge n'existe pas sur Linux/macOS : le repli WebKit a besoin de ses
+    // bibliotheques systeme. L'installateur n'eleve jamais ses privileges, la
+    // commande reste donc manuelle et explicite.
+    if (runExtras && process.platform !== "win32") {
+      note(
+        "  WebKit is the Playwright fallback on Linux/macOS — if the browser cannot start, run: npx playwright install-deps webkit"
+      );
+    }
     if (!runExtras) ui.finishStep("skip", "extras deferred");
   }
 
@@ -1080,6 +1096,25 @@ async function main() {
   for (const path of cleanup.removed) note(`  removed: ${relative(home, path)}`);
   for (const path of cleanup.stale ?? []) note(`  would remove: ${relative(home, path)}`);
   for (const path of cleanup.kept ?? []) note(`  kept (modified since install): ${relative(home, path)}`);
+
+  // Les agents retires vivent dans configDir/agent, pas dans le home. Quand le
+  // manifeste a deja ete reecrit par une installation precedente, retired.json
+  // est la seule preuve de propriete restante. On n'efface que si l'empreinte
+  // publiee correspond exactement au fichier present.
+  for (const retiredFile of retired.files) {
+    const rel = typeof retiredFile.path === "string" ? retiredFile.path.replace(/\\/g, "/") : "";
+    const prefix = "adapters/opencode/agent/";
+    if (!rel.startsWith(prefix)) continue;
+    const name = rel.slice(prefix.length);
+    if (!name || name.includes("/") || name.includes("..")) continue;
+    const target = join(configDir, "agent", name);
+    if (!clean || !existsSync(target)) continue;
+    if (!retiredFile.sha256 || normalisedSha256(readFileSync(target)) !== retiredFile.sha256) continue;
+    rmSync(target, { force: true });
+    cleanup.removed.push(target);
+    note(`  removed: ${relative(home, target)}`);
+  }
+
   if (cleanup.removed.length > 0) {
     // L'index tient encore la liste des skills supprimes : on le rejoue une
     // fois, sinon le prochain routage classifiera vers un skill parti.

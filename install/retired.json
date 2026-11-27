@@ -20,6 +20,11 @@
       "path": "bin/veille-mensuelle.ps1",
       "version": "0.11.0",
       "sha256": "4c88aeb86e274b4d5c2ddfd513e1c152189823e66959bbd578669277e4ffaabc"
+    },
+    {
+      "path": "adapters/opencode/agent/novahiz-orchestrator.md",
+      "version": "0.14.0",
+      "sha256": "34e2c67b30910eb3fbb696b660cee342aac4255dff6891baca0bf88901a42ca2"
     }
   ]
 }

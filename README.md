@@ -4,7 +4,7 @@
 
 19 catégories, 97 skills, 14 gate rules, 8 MCP providers — tout déterministe, tout local, tout JSON.
 
-> **Version 0.13.0** - `npm install -g novahiz` pose le CLI, et le premier `novahiz` lancé termine l'installation (core puis extras). `CHANGELOG.md` et `scripts/` sont dans le tarball.
+> **Version 0.14.0** — le même installateur détecte Windows, Linux et macOS. Un seul agent primaire (`novahiz`) réunit la classification, l'exécution et l'orchestration ; `lea` apporte la partie e-commerce / dropshipping. `npm install -g novahiz` pose le CLI et le premier `novahiz` lance termine l'installation (core puis extras). `CHANGELOG.md` et `scripts/` sont dans le tarball.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -43,9 +43,9 @@
 
 ### Option 1 — npm (recommandé)
 
-#### Windows
+Un seul installateur, une seule commande : il détecte le système (`process.platform`, et `/etc/os-release` sous Linux) et adapte les chemins, le shell, le navigateur de vérification et les commandes système. Le CLI officiel OpenCode installé dans `~/.opencode/bin` est détecté même quand le shell courant ne l'a pas dans son `PATH` (cas typique sous WSL).
 
-Sur Windows, aucune configuration préalable n'est nécessaire :
+#### Windows
 
 ```bash
 npm install -g novahiz
@@ -53,7 +53,15 @@ novahiz setup
 novahiz doctor
 ```
 
-`npm install -g` pose le CLI. Le premier `novahiz` lancé termine le reste, en deux passes : le **core** (skills, plugin, agent, commands, config, catalogue — local, sans réseau ni sudo), puis les **extras** (providers et toolchain, MCP globaux dont Playwright, vault Obsidian, rafraîchissement npm). Une seule fois.
+#### Linux (Kali, Debian, Ubuntu, Fedora, Arch, Alpine) et macOS
+
+```bash
+npm install -g novahiz
+novahiz setup
+novahiz doctor
+```
+
+`npm install -g` pose le CLI. Le premier `novahiz` lancé termine le reste, en deux passes : le **core** (skills, plugin, agents, commands, config, catalogue — local, sans réseau ni sudo), puis les **extras** (providers et toolchain, MCP globaux dont Playwright, vault Obsidian, rafraîchissement npm). Une seule fois.
 
 **Pourquoi au premier lancement et pas dans le postinstall ?** npm 11.16+ ne lance un script de lifecycle que si le paquet y est explicitement autorisé, et une installation globale n'a pas de `package.json` où l'inscrire : npm avertit (`npm warn allow-scripts novahiz`) et saute le script. Le CLI fait donc le même travail à son premier appel, ce qui fonctionne quelle que soit la version de npm. Pour que tout se passe pendant le `npm install` :
 
@@ -71,9 +79,11 @@ novahiz-install --extras               # rejouer les extras plus tard
 
 > Piège : `npm install -g --allow-scripts=novahiz` **sans** le nom du paquet installe le dossier courant et échoue avec `ENOENT: package.json`. Le nom du paquet est obligatoire : `npm install -g --allow-scripts=novahiz novahiz`.
 
-> Linux et macOS : les commandes système qui demandent `sudo` ou qui exécutent un script téléchargé ne sont jamais lancées. L'installeur affiche la ligne exacte (`sudo apt-get install -y python3`, `brew install uv`, …) et vous décidez. C'est ce qui rend l'installation utilisable sans terminal interactif.
+> **Commandes système** : celles qui demandent `sudo` ou qui exécutent un script téléchargé ne sont jamais lancées par l'installateur. Il affiche la ligne exacte et vous décidez : `winget install --id Google.PlatformTools`, `brew install --cask android-platform-tools`, `sudo apt-get install -y adb` (Debian/Kali), `sudo dnf install -y android-tools` (Fedora), `sudo pacman -S --noconfirm android-tools` (Arch), `sudo apk add android-tools` (Alpine). Une seule commande par plateforme : jamais deux commandes collées dans le même argv.
 
-> Linux : le serveur Playwright MCP s'exécute sous WebKit (règle maison : Chromium interdit). WebKit exige ses dépendances système : si le navigateur ne démarre pas, `npx playwright install-deps webkit` (sudo requis sur Debian/Ubuntu).
+> **Navigateur** : Edge (`--browser=msedge`) sous Windows ; repli non-Chromium (`--browser=webkit`) sous Linux et macOS, avec un profil `--user-data-dir` persistant. Si WebKit ne démarre pas sur Linux, installer ses dépendances : `npx playwright install-deps webkit` (sudo requis sur Debian/Ubuntu). Le `doctor` valide le navigateur attendu selon la plateforme.
+
+> **Node sans support TypeScript** : certains Node 24 (Kali WSL) sont compilés sans stripping de types. Le lanceur `novahiz` utilise toujours `dist/cli.js`, produit par `prepare`, sur les trois systèmes — aucun `--experimental-strip-types` n'est nécessaire.
 
 Puis vérifiez :
 
@@ -95,6 +105,18 @@ node ./dist/cli.js doctor
 ```
 
 > Nécessite **Node.js >= 22.18**. L'installeur installe automatiquement le CLI d'opencode (`opencode-ai`) s'il est entièrement absent de la machine, sans bloquer.
+
+---
+
+## Agents livrés
+
+### `novahiz` — un seul agent primaire
+
+L'ancien `novahiz-orchestrator` a été fusionné dans `novahiz` : il n'existe plus qu'un agent primaire. Il classe la demande, charge les skills requises, travaille sous le gate et, quand la tâche dépasse une seule passe, délègue à `novahiz-executor`, `novahiz-researcher` et `novahiz-reviewer` avec des briefs autoportants, puis rejoue lui-même chaque vérification avant de rapporter. Les permissions OpenCode V2 sont des règles ordonnées : `question` et `plan_enter` autorisés, sous-agents limités à ces trois là. Les champs V1 `permission` et `temperature` ont été retirés. Le fichier de l'ancien orchestrateur est supprimé par `novahiz-install --clean` grâce à `install/retired.json`.
+
+### `lea` — e-commerce et dropshipping
+
+`lea` est livrée dans `adapters/opencode/agent/lea.md` et copiée avec les autres agents dans `~/.config/opencode/agent/`. Elle répond en français, impose le navigateur (Playwright MCP sur Edge, repli WebKit hors Windows), exige l'enregistrement avant tout changement de page, et applique les règles de recherche produit : critères mainstream / problème / effet waouh, marges après tous coûts, benchmark local avant pricing, SEO complet, et registre des produits écartés par région (`lea-blacklist.md`). Ses skills e-commerce externes s'installent avec les commandes indiquées dans l'agent ; une skill absente est signalée, jamais inventée.
 
 ---
 

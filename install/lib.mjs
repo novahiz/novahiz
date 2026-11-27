@@ -597,10 +597,26 @@ export function pruneEmptyDirs(paths, stops = []) {
   }
 }
 
-// The only supported harness: opencode is on PATH or has a config dir
-// (desktop app, or a CLI that has already been launched once).
+/**
+ * Binaires installes hors PATH par les installateurs officiels. OpenCode v2
+ * pose son executable dans `~/.opencode/bin/opencode` et n'ajoute rien au PATH
+ * d'un shell non-login (WSL, CI, process lance par Windows) : le detecter comme
+ * absent obligeait a reinstaller un CLI deja present.
+ */
+export function harnessCliPaths(name, env = process.env, platform = process.platform) {
+  if (name !== "opencode" || platform === "win32") return [];
+  return [join(homedir(), ".opencode", "bin", "opencode")];
+}
+
+export function harnessCliPresent(name, whichFn = which, env = process.env, platform = process.platform) {
+  return whichFn(name, env, platform) || harnessCliPaths(name, env, platform).some((path) => existsSync(path));
+}
+
+// The only supported harness: opencode is on PATH, has a config dir
+// (desktop app, or a CLI that has already been launched once), or was installed
+// by the official script into the user-local bin directory.
 export function detectedHarnesses(dirs, whichFn = which) {
-  return ["opencode"].filter((name) => whichFn(name) || existsSync(dirs[name]));
+  return ["opencode"].filter((name) => harnessCliPresent(name, whichFn) || existsSync(dirs[name]));
 }
 
 // PATH scan plutot qu'un appel a `which`/`where` : ces binaires ne sont pas

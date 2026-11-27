@@ -1,6 +1,6 @@
 {
   "name": "novahiz",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Enforce AI agent skills before every file edit: prompt classifier, skill catalog, and pre-edit gate.",
   "type": "module",
   "license": "Apache-2.0",
@@ -47,6 +47,7 @@
     "setup:core": "node install/install.mjs --core",
     "setup:extras": "node install/install.mjs --extras",
     "test": "node --experimental-strip-types --test \"tests/*.test.ts\"",
+    "test:cross": "node --test \"tests/*.test.mjs\"",
     "bench": "node --experimental-strip-types tests/bench-memory.ts",
     "ci:local": "node scripts/ci-local.mjs",
     "typecheck": "tsc --noEmit",
@@ -71,6 +72,7 @@
     "scripts",
     "novahiz.config.example.json",
     "tsconfig.json",
+    "novahiz-package-lock.json",
     "LICENSE"
   ],
   "devDependencies": {

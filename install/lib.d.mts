@@ -164,6 +164,18 @@ export declare function cleanupPreviousInstall(options: {
   retired?: RetiredInventory | null;
 }): CleanupResult;
 export declare function detectedHarnesses(dirs: Record<string, string>, whichFn?: (cmd: string) => boolean): string[];
+/** Binaire du CLI installe dans le home par un installateur officiel. */
+export declare function harnessCliPaths(
+  name: string,
+  env?: NodeJS.ProcessEnv,
+  platform?: string,
+): string[];
+export declare function harnessCliPresent(
+  name: string,
+  whichFn?: (cmd: string, env?: NodeJS.ProcessEnv, platform?: string) => boolean,
+  env?: NodeJS.ProcessEnv,
+  platform?: string,
+): boolean;
 /**
  * Scan de PATH, sans `which`/`where` externe (absents de Debian minimal et
  * Alpine). `PATHEXT` est respecte sous Windows.
