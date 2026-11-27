@@ -120,7 +120,8 @@ describe("contrat du paquet : agents et serveur git", () => {
   });
 
   test("l'agent Lea est livre avec des permissions V2 ordonnees", () => {
-    const lea = readFileSync(join(root, "adapters", "opencode", "agent", "lea.md"), "utf8");
+    // Git peut livrer le fichier en CRLF sur Windows : normaliser avant les regex.
+    const lea = readFileSync(join(root, "adapters", "opencode", "agent", "lea.md"), "utf8").replace(/\r\n/g, "\n");
     assert.match(lea, /^description:.*[Ll]ea/m);
     assert.match(lea, /^mode: all/m);
     assert.match(lea, /- action: question\n\s+resource: "\*"\n\s+effect: allow/);
