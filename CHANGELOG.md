@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-11-27
+
+### Fixed
+
+- **Paquet disponible sur npm.** Les releases 0.15.0 et 0.15.1 ont réussi côté CI et enregistré leur provenance, mais le registre npm est resté bloqué sur un état « staged » sans exposer ces versions. 0.14.1 succède directement à la dernière version visible (0.14.0) avec le même contenu fonctionnel : skills et Playwright MCP vendorisés, installation automatique de uv/Dart/adb et `novahiz update --all`.
+
 ## [0.15.1] - 2026-11-27
 
 ### Fixed
