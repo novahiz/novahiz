@@ -99,6 +99,7 @@ const CORE_ITEMS = [
   "mcp",
   "adapters",
   "skills",
+  "vendor",
   "docs",
   "scripts",
   "dist",
@@ -357,6 +358,17 @@ async function main() {
         if (result.created) created.push(result.created);
         if (result.backup) backups.push(result.backup);
       }
+    }
+    // npm never publishes a node_modules folder, even inside a vendored
+    // directory. The Playwright MCP dependency closure is shipped as
+    // `lib-deps`; materialise it as node_modules in the installed home so
+    // `require()` resolves exactly as in the package we tested.
+    const libDeps = join(root, "vendor", "mcp", "playwright", "lib-deps");
+    const vendoredModules = join(home, "vendor", "mcp", "playwright", "node_modules");
+    if (!dryRun && existsSync(libDeps) && !existsSync(vendoredModules)) {
+      const result = copyInto(libDeps, vendoredModules, false);
+      created.push(...result.created);
+      note(`  vendor deps: ${relative(home, vendoredModules)} (${result.total} files)`);
     }
     coreCopied = true;
   }
@@ -625,7 +637,7 @@ async function main() {
       // locales. C'est documenté dans docs/PROVIDERS.md; on le dit aussi à
       // l'écran plutôt que de laisser le paquet sembler à jour sans l'être.
       if (autoInstall && result.status === 0) {
-        note("Installs only: skill packs already present are left untouched. Refresh them with /novahiz-skills-update (deps --install --update).");
+        note("Skills are vendored in the package: all packs are present offline. Refresh them with `novahiz update --all`.");
       }
     }
   }
@@ -656,59 +668,23 @@ async function main() {
   // before it — reinstating either would resurrect a removed server against
   // the user's explicit decision (never reinstall, ever). The purge below
   // enforces the removal on every run, and providers.disabled in
-  // novahiz.config.json keeps security out of the registry. The only entry
-  // here is Playwright MCP: installing it up front means no npx download on
-  // first use (latency, offline failure), and the version pin comes from
-  // catalog/providers.json so the doctor R6 drift check stays aligned.
+  // Playwright MCP is vendored in vendor/mcp/playwright and copied into the
+  // home with the core: no global npm install, no npx download, no version
+  // drift. The plugin, the installer and the doctor resolve the same file.
   ui.step("MCP servers");
-  const playwrightPkg = (() => {
-    try {
-      const providers = readJson(join(root, "catalog", "providers.json"), []);
-      const entry = providers.find((provider) => provider.id === "playwright");
-      const command = Array.isArray(entry?.command) ? entry.command : [];
-      const pin = command.find((token) => typeof token === "string" && token.includes("@playwright/mcp"));
-      return typeof pin === "string" ? pin : "@playwright/mcp@0.0.83";
-    } catch {
-      return "@playwright/mcp@0.0.83";
-    }
-  })();
-  const mcpServers = [
-    { pkg: playwrightPkg, bin: "playwright-mcp", name: "playwright" },
-  ];
-  // `novahiz-docs` is a local file run through `node` (no package, no shim:
-  // the config points straight at <home>/mcp/novahiz-docs/index.mjs).
-  // `lodestone` is a local file run through `node` too (house clean-room
-  // server, zero npm dependency): no package, no shim.
-  // `clepsydre` is a local file run through `node` (house scheduler, zero npm
-  // dependency): no package, no shim.
+  const vendoredPlaywright = join(root, "vendor", "mcp", "playwright", "cli.js");
+  const installedPlaywright = join(home, "vendor", "mcp", "playwright", "cli.js");
+  // `novahiz-docs`, `lodestone`, `clepsydre`, `novahiz-scan`, `git-mcp` and
+  // `novahiz-gate` are local files run through `node`: no npm, no shim.
 
   if (!dryRun) {
     note(
-      runExtras
-        ? "\nMCP servers: playwright installed globally; removed servers stay removed."
-        : "\nMCP servers: global installs deferred (extras); removed servers stay removed."
+      existsSync(installedPlaywright)
+        ? `\nMCP servers: Playwright MCP vendored at ${relative(home, installedPlaywright)}.`
+        : `\nMCP servers: WARNING - vendored Playwright MCP missing at ${relative(home, installedPlaywright)}.`
     );
-    for (const server of mcpServers) {
-      if (!runExtras) break;
-      const check = spawnSync(process.platform === "win32" ? "where" : "which", [server.bin], {
-        encoding: "utf8",
-        stdio: "pipe"
-      });
-      if (check.status !== 0) {
-        note(`  Installing ${server.pkg}...`);
-        ui.suspend();
-        const result = spawnHost("npm", ["install", "-g", server.pkg], {
-          stdio: "inherit"
-        });
-        ui.resume();
-        if (result.status !== 0) {
-          note(`  WARNING: Failed to install ${server.pkg} (non-blocking)`);
-        } else {
-          note(`  ${server.pkg} installed`);
-        }
-      } else {
-        note(`  ${server.name} already installed`);
-      }
+    if (!existsSync(vendoredPlaywright) && !existsSync(installedPlaywright)) {
+      note("  Reinstall Novahiz 0.15.0 or newer: the tarball must include vendor/mcp/playwright.");
     }
 
     // Removed on purpose: purge any trace of the removed servers on every run
@@ -727,23 +703,31 @@ async function main() {
       }
     }
 
-    // Official Dart/Flutter MCP ships with the Dart SDK (dart mcp-server), not npm.
-    const dartCheck = spawnSync(process.platform === "win32" ? "where" : "which", ["dart"], {
-      encoding: "utf8",
-      stdio: "pipe"
-    });
-    if (dartCheck.status === 0) {
+    // Official Dart/Flutter MCP ships with the Dart SDK (dart mcp-server).
+    // Use the same PATH-aware probe as the tool installer: a shell started
+    // before `~/.local/bin` was added must not report a false negative.
+    if (which("dart")) {
       note("  dart (mcp-server) available via Dart SDK");
     } else {
-      note("  WARNING: Dart SDK not on PATH — MCP `dart` will not start until `dart` is installed");
+      note("  WARNING: Dart SDK not found after automatic setup — MCP `dart` will not start");
     }
-    // Edge n'existe pas sur Linux/macOS : le repli WebKit a besoin de ses
-    // bibliotheques systeme. L'installateur n'eleve jamais ses privileges, la
-    // commande reste donc manuelle et explicite.
+    // Edge n'existe pas sur Linux/macOS : le navigateur de repli WebKit et ses
+    // bibliotheques sont installes ici, depuis la copie locale de Playwright.
+    // `install-deps` peut demander un mot de passe sudo : c'est la seule
+    // interaction possible pendant cette commande d'installation unique.
     if (runExtras && process.platform !== "win32") {
-      note(
-        "  WebKit is the Playwright fallback on Linux/macOS — if the browser cannot start, run: npx playwright install-deps webkit"
-      );
+      const pwCli = join(home, "vendor", "mcp", "playwright", "node_modules", "playwright", "cli.js");
+      if (existsSync(pwCli)) {
+        note("  Installing the WebKit browser (vendored Playwright)...");
+        const browser = spawnSync(process.execPath, [pwCli, "install", "webkit"], { stdio: "inherit" });
+        note(browser.status === 0 ? "  WebKit browser installed" : "  WARNING: WebKit browser download failed");
+        note("  Installing WebKit system libraries (may ask for your sudo password)...");
+        const deps = spawnSync(process.execPath, [pwCli, "install-deps", "webkit"], {
+          stdio: "inherit",
+          timeout: 60000
+        });
+        note(deps.status === 0 ? "  WebKit system libraries installed" : "  WARNING: WebKit system libraries could not be installed");
+      }
     }
     if (!runExtras) ui.finishStep("skip", "extras deferred");
   }
@@ -879,7 +863,10 @@ async function main() {
           // without it every start creates a new browser profile, so a session
           // logged in one run is logged out the next.
           // timeout 180s : npx telecharge le paquet au premier lancement.
-          "command": ["npx", "-y", "@playwright/mcp@0.0.83", playwrightBrowserFlag(), playwrightProfileFlag()],
+          // Vendored in the package: no global npm install, no network, no
+          // npx cold start. The pinned copy lives under the Novahiz home so
+          // the plugin and the installer resolve the exact same entrypoint.
+          "command": [nodeBin, join(home, "vendor", "mcp", "playwright", "cli.js"), playwrightBrowserFlag(), playwrightProfileFlag()],
           "timeout": 180000,
           "environment": mcpEnv,
           "enabled": true

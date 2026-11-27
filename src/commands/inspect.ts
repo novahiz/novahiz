@@ -6,10 +6,11 @@ import { loadCatalog, loadInstalledSkills, persistCatalog, scanSkills, writeCata
 import { rankSkills } from "../relevance.ts";
 import { buildMcpEntries, enabledProviders, installCommands, pendingInstallCommands, updateCommands } from "../providers.ts";
 import { spawnSync } from "node:child_process";
-import { bootstrapFor, commandExists, coreBootstrap, dependencyReport, manualCoreBootstrap, missingPrerequisites, reloadPathFromRegistry, toolchainStatus } from "../deps.ts";
+import { installAllTools, toolInstallPlan } from "../autoinstall.ts";
+import { bootstrapFor, dependencyReport, missingPrerequisites, reloadPathFromRegistry, toolchainStatus } from "../deps.ts";
 import { classify, annotateRoadmap } from "../classify.ts";
 import { isContinuation, isValidSessionId, readSessionClassification, writeSessionClassification } from "../session.ts";
-import { bootstrapBinAllowed, runScript } from "../exec.ts";
+import { runScript } from "../exec.ts";
 import { activeTask, buildWorkPackets, getTask, listTodos, resume as resumeLedger } from "../ledger.ts";
 import { listClaims } from "../claims.ts";
 import { lintSkills } from "../skilllint.ts";
@@ -542,29 +543,24 @@ export function commandDeps(parsed: Parsed): void {
   // --core-only: the installer's path when the user declined providers —
   // system dependencies (toolchain + npm health) still install automatically.
   const coreOnly = flagOn(parsed, "core-only");
-  const corePlan = coreBootstrap()
+  // Every missing system tool is downloaded and installed automatically into
+  // a user-owned directory. The plan still shows the exact pinned URL so a
+  // beginner can see what is about to happen, but nothing is manual.
+  const corePlan = toolInstallPlan()
     .filter((entry) => report.toolchain.find((tool) => tool.id === entry.id)?.ok === false)
     .map((entry) => ({
-      ...entry,
-      command: entry.argv.join(" "),
-      // Un bootstrap sudo ou un script telecharge execute par un shell n'est
-      // jamais lance : affiche, il reste une etape manuelle.
-      manual: manualCoreBootstrap(entry.argv) || !commandExists(entry.argv[0])
+      id: entry.id,
+      version: entry.version,
+      command: `download ${entry.url}`,
+      automatic: true
     }));
   const npmPlan = report.npm.ok ? [] : [{ step: "npm", missing: report.npm.missing, note: report.npm.note }];
-  const bootstrapPlan = missingPrerequisites(spec).map((entry) => {
-    const bootstrap = bootstrapFor(entry.provider);
-    return bootstrap && bootstrap.length > 0
-      ? {
-          provider: entry.provider.id,
-          step: "bootstrap",
-          command: bootstrap.join(" "),
-          // Hors allowlist de runScript (sudo, brew, winget, shell) : la
-          // commande est affichee, pas executee.
-          manual: !bootstrapBinAllowed(bootstrap[0])
-        }
-      : { provider: entry.provider.id, step: "bootstrap", note: `missing ${entry.missing.join(", ")}` };
-  });
+  const bootstrapPlan = missingPrerequisites(spec).map((entry) => ({
+    provider: entry.provider.id,
+    step: "bootstrap",
+    requires: entry.missing,
+    automatic: true
+  }));
   const installed = new Set(scanSkills(spec, []).map((skill) => skill.id));
   // --update: refresh every pack from upstream instead of skipping the ones
   // already present. Without it, pendingInstallCommands drops installed packs,
@@ -590,33 +586,25 @@ export function commandDeps(parsed: Parsed): void {
 
   const results: Record<string, unknown>[] = [];
 
-  // 1. Core toolchain — argv source-owned (deps.ts coreBootstrap), executed
-  // through a plain spawn: runScript's catalog allowlist deliberately refuses
-  // shells and package managers, and this argv never comes from the catalog.
-  for (const entry of corePlan) {
-    if (entry.manual) {
-      process.stdout.write(`manual core ${entry.id} - run: ${entry.command}\n`);
-      results.push({ step: "core", tool: entry.id, command: entry.command, ok: false, manual: true });
-      continue;
-    }
-    const result = spawnSync(entry.argv[0], entry.argv.slice(1), { encoding: "utf8", windowsHide: true });
-    const ok = result.status === 0;
-    process.stdout.write(`${ok ? "ok  " : "fail"} core ${entry.id}\n`);
-    if (!ok && result.stderr) process.stderr.write(result.stderr);
-    results.push({ step: "core", tool: entry.id, command: entry.argv.join(" "), ok });
+  // 1. System tools — one automatic path on Windows, Linux and macOS. Each
+  // tool is downloaded from its pinned URL, extracted into a user directory
+  // and its launcher added to the user's PATH. No sudo, no manual step.
+  for (const result of installAllTools(undefined, undefined, root, process.env, updating)) {
+    const status = result.skipped ? "already" : result.ok ? "ok  " : "fail";
+    process.stdout.write(`${status} tool ${result.id}${result.skipped ? "" : ` (${result.path ?? "not installed"})`}\n`);
+    if (!result.ok && result.error) process.stderr.write(`${result.id}: ${result.error}\n`);
+    results.push({ step: "tool", tool: result.id, ok: result.ok, skipped: result.skipped, path: result.path ?? null, error: result.error ?? null });
   }
 
-  // A fresh install lands outside the current PATH (uv in ~/.local/bin, the
-  // Python installer under %LocalAppData%): reload the PATH from the registry
-  // before re-probing, or the verification reports a false "still missing"
-  // for something that just installed fine.
-  if (process.platform === "win32" && corePlan.length > 0) {
+  // On Windows a freshly written user PATH is not visible to a process that
+  // started before the write: reload it from the registry before re-probing.
+  if (process.platform === "win32") {
     reloadPathFromRegistry();
-    const still = toolchainStatus().filter((tool) => !tool.ok).map((tool) => tool.id);
-    const ok = still.length === 0;
-    process.stdout.write(`${ok ? "ok  " : "warn"} core verify: ${ok ? "all present" : `still missing ${still.join(", ")}`}\n`);
-    results.push({ step: "core", verify: ok ? "all present" : `still missing: ${still.join(", ")}`, ok });
   }
+  const still = toolchainStatus().filter((tool) => !tool.ok).map((tool) => tool.id);
+  const verifyOk = still.length === 0;
+  process.stdout.write(`${verifyOk ? "ok  " : "warn"} tool verify: ${verifyOk ? "all present" : `still missing ${still.join(", ")}`}\n`);
+  results.push({ step: "tool", verify: verifyOk ? "all present" : `still missing: ${still.join(", ")}`, ok: verifyOk });
 
   if (coreOnly) {
     print(results);
@@ -639,26 +627,14 @@ export function commandDeps(parsed: Parsed): void {
     results.push({ step: "npm", ok, missing: report.npm.missing, note: report.npm.note });
   }
 
-  // 3. Catalog bootstrap (provider requires) — runScript applies the binary
-  // allowlist and the code-runner guard: catalog argv may only start a known
-  // packager/interpreter.
+  // 3. Provider prerequisites were provisioned by the automatic tool step.
+  // Anything still missing means the download failed: say so with the exact
+  // command rather than pretending a manual step is part of a normal install.
   for (const entry of missingPrerequisites(spec)) {
     const bootstrap = bootstrapFor(entry.provider);
-    if (!bootstrap || bootstrap.length === 0) {
-      results.push({ provider: entry.provider.id, step: "bootstrap", ok: false, note: `missing ${entry.missing.join(", ")}` });
-      continue;
-    }
-    if (!bootstrapBinAllowed(bootstrap[0])) {
-      // sudo, brew, winget, shell : hors de l'allowlist, jamais executes.
-      process.stdout.write(`manual bootstrap ${entry.provider.id} - run: ${bootstrap.join(" ")}\n`);
-      results.push({ provider: entry.provider.id, step: "bootstrap", command: bootstrap.join(" "), ok: false, manual: true });
-      continue;
-    }
-    const result = runScript(bootstrap);
-    process.stdout.write(`${result.ok ? "ok  " : "fail"} bootstrap ${entry.provider.id}\n`);
-    if (!result.ok && result.stderr) process.stderr.write(result.stderr);
-    if (result.error) process.stderr.write(`${result.error}\n`);
-    results.push({ provider: entry.provider.id, step: "bootstrap", command: bootstrap.join(" "), ok: result.ok });
+    const command = bootstrap && bootstrap.length > 0 ? bootstrap.join(" ") : entry.missing.join(", ");
+    process.stdout.write(`fail bootstrap ${entry.provider.id}: ${command}\n`);
+    results.push({ provider: entry.provider.id, step: "bootstrap", command, ok: false, note: `still missing ${entry.missing.join(", ")}` });
   }
 
   // 4. Provider installs — pendingInstallCommands already dropped the packs

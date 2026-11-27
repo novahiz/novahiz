@@ -19,7 +19,7 @@ import { memoryCommand } from "./commands/memory.ts";
 import { secondMemoryCommand } from "./commands/second-memory.ts";
 import { commandInit } from "./commands/init.ts";
 import { commandAutodocs } from "./commands/autodocs.ts";
-import { commandUpgrade } from "./commands/upgrade.ts";
+import { commandUpdateAll, commandUpgrade } from "./commands/upgrade.ts";
 import { commandStitch } from "./commands/stitch.ts";
 import { commandDocs } from "./commands/docs.ts";
 import { commandCredentials } from "./commands/credentials.ts";
@@ -186,8 +186,9 @@ async function main(argv: string[]): Promise<void> {
     case "clean":
       return commandClean(parsed);
     case "upgrade":
-    case "update":
       return commandUpgrade(parsed);
+    case "update":
+      return flagOn(parsed, "all") ? commandUpdateAll(parsed) : commandUpgrade(parsed);
     case "version":
     case "-v":
     case "--version":

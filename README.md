@@ -4,7 +4,7 @@
 
 19 catégories, 97 skills, 14 gate rules, 8 MCP providers — tout déterministe, tout local, tout JSON.
 
-> **Version 0.14.0** — le même installateur détecte Windows, Linux et macOS. Un seul agent primaire (`novahiz`) réunit la classification, l'exécution et l'orchestration ; `lea` apporte la partie e-commerce / dropshipping. `npm install -g novahiz` pose le CLI et le premier `novahiz` lance termine l'installation (core puis extras). `CHANGELOG.md` et `scripts/` sont dans le tarball.
+> **Version 0.15.0** — une seule commande installe tout : skills officiels et serveur Playwright MCP fournis dans le paquet, outils système (uv, Dart, adb) installés automatiquement dans le dossier de l'utilisateur, sans sudo. `novahiz update --all` rafraîchit ensuite l'ensemble. Un seul agent primaire (`novahiz`) réunit classification, exécution et orchestration ; `lea` couvre l'e-commerce / dropshipping.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -79,7 +79,7 @@ novahiz-install --extras               # rejouer les extras plus tard
 
 > Piège : `npm install -g --allow-scripts=novahiz` **sans** le nom du paquet installe le dossier courant et échoue avec `ENOENT: package.json`. Le nom du paquet est obligatoire : `npm install -g --allow-scripts=novahiz novahiz`.
 
-> **Commandes système** : celles qui demandent `sudo` ou qui exécutent un script téléchargé ne sont jamais lancées par l'installateur. Il affiche la ligne exacte et vous décidez : `winget install --id Google.PlatformTools`, `brew install --cask android-platform-tools`, `sudo apt-get install -y adb` (Debian/Kali), `sudo dnf install -y android-tools` (Fedora), `sudo pacman -S --noconfirm android-tools` (Arch), `sudo apk add android-tools` (Alpine). Une seule commande par plateforme : jamais deux commandes collées dans le même argv.
+> **Dépendances système** : `uv`, le SDK Dart et `adb` sont téléchargés depuis des URLs épinglées, extraits dans `~/.local/lib/novahiz-tools` (ou `%LOCALAPPDATA%\Novahiz\tools` sous Windows), puis leurs exécutables sont copiés dans un dossier `bin` utilisateur ajouté au `PATH`. Aucun `sudo` et aucune modification du système : ces étapes sont automatiques et identiques sur Windows, Linux et macOS.
 
 > **Navigateur** : Edge (`--browser=msedge`) sous Windows ; repli non-Chromium (`--browser=webkit`) sous Linux et macOS, avec un profil `--user-data-dir` persistant. Si WebKit ne démarre pas sur Linux, installer ses dépendances : `npx playwright install-deps webkit` (sudo requis sur Debian/Ubuntu). Le `doctor` valide le navigateur attendu selon la plateforme.
 
@@ -105,6 +105,21 @@ node ./dist/cli.js doctor
 ```
 
 > Nécessite **Node.js >= 22.18**. L'installeur installe automatiquement le CLI d'opencode (`opencode-ai`) s'il est entièrement absent de la machine, sans bloquer.
+
+---
+
+## Une seule commande, tout installé
+
+L'installateur 0.15.0 supprime les étapes manuelles et les téléchargements implicites au premier usage :
+
+| Élément | Livraison | Mise à jour |
+|---|---|---|
+| 45 skills upstream (dart, flutter, expo, impeccable) | copiés depuis `skills/` du paquet, sans réseau | `novahiz update --all` |
+| Serveur Playwright MCP 0.0.83 | `vendor/mcp/playwright/cli.js` dans le home, plus de paquet global | `novahiz update --all` |
+| MCP locaux (search, docs, scheduler, gate, scan, git) | fichiers du paquet, aucun npm | avec le paquet |
+| `uv`, SDK Dart, `adb` | téléchargement épinglé vers un dossier utilisateur, `PATH` persisté | `novahiz update --all` (forcer) |
+
+`novahiz setup` (ou le premier `novahiz` après `npm install -g novahiz`) suffit. Sur Linux et macOS, le navigateur WebKit et ses bibliothèques sont installés depuis la copie locale de Playwright ; l'installation des bibliothèques peut demander un mot de passe système si votre distribution l'exige. `novahiz update --all` enchaîne la mise à jour du paquet npm, la resynchronisation du home, le rafraîchissement des skills et l'installation forcée des outils.
 
 ---
 
@@ -400,7 +415,7 @@ Novahiz auto-enregistre les serveurs MCP externes selon la catégorie du prompt 
 | novahiz-scheduler | `mcp/clepsydre/index.mjs` (local, zéro dépendance) | Apache-2.0 | devops |
 | dart | `dart mcp-server` (Dart SDK) | BSD-3-Clause | code, debug, design-ui, flutter |
 
-Packs de skills (installés depuis les dépôts officiels, jamais vendorés, et livrés **par défaut** au setup via `providers.autoInstall`) : [`flutter/skills`](https://github.com/flutter/skills) (10 skills), `dart-lang/skills` (15 skills), `expo/skills` (19 skills, le groupe `expo-*` seulement ; les services payants `eas-*` exclus), `pbakaus/impeccable` (1 skill, la skill design upstream `impeccable`).
+Packs de skills (maintenant **vendorés** dans `skills/` et copiés au setup sans réseau ; `novahiz update --all` les rafraîchit depuis l'amont) : [`flutter/skills`](https://github.com/flutter/skills) (10 skills), `dart-lang/skills` (15 skills), `expo/skills` (19 skills, le groupe `expo-*` seulement ; les services payants `eas-*` exclus), `pbakaus/impeccable` (1 skill). Provenance et licences : [skills/UPSTREAM-NOTICE.md](skills/UPSTREAM-NOTICE.md).
 
 **`git` est requis** par le CLI officiel des skills : sans lui, l'installation des packs échoue silencieusement et les skills manquent au premier lancement. `novahiz doctor` le nomme (ligne `git (skill packs)`).
 
@@ -476,7 +491,8 @@ Voir [docs/CONFIGURATION.md](docs/CONFIGURATION.md) pour toutes les options.
 | `novahiz sync` | Reconstruire l'index des skills installées |
 | `novahiz deps --install [--update]` | Installer les packs de skills manquants, ou les rafraîchir tous avec `--update` (voir [Providers](#providers)) |
 | `novahiz clean` | Supprimer les vieux logs |
-| `novahiz upgrade` | Pull du dernier + rebuild |
+| `novahiz upgrade` | Mise à jour du paquet uniquement |
+| `novahiz update --all` | Paquet + skills + MCP + outils système, en une commande |
 | `novahiz version` | Afficher la version |
 
 Voir [docs/CLI.md](docs/CLI.md) pour la référence complète — commandes, flags, fichiers lus et codes de sortie — et `novahiz --help` pour la liste du jour.

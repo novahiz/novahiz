@@ -27,13 +27,17 @@ export function pathDirectories(env: NodeJS.ProcessEnv = process.env, platform: 
   return dirs;
 }
 
-export function commandExists(command: string): boolean {
-  const dirs = pathDirectories();
+export function commandExists(
+  command: string,
+  env: NodeJS.ProcessEnv = process.env,
+  platform: string = process.platform
+): boolean {
+  const dirs = pathDirectories(env, platform);
   if (dirs.length === 0) return false;
   const hasExtension = /\.(exe|cmd|bat|com)$/i.test(command);
   const extensions =
-    process.platform === "win32" && !hasExtension
-      ? String(process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD")
+    platform === "win32" && !hasExtension
+      ? String(env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD")
           .split(";")
           .filter(Boolean)
       : [""];

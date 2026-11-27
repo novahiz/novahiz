@@ -1,6 +1,6 @@
 # Install
 
-Novahiz needs Node.js 22.18 or later. There are no runtime dependencies. The same installer runs on Windows, Linux and macOS: it detects the platform (and the Linux distribution from `/etc/os-release`) and adapts the shell, the browser flag, the user-local bin directories and the printed system commands. An OpenCode CLI installed by the official script into `~/.opencode/bin` is detected even when the current shell's `PATH` does not include it — common under WSL.
+Novahiz needs Node.js 22.18 or later. A single setup command provisions everything: upstream skill packs and the Playwright MCP server are vendored in the tarball, and `uv`, the Dart SDK and `adb` are downloaded from pinned URLs into the user's own directories, with the launcher folder added to `PATH`. No sudo, no global npm install for MCP, no separate `npx skills add` step. The same installer runs on Windows, Linux and macOS: it detects the platform (and the Linux distribution from `/etc/os-release`) and adapts the shell, the browser flag, the user-local bin directories and the printed system commands. An OpenCode CLI installed by the official script into `~/.opencode/bin` is detected even when the current shell's `PATH` does not include it — common under WSL.
 
 If your Node build has no TypeScript support (observed with Node 24 in Kali WSL), use the compiled entrypoint `node ~/.config/novahiz/dist/cli.js ...`; the `novahiz` launcher already prefers it on every platform.
 
@@ -64,7 +64,7 @@ Restart opencode afterward. The plugin in `~/.config/opencode/plugins/novahiz-pl
 - `--no-skills` skips the skills copy.
 - `--force-skills` recopies a skill even when another scanned root already provides it.
 - `--install-providers` runs the provider dependency bootstrap and install commands.
-- `--flutter-skills` installs the official skill packs from `flutter/skills` and `dart-lang/skills` via `npx skills add -g -a opencode` (upstream licences apply; nothing is vendored).
+- `--flutter-skills` kept for compatibility: the official packs are now vendored in `skills/` and installed by default, with no network call.
 - `--force` rewrites `novahiz.config.json` (the previous file is backed up as `novahiz.config.json.novahiz-bak`).
 - `--yes` skips every prompt. Use it in scripts and CI, where there is no terminal to answer.
 - `--interactive` forces the prompts even when the output is not a terminal.
@@ -76,6 +76,11 @@ Restart opencode afterward. The plugin in `~/.config/opencode/plugins/novahiz-pl
 The installer configures opencode — the only harness Novahiz supports — merging `skills/` into your opencode skills directory and writing the plugin, the agent, and the slash commands; `--yes` accepts the detected configuration. It skips a skill that already exists in `~/.agents/skills` or another root the catalog scans, because two copies of one skill make the catalog describe one version while the harness loads the other. Pass `--force-skills` to copy anyway. Any file it overwrites is copied first to `<file>.novahiz-bak`, and the list is stored in `.novahiz-install.json`. It never deletes a file it did not create. `node install/uninstall.mjs` restores the backups and removes what the installer created; `--only <dir>` scopes that to one directory, and `--purge` also removes the Novahiz home.
 
 ## Maintenance
+
+`novahiz update --all` is the single refresh command: it upgrades the npm
+package, resynchronises the home from the new package, refreshes the vendored
+skill packs from upstream, and reinstalls `uv`, Dart and `adb` from their
+pinned URLs. Restart OpenCode afterwards.
 
 Two commands keep the install healthy:
 

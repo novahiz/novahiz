@@ -37,6 +37,12 @@ const SKIP = /(^|[\\/])(node_modules|dist|build|tmp|logs|\.search|\.snap|\.graph
 /** Backups and local data: kept on a machine, never part of a deliverable. */
 const SKIP_FILE = /(\.novahiz-bak|\.pre-.*\.bak|\.bak|\.sqlite|\.sqlite-.*|\.jsonl|\.log|\.tgz|\.age)$/;
 
+// Third-party skills are vendored verbatim (see skills/UPSTREAM-NOTICE.md).
+// Their upstream examples are not paths Novahiz hands to a user, and editing
+// them would make the vendored copies diverge from upstream. The lint below
+// still covers every Novahiz-authored file in skills/.
+const VENDORED_SKILL = /^skills\/(?:dart-|flutter-|expo-|impeccable(?:\/|$))/;
+
 const WINDOWS_USER_PATH = /[A-Za-z]:[\\/]Users[\\/][A-Za-z0-9._-]+/;
 const UNIX_HOME_PATH = /(?:^|[^A-Za-z0-9._\\/])\/(?:home|Users)\/[A-Za-z0-9._-]+\//;
 const ACCOUNT_NAMES = [/\bTawhid\b/, /\bhiz\b/];
@@ -73,6 +79,7 @@ function deliveredFiles(): string[] {
 function scan(pattern: RegExp): Offender[] {
   const offenders: Offender[] = [];
   for (const file of deliveredFiles()) {
+    if (VENDORED_SKILL.test(relative(repoRoot, file).split("\\").join("/"))) continue;
     const text = readFileSync(file, "utf8");
     const lines = text.split(/\r?\n/);
     lines.forEach((line, index) => {

@@ -3,8 +3,8 @@
     "id": "playwright",
     "label": "Playwright MCP",
     "kind": "mcp",
-    "command": ["npx", "-y", "@playwright/mcp@0.0.83"],
-    "source": "https://github.com/microsoft/playwright-mcp",
+    "command": ["node", "~/.config/novahiz/vendor/mcp/playwright/cli.js"],
+    "source": "https://github.com/microsoft/playwright-mcp (vendored in vendor/mcp/playwright, Apache-2.0)",
     "license": "Apache-2.0",
     "categories": ["browser", "design-ui"]
   },

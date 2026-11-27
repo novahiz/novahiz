@@ -204,6 +204,34 @@ function gitFlow(parsed: Parsed, home: string): void {
   process.stdout.write("\nUpgraded! Restart OpenCode to apply changes.\n");
 }
 
+/**
+ * `novahiz update --all` — one command for the package, the vendored skills,
+ * the local MCP entrypoints and the system tools. `upgrade` alone only moves
+ * the package; this is the path a beginner should use.
+ */
+export function commandUpdateAll(parsed: Parsed): void {
+  const home = NovahizHome();
+  process.stdout.write("Updating Novahiz and every dependency (--all)...\n");
+  commandUpgrade({ ...parsed, flags: { ...parsed.flags, apply: true } });
+  if (process.exitCode && process.exitCode !== 0) return;
+  const self = join(PKG_ROOT, "bin", "novahiz.mjs");
+  if (!existsSync(self)) {
+    process.stderr.write(`novahiz update --all: launcher missing at ${self}.\n`);
+    process.exitCode = 1;
+    return;
+  }
+  const result = spawnSync(process.execPath, [self, "deps", "--install", "--update", "--yes"], {
+    stdio: "inherit",
+    env: { ...process.env, NOVAHIZ_HOME: home }
+  });
+  if (result.status !== 0) {
+    process.stderr.write("novahiz update --all: dependency refresh failed.\n");
+    process.exitCode = 1;
+    return;
+  }
+  process.stdout.write("All dependencies are up to date. Restart OpenCode to load the new version.\n");
+}
+
 export function commandUpgrade(parsed: Parsed): void {
   // H16: the old fallback read `process.env.HOME || process.env.USERPROFILE`
   // and joined it blind. Both are absent under a service, a daemon child or a

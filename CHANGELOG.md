@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-11-27
+
+### Added
+
+- **One-command, complete installation.** `novahiz setup` now provisions every dependency without a manual step: 45 upstream skill packs are vendored in `skills/`, the Playwright MCP server is vendored in `vendor/mcp/playwright/`, and `uv`, the Dart SDK and `adb` are downloaded from pinned URLs into a user-owned directory whose launcher folder is persisted in `PATH`. Windows, Linux and macOS follow the same path; no sudo and no global npm install for MCP.
+- **`novahiz update --all`**: upgrades the package, resynchronises the home, refreshes the skill packs from upstream and reinstalls the system tools from their pinned URLs.
+- **Portable Playwright MCP**: the installer and the catalog now point at `<home>/vendor/mcp/playwright/cli.js` instead of `npx @playwright/mcp`, removing the cold-start download and version drift.
+
+### Changed
+
+- `deps --install --yes` no longer prints "manual" bootstrap steps: missing tools are installed automatically and verified in the same run.
+- WebKit and its system libraries are installed from the vendored Playwright copy on Linux and macOS (a system password may still be required by the OS package manager).
+
 ## [0.14.0] - 2026-11-27
 
 ### Added
