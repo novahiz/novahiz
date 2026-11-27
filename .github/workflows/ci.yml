@@ -27,6 +27,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+      # `prepare` builds dist/. The CLI entrypoint and the portable test suite
+      # both read dist/, so a checkout without it cannot run the tests.
+      - name: Install dependencies (builds dist via prepare)
+        run: npm ci
       - name: Build the catalog
         run: node src/cli.ts sync
         env:
