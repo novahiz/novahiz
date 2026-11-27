@@ -65,9 +65,14 @@ test("Chromium est refusé", () => {
   assert.ok(problemes.some((probleme) => probleme.includes("Chromium/Chrome")));
 });
 
-test("un navigateur non imposé est signalé", () => {
-  const problemes = verifierPolitiquePlaywright(["npx", "-y", "@playwright/mcp", "--user-data-dir=C:/p"]);
-  assert.ok(problemes.some((probleme) => probleme.includes("--browser=msedge")));
+test("un navigateur non imposé est signalé sur chaque plateforme", () => {
+  const commande = ["npx", "-y", "@playwright/mcp", "--user-data-dir=C:/p"];
+  assert.ok(
+    verifierPolitiquePlaywright(commande, "win32").some((probleme) => probleme.includes("--browser=msedge"))
+  );
+  assert.ok(
+    verifierPolitiquePlaywright(commande, "linux").some((probleme) => probleme.includes("--browser=webkit"))
+  );
 });
 
 test("--isolated est signalé", () => {
