@@ -57,6 +57,11 @@ const TEXT_NAMES = new Set([
 const MAX_FILE_BYTES = 512 * 1024;
 const MAX_LINE_CHARS = 1000;
 const BINARY_SNIFF_BYTES = 4096;
+// Audit MCP 2026-11-24 : l'auto-index d'une requête tourne dans le thread
+// unique du serveur stdio. Sans borne, un workspace de plusieurs milliers de
+// fichiers bloque TOUS les appels suivants (observed : novahiz-search wedged).
+// Au-delà, on refuse avec une instruction explicite au lieu de figer le MCP.
+const MAX_AUTO_INDEX_FILES = 500;
 
 export type SearchEngine = "fts5" | "like";
 
@@ -301,6 +306,14 @@ export function ensureSearchIndex(root: string): SearchStatus & { indexed: boole
     const gone = [...manifest.keys()].filter((path) => !seen.has(path));
     if (pending.length === 0 && gone.length === 0 && manifest.size > 0) {
       return { ...searchStatus(root, engine), indexed: false };
+    }
+    if (pending.length + gone.length > MAX_AUTO_INDEX_FILES) {
+      // Prefixe "Invalid params:" : le protocole renvoie -32602 et l'agent
+      // sait quoi faire (réindexer un root plus étroit) au lieu d'attendre.
+      throw new Error(
+        `Invalid params: index stale (${pending.length + gone.length} fichiers > ${MAX_AUTO_INDEX_FILES}); ` +
+        "lancer lodestone_reindex sur un root plus étroit avant de rechercher."
+      );
     }
     db.exec("BEGIN");
     try {

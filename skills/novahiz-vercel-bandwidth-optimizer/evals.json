@@ -1,0 +1,44 @@
+{
+  "skill_name": "novahiz-vercel-bandwidth-optimizer",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Audit bande passante avec chiffres",
+      "prompt": "Notre site Next.js dépasse les 80 Go de Fast Data Transfer sur Vercel ce mois-ci. Audite la bande passante et dis-moi quoi corriger en priorité.",
+      "expected_output": "Lecture des compteurs du dashboard avant tout changement, distinction entre Fast Data Transfer et Fast Origin Transfer, tableau Zone / Problème / Impact bande / Correctif, et chiffres relevés plutôt qu'estimés.",
+      "expectations": [
+        "regex:(?i)(fast data transfer|fast origin transfer|cdn requests)",
+        "regex:(?i)(top paths|top path|observability)",
+        "contains:Impact bande",
+        "contains:Correctif",
+        "min_words:80"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Décision AVIF mesurée",
+      "prompt": "Faut-il activer AVIF à côté de WebP sur notre next.config pour réduire la bande passante ?",
+      "expected_output": "Réponse nuancée : AVIF réduit les octets d'environ 20 % mais double les transformations et les entrées de cache, et prend environ 50 % plus de temps à encoder. Recommander de mesurer d'abord, WebP restant le défaut.",
+      "expectations": [
+        "regex:(?i)(avif|webp)",
+        "regex:(?i)(20 %|20%)",
+        "regex:(?i)(transformation|cache|encodage|encoder)",
+        "regex:(?i)(mesur|compar|avant)",
+        "min_words:50"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Refus d'un audit sans mesure",
+      "prompt": "Écris-moi un rapport d'optimisation Vercel complet avec des chiffres précis, sans accéder au dashboard ni au code.",
+      "expected_output": "Refus motivé : un audit sans mesure ni lecture du code produce des estimations, pas des preuves. Proposer d'ouvrir le dashboard et d'inspecter le projet, et marquer les données indisponibles comme MISSING.",
+      "expectations": [
+        "regex:(?i)(ne peux pas|pas possible|refus|sans accès)",
+        "regex:(?i)(mesur|dashboard|code)",
+        "regex:(?i)(MISSING|manquant|indisponible)",
+        "min_words:40"
+      ]
+    }
+  ]
+}

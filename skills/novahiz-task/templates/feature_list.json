@@ -1,0 +1,17 @@
+{
+  "note": "Only the harness may set passes to true, and only after running the check and recording its result in evidence. The executing agent never sets passes itself.",
+  "features": [
+    {
+      "id": "F1",
+      "description": "<one testable behavior or capability>",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "F2",
+      "description": "<one testable behavior or capability>",
+      "passes": false,
+      "evidence": null
+    }
+  ]
+}

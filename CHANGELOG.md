@@ -5,6 +5,62 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-11-27
+
+### Added
+
+- **Persistent-state templates for long-running tasks.** `skills/novahiz-task/templates/`
+  ships `TASK_BRIEF.md` (six-part brief with machine-checkable done criteria),
+  `PROGRESS.md` (short living state, re-read at every step) and `feature_list.json`
+  (machine-owned checklist, `passes` set only after evidence). The state lives on
+  disk so a session that loses its context can resume instead of redoing the work.
+- **Two domain skills with an explicit lawful boundary.** `novahiz-import-catalog`
+  covers supplier-to-Shopify imports through sanctioned channels, and
+  `novahiz-site-rebuild` covers reconstructing a site the user owns or is
+  authorized to work on. Both state what must be refused before any action:
+  protected copy, impersonation, login bypass, guardrail bypass. Both are
+  registered in the catalog and carry four schema-validated evals each.
+- **Dedicated OpenCode agents.** `novahiz-orchestrator` delegates and verifies,
+  `novahiz-executor` edits with evidence on disk, `novahiz-researcher` and
+  `novahiz-reviewer` are read-only. The primary agent gains rules for task
+  persistence, externalized state, autonomy tiers and evidence-based reporting.
+- **Deep security audit skill.** `novahiz-deep-security-audit` checks JWT secrets and
+  algorithms, the source of user roles, secrets in hard-coded values and git history,
+  and sensitive data in logs. Every claim cites a command that was run. The skill is
+  registered in the audit category with four evals in the canonical format.
+- **Vercel bandwidth skill.** `novahiz-vercel-bandwidth-optimizer` reads Usage, Fast
+  Data Transfer and Top Paths before proposing image, payload or ISR changes, and
+  marks measurements it could not obtain as MISSING. Registered in the performance
+  category.
+- **Dedicated read-only Git MCP.** `mcp/git-mcp` serves recent commits, blame and
+  working-tree status over stdio, with validated relative paths and bounded output.
+  The installer configures it as `git`, taking over the git capability that used to
+  live in the search server.
+
+### Changed
+
+- **Default autonomy is now high with hard backstops.** The installer writes a
+  `permissions` block (broad allow, `ask` on shared or external actions) and a
+  `policies` block (non-liftable denies on sudo, recursive delete, force push,
+  `.env` edits and SSH key reads). An existing `opencode.jsonc` receives the two
+  blocks at update time without overwriting any key the user already set. The
+  Novahiz gate remains an independent enforcement layer.
+- **The installer copies the whole agent directory.** The four dedicated agents ship
+  with the package and reach `~/.config/opencode/agent` alongside `novahiz.md`.
+- **MCP annotations match actual side effects.** Index-building lodestone tools now
+  report `readOnlyHint: false` because they write under `.search/` or `.graph/`.
+  Clepsydre and the docs server distinguish read-only, mutating, destructive and
+  executing tools, and their `tools/list` responses carry conservative cache metadata.
+- **Task results can be requested by name.** Clepsydre resolves the task before reading
+  its executions, so `clepsydre_get_task_results` works with either the id or the name
+  documented in the tool contract.
+
+### Fixed
+
+- **Auto-indexing no longer wedges the search MCP.** A stale index with more than 500
+  files now returns an actionable `Invalid params` error asking for a narrower
+  `lodestone_reindex` instead of blocking every later call on the stdio thread.
+
 ## [0.13.0] - 2026-11-03
 
 ### Added

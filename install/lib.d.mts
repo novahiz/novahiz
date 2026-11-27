@@ -81,6 +81,20 @@ export declare function reconcilePlaywrightCommand(
   platform?: string,
   env?: Record<string, string | undefined>,
 ): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
+
+/** Regle de permissions/politique livree avec le profil d'autonomie. */
+export interface AutonomyRule {
+  action: string;
+  resource: string;
+  effect: "allow" | "ask" | "deny";
+}
+
+export declare const AUTONOMY_PERMISSIONS: readonly AutonomyRule[];
+export declare const AUTONOMY_POLICIES: readonly AutonomyRule[];
+export declare function reconcileAutonomyPolicy(
+  configPath: string,
+): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
+
 export declare function defaultConfig(): NovahizConfig;
 export declare function loadManifest(home: string): NovahizManifest;
 export declare function unsafeHostToken(tokens: string[]): string | null;

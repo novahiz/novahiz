@@ -37,6 +37,11 @@ const META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion";
 const META_CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities";
 const META_SERVER_INFO = "io.modelcontextprotocol/serverInfo";
 
+// Revision 2026-07-28: cacheable results must carry ttlMs (non-negative
+// integer) and cacheScope ("public"|"private"). The tool catalog is static and
+// local, so no caching and a private scope are the conservative values.
+const CACHE_META = { ttlMs: 0, cacheScope: "private" } as const;
+
 const SERVER_INFO = { name: "novahiz-docs", version: serverVersion };
 const CAPABILITIES: Json = { tools: {} };
 const INSTRUCTIONS =
@@ -173,7 +178,8 @@ function discoverResult(): Json {
     supportedVersions: [MODERN_VERSION],
     capabilities: CAPABILITIES,
     _meta: { [META_SERVER_INFO]: SERVER_INFO },
-    instructions: INSTRUCTIONS
+    instructions: INSTRUCTIONS,
+    ...CACHE_META
   };
 }
 
@@ -215,7 +221,7 @@ export function handle(raw: unknown): Json | null {
 
   if (method === "server/discover") return ok(id, discoverResult());
   if (method === "ping") return ok(id, { resultType: "complete" });
-  if (method === "tools/list") return ok(id, { resultType: "complete", tools: TOOLS });
+  if (method === "tools/list") return ok(id, { resultType: "complete", ...CACHE_META, tools: TOOLS });
   if (method === "tools/call") {
     const name = params.name;
     if (typeof name !== "string" || name.length === 0) {

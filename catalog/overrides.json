@@ -203,6 +203,33 @@
         "audit"
       ]
     },
+    "novahiz-deep-security-audit": {
+      "power": 5,
+      "stars": null,
+      "tags": [
+        "security",
+        "audit",
+        "jwt",
+        "git-history",
+        "logging"
+      ],
+      "categories": [
+        "audit"
+      ]
+    },
+    "novahiz-vercel-bandwidth-optimizer": {
+      "power": 4,
+      "stars": null,
+      "tags": [
+        "vercel",
+        "bandwidth",
+        "nextjs",
+        "performance"
+      ],
+      "categories": [
+        "performance"
+      ]
+    },
     "llm-threat-review": {
       "power": 4,
       "stars": null,
@@ -1025,6 +1052,34 @@
       "categories": [
         "code",
         "planning"
+      ]
+    },
+    "novahiz-import-catalog": {
+      "power": 4,
+      "stars": null,
+      "tags": [
+        "shopify",
+        "dropshipping",
+        "import",
+        "supplier"
+      ],
+      "categories": [
+        "code",
+        "general"
+      ]
+    },
+    "novahiz-site-rebuild": {
+      "power": 4,
+      "stars": null,
+      "tags": [
+        "website",
+        "reconstruction",
+        "migration",
+        "authorized"
+      ],
+      "categories": [
+        "code",
+        "browser"
       ]
     }
   }

@@ -168,7 +168,10 @@ function summary(task: Task): Json {
 // --- definitions ------------------------------------------------------------
 
 const baseProperties: Json = {
-  name: { type: "string", description: "Nom de la tâche (unique, utilisé pour la retrouver)." },
+  // Audit MCP 2026-11-24 : l'unicité n'est pas appliquée par le stockage
+  // (upsertTask ne compare que l'id). Une recherche par name retourne la
+  // première correspondance : le contrat le dit au lieu de promettre faux.
+  name: { type: "string", description: "Nom de la tâche. Utiliser l'id retourné pour la retrouver quand plusieurs tâches portent le même nom." },
   schedule: {
     type: ["string", "null"],
     description:
@@ -184,7 +187,7 @@ const shellProperties: Json = {
   command: { type: "string", description: "Commande shell (découpée en arguments, jamais interprétée)." },
   args: { type: "array", items: { type: "string" }, description: "Arguments explicites (prioritaires sur command)." },
   cwd: { type: "string", description: "Répertoire de travail." },
-  timeoutMs: { type: "number", description: "Délai maximum en millisecondes (défaut 30000)." }
+  timeoutMs: { type: "number", minimum: 1000, maximum: 3600000, description: "Délai maximum en millisecondes (défaut 30000, max 1 h)." }
 };
 
 const httpProperties: Json = {
@@ -192,26 +195,36 @@ const httpProperties: Json = {
   method: { type: "string", description: "Méthode HTTP (défaut POST)." },
   headers: { type: "object", additionalProperties: { type: "string" }, description: "En-têtes de la requête." },
   body: { type: "string", description: "Corps de la requête." },
-  timeoutMs: { type: "number", description: "Délai maximum en millisecondes (défaut 30000)." }
+  timeoutMs: { type: "number", minimum: 1000, maximum: 3600000, description: "Délai maximum en millisecondes (défaut 30000, max 1 h)." }
 };
 
 const promptProperties: Json = {
   prompt: { type: "string", description: "Texte retourné au modèle au déclenchement." }
 };
 
+// Audit MCP 2026-11-24 : les annotations doivent decrire l'effet reel de
+// l'outil. Le défaut (MUTATING) couvre creation/modification/etat : une ecriture
+// qui n'est ni destructive ni idempotente. Les lectures et suppressions portent
+// leur propre jeu explicite ci-dessous.
+const READ_ONLY: Json = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const MUTATING: Json = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+const DESTRUCTIVE: Json = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
+const EXECUTING: Json = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true };
+
 function tool(
   name: string,
   title: string,
   description: string,
   properties: Json,
-  required: string[]
+  required: string[],
+  annotations: Json = MUTATING
 ): ToolDefinition {
   return {
     name,
     title,
     description,
     inputSchema: { type: "object", properties, required, additionalProperties: false },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    annotations
   };
 }
 
@@ -221,7 +234,8 @@ export const TOOLS: readonly ToolDefinition[] = [
     "Server information",
     "Version du serveur, dossier de données, compteurs et expressions supportées.",
     {},
-    []
+    [],
+    READ_ONLY
   ),
   tool(
     "clepsydre_add_task",
@@ -275,21 +289,24 @@ export const TOOLS: readonly ToolDefinition[] = [
     "Remove a task",
     "Supprime définitivement une tâche et la retire de la planification.",
     { id: { type: "string", description: "Identifiant ou nom de la tâche." } },
-    ["id"]
+    ["id"],
+    DESTRUCTIVE
   ),
   tool(
     "clepsydre_list_tasks",
     "List tasks",
     "Liste les tâches avec leur prochaine échéance, leur dernier état et leur compteur d'exécutions.",
     { includeDisabled: { type: "boolean", description: "Inclure les tâches désactivées (défaut true)." } },
-    []
+    [],
+    READ_ONLY
   ),
   tool(
     "clepsydre_get_task",
     "Get one task",
     "Retourne l'état complet d'une tâche.",
     { id: { type: "string", description: "Identifiant ou nom de la tâche." } },
-    ["id"]
+    ["id"],
+    READ_ONLY
   ),
   tool(
     "clepsydre_enable_task",
@@ -310,7 +327,8 @@ export const TOOLS: readonly ToolDefinition[] = [
     "Run a task now",
     "Déclenche une tâche en arrière-plan, sans attendre la planification. Refusé si une exécution est déjà en cours. Le résultat se consulte via clepsydre_get_task_results.",
     { id: { type: "string", description: "Identifiant ou nom de la tâche." } },
-    ["id"]
+    ["id"],
+    EXECUTING
   ),
   tool(
     "clepsydre_get_task_results",
@@ -318,9 +336,10 @@ export const TOOLS: readonly ToolDefinition[] = [
     "Historique des exécutions d'une tâche, de la plus récente à la plus ancienne.",
     {
       id: { type: "string", description: "Identifiant ou nom de la tâche." },
-      limit: { type: "number", description: "Nombre maximum d'entrées (défaut 20, max 100)." }
+      limit: { type: "number", minimum: 1, maximum: 100, description: "Nombre maximum d'entrées (défaut 20, max 100)." }
     },
-    ["id"]
+    ["id"],
+    READ_ONLY
   ),
   tool(
     "clepsydre_validate_schedule",
@@ -329,9 +348,10 @@ export const TOOLS: readonly ToolDefinition[] = [
     {
       schedule: { type: "string", description: "Expression à valider (cron, intervalle ou date ISO)." },
       timezone: { type: "string", description: "Fuseau IANA (défaut : fuseau du système)." },
-      count: { type: "number", description: "Nombre de déclenchements à prévoir (défaut 3, max 10)." }
+      count: { type: "number", minimum: 1, maximum: 10, description: "Nombre de déclenchements à prévoir (défaut 3, max 10)." }
     },
-    ["schedule"]
+    ["schedule"],
+    READ_ONLY
   )
 ];
 
@@ -446,13 +466,17 @@ function runNow(args: Json): Json {
 }
 
 function results(args: Json): Json {
-  const id = requireString(args, "id");
+  const requested = requireString(args, "id");
   const { tasks } = loadTasks();
-  if (!findTask(tasks, id)) throw new Error(`tâche introuvable : ${id}`);
+  // `id` accepte aussi le nom de la tâche (voir le contrat de l'outil). Les
+  // executions sont indexees par l'identifiant reel : resolver avant de lire,
+  // sinon une recherche par nom ne trouve rien.
+  const task = findTask(tasks, requested);
+  if (!task) throw new Error(`tâche introuvable : ${requested}`);
   const limitRaw = optionalNumber(args, "limit") ?? 20;
   const limit = Math.min(Math.max(Math.floor(limitRaw), 1), 100);
-  const executions = readExecutions({ taskId: id, limit });
-  return text({ taskId: id, count: executions.length, executions });
+  const executions = readExecutions({ taskId: task.id, limit });
+  return text({ taskId: task.id, count: executions.length, executions });
 }
 
 function validate(args: Json): Json {

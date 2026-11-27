@@ -117,3 +117,11 @@ Before you write, check for an open plan. Same work: revise it where it stands. 
 - No checkpoints
 - Dependency order ignored
 - Plan overwritten without confirmation
+
+## Persistent-state templates
+
+Three files under `templates/` externalize state so a long-running agent resumes without replaying the session. They complement the ledger: the ledger tracks steps, these files carry the brief, the living state, and the machine-owned checklist.
+
+- `templates/TASK_BRIEF.md` — written by the human or lead agent for each task, before execution. Fixes what "done" means, the autonomy tiers, and the report format. The executing agent reads it, it does not rewrite it.
+- `templates/PROGRESS.md` — maintained by the executing agent. Short living state: plan, decisions, open questions, next step. Re-read at every step and every new session; update before stopping.
+- `templates/feature_list.json` — the machine-owned checklist. Every feature stays `passes: false` with `evidence: null` until the harness runs the check and flips it. Never hand-edit `passes`.

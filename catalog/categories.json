@@ -48,7 +48,9 @@
       "expo-migrate-module",
       "expo-module",
       "expo-project-structure",
-      "expo-web-to-native"
+      "expo-web-to-native",
+      "novahiz-import-catalog",
+      "novahiz-site-rebuild"
     ],
     "roadmap": {
       "id": "feature",
@@ -505,6 +507,14 @@
           ]
         },
         {
+          "id": "deep-audit",
+          "label": "Deep security audit (JWT, rights, secrets in git history, logs)",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-deep-security-audit"
+          ]
+        },
+        {
           "id": "triage",
           "label": "Triage findings",
           "kind": "advisory"
@@ -667,7 +677,8 @@
       "dev server"
     ],
     "defaultSkills": [
-      "novahiz-browser"
+      "novahiz-browser",
+      "novahiz-site-rebuild"
     ],
     "roadmap": {
       "id": "browse",
@@ -1630,7 +1641,9 @@
     "negativeKeywords": [
       { "term": "maquette|wireframe", "weight": 1 }
     ],
-    "defaultSkills": [],
+    "defaultSkills": [
+      "novahiz-vercel-bandwidth-optimizer"
+    ],
     "roadmap": {
       "id": "webperf",
       "steps": [

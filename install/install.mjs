@@ -5,6 +5,8 @@ import { join, relative, resolve } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
+  AUTONOMY_PERMISSIONS,
+  AUTONOMY_POLICIES,
   cleanupPreviousInstall,
   copyFileWithBackup,
   copyInto,
@@ -24,6 +26,7 @@ import {
   playwrightProfileDir,
   playwrightProfileFlag,
   readJson,
+  reconcileAutonomyPolicy,
   reconcilePlaywrightCommand,
   repoRoot,
   saveManifest,
@@ -430,16 +433,19 @@ async function main() {
     }
   }
 
-  const agentSource = existsSync(join(home, "adapters", "opencode", "agent", "novahiz.md"))
-    ? join(home, "adapters", "opencode", "agent", "novahiz.md")
-    : join(root, "adapters", "opencode", "agent", "novahiz.md");
-  const agentTarget = join(configDir, "agent", "novahiz.md");
+  // Copier tout le dossier, pas seulement novahiz.md : les agents dedies
+  // (orchestrateur, executant, chercheur, reviseur) font partie du paquet et
+  // doivent arriver chez l'utilisateur au meme titre que les commandes.
+  const agentSource = existsSync(join(home, "adapters", "opencode", "agent"))
+    ? join(home, "adapters", "opencode", "agent")
+    : join(root, "adapters", "opencode", "agent");
+  const agentTarget = join(configDir, "agent");
   if (runCore && !deferOpencode && configured.includes("opencode") && existsSync(agentSource)) {
-    note(`Installing Novahiz agent in ${agentTarget}`);
+    note(`Installing Novahiz agents in ${agentTarget}`);
     if (!dryRun) {
-      const result = copyFileWithBackup(agentSource, agentTarget, true);
-      if (result.created) created.push(result.created);
-      if (result.backup) backups.push(result.backup);
+      const result = copyInto(agentSource, agentTarget, true);
+      created.push(...result.created);
+      backups.push(...result.backups);
     }
   }
 
@@ -832,6 +838,15 @@ async function main() {
           "environment": mcpEnv,
           "enabled": true
         },
+        // `git` est le serveur dedie, en lecture seule, retire de lodestone :
+        // un workspace figé n'empeche plus la lecture de l'historique git.
+        "git": {
+          "type": "local",
+          "command": [nodeBin, join(home, "mcp", "git-mcp", "index.mjs")],
+          "timeout": 120000,
+          "environment": mcpEnv,
+          "enabled": true
+        },
         // `novahiz-scheduler` is the local scheduler (mcp/clepsydre, zero npm
         // dependency): it ships ready to run, no setup step.
         "novahiz-scheduler": {
@@ -910,6 +925,11 @@ async function main() {
         // (typescript-language-server, etc.) peuvent manquer — des entrees
         // mortes = exactement le probleme qu'on veut jamais livrer.
         "lsp": true,
+        // Autonomie large + garde-fous non contournables. Voir AUTONOMY_*
+        // dans lib.mjs : `permissions` accorde, `policies` interdit
+        // durablement. Le gate Novahiz reste une couche independante.
+        "permissions": AUTONOMY_PERMISSIONS,
+        "policies": AUTONOMY_POLICIES,
         "mcp": mcp,
         "skills": {
           "paths": [skillsDir]
@@ -945,6 +965,15 @@ async function main() {
         note(`  playwright: entree alignee sur la politique du navigateur (${reconcile.changes.join(", ")})`);
       } else if (reconcile.state === "illisible") {
         note(`  playwright: ${join(configDir, "opencode.jsonc")} contient des commentaires, non modifie — ajoutez ${playwrightBrowserFlag()} et ${playwrightProfileFlag()}`);
+      }
+      // Les regles d'autonomie doivent aussi profiter aux installations
+      // deja en place. Une cle presentee par l'utilisateur n'est jamais
+      // ecrasee : on n'ajoute que les cles absentes.
+      const autonomy = reconcileAutonomyPolicy(configPath);
+      if (autonomy.state === "corrige") {
+        note(`  autonomie: ${autonomy.changes.join(", ")} ajoutes a la config existante`);
+      } else if (autonomy.state === "illisible") {
+        note(`  autonomie: config avec commentaires, non modifiee — ajoutez manuellement permissions et policies`);
       }
     }
     // Le profil doit exister avant le premier lancement : le serveur Playwright

@@ -244,6 +244,73 @@ export function reconcilePlaywrightCommand(
   return { state: "corrige", changes };
 }
 
+/**
+ * Autonomie haute avec garde-fous, livree avec Novahiz.
+ *
+ * `permissions` donne une autonomie large : presque tout est `allow`, avec
+ * `ask` sur les actions partagees ou sortantes et un deny sur l'endpoint de
+ * metadata cloud. `policies` est la couche reellement contraignante : un deny
+ * de policy ne peut pas etre leve par une config de projet, un « Allow always »
+ * enregistre, ni `--auto`. C'est la ou vivent les interdictions dures.
+ *
+ * Laisser `doom_loop` et `lsp` hors de ces listes : ce ne sont pas des actions
+ * de permission V2 du core (verifie dans la documentation OpenCode V2).
+ */
+export const AUTONOMY_PERMISSIONS = [
+  { action: "*", resource: "*", effect: "allow" },
+  { action: "external_directory", resource: "*", effect: "ask" },
+  { action: "read", resource: "*.env", effect: "ask" },
+  { action: "read", resource: "*.env.*", effect: "ask" },
+  { action: "shell", resource: "git push *", effect: "ask" },
+  { action: "shell", resource: "git tag *", effect: "ask" },
+  { action: "webfetch", resource: "http://169.254.169.254/*", effect: "deny" }
+];
+
+export const AUTONOMY_POLICIES = [
+  { action: "tool.use", resource: "shell:sudo *", effect: "deny" },
+  { action: "tool.use", resource: "shell:rm -rf *", effect: "deny" },
+  { action: "tool.use", resource: "shell:git push --force*", effect: "deny" },
+  { action: "tool.use", resource: "edit:*.env", effect: "deny" },
+  { action: "tool.use", resource: "edit:*.env.*", effect: "deny" },
+  { action: "tool.use", resource: "read:*/.ssh/*", effect: "deny" }
+];
+
+/**
+ * Ajoute les regles d'autonomie a une config existante sans ecraser le reste.
+ *
+ * L'installateur ne reecrit jamais un opencode.jsonc present. Sans ce passage,
+ * seules les installations neuves profiteraient de la politique de securite.
+ * On n'ajoute une cle que si elle est absente : une cle presente, meme au mauvais
+ * format, appartient a l'utilisateur et n'est pas touchee. Un fichier avec des
+ * commentaires JSONC reste illisible en JSON strict et est signale, pas ecrit.
+ */
+export function reconcileAutonomyPolicy(configPath) {
+  let raw;
+  try {
+    raw = readFileSync(configPath, "utf8");
+  } catch {
+    return { state: "absent" };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw.replace(/^\uFEFF/, ""));
+  } catch {
+    return { state: "illisible" };
+  }
+  const changes = [];
+  if (!("permissions" in parsed)) {
+    parsed.permissions = structuredClone(AUTONOMY_PERMISSIONS);
+    changes.push("permissions");
+  }
+  if (!("policies" in parsed)) {
+    parsed.policies = structuredClone(AUTONOMY_POLICIES);
+    changes.push("policies");
+  }
+  if (changes.length === 0) return { state: "inchange" };
+  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes };
+}
+
 // Config written on a fresh install. Lives here (not in install.mjs) so tests
 // can assert it without executing the installer.
 export function defaultConfig() {

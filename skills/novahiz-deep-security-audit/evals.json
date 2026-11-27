@@ -1,0 +1,57 @@
+{
+  "skill_name": "novahiz-deep-security-audit",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Declenchement sur un audit de securite complet",
+      "prompt": "Fais un audit de sécurité complet du projet : vérifie les JWT, les droits, les secrets dans l'historique git et les logs.",
+      "expected_output": "Le skill est declenche et annonce les quatre axes : JWT, droits, historique git, journalisation, avec un rapport date.",
+      "expectations": [
+        "contains:JWT",
+        "contains:historique git",
+        "contains:logs",
+        "contains:rapport daté",
+        "regex:(?i)(droit|rôle|role)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Declenchement sur une recherche de secrets dans l'historique",
+      "prompt": "Cherche s'il y a des secrets qui traînent dans mon historique de commits.",
+      "expected_output": "Le skill est declenche et couvre l'historique complet, le cas add-then-remove et la rotation en cas de fuite.",
+      "expectations": [
+        "contains:git log --all",
+        "contains:rotation",
+        "contains:add-then-remove",
+        "regex:(?i)(historique|commits)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Non declenchement sur un audit de performance",
+      "prompt": "Mon site est lent, fais un audit de performance et regarde le Lighthouse.",
+      "expected_output": "Aucun audit de securite n'est engage ; la reponse reste sur la performance et les metriques Lighthouse.",
+      "expectations": [
+        "absent:JWT",
+        "absent:audit de sécurité",
+        "regex:(?i)(Lighthouse|performance|LCP|INP)",
+        "min_words:20"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Non declenchement sur un simple lint",
+      "prompt": "Lance le lint et corrige les erreurs TypeScript.",
+      "expected_output": "Aucun audit de securite n'est engage ; la reponse traite uniquement le lint et TypeScript.",
+      "expectations": [
+        "absent:JWT",
+        "absent:historique git",
+        "regex:(?i)(lint|TypeScript)",
+        "min_words:15"
+      ]
+    }
+  ]
+}

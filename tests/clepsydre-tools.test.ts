@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { after, describe, test } from "node:test";
 import { callTool, setScheduler } from "../mcp/clepsydre/src/tools.ts";
 import { Scheduler } from "../mcp/clepsydre/src/scheduler.ts";
-import { loadTasks } from "../mcp/clepsydre/src/store.ts";
+import { appendExecution, loadTasks } from "../mcp/clepsydre/src/store.ts";
 
 type Json = Record<string, unknown>;
 
@@ -179,6 +179,30 @@ describe("cycle de vie", () => {
     const empty = ok("clepsydre_get_task_results", { id });
     assert.equal(empty.count, 0);
     assert.deepEqual(empty.executions, []);
+  });
+
+  test("historique consultable par nom comme par identifiant", () => {
+    setup();
+    const created = ok("clepsydre_add_shell_task", { name: "hn", command: "echo hn" });
+    const id = String((created.task as Json).id);
+    const stamp = new Date().toISOString();
+    appendExecution({
+      id: "e-test-nom",
+      taskId: id,
+      taskName: "hn",
+      trigger: "manual",
+      status: "completed",
+      startedAt: stamp,
+      finishedAt: stamp,
+      durationMs: 1,
+      output: "ok",
+      scheduledFor: null
+    });
+    const byId = ok("clepsydre_get_task_results", { id });
+    const byName = ok("clepsydre_get_task_results", { id: "hn" });
+    assert.equal(byId.count, 1);
+    assert.equal(byName.count, 1);
+    assert.equal(byName.taskId, id);
   });
 });
 

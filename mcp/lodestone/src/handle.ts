@@ -27,14 +27,16 @@ import type { FindResult, TraceResult, RepoMapResult, FileApiResult } from "../.
 const TOOLS = [
   {
     name: "lodestone_search",
-    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+    // Audit MCP 2026-11-24 : ensureSearchIndex() ecrit dans .search/. L'outil
+    // n'est donc pas readOnly malgré ce que son nom suggère.
+    annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
     description: "Full-text search over the indexed workspace (FTS5, LIKE fallback). Returns hits with file, line, snippet, bm25 rank. Read-only; paths are workspace-relative.",
     inputSchema: {
       type: "object",
       properties: {
         query: { type: "string", description: "Search terms (letters/digits only)." },
         file: { type: "string", description: "Restrict to paths containing this fragment." },
-        limit: { type: "number", description: "Maximum hits, default 20, max 100." },
+        limit: { type: "number", minimum: 1, maximum: 100, description: "Maximum hits, default 20, max 100." },
         prefix: { type: "boolean", description: "Prefix-match the last term." },
         root: { type: "string", description: "Workspace root (default cwd)." },
       },
@@ -43,7 +45,8 @@ const TOOLS = [
   },
   {
     name: "lodestone_symbol",
-    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+    // ensureGraph() ecrit dans .graph/.
+    annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
     description: "Find symbol declarations by name (reuses the workspace graph index: exact, case-insensitive, substring). Read-only.",
     inputSchema: {
       type: "object",
@@ -51,7 +54,7 @@ const TOOLS = [
         query: { type: "string", description: "Symbol name or fragment." },
         kind: { type: "string", description: "Comma-separated kinds filter." },
         file: { type: "string", description: "Restrict to paths containing this fragment." },
-        limit: { type: "number", description: "Maximum hits, default 20, max 200." },
+        limit: { type: "number", minimum: 1, maximum: 200, description: "Maximum hits, default 20, max 200." },
         root: { type: "string", description: "Workspace root (default cwd)." },
       },
       required: ["query"],
@@ -59,7 +62,7 @@ const TOOLS = [
   },
   {
     name: "lodestone_callers",
-    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
     description: "Call-graph blast radius: callers/callees of a symbol over N hops, direct edges with confidence (local/import/unique/method), ambiguous names as candidates. Read-only.",
     inputSchema: {
       type: "object",
@@ -67,8 +70,8 @@ const TOOLS = [
         symbol: { type: "string", description: "Symbol name to trace from." },
         file: { type: "string", description: "Narrow ambiguous name to first declaration by line." },
         direction: { type: "string", enum: ["callers", "callees", "both"], description: "Default both." },
-        depth: { type: "number", description: "Hop count 0-5, default 1." },
-        limit: { type: "number", description: "Maximum hits per direction, default 20, max 200." },
+        depth: { type: "number", minimum: 0, maximum: 5, description: "Hop count 0-5, default 1." },
+        limit: { type: "number", minimum: 1, maximum: 200, description: "Maximum hits per direction, default 20, max 200." },
         root: { type: "string", description: "Workspace root (default cwd)." },
       },
       required: ["symbol"],
@@ -76,20 +79,20 @@ const TOOLS = [
   },
   {
     name: "lodestone_map",
-    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
     description: "Aggregated workspace tree: directories and files with symbol and line counts, optionally scoped to a prefix, with workspace-level call statistics. Read-only.",
     inputSchema: {
       type: "object",
       properties: {
         path: { type: "string", description: "Subtree prefix, e.g. src." },
-        depth: { type: "number", description: "Tree levels 1-6, default 3." },
+        depth: { type: "number", minimum: 1, maximum: 6, description: "Tree levels 1-6, default 3." },
         root: { type: "string", description: "Workspace root (default cwd)." },
       },
     },
   },
   {
     name: "lodestone_excerpt",
-    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: true },
     description: "Signatures-only view of one file: definitions with spans, exports and resolved imports. Read-only.",
     inputSchema: {
       type: "object",
@@ -116,16 +119,16 @@ const TOOLS = [
         action: { type: "string", enum: ["recent", "blame", "modified"], description: "Sub-action." },
         root: { type: "string", description: "Workspace root (default cwd)." },
         file: { type: "string", description: "Path (blame only, relative)." },
-        start: { type: "number", description: "First line (blame, default 1)." },
-        count: { type: "number", description: "Line count (blame, max 200)." },
-        limit: { type: "number", description: "Max commits (recent, max 100)." },
+        start: { type: "number", minimum: 1, maximum: 1000000, description: "First line (blame, default 1)." },
+        count: { type: "number", minimum: 1, maximum: 200, description: "Line count (blame, max 200)." },
+        limit: { type: "number", minimum: 1, maximum: 100, description: "Max commits (recent, max 100)." },
       },
       required: ["action"],
     },
   },
   {
     name: "lodestone_reindex",
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
     description: "Force a full rebuild of the full-text index (writes to `.search/` only) and reports the new status. Read-only workspace; writes live in `.search/` only.",
     inputSchema: {
       type: "object",

@@ -179,7 +179,7 @@ async function callTool(name: string, args: Json): Promise<Json> {
 }
 
 describe("Lodestone MCP — round-trip stdio", () => {
-  test("tools/list expose exactement 8 outils lodestone_* en readOnlyHint", async () => {
+  test("tools/list expose exactement 8 outils lodestone_* avec des annotations honnetes", async () => {
     const response = await conn.request("tools/list", {});
     const tools = (response.result as { tools: Array<Json> }).tools;
     assert.equal(tools.length, 8);
@@ -194,10 +194,22 @@ describe("Lodestone MCP — round-trip stdio", () => {
       "lodestone_status",
       "lodestone_symbol",
     ]);
+    // Les outils qui appellent ensureSearchIndex/ensureGraph ecrivent dans
+    // .search/ ou .graph/ : les annoncer readOnly serait faux. Seuls status
+    // et git sont sans effet de bord sur le workspace.
+    const writeIndex = new Set([
+      "lodestone_callers",
+      "lodestone_excerpt",
+      "lodestone_map",
+      "lodestone_reindex",
+      "lodestone_search",
+      "lodestone_symbol",
+    ]);
     for (const tool of tools) {
+      const name = String(tool.name);
       const annotations = tool.annotations as Json;
-      assert.equal(annotations.readOnlyHint, true, `${String(tool.name)} must be readOnly`);
-      assert.equal(annotations.destructiveHint, false);
+      assert.equal(annotations.readOnlyHint, !writeIndex.has(name), `${name} annotation incoherente`);
+      assert.equal(annotations.destructiveHint, false, `${name} ne doit pas etre destructif`);
       const schema = tool.inputSchema as Json;
       assert.equal(schema.type, "object");
       assert.ok(typeof tool.description === "string" && tool.description.length > 0);
