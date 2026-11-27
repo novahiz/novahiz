@@ -36,7 +36,9 @@ jobs:
         env:
           NOVAHIZ_HOME: ${{ github.workspace }}
       - name: Run tests
-        run: node --test
+        # Without an explicit glob, node --test also executes Playwright's
+        # own `lib/**/test/*.js` files from vendor/mcp/playwright/lib-deps.
+        run: node --test "tests/*.test.ts" "tests/*.test.mjs"
       - name: Installer dry-run
         run: node install/install.mjs --dry-run --home "${{ github.workspace }}/.ci-home"
       - name: Run check
