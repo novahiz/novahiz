@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-11-27
+
+### Fixed
+
+- **Republication du paquet.** Le workflow de release 0.15.0 a réussi et enregistré une preuve de provenance, mais le registre npm est resté bloqué sur un état « previously staged version » sans exposer la version. 0.15.1 republie exactement le même contenu sous une version neuve, afin que `npm install -g novahiz` donne bien l'installation complète en une commande.
+
 ## [0.15.0] - 2026-11-27
 
 ### Added
