@@ -51,3 +51,7 @@ node_modules/
 # manifest with a { created: [], backups: [] } default.
 .novahiz-install.json
 novahiz.config.json
+
+# Sauvegardes de catalogue et corpus d'etude : jamais versionnes
+catalog/*.bak-*
+research/skills-references/

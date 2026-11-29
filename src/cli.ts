@@ -20,6 +20,7 @@ import { secondMemoryCommand } from "./commands/second-memory.ts";
 import { commandInit } from "./commands/init.ts";
 import { commandAutodocs } from "./commands/autodocs.ts";
 import { commandUpdateAll, commandUpgrade } from "./commands/upgrade.ts";
+import { refreshCache, updateLine } from "./commands/update-cache.ts";
 import { commandStitch } from "./commands/stitch.ts";
 import { commandDocs } from "./commands/docs.ts";
 import { commandCredentials } from "./commands/credentials.ts";
@@ -189,6 +190,22 @@ async function main(argv: string[]): Promise<void> {
       return commandUpgrade(parsed);
     case "update":
       return flagOn(parsed, "all") ? commandUpdateAll(parsed) : commandUpgrade(parsed);
+    case "update-check": {
+      // Rafraichit le cache de version (une requete reseau au plus par
+      // demi-journee) puis affiche l'etat. Le plugin OpenCode l'appelle en
+      // arriere-plan quand le cache est perime ; `--json` sert a l'outillage.
+      const entry = refreshCache();
+      if (flagOn(parsed, "json")) {
+        process.stdout.write(JSON.stringify(entry, null, 2) + "\n");
+        return;
+      }
+      const line = updateLine(entry);
+      process.stdout.write(
+        (line ??
+          `Novahiz ${entry.installed} est a jour (derniere: ${entry.latest ?? "inconnue"}, canal: ${entry.channel}).`) + "\n"
+      );
+      return;
+    }
     case "version":
     case "-v":
     case "--version":

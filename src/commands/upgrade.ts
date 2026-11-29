@@ -63,7 +63,7 @@ export function checkText(installed: string, latest: string, channel: UpgradeTar
   return `Novahiz ${installed} installed (source checkout).`;
 }
 
-function readLocalVersion(root: string): string {
+export function readLocalVersion(root: string): string {
   try {
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { version?: unknown };
     return typeof pkg.version === "string" ? pkg.version : "unknown";

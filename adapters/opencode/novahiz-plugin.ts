@@ -379,6 +379,68 @@ const NODE =
   process.env.NOVAHIZ_NODE && process.env.NOVAHIZ_NODE.length > 0 ? process.env.NOVAHIZ_NODE : "node";
 
 /**
+ * Update notice, read from the local cache only.
+ *
+ * A session start must never wait on a network round trip, so the injection
+ * reads a file the CLI already wrote. Refreshing that file is a detached child
+ * process, at most once per half day, and a failure stays silent: an offline
+ * machine must behave exactly like an up-to-date one.
+ */
+const UPDATE_CACHE = join(homedir(), ".novahiz", "update-check.json");
+const UPDATE_TTL_MS = 12 * 60 * 60 * 1000;
+const UPDATE_STALE_MS = 30 * 24 * 60 * 60 * 1000;
+let updateRefreshStarted = false;
+
+function versionIsNewer(candidate: string, reference: string): boolean {
+  const parse = (value: string) => value.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const left = parse(candidate);
+  const right = parse(reference);
+  for (let index = 0; index < 3; index += 1) {
+    const a = left[index] ?? 0;
+    const b = right[index] ?? 0;
+    if (a !== b) return a > b;
+  }
+  return false;
+}
+
+function readUpdateNotice(): string | null {
+  try {
+    const raw = JSON.parse(readFileSync(UPDATE_CACHE, "utf8")) as {
+      checkedAt?: number;
+      installed?: string;
+      latest?: string | null;
+    };
+    if (typeof raw.checkedAt !== "number" || typeof raw.installed !== "string" || !raw.latest) return null;
+    if (Date.now() - raw.checkedAt > UPDATE_STALE_MS) return null;
+    if (!versionIsNewer(raw.latest, raw.installed)) return null;
+    return `[Novahiz update] Novahiz ${raw.installed} -> ${raw.latest} disponible. Commande de mise a jour: \`novahiz upgrade --apply\`. Propose-la a l'utilisateur, ne la lance pas sans son accord.`;
+  } catch {
+    return null;
+  }
+}
+
+function maybeRefreshUpdateCache(): void {
+  if (updateRefreshStarted) return;
+  updateRefreshStarted = true;
+  try {
+    const raw = JSON.parse(readFileSync(UPDATE_CACHE, "utf8")) as { checkedAt?: number };
+    if (typeof raw.checkedAt === "number" && Date.now() - raw.checkedAt < UPDATE_TTL_MS) return;
+  } catch {
+    /* no cache yet: create it */
+  }
+  try {
+    const child = spawn(NODE, [CLI, "update-check", "--json"], {
+      stdio: "ignore",
+      windowsHide: true,
+      detached: true,
+    });
+    child.unref();
+  } catch {
+    /* a missed refresh is not a failure */
+  }
+}
+
+/**
  * Which event types this harness really emits.
  *
  * A hook that never fires leaves a question with two answers: wrong event name,
@@ -1971,6 +2033,9 @@ async function setup(ctx: Context): Promise<Cleanup> {
       if (enforced.length > 0) lines.push(`Required skills (roadmap): ${enforced.join(", ")}`);
       if (suggested.length > 0) lines.push(`Suggested skills: ${suggested.join(", ")}`);
       if (providers.length > 0) lines.push(`Tools for this task: ${providers.join(", ")}`);
+      const updateNotice = readUpdateNotice();
+      if (updateNotice) lines.push(updateNotice);
+      maybeRefreshUpdateCache();
       const ledger = await run(["task", "current", "--session", sessionID]);
       if (ledger.status === 0 && ledger.stdout.trim().length > 0) {
         try {
