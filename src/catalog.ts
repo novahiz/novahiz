@@ -168,6 +168,39 @@ export function scanSkills(spec: Spec, errors: string[] = []): SkillRecord[] {
   return [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
+/**
+ * Project-local skill roots.
+ *
+ * Laravel Boost installs its skills in `<project>/.agents/skills`, and the set
+ * depends on the packages the project actually installed. Those skills never
+ * belong to the global index, so the gate has to discover them from the
+ * project root instead of asking for a global `sync`.
+ */
+export function projectSkillRoots(projectRoot: string | null): string[] {
+  if (!projectRoot) return [];
+  const root = join(projectRoot, ".agents", "skills");
+  return existsSync(root) ? [root] : [];
+}
+
+/** Skill ids found under explicit roots, read from SKILL.md frontmatter. */
+export function readSkillIdsFromRoots(roots: readonly string[]): Set<string> {
+  const ids = new Set<string>();
+  for (const root of roots) {
+    const files: string[] = [];
+    walkForSkillFiles(root, files, new Set<string>(), []);
+    for (const file of files) {
+      try {
+        const frontmatter = parseFrontmatter(readFileSync(file, "utf8"));
+        const id = (frontmatter.name || basename(join(file, ".."))).trim();
+        if (id.length > 0) ids.add(id);
+      } catch {
+        // unreadable skill file: contributes nothing
+      }
+    }
+  }
+  return ids;
+}
+
 export function writeSkillIndex(spec: Spec, skills: SkillRecord[]): string {
   const directory = join(spec.root, "build");
   mkdirSync(directory, { recursive: true });

@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Laravel / Blade support.** New `laravel` category (selected by the `artisan` file and by `laravel`/`blade`/`eloquent`/`pest` keywords), path signals for Blade templates, controllers, routes and migrations, and rule `R21-laravel` requiring `laravel-best-practices` on PHP/Blade work.
+- **Project-local skills.** The gate now discovers `<project>/.agents/skills` without a global `sync`, so Laravel Boost skills are visible to the gate. `providers.json` gains a `provides` field: `laravel-boost` lists its ids as deliverable while Boost keeps ownership of the MCP server and of `boost:install`.
+
+### Changed
+
+- **Laravel migrations no longer demand Supabase skills.** `R3-supabase` now selects `**/supabase/**` only, the `database-supabase` path signal accepts `supabase/**` and `*.sql`, and the generic `migration` keyword is gone. A `database/migrations/*.php` file keeps the Laravel roadmap and `laravel-best-practices` without requiring `novahiz-supabase` / `novahiz-postgres`.
+
 ## [0.14.1] - 2026-11-27
 
 ### Fixed

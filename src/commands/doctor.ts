@@ -518,6 +518,7 @@ function packDelivery(spec: ReturnType<typeof loadSpec>): { exact: Set<string>; 
   const disabled = new Set(spec.config.providers.disabled);
   for (const provider of spec.providers) {
     if (disabled.has(provider.id)) continue;
+    for (const id of provider.provides ?? []) exact.add(id);
     const argv = provider.install;
     if (!Array.isArray(argv) || argv.length === 0) continue;
     const at = argv.indexOf("--skill");

@@ -115,6 +115,140 @@
     }
   },
   {
+    "id": "laravel",
+    "label": "Laravel / PHP",
+    "priority": 59,
+    "keywords": [
+      { "term": "laravel", "weight": 3 },
+      { "term": "blade", "weight": 2 },
+      { "term": "eloquent", "weight": 2 },
+      { "term": "artisan", "weight": 2 },
+      { "term": "livewire", "weight": 2 },
+      { "term": "filament", "weight": 2 },
+      { "term": "pest", "weight": 2 },
+      { "term": "laravel boost", "weight": 3 },
+      { "term": "boost:mcp", "weight": 3 },
+      { "term": "form request", "weight": 2 },
+      { "term": "form requests", "weight": 2 },
+      { "term": "route model binding", "weight": 2 },
+      { "term": "service provider", "weight": 1 },
+      { "term": "scheduled command", "weight": 2 },
+      "sanctum",
+      "fortify",
+      "breeze",
+      "jetstream",
+      "inertia",
+      "phpunit",
+      "middleware",
+      "seeder",
+      "factory",
+      "controller",
+      "controllers",
+      "policy",
+      "policies",
+      "queue",
+      "queued"
+    ],
+    "negativeKeywords": [
+      "supabase",
+      "flutter",
+      "expo",
+      "react native",
+      "dart"
+    ],
+    "defaultSkills": [
+      "laravel-best-practices"
+    ],
+    "roadmap": {
+      "id": "laravel-feature",
+      "steps": [
+        {
+          "id": "plan",
+          "label": "Set the direction",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-plan"
+          ]
+        },
+        {
+          "id": "clarify",
+          "label": "Remove ambiguities",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-clarify"
+          ]
+        },
+        {
+          "id": "tasks",
+          "label": "Break into tasks",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-task"
+          ]
+        },
+        {
+          "id": "analyse",
+          "label": "Analyze the affected code",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-analyse"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Implement incrementally",
+          "kind": "edit",
+          "requireSkills": [
+            "novahiz-implement"
+          ]
+        },
+        {
+          "id": "pest-tests",
+          "label": "Write or update Pest tests (when the change needs coverage)",
+          "kind": "skill",
+          "requireSkills": [
+            "pest-testing"
+          ],
+          "optional": true
+        },
+        {
+          "id": "permissions",
+          "label": "Apply Laravel permission patterns (when spatie/laravel-permission is installed)",
+          "kind": "skill",
+          "requireSkills": [
+            "laravel-permission-development"
+          ],
+          "optional": true
+        },
+        {
+          "id": "debugbar",
+          "label": "Use the debugbar workflow (when barryvdh/laravel-debugbar is installed)",
+          "kind": "skill",
+          "requireSkills": [
+            "debug-using-debugbar"
+          ],
+          "optional": true
+        },
+        {
+          "id": "converge",
+          "label": "Converge",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-converge"
+          ]
+        },
+        {
+          "id": "review",
+          "label": "Self-review",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-code-review"
+          ]
+        }
+      ]
+    }
+  },
+  {
     "id": "flutter",
     "label": "Flutter / Dart",
     "priority": 61,
@@ -1301,9 +1435,9 @@
     "keywords": [
       { "term": "supabase", "weight": 3 },
       { "term": "postgres", "weight": 2 },
+      { "term": "supabase migration", "weight": 2 },
       "sql",
       "rls",
-      "migration",
       "edge function",
       "storage",
       "realtime",
@@ -1311,7 +1445,11 @@
     ],
     "negativeKeywords": [
       "mockup",
-      "landing"
+      "landing",
+      "laravel",
+      "blade",
+      "eloquent",
+      "artisan"
     ],
     "defaultSkills": [
       "novahiz-supabase",

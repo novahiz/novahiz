@@ -5,8 +5,7 @@
     "when": {
       "match": "any",
       "pathGlobs": [
-        "**/supabase/**",
-        "**/migrations/**"
+        "**/supabase/**"
       ],
       "promptCategories": [
         "database-supabase"
@@ -323,6 +322,29 @@
     },
     "require": [
       "novahiz-webperf-audit"
+    ]
+  },
+  {
+    "id": "R21-laravel",
+    "description": "Load the Laravel Boost best-practices skill on PHP/Blade work inside a Laravel project (detected by the artisan file at the project root). Boost keeps ownership of the MCP server and of its skill installation.",
+    "when": {
+      "match": "any",
+      "pathGlobs": [
+        "**/*.php"
+      ],
+      "promptCategories": [
+        "laravel"
+      ],
+      "projectGlobs": [
+        "artisan"
+      ],
+      "pathExcludes": [
+        "**/vendor/**",
+        "**/node_modules/**"
+      ]
+    },
+    "require": [
+      "laravel-best-practices"
     ]
   }
 ]

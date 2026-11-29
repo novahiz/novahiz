@@ -93,7 +93,7 @@ const PATH_SIGNALS: { pattern: RegExp; category: string; weight: number; label: 
     label: "design tokens",
   },
   {
-    pattern: /(^|\/)(supabase|migrations)\/|\.sql$/i,
+    pattern: /(^|\/)supabase\/|\.sql$/i,
     category: "database-supabase",
     weight: 4,
     label: "database path",
@@ -121,6 +121,30 @@ const PATH_SIGNALS: { pattern: RegExp; category: string; weight: number; label: 
     category: "data",
     weight: 2,
     label: "data path",
+  },
+  {
+    pattern: /\.blade\.php$/i,
+    category: "laravel",
+    weight: 4,
+    label: "blade template",
+  },
+  {
+    pattern: /(^|\/)(app\/Http|app\/Models|app\/Actions|app\/Services|app\/Jobs|app\/Policies|app\/Providers|routes)\//i,
+    category: "laravel",
+    weight: 3,
+    label: "laravel path",
+  },
+  {
+    pattern: /(^|\/)database\/migrations\//i,
+    category: "laravel",
+    weight: 3,
+    label: "laravel migration",
+  },
+  {
+    pattern: /\.php$/i,
+    category: "laravel",
+    weight: 1,
+    label: "php file",
   },
 ];
 
