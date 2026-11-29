@@ -119,8 +119,14 @@
     "label": "Flutter / Dart",
     "priority": 61,
     "keywords": [
-      { "term": "flutter", "weight": 3 },
-      { "term": "dart", "weight": 2 },
+      {
+        "term": "flutter",
+        "weight": 3
+      },
+      {
+        "term": "dart",
+        "weight": 2
+      },
       "widget",
       "widgets",
       "pubspec",
@@ -156,75 +162,99 @@
           "id": "plan",
           "label": "Set the direction",
           "kind": "skill",
-          "requireSkills": ["novahiz-plan"]
+          "requireSkills": [
+            "novahiz-plan"
+          ]
         },
         {
           "id": "clarify",
           "label": "Remove ambiguities",
           "kind": "skill",
-          "requireSkills": ["novahiz-clarify"]
+          "requireSkills": [
+            "novahiz-clarify"
+          ]
         },
         {
           "id": "tasks",
           "label": "Break into tasks",
           "kind": "skill",
-          "requireSkills": ["novahiz-task"]
+          "requireSkills": [
+            "novahiz-task"
+          ]
         },
         {
           "id": "analyse",
           "label": "Analyze the affected code",
           "kind": "skill",
-          "requireSkills": ["novahiz-analyse"]
+          "requireSkills": [
+            "novahiz-analyse"
+          ]
         },
         {
           "id": "architecture",
           "label": "Apply Flutter architecture best practices",
           "kind": "skill",
-          "requireSkills": ["flutter-apply-architecture-best-practices"]
+          "requireSkills": [
+            "flutter-apply-architecture-best-practices"
+          ]
         },
         {
           "id": "analyze",
           "label": "Run Dart static analysis",
           "kind": "skill",
-          "requireSkills": ["dart-run-static-analysis"]
+          "requireSkills": [
+            "dart-run-static-analysis"
+          ]
         },
         {
           "id": "implement",
           "label": "Implement incrementally",
           "kind": "edit",
-          "requireSkills": ["novahiz-implement"]
+          "requireSkills": [
+            "novahiz-implement"
+          ]
         },
         {
           "id": "tests",
           "label": "Add unit or widget tests",
           "kind": "skill",
-          "requireSkills": ["dart-add-unit-test"]
+          "requireSkills": [
+            "dart-add-unit-test"
+          ]
         },
         {
           "id": "stitch-verify",
           "label": "Verify screens against Stitch references (projects carrying stitch/**)",
           "kind": "verify",
-          "requireSkills": ["novahiz-stitch-fidelity"],
+          "requireSkills": [
+            "novahiz-stitch-fidelity"
+          ],
           "optional": true
         },
         {
           "id": "impeccable-critique",
           "label": "Impeccable critique (UI work)",
           "kind": "skill",
-          "requireSkills": ["impeccable"],
+          "requireSkills": [
+            "impeccable"
+          ],
           "optional": true
         },
         {
           "id": "converge",
           "label": "Converge",
           "kind": "verify",
-          "requireSkills": ["novahiz-converge"]
+          "requireSkills": [
+            "novahiz-converge"
+          ]
         },
         {
           "id": "review",
           "label": "Self-review",
           "kind": "skill",
-          "requireSkills": ["novahiz-code-review"]
+          "requireSkills": [
+            "novahiz-code-review"
+          ]
         }
       ]
     }
@@ -234,8 +264,14 @@
     "label": "Expo / React Native",
     "priority": 61,
     "keywords": [
-      { "term": "expo", "weight": 3 },
-      { "term": "react native", "weight": 3 },
+      {
+        "term": "expo",
+        "weight": 3
+      },
+      {
+        "term": "react native",
+        "weight": 3
+      },
       "expo router",
       "expo sdk",
       "expo install",
@@ -262,78 +298,102 @@
           "id": "plan",
           "label": "Set the direction",
           "kind": "skill",
-          "requireSkills": ["novahiz-plan"]
+          "requireSkills": [
+            "novahiz-plan"
+          ]
         },
         {
           "id": "clarify",
           "label": "Remove ambiguities",
           "kind": "skill",
-          "requireSkills": ["novahiz-clarify"]
+          "requireSkills": [
+            "novahiz-clarify"
+          ]
         },
         {
           "id": "tasks",
           "label": "Break into tasks",
           "kind": "skill",
-          "requireSkills": ["novahiz-task"]
+          "requireSkills": [
+            "novahiz-task"
+          ]
         },
         {
           "id": "analyse",
           "label": "Analyze the affected code",
           "kind": "skill",
-          "requireSkills": ["novahiz-analyse"]
+          "requireSkills": [
+            "novahiz-analyse"
+          ]
         },
         {
           "id": "expo-routes",
           "label": "Expo Router navigation (route or screen work)",
           "kind": "skill",
-          "requireSkills": ["expo-router"],
+          "requireSkills": [
+            "expo-router"
+          ],
           "optional": true
         },
         {
           "id": "expo-native",
           "label": "Expo native module (native code work)",
           "kind": "skill",
-          "requireSkills": ["expo-module"],
+          "requireSkills": [
+            "expo-module"
+          ],
           "optional": true
         },
         {
           "id": "expo-build",
           "label": "Dev client / EAS build setup",
           "kind": "skill",
-          "requireSkills": ["expo-dev-client"],
+          "requireSkills": [
+            "expo-dev-client"
+          ],
           "optional": true
         },
         {
           "id": "expo-upgrade",
           "label": "Expo SDK upgrade",
           "kind": "skill",
-          "requireSkills": ["expo-upgrade"],
+          "requireSkills": [
+            "expo-upgrade"
+          ],
           "optional": true
         },
         {
           "id": "implement",
           "label": "Implement incrementally",
           "kind": "edit",
-          "requireSkills": ["novahiz-implement"]
+          "requireSkills": [
+            "novahiz-implement"
+          ]
         },
         {
           "id": "stitch-verify",
           "label": "Verify screens against Stitch references (projects carrying stitch/**)",
           "kind": "verify",
-          "requireSkills": ["novahiz-stitch-fidelity"],
+          "requireSkills": [
+            "novahiz-stitch-fidelity"
+          ],
           "optional": true
         },
         {
           "id": "converge",
           "label": "Converge",
           "kind": "verify",
-          "requireSkills": ["novahiz-converge"]
+          "requireSkills": [
+            "novahiz-converge"
+          ]
         },
         {
           "id": "review",
           "label": "Self-review",
           "kind": "skill",
-          "requireSkills": ["novahiz-code-review"]
+          "requireSkills": [
+            "novahiz-code-review"
+          ]
         }
       ]
     }
@@ -467,7 +527,10 @@
     "label": "Audit",
     "priority": 54,
     "keywords": [
-      { "term": "audit", "weight": 2 },
+      {
+        "term": "audit",
+        "weight": 2
+      },
       "scan",
       "static analysis",
       "quality",
@@ -485,9 +548,18 @@
       "securite"
     ],
     "negativeKeywords": [
-      { "term": "performance|performances", "weight": 2 },
-      { "term": "lighthouse|web vitals|lcp|ttfb", "weight": 2 },
-      { "term": "lenteur|lente|slow", "weight": 2 }
+      {
+        "term": "performance|performances",
+        "weight": 2
+      },
+      {
+        "term": "lighthouse|web vitals|lcp|ttfb",
+        "weight": 2
+      },
+      {
+        "term": "lenteur|lente|slow",
+        "weight": 2
+      }
     ],
     "defaultSkills": [],
     "roadmap": {
@@ -1299,15 +1371,19 @@
     "label": "Database / Supabase",
     "priority": 57,
     "keywords": [
-      { "term": "supabase", "weight": 3 },
-      { "term": "postgres", "weight": 2 },
+      {
+        "term": "supabase",
+        "weight": 3
+      },
+      {
+        "term": "postgres",
+        "weight": 2
+      },
       "sql",
-      "rls",
       "migration",
       "edge function",
       "storage",
-      "realtime",
-      "database"
+      "realtime"
     ],
     "negativeKeywords": [
       "mockup",
@@ -1618,28 +1694,88 @@
     "label": "Web Performance",
     "priority": 56,
     "keywords": [
-      { "term": "performance|performances", "weight": 2 },
-      { "term": "lenteur|lenteurs|lent|lente|slow", "weight": 2 },
-      { "term": "rame|rames", "weight": 2 },
-      { "term": "temps de chargement|chargement lent|slow load|slow page", "weight": 2 },
-      { "term": "lighthouse", "weight": 3 },
-      { "term": "core web vitals|web vitals", "weight": 3 },
-      { "term": "lcp|inp|cls|ttfb", "weight": 2 },
-      { "term": "latence|latency", "weight": 2 },
-      { "term": "webp|avif", "weight": 1 },
-      { "term": "bundle", "weight": 1 },
-      { "term": "n+1", "weight": 2 },
-      { "term": "lazy load|lazy loading|lazy-load", "weight": 2 },
-      { "term": "cache", "weight": 1 },
-      { "term": "cdn", "weight": 1 },
-      { "term": "timeout|timeouts", "weight": 1 },
-      { "term": "skeleton|skeletons|squelette|squelettes", "weight": 1 },
-      { "term": "virtualisation|virtualization|virtualized", "weight": 1 },
-      { "term": "debounce", "weight": 2 },
-      { "term": "optimisation des performances|optimiser les performances|optimize performance", "weight": 2 }
+      {
+        "term": "performance|performances",
+        "weight": 2
+      },
+      {
+        "term": "lenteur|lenteurs|lent|lente|slow",
+        "weight": 2
+      },
+      {
+        "term": "rame|rames",
+        "weight": 2
+      },
+      {
+        "term": "temps de chargement|chargement lent|slow load|slow page",
+        "weight": 2
+      },
+      {
+        "term": "lighthouse",
+        "weight": 3
+      },
+      {
+        "term": "core web vitals|web vitals",
+        "weight": 3
+      },
+      {
+        "term": "lcp|inp|cls|ttfb",
+        "weight": 2
+      },
+      {
+        "term": "latence|latency",
+        "weight": 2
+      },
+      {
+        "term": "webp|avif",
+        "weight": 1
+      },
+      {
+        "term": "bundle",
+        "weight": 1
+      },
+      {
+        "term": "n+1",
+        "weight": 2
+      },
+      {
+        "term": "lazy load|lazy loading|lazy-load",
+        "weight": 2
+      },
+      {
+        "term": "cache",
+        "weight": 1
+      },
+      {
+        "term": "cdn",
+        "weight": 1
+      },
+      {
+        "term": "timeout|timeouts",
+        "weight": 1
+      },
+      {
+        "term": "skeleton|skeletons|squelette|squelettes",
+        "weight": 1
+      },
+      {
+        "term": "virtualisation|virtualization|virtualized",
+        "weight": 1
+      },
+      {
+        "term": "debounce",
+        "weight": 2
+      },
+      {
+        "term": "optimisation des performances|optimiser les performances|optimize performance",
+        "weight": 2
+      }
     ],
     "negativeKeywords": [
-      { "term": "maquette|wireframe", "weight": 1 }
+      {
+        "term": "maquette|wireframe",
+        "weight": 1
+      }
     ],
     "defaultSkills": [
       "novahiz-vercel-bandwidth-optimizer"
@@ -1786,22 +1922,70 @@
     "label": "Nettoyage / retrait",
     "priority": 54,
     "keywords": [
-      { "term": "supprimer", "weight": 3 },
-      { "term": "nettoyer", "weight": 3 },
-      { "term": "nettoyage", "weight": 2 },
-      { "term": "retirer", "weight": 2 },
-      { "term": "vider", "weight": 2 },
-      { "term": "purge", "weight": 2 },
-      { "term": "delete", "weight": 2 },
-      { "term": "remove", "weight": 2 },
-      { "term": "effacer", "weight": 1 },
-      { "term": "annuler", "weight": 1 },
-      { "term": "désinstaller", "weight": 1 },
-      { "term": "désactive", "weight": 1 },
-      { "term": "désactivez", "weight": 1 },
-      { "term": "espace client", "weight": 1 },
-      { "term": "dashboard", "weight": 1 },
-      { "term": "tableau de bord", "weight": 1 }
+      {
+        "term": "supprimer",
+        "weight": 3
+      },
+      {
+        "term": "nettoyer",
+        "weight": 3
+      },
+      {
+        "term": "nettoyage",
+        "weight": 2
+      },
+      {
+        "term": "retirer",
+        "weight": 2
+      },
+      {
+        "term": "vider",
+        "weight": 2
+      },
+      {
+        "term": "purge",
+        "weight": 2
+      },
+      {
+        "term": "delete",
+        "weight": 2
+      },
+      {
+        "term": "remove",
+        "weight": 2
+      },
+      {
+        "term": "effacer",
+        "weight": 1
+      },
+      {
+        "term": "annuler",
+        "weight": 1
+      },
+      {
+        "term": "désinstaller",
+        "weight": 1
+      },
+      {
+        "term": "désactive",
+        "weight": 1
+      },
+      {
+        "term": "désactivez",
+        "weight": 1
+      },
+      {
+        "term": "espace client",
+        "weight": 1
+      },
+      {
+        "term": "dashboard",
+        "weight": 1
+      },
+      {
+        "term": "tableau de bord",
+        "weight": 1
+      }
     ],
     "negativeKeywords": [
       "créer",
@@ -1957,6 +2141,605 @@
           "id": "report",
           "label": "Report results",
           "kind": "advisory"
+        }
+      ]
+    }
+  },
+  {
+    "id": "desktop",
+    "label": "Desktop UI",
+    "priority": 47,
+    "keywords": [
+      "desktop app",
+      "application de bureau",
+      "app desktop",
+      "electron",
+      "accessibility tree",
+      "arbre d'accessibilite",
+      "ui automation",
+      "uia",
+      "native dialog",
+      "boite de dialogue",
+      "fenetre native"
+    ],
+    "defaultSkills": [
+      "novahiz-desktop"
+    ],
+    "roadmap": {
+      "id": "desktop-ops",
+      "steps": [
+        {
+          "id": "target",
+          "label": "Identify the target window",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-desktop"
+          ]
+        },
+        {
+          "id": "inspect",
+          "label": "Read the accessibility tree",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-desktop"
+          ]
+        },
+        {
+          "id": "act",
+          "label": "Act, with confirmation for destructive controls",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-desktop"
+          ]
+        },
+        {
+          "id": "assert",
+          "label": "Assert with the exact ref and control name",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-desktop"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "laravel",
+    "label": "Laravel",
+    "priority": 46,
+    "keywords": [
+      {
+        "term": "laravel",
+        "weight": 3
+      },
+      {
+        "term": "eloquent",
+        "weight": 3
+      },
+      {
+        "term": "artisan",
+        "weight": 3
+      },
+      {
+        "term": "livewire",
+        "weight": 3
+      },
+      {
+        "term": "blade",
+        "weight": 2
+      },
+      {
+        "term": "pest",
+        "weight": 2
+      },
+      {
+        "term": "formrequest",
+        "weight": 2
+      },
+      {
+        "term": "laravel boost",
+        "weight": 3
+      },
+      {
+        "term": "queues laravel",
+        "weight": 2
+      },
+      {
+        "term": "job eloquent",
+        "weight": 3
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-laravel"
+    ],
+    "roadmap": {
+      "id": "laravel-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Lire les versions réelles et la présence de Boost",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-laravel"
+          ]
+        },
+        {
+          "id": "design",
+          "label": "Décider modèle, migration et frontière de validation",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-laravel"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Implémenter par incréments utilisables",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-laravel"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par artisan test et migrate --pretend",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-laravel"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "php",
+    "label": "PHP",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "php",
+        "weight": 2
+      },
+      {
+        "term": "composer",
+        "weight": 2
+      },
+      {
+        "term": "psr-4",
+        "weight": 2
+      },
+      {
+        "term": "psr-12",
+        "weight": 2
+      },
+      {
+        "term": "phpstan",
+        "weight": 3
+      },
+      {
+        "term": "phpunit",
+        "weight": 2
+      },
+      {
+        "term": "typage strict",
+        "weight": 2
+      },
+      {
+        "term": "enum php",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-php"
+    ],
+    "roadmap": {
+      "id": "php-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier la version PHP et les extensions disponibles",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-php"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Écrire le code typé, erreurs par exceptions",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-php"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par phpstan et phpunit",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-php"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "node",
+    "label": "Node.js / Express",
+    "priority": 46,
+    "keywords": [
+      "node.js",
+      "nodejs",
+      "node lts",
+      "expressjs",
+      "express 5",
+      "app.use",
+      "middleware express",
+      "npm run",
+      "serveur node"
+    ],
+    "defaultSkills": [
+      "novahiz-node"
+    ],
+    "roadmap": {
+      "id": "node-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier la version Node et la version d'Express",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-node"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Implémenter route, middleware et arrêt propre",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-node"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par node --test et un appel HTTP réel",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-node"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "data-layer",
+    "label": "Couche de données (Supabase, Prisma)",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "prisma",
+        "weight": 1
+      },
+      {
+        "term": "row level security",
+        "weight": 1
+      },
+      {
+        "term": "rls",
+        "weight": 1
+      },
+      {
+        "term": "schema prisma",
+        "weight": 1
+      },
+      {
+        "term": "pagination cursor",
+        "weight": 1
+      },
+      {
+        "term": "index postgres",
+        "weight": 1
+      },
+      {
+        "term": "explain analyze",
+        "weight": 1
+      },
+      {
+        "term": "politique rls",
+        "weight": 1
+      },
+      {
+        "term": "policy",
+        "weight": 1
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-data"
+    ],
+    "roadmap": {
+      "id": "data-delivery",
+      "steps": [
+        {
+          "id": "decide",
+          "label": "Trancher la source de migration (Prisma ou SQL Supabase)",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-data"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Écrire migration, policy et index",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-data"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par un plan avant/après et migrate status",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-data"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "python",
+    "label": "Python",
+    "priority": 44,
+    "keywords": [
+      {
+        "term": "python",
+        "weight": 2
+      },
+      {
+        "term": "pytest",
+        "weight": 2
+      },
+      {
+        "term": "mypy",
+        "weight": 2
+      },
+      {
+        "term": "ruff",
+        "weight": 2
+      },
+      {
+        "term": "pip",
+        "weight": 1
+      },
+      {
+        "term": "asyncio",
+        "weight": 2
+      },
+      {
+        "term": "typage python",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-python"
+    ],
+    "roadmap": {
+      "id": "python-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier l'interpréteur réel (sys.executable) et les dépendances installées",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-python"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Écrire le code typé, erreurs chaînées, sans défaut mutable",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-python"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par compileall, ruff, mypy et pytest",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-python"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "django",
+    "label": "Django",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "django",
+        "weight": 3
+      },
+      {
+        "term": "manage.py",
+        "weight": 3
+      },
+      {
+        "term": "queryset",
+        "weight": 2
+      },
+      {
+        "term": "select_related",
+        "weight": 2
+      },
+      {
+        "term": "prefetch_related",
+        "weight": 2
+      },
+      {
+        "term": "makemigrations",
+        "weight": 3
+      },
+      {
+        "term": "django rest",
+        "weight": 3
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-django"
+    ],
+    "roadmap": {
+      "id": "django-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Lancer manage.py check et check --deploy avant toute modification",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-django"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Corriger le N+1 et la frontière de validation",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-django"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par makemigrations --check et la suite de tests",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-django"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "rust",
+    "label": "Rust",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "rust",
+        "weight": 3
+      },
+      {
+        "term": "cargo",
+        "weight": 3
+      },
+      {
+        "term": "clippy",
+        "weight": 3
+      },
+      {
+        "term": "crate",
+        "weight": 2
+      },
+      {
+        "term": "emprunt",
+        "weight": 2
+      },
+      {
+        "term": "borrow checker",
+        "weight": 3
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-rust"
+    ],
+    "roadmap": {
+      "id": "rust-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier rustc/cargo et l'état de clippy sur le crate",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-rust"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Traiter les erreurs typées et borner la concurrence",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-rust"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par fmt --check, clippy -D warnings et cargo test",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-rust"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "go",
+    "label": "Go",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "golang",
+        "weight": 3
+      },
+      {
+        "term": "goroutine",
+        "weight": 3
+      },
+      {
+        "term": "go.mod",
+        "weight": 3
+      },
+      {
+        "term": "go test",
+        "weight": 3
+      },
+      {
+        "term": "go vet",
+        "weight": 3
+      },
+      {
+        "term": "govulncheck",
+        "weight": 3
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-go"
+    ],
+    "roadmap": {
+      "id": "go-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier go version, gofmt et vet",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-go"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Envelopper les erreurs avec %w et borner le parallélisme",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-go"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par go test -race et govulncheck",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-go"
+          ]
         }
       ]
     }

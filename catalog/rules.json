@@ -5,8 +5,7 @@
     "when": {
       "match": "any",
       "pathGlobs": [
-        "**/supabase/**",
-        "**/migrations/**"
+        "**/supabase/**"
       ],
       "promptCategories": [
         "database-supabase"
@@ -323,6 +322,138 @@
     },
     "require": [
       "novahiz-webperf-audit"
+    ]
+  },
+  {
+    "id": "R20-desktop",
+    "description": "Load novahiz-desktop on any desktop-UI prompt: reading a native or Electron window needs the accessibility-tree script, and asserting a control means citing its ref and name rather than a screenshot.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "desktop"
+      ]
+    },
+    "require": [
+      "novahiz-desktop"
+    ]
+  },
+  {
+    "id": "R21-laravel",
+    "description": "Charge novahiz-laravel sur toute tâche Laravel : Eloquent, artisan, migrations et files d'attente se vérifient contre le projet réel, jamais de mémoire.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "laravel"
+      ]
+    },
+    "require": [
+      "novahiz-laravel"
+    ]
+  },
+  {
+    "id": "R22-php",
+    "description": "Charge novahiz-php sur toute tâche PHP hors framework : la version décide de la syntaxe, et phpstan est la seule preuve statique.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "php"
+      ]
+    },
+    "require": [
+      "novahiz-php"
+    ]
+  },
+  {
+    "id": "R23-node",
+    "description": "Charge novahiz-node sur toute tâche Node ou Express : Express 5 change la propagation des erreurs et les jokers de route, et node --test est la preuve.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "node"
+      ]
+    },
+    "require": [
+      "novahiz-node"
+    ]
+  },
+  {
+    "id": "R24-data",
+    "description": "Charge novahiz-data sur un schéma Prisma ou Supabase : RLS, index et migrations destructives exigent un plan de requête et une sauvegarde vérifiée.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "data-layer"
+      ],
+      "pathGlobs": [
+        "**/prisma/**",
+        "**/supabase/migrations/**"
+      ]
+    },
+    "require": [
+      "novahiz-data"
+    ]
+  },
+  {
+    "id": "R25-python",
+    "description": "Charge novahiz-python sur toute tâche Python hors Django : l'interpréteur réel, le typage vérifié et les défauts mutables sont les trois causes d'échec les plus fréquentes.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "python"
+      ]
+    },
+    "require": [
+      "novahiz-python"
+    ]
+  },
+  {
+    "id": "R26-django",
+    "description": "Charge novahiz-django sur tout projet Django : le N+1 et la dérive de migrations ne produisent aucune erreur, donc ils se prouvent par makemigrations --check et un compteur de requêtes.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "django"
+      ],
+      "pathGlobs": [
+        "**/manage.py",
+        "**/settings.py"
+      ]
+    },
+    "require": [
+      "novahiz-django"
+    ]
+  },
+  {
+    "id": "R27-rust",
+    "description": "Charge novahiz-rust sur tout fichier Rust : clippy en -D warnings et l'absence d'unwrap en bibliothèque sont les deux barrières qui tiennent dans le temps.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "rust"
+      ],
+      "pathGlobs": [
+        "**/*.rs"
+      ]
+    },
+    "require": [
+      "novahiz-rust"
+    ]
+  },
+  {
+    "id": "R28-go",
+    "description": "Charge novahiz-go sur tout fichier Go : les erreurs enveloppées avec %w et le race detector sont les seules preuves qu'un service concurrent tient.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "go"
+      ],
+      "pathGlobs": [
+        "**/*.go",
+        "**/go.mod"
+      ]
+    },
+    "require": [
+      "novahiz-go"
     ]
   }
 ]
