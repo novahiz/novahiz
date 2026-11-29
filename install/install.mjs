@@ -4,6 +4,9 @@ import { homedir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+// Resolveur partage avec le lanceur MCP : l'installateur ne declare le serveur
+// `agent` que si un binaire est vraiment present pour l'OS de l'utilisateur.
+import { resolveAgentDesktopBinary } from "../mcp/agent-desktop/resolve.mjs";
 import {
   AUTONOMY_PERMISSIONS,
   AUTONOMY_POLICIES,
@@ -909,6 +912,21 @@ async function main() {
           // dart_mcp_server 1.2.1) ; sans timeout explicite le harness coupe
           // vers 30 s et le serveur est declare en echec.
           "timeout": 180000,
+          "environment": mcpEnv,
+          "enabled": true
+        };
+      }
+
+      // agent-desktop : le binaire natif vient du paquet npm declare en
+      // optionalDependencies (six builds : darwin/linux/win32 x arm64/x64).
+      // Absent (--omit=optional, plateforme non supportee, telechargement
+      // refuse), le serveur n'est pas declare : on ne livre jamais une entree
+      // MCP morte. La meme entree sert sur les trois OS, le lanceur resout.
+      if (resolveAgentDesktopBinary()) {
+        mcp["agent"] = {
+          "type": "local",
+          "command": [nodeBin, join(home, "mcp", "agent-desktop", "index.mjs")],
+          "timeout": 120000,
           "environment": mcpEnv,
           "enabled": true
         };

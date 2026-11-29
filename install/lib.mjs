@@ -263,7 +263,23 @@ export const AUTONOMY_PERMISSIONS = [
   { action: "read", resource: "*.env.*", effect: "ask" },
   { action: "shell", resource: "git push *", effect: "ask" },
   { action: "shell", resource: "git tag *", effect: "ask" },
-  { action: "webfetch", resource: "http://169.254.169.254/*", effect: "deny" }
+  { action: "webfetch", resource: "http://169.254.169.254/*", effect: "deny" },
+  // agent-desktop (serveur MCP `agent`). Ce qui ne peut pas fonctionner sur
+  // l'hote (sandbox = VM macOS), releve du debogage visuel, ou echoue par
+  // conception sans daemon « headed » est retire du catalogue. Les actes qui
+  // exposent du contenu prive ou ferment une application passent par une
+  // confirmation. Verifie : ces regles retirent les outils du catalogue sans
+  // redemarrer OpenCode (75 -> 59).
+  { action: "agent_desktop_sandbox_*", resource: "*", effect: "deny" },
+  { action: "agent_desktop_cursor_overlay_*", resource: "*", effect: "deny" },
+  { action: "agent_desktop_trace_*", resource: "*", effect: "deny" },
+  { action: "agent_desktop_mouse_down", resource: "*", effect: "deny" },
+  { action: "agent_desktop_mouse_up", resource: "*", effect: "deny" },
+  { action: "agent_desktop_key_down", resource: "*", effect: "deny" },
+  { action: "agent_desktop_key_up", resource: "*", effect: "deny" },
+  { action: "agent_desktop_close_app", resource: "*", effect: "ask" },
+  { action: "agent_desktop_clipboard_get", resource: "*", effect: "ask" },
+  { action: "agent_desktop_dismiss_all_notifications", resource: "*", effect: "ask" }
 ];
 
 export const AUTONOMY_POLICIES = [
