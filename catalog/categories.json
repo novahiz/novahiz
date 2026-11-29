@@ -2751,7 +2751,7 @@
     "keywords": [
       {
         "term": "angular",
-        "weight": 3
+        "weight": 4
       },
       {
         "term": "rxjs",
@@ -2759,11 +2759,11 @@
       },
       {
         "term": "ng build",
-        "weight": 3
+        "weight": 4
       },
       {
         "term": "ng test",
-        "weight": 3
+        "weight": 4
       },
       {
         "term": "composant autonome",
@@ -2810,7 +2810,7 @@
     "keywords": [
       {
         "term": "react",
-        "weight": 2
+        "weight": 4
       },
       {
         "term": "usestate",
@@ -2830,7 +2830,7 @@
       },
       {
         "term": "jsx",
-        "weight": 2
+        "weight": 4
       }
     ],
     "defaultSkills": [
@@ -2873,11 +2873,11 @@
     "keywords": [
       {
         "term": "next.js",
-        "weight": 3
+        "weight": 4
       },
       {
         "term": "nextjs",
-        "weight": 3
+        "weight": 4
       },
       {
         "term": "app router",
@@ -2936,11 +2936,11 @@
     "keywords": [
       {
         "term": "svelte",
-        "weight": 3
+        "weight": 4
       },
       {
         "term": "sveltekit",
-        "weight": 3
+        "weight": 4
       },
       {
         "term": "runes",
