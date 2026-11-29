@@ -455,5 +455,117 @@
     "require": [
       "novahiz-go"
     ]
+  },
+  {
+    "id": "R29-angular",
+    "description": "Charge novahiz-angular sur tout composant Angular : signaux, OnPush et abonnements bornés se vérifient par ng build et ng test.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "angular"
+      ],
+      "pathGlobs": [
+        "**/*.component.ts"
+      ]
+    },
+    "require": [
+      "novahiz-angular"
+    ]
+  },
+  {
+    "id": "R30-react",
+    "description": "Charge novahiz-react sur tout projet React : les effets qui dupliquent de l'état et les clés d'index sont les deux défauts que tsc et vitest n'attrapent pas seuls.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "react"
+      ]
+    },
+    "require": [
+      "novahiz-react"
+    ]
+  },
+  {
+    "id": "R31-nextjs",
+    "description": "Charge novahiz-nextjs sur toute page App Router : la frontière serveur/client et le cache décident du comportement, et seul le build complet les prouve.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "nextjs"
+      ],
+      "pathGlobs": [
+        "**/next.config.*",
+        "**/app/**/page.tsx",
+        "**/app/**/page.jsx",
+        "**/app/**/layout.tsx",
+        "**/app/**/layout.jsx",
+        "**/app/**/route.ts"
+      ]
+    },
+    "require": [
+      "novahiz-nextjs"
+    ]
+  },
+  {
+    "id": "R32-svelte",
+    "description": "Charge novahiz-svelte sur tout fichier Svelte : svelte-check est le seul type-check d'un .svelte, et les runes ne se mélangent pas avec l'ancien style.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "svelte"
+      ],
+      "pathGlobs": [
+        "**/*.svelte"
+      ]
+    },
+    "require": [
+      "novahiz-svelte"
+    ]
+  },
+  {
+    "id": "R33-dotnet",
+    "description": "Charge novahiz-dotnet sur tout projet .NET : les durées de vie d'injection et le suivi EF Core produisent des bugs silencieux que seul un test de comptage révèle.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "dotnet"
+      ],
+      "pathGlobs": [
+        "**/*.csproj",
+        "**/*.cs"
+      ]
+    },
+    "require": [
+      "novahiz-dotnet"
+    ]
+  },
+  {
+    "id": "R34-rails",
+    "description": "Charge novahiz-rails sur tout projet Rails : le N+1 et l'autorisation par objet sont les deux causes de lenteur et de fuite les plus fréquentes.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "rails"
+      ],
+      "pathGlobs": [
+        "**/Gemfile"
+      ]
+    },
+    "require": [
+      "novahiz-rails"
+    ]
+  },
+  {
+    "id": "R35-fastapi",
+    "description": "Charge novahiz-fastapi sur toute API FastAPI : un appel bloquant dans une route async gèle le service, et seul un test concurrent le révèle.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "fastapi"
+      ]
+    },
+    "require": [
+      "novahiz-fastapi"
+    ]
   }
 ]

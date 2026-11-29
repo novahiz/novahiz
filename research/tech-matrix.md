@@ -34,11 +34,12 @@ Confondre les deux fait passer une skill de consultant pour une source officiell
    `allowed-tools` qui autorise `cargo`/`clippy` (Rust) — une permission d'agir,
    pas une preuve de résultat.
 
-## Corpus téléchargé
+## Corpus téléchargé puis supprimé
 
-Voir `skills-references/CORPUS.md` pour la provenance exacte des 7 fichiers de
-cette vague (Rust, Django, Go, Rails, Vite, .NET, Svelte) et des 8 de la vague
-précédente (Laravel, Supabase, Prisma).
+Le corpus (7 fichiers de cette vague, 8 de la précédente) a été téléchargé, lu,
+puis **supprimé** après rédaction des skills propriétaires. La provenance reste
+consignée dans `skills-architecture.md` ; les fichiers eux-mêmes ne sont ni
+publiés, ni versionnés.
 
 ## Points non vérifiés
 

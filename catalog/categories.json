@@ -2743,5 +2743,426 @@
         }
       ]
     }
+  },
+  {
+    "id": "angular",
+    "label": "Angular",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "angular",
+        "weight": 3
+      },
+      {
+        "term": "rxjs",
+        "weight": 2
+      },
+      {
+        "term": "ng build",
+        "weight": 3
+      },
+      {
+        "term": "ng test",
+        "weight": 3
+      },
+      {
+        "term": "composant autonome",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-angular"
+    ],
+    "roadmap": {
+      "id": "angular-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Lire ng version et le tsconfig réel",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-angular"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Écrire avec signaux, OnPush et abonnements bornés",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-angular"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par ng build production et ng test",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-angular"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "react",
+    "label": "React (Vite)",
+    "priority": 44,
+    "keywords": [
+      {
+        "term": "react",
+        "weight": 2
+      },
+      {
+        "term": "usestate",
+        "weight": 3
+      },
+      {
+        "term": "useeffect",
+        "weight": 3
+      },
+      {
+        "term": "hooks react",
+        "weight": 3
+      },
+      {
+        "term": "vite",
+        "weight": 2
+      },
+      {
+        "term": "jsx",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-react"
+    ],
+    "roadmap": {
+      "id": "react-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier node, react, vite et vitest réellement installés",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-react"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Corriger les effets et mesurer avant de mémoïser",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-react"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par tsc --noEmit, vitest run et le build",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-react"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "nextjs",
+    "label": "Next.js",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "next.js",
+        "weight": 3
+      },
+      {
+        "term": "nextjs",
+        "weight": 3
+      },
+      {
+        "term": "app router",
+        "weight": 3
+      },
+      {
+        "term": "server component",
+        "weight": 3
+      },
+      {
+        "term": "use client",
+        "weight": 3
+      },
+      {
+        "term": "next build",
+        "weight": 3
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-nextjs"
+    ],
+    "roadmap": {
+      "id": "nextjs-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier la version de Next et la frontière serveur/client",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-nextjs"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Décider cache, revalidation et mutations",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-nextjs"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par tsc --noEmit et npm run build",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-nextjs"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "svelte",
+    "label": "Svelte / SvelteKit",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "svelte",
+        "weight": 3
+      },
+      {
+        "term": "sveltekit",
+        "weight": 3
+      },
+      {
+        "term": "runes",
+        "weight": 3
+      },
+      {
+        "term": "$state",
+        "weight": 3
+      },
+      {
+        "term": "svelte-check",
+        "weight": 3
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-svelte"
+    ],
+    "roadmap": {
+      "id": "svelte-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Lancer svelte-check avant toute modification",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-svelte"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Traiter runes, load serveur et actions de formulaire",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-svelte"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par svelte-check, build et vitest",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-svelte"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dotnet",
+    "label": ".NET / ASP.NET Core",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "dotnet",
+        "weight": 3
+      },
+      {
+        "term": ".net",
+        "weight": 2
+      },
+      {
+        "term": "c#",
+        "weight": 3
+      },
+      {
+        "term": "asp.net",
+        "weight": 3
+      },
+      {
+        "term": "ef core",
+        "weight": 3
+      },
+      {
+        "term": "dbcontext",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-dotnet"
+    ],
+    "roadmap": {
+      "id": "dotnet-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier les SDK installés et l'état du build",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-dotnet"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Traiter EF Core (AsNoTracking, projection) et l'asynchrone",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-dotnet"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par dotnet build, format --verify-no-changes et test",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-dotnet"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "rails",
+    "label": "Ruby on Rails",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "rails",
+        "weight": 3
+      },
+      {
+        "term": "activerecord",
+        "weight": 3
+      },
+      {
+        "term": "ruby on rails",
+        "weight": 3
+      },
+      {
+        "term": "strong parameters",
+        "weight": 3
+      },
+      {
+        "term": "bin/rails",
+        "weight": 3
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-rails"
+    ],
+    "roadmap": {
+      "id": "rails-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Lire bin/rails --version et db:migrate:status",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-rails"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Corriger le N+1 et l'autorisation par objet",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-rails"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par bin/rails test et brakeman",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-rails"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "fastapi",
+    "label": "FastAPI",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "fastapi",
+        "weight": 3
+      },
+      {
+        "term": "pydantic",
+        "weight": 3
+      },
+      {
+        "term": "uvicorn",
+        "weight": 3
+      },
+      {
+        "term": "depends",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-fastapi"
+    ],
+    "roadmap": {
+      "id": "fastapi-delivery",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier que app.main s'importe et compter les routes",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-fastapi"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Trancher async contre threadpool, poser response_model",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-fastapi"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver par pytest et ruff",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-fastapi"
+          ]
+        }
+      ]
+    }
   }
 ]
