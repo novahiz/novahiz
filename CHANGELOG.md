@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- **agent-desktop est livré en mode `--headed`, sans exception.** L'installateur écrit le drapeau dans `mcp.agent.command`, et `reconcileAgentDesktopCommand` l'ajoute aux configurations existantes lors d'un `novahiz upgrade`. En headless le binaire refuse toute action physique (menu Démarrer, frappe clavier, clic) : un parcours demandé par l'utilisateur échouait à mi-chemin. Contrepartie documentée dans la skill `novahiz-desktop` : le serveur peut déplacer le curseur et frapper au clavier sur le bureau entier.
+- **agent-desktop est livré en mode `--headed`, sans exception.** L'installateur écrit le drapeau dans `mcp.agent.command`, et `reconcileAgentDesktopCommand` l'ajoute aux configurations existantes lors d'un `novahiz upgrade`. En headless le binaire refuse toute action physique (menu Démarrer, frappe clavier, clic) : un parcours demandé par l'utilisateur échouait à mi-chemin. Ce mode suppose une session graphique active ; sur une machine sans affichage, le serveur ne démarre pas. Contrepartie documentée dans la skill `novahiz-desktop` : le serveur peut déplacer le curseur et frapper au clavier sur le bureau entier.
 - **Périmètre de clepsydre resserré.** Les tâches de type `prompt` sont retirées : clepsydre se limite à `shell` et `http`, les rappels de prompt reviennent aux automations OpenCode, seules à disposer d'un agent. `docs/CLEPSYDRE.md` documente cette frontière.
 - **Serveur MCP `novahiz-scheduler`** déclaré avec `--no-sched` : il pilote le daemon au lieu de planifier lui-même.
 

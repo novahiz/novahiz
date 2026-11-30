@@ -250,10 +250,12 @@ export function reconcilePlaywrightCommand(
  * En headless, le binaire refuse toute action physique : ouvrir le menu
  * Demarrer, injecter une frappe, cliquer. Seules les actions semantiques UIA
  * passent, et un parcours demande par l'utilisateur (menu, recherche, dialogue
- * Proprietes) echoue a mi-chemin. Le mode headed est donc le mode livre, sur
- * les trois OS : un agent de bureau qui ne peut pas taper n'est pas un agent de
- * bureau. La contrepartie est reelle et documentee : le serveur peut deplacer
- * le curseur et frapper au clavier sur le bureau entier.
+ * Proprietes) echoue a mi-chemin. Le mode headed est donc le mode livre par
+ * defaut : un agent de bureau qui ne peut pas taper n'est pas un agent de
+ * bureau. Il suppose une session graphique active ; sur une machine sans
+ * affichage (serveur SSH), le serveur ne demarre pas, ce qui vaut mieux qu'un
+ * serveur qui repond a moitie. La contrepartie est reelle et documentee : le
+ * serveur peut deplacer le curseur et frapper au clavier sur tout le bureau.
  */
 export function agentDesktopHeadedFlag() {
   return "--headed";
