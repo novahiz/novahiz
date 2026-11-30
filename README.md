@@ -2,7 +2,20 @@
 
 > **Couche d'application sans dépendance pour les agents de code IA** — classe les prompts, attribue des roadmaps d'exécution, bloque les éditions non sûres tant que les bonnes skills ne sont pas chargées, et persiste les décisions d'une session à l'autre — tout cela de façon déterministe, sans appel de modèle.
 
-19 catégories, 97 skills, 14 gate rules, 8 MCP providers — tout déterministe, tout local, tout JSON.
+36 catégories, 118 skills, 30 règles de gate, 9 serveurs MCP — tout déterministe, tout local, tout JSON.
+
+### Technologies couvertes par une skill propriétaire
+
+| Domaine | Skills |
+|---------|--------|
+| Back-end PHP / JS | `novahiz-laravel`, `novahiz-php`, `novahiz-node` |
+| Données | `novahiz-data` (Supabase, Prisma), `novahiz-postgres`, `novahiz-supabase` |
+| Langages | `novahiz-python`, `novahiz-rust`, `novahiz-go`, `novahiz-dotnet` |
+| Frameworks back-end | `novahiz-django`, `novahiz-fastapi`, `novahiz-rails` |
+| Front-end | `novahiz-angular`, `novahiz-react` (Vite), `novahiz-nextjs`, `novahiz-svelte` |
+| Bureau | `novahiz-desktop` — Windows, macOS et Linux (UIA / AX / AT-SPI) |
+
+Ces skills ne sont pas des copies de dépôts tiers. Chacune porte une section de preuve exécutable et un « quand ne pas utiliser » explicite. Le corpus tiers consulté pour les écrire est resté hors du paquet publié et a été supprimé.
 
 > **Version 0.16.1** — une seule commande installe tout : skills officiels et serveur Playwright MCP fournis dans le paquet, outils système (uv, Dart, adb) installés automatiquement dans le dossier de l'utilisateur, sans sudo. `novahiz update --all` rafraîchit ensuite l'ensemble. Un seul agent primaire (`novahiz`) réunit classification, exécution et orchestration ; `lea` couvre l'e-commerce / dropshipping.
 
@@ -22,7 +35,7 @@
 
 ## Comment se déroule une session
 
-1. **Classifier** — chaque prompt est noté contre 19 catégories (mots-clés déterministes, aucun appel de modèle). Le résultat porte jusqu'à trois catégories, une principale, un niveau de confiance, un **tier** (`trivial` / `lite` / `full`), et les skills que le gate attendra.
+1. **Classifier** — chaque prompt est noté contre 36 catégories (mots-clés pondérés, aucun appel de modèle). Le résultat porte jusqu'à trois catégories, une principale, un niveau de confiance, un **tier** (`trivial` / `lite` / `full`), et les skills que le gate attendra.
 2. **Roadmap** — la catégorie principale sélectionne une roadmap ordonnée, et le plugin injecte sa checklist dans la session : l'agent suit plan → clarify → tasks → analyse → implement → converge au lieu d'improviser un ordre.
 3. **Gate sur chaque écriture** — les appels `edit` / `write` / `patch` / `bash` / `shell` sont vérifiés selon la classe de fichier, les règles actives, les skills de roadmap et le contenu (tokens de placeholder) : **allow** ou **block**, en local, sans appel de modèle dans le chemin de décision.
 4. **Gate reload, pas une impasse** — un blocage nomme exactement les skills manquantes et la règle de retry : charger chacune, rejouer l'appel une seule fois. Une skill absente de l'index installé est signalée, jamais appliquée. `NOVAHIZ_GATE=off` est la seule soupape, et elle est bruyante.
@@ -35,7 +48,7 @@
                  └─ tier, skills ──────│         └─ block : charger les skills nommées, retry une fois
 ```
 
-**19 catégories**, **97 skills**, **14 gate rules**, **8 MCP providers** — tout déterministe, tout local, tout JSON.
+**36 catégories**, **118 skills**, **30 règles de gate**, **9 serveurs MCP** — tout déterministe, tout local, tout JSON.
 
 ---
 
@@ -137,12 +150,12 @@ L'ancien `novahiz-orchestrator` a été fusionné dans `novahiz` : il n'existe p
 
 ## Le classifier
 
-Chaque prompt utilisateur passe par le classifier. Il note les mots-clés contre 19 catégories et retient les meilleurs matchs.
+Chaque prompt utilisateur passe par le classifier. Il note les mots-clés pondérés contre 36 catégories et retient les meilleurs matchs. Un nom de framework pèse 4, ce qui évite qu'un mot générique comme « composant » fasse passer une tâche React pour du design.
 
 ```mermaid
 flowchart LR
     A[Prompt utilisateur] --> B[Folding du texte<br/>minuscules + suppression des accents]
-    B --> C{Scoring mots-clés<br/>+1.0 par hit<br/>+1.5 bonus multi-mots}
+    B --> C{Scoring pondéré<br/>poids par mot-clé<br/>framework=4, tech=2-3}
     C --> D[Classement par score + priorité]
     D --> E[Top 3 des catégories]
     E --> F[Catégorie principale<br/>détermine la roadmap]
@@ -169,13 +182,17 @@ flowchart TD
     A[Appel outil : edit / write / patch] --> B[Détection de la classe de fichier]
     B --> C{Correspondance des règles}
     
-    C --> D[R13 : prompt design-ui ou fichier style ?<br/>exiger humanizer + ui-slop + ui-craft]
-    C --> F[R3 : le prompt était Supabase ?<br/>exiger novahiz-supabase + postgres]
-    C --> G[R4 : le prompt était navigateur ?<br/>exiger novahiz-browser]
+    C --> D[R13/R14 : prompt design-ui ou fichier style ?<br/>exiger humanizer + ui-slop + ui-craft + impeccable]
+    C --> F[R3 : prompt ou chemin Supabase ?<br/>exiger novahiz-supabase + postgres]
+    C --> G[R4 : prompt navigateur ?<br/>exiger novahiz-browser]
+    C --> H[R20 : vérification d'app de bureau ?<br/>exiger novahiz-desktop]
+    C --> P[R21..R35 : langage ou framework nommé<br/>exiger sa skill propriétaire]
     
     D --> I{Application de la roadmap<br/>étapes non optionnelles}
     F --> I
     G --> I
+    H --> I
+    P --> I
     
     I --> J{Détection de placeholder<br/>tokens TODO / FIXME / placeholder}
     
@@ -213,6 +230,12 @@ flowchart TD
 | R13-design-craft | Un prompt design-ui ou un fichier style (css/scss/less/html) | novahiz-humanizer, ui-slop-remover, ui-craft-rules |
 | R14-impeccable | Un prompt design-ui ou un fichier style (css/scss/less/html) | impeccable |
 | R19-web-performance | Un prompt de performance (lenteur, Lighthouse, Core Web Vitals) | novahiz-webperf-audit |
+| R20-desktop | Une vérification d'application de bureau (Electron, TUI, fenêtre native) | novahiz-desktop |
+| R21-laravel … R24-data | Laravel, PHP, Node/Express, Prisma/Supabase côté données | novahiz-laravel, novahiz-php, novahiz-node, novahiz-data |
+| R25-python … R28-go | Python, Django, Rust, Go | novahiz-python, novahiz-django, novahiz-rust, novahiz-go |
+| R29-angular … R35-fastapi | Angular, React/Vite, Next.js, Svelte, .NET, Rails, FastAPI | la skill propriétaire correspondante |
+
+Les noms de framework pèsent 4 dans le scoring : « ajoute un composant react pour le dashboard » classe `react`, pas `design-ui`. Un audit du 2026-11-30 a vérifié l'absence de doublon de skill et corrigé ce cas précis.
 
 `novahiz-humanizer` et `ui-slop-remover` ne sont exigées que sur les tâches de design frontend (R13) ; `impeccable` se charge de la même façon (R14) pour garder les playbooks shape, critique, audit, harden et polish accessibles, et la roadmap design-ui porte une étape de vérification `impeccable detect` déterministe avant ship. `novahiz init` et `novahiz doctor` affichent les fichiers de contexte `PRODUCT.md` / `DESIGN.md` d'impeccable en lignes advisory.
 
@@ -276,13 +299,18 @@ flowchart LR
         C5 --> C6[skill: Security]
         C6 --> C7[skill: Converge]
     end
+
+    subgraph "Stacks propriétaires (langages et frameworks)"
+        D1[skill: Lire les versions réelles] --> D2[advisory: Implémenter]
+        D2 --> D3[verify: Exécuter la commande de preuve]
+    end
 ```
 
 | Type d'étape | Ce que ça veut dire | Comportement du gate |
 |--------------|---------------------|----------------------|
 | `skill` | Charger une skill avant de continuer | **Bloque** si la skill n'est pas chargée |
 | `edit` | Modifier le code | Autorisé |
-| `verify` | Vérifier que le travail est correct | Advisory |
+| `verify` | Vérifier que le travail est correct | **Bloque** si l'étape porte une skill requise, sinon advisory |
 | `advisory` | Informatif | Ne bloque jamais |
 
 ---
