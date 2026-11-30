@@ -17,7 +17,7 @@
 
 Ces skills ne sont pas des copies de dépôts tiers. Chacune porte une section de preuve exécutable et un « quand ne pas utiliser » explicite. Le corpus tiers consulté pour les écrire est resté hors du paquet publié et a été supprimé.
 
-> **Version 0.16.1** — une seule commande installe tout : skills officiels et serveur Playwright MCP fournis dans le paquet, outils système (uv, Dart, adb) installés automatiquement dans le dossier de l'utilisateur, sans sudo. `novahiz update --all` rafraîchit ensuite l'ensemble. Un seul agent primaire (`novahiz`) réunit classification, exécution et orchestration ; `lea` couvre l'e-commerce / dropshipping.
+> **Version 0.16.2** — une seule commande installe tout : skills officiels et serveur Playwright MCP fournis dans le paquet, outils système (uv, Dart, adb) installés automatiquement dans le dossier de l'utilisateur, sans sudo. `novahiz update --all` rafraîchit ensuite l'ensemble. Un seul agent primaire (`novahiz`) réunit classification, exécution et orchestration ; `lea` couvre l'e-commerce / dropshipping.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐

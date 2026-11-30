@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-11-30
+
+### Corrigé
+
+- **Publication npm.** La version 0.16.1 a été publiée avec succès par le workflow CI (provenance, tag `latest`) mais n'est jamais apparue dans le registre public. 0.16.2 republie le même système pour rendre la version téléchargeable.
+- **Documentation du dépôt.** README mis à jour : 36 catégories, 118 skills, 30 règles de gate, 9 serveurs MCP, table des technologies couvertes, schémas de scoring et de gate corrigés.
+- **Description GitHub.** Mise à jour et topics alignés sur les technologies réellement supportées.
+
 ## [0.16.1] - 2026-11-30
 
 ### Added
