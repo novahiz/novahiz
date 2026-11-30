@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Politique agent-desktop vérifiée par le docteur.** `novahiz doctor` contrôle la commande réellement installée (`Desktop agent policy`) et signale l'absence de `--headed` comme la présence de `--headless`.
+- **Cas d'usage et limites documentés** : `docs/AGENT-DESKTOP.md` couvre la faisabilité (application sans arbre d'accessibilité = arrêt), les refs à usage unique, la réobservation après action et la posture de sécurité.
+- **Catégorie `desktop` du catalogue élargie** : mots-clés menu Démarrer, barre des tâches, explorateur de fichiers, centre de notifications, presse-papiers, et étapes de roadmap `feasibility`, `headed`, `reobserve`.
 - **Mode daemon pour clepsydre.** `index.mjs --daemon` fait tourner l'ordonnanceur sans stdin MCP, avec verrou `daemon.lock` (PID périmé détecté), `wake()` toutes les 60 s qui relit `tasks.json` et heartbeat horaire. `scripts/clepsydre-daemon-detached.mjs` le lance détaché, `clepsydre-daemon.vbs` du dossier Démarrage le relance au logon : les tâches `shell` et `http` s'exécutent OpenCode fermé.
 - **Réessais et alerte d'échec.** Champs `retries` (0 à 10) et `retryDelayMs` avec backoff exponentiel plafonné à 30 s ; `CLEPSYDRE_ALERT_WEBHOOK` reçoit un POST JSON quand une tâche échoue définitivement.
 - **Diagnostic des tâches.** `novahiz doctor --deep` signale les tâches actives dont le dernier statut est `failed`.

@@ -2160,7 +2160,47 @@
       "uia",
       "native dialog",
       "boite de dialogue",
-      "fenetre native"
+      "fenetre native",
+      {
+        "term": "agent desktop",
+        "weight": 3
+      },
+      {
+        "term": "menu demarrer",
+        "weight": 3
+      },
+      {
+        "term": "start menu",
+        "weight": 3
+      },
+      {
+        "term": "barre des taches",
+        "weight": 3
+      },
+      {
+        "term": "taskbar",
+        "weight": 3
+      },
+      {
+        "term": "explorateur de fichiers",
+        "weight": 3
+      },
+      {
+        "term": "file explorer",
+        "weight": 3
+      },
+      {
+        "term": "centre de notifications",
+        "weight": 2
+      },
+      {
+        "term": "notification center",
+        "weight": 2
+      },
+      {
+        "term": "presse-papiers",
+        "weight": 2
+      }
     ],
     "defaultSkills": [
       "novahiz-desktop"
@@ -2185,9 +2225,33 @@
           ]
         },
         {
+          "id": "feasibility",
+          "label": "Prove the app exposes an accessibility tree before promising anything",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-desktop"
+          ]
+        },
+        {
+          "id": "headed",
+          "label": "Confirm the server runs with --headed (system surfaces, typing, clicking)",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-desktop"
+          ]
+        },
+        {
           "id": "act",
           "label": "Act, with confirmation for destructive controls",
           "kind": "advisory",
+          "requireSkills": [
+            "novahiz-desktop"
+          ]
+        },
+        {
+          "id": "reobserve",
+          "label": "Re-observe after each action: an accessibility success is not an effect",
+          "kind": "verify",
           "requireSkills": [
             "novahiz-desktop"
           ]

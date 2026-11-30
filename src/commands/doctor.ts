@@ -12,6 +12,10 @@ import { verifierPolitiquePlaywright } from "../playwright-policy.ts";
 import { backupHealth } from "../backup.ts";
 import { evolutionHealth } from "../evolution.ts";
 import { manifestHealth } from "../manifest.ts";
+import {
+  commandeAgentDesktop,
+  verifierPolitiqueAgentDesktop
+} from "../agent-desktop-policy.ts";
 import { homeDir as clepsydreHome, loadTasks } from "../../mcp/clepsydre/src/store.ts";
 import {
   DEFAULT_LIMIT_CHARS,
@@ -993,6 +997,31 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
         : remoteLoopback
           ? `serveur partagé sur ${new URL(urlPlaywright).host} — flags (navigateur, profil) portés par le lanceur, pas par opencode.jsonc${noteProfils}`
           : `Navigateur conforme (${process.platform === "win32" ? "msedge" : "msedge/webkit/firefox"}) et profil explicite${noteProfils}`,
+    blocking: false
+  });
+
+  /*
+   * agent-desktop : le mode est vérifié sur la commande réellement configurée.
+   * En headless, les actions physiques (menu Démarrer, frappe, clic) sont
+   * refusées ; un parcours demandé par l'utilisateur casse au milieu.
+   */
+  const entreeAgent = mcpEntries.find(({ name }) => name === "agent")?.entry as
+    | { command?: unknown }
+    | undefined;
+  const commandeAgent = commandeAgentDesktop(entreeAgent?.command);
+  const problemesAgent = entreeAgent
+    ? verifierPolitiqueAgentDesktop(commandeAgent)
+    : [];
+  checks.push({
+    id: "agent-desktop-policy",
+    label: "Desktop agent policy",
+    ok: problemesAgent.length === 0,
+    detail:
+      !entreeAgent
+        ? "serveur agent absent de la configuration (binaire natif non installé) — rien à vérifier"
+        : problemesAgent.length > 0
+          ? problemesAgent.join("; ")
+          : `mode headed actif (${commandeAgent?.includes("--headed") ? "--headed" : "?"})`,
     blocking: false
   });
 
