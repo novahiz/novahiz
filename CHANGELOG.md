@@ -5,6 +5,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Mode daemon pour clepsydre.** `index.mjs --daemon` fait tourner l'ordonnanceur sans stdin MCP, avec verrou `daemon.lock` (PID périmé détecté), `wake()` toutes les 60 s qui relit `tasks.json` et heartbeat horaire. `scripts/clepsydre-daemon-detached.mjs` le lance détaché, `clepsydre-daemon.vbs` du dossier Démarrage le relance au logon : les tâches `shell` et `http` s'exécutent OpenCode fermé.
+- **Réessais et alerte d'échec.** Champs `retries` (0 à 10) et `retryDelayMs` avec backoff exponentiel plafonné à 30 s ; `CLEPSYDRE_ALERT_WEBHOOK` reçoit un POST JSON quand une tâche échoue définitivement.
+- **Diagnostic des tâches.** `novahiz doctor --deep` signale les tâches actives dont le dernier statut est `failed`.
+
+### Changed
+
+- **Périmètre de clepsydre resserré.** Les tâches de type `prompt` sont retirées : clepsydre se limite à `shell` et `http`, les rappels de prompt reviennent aux automations OpenCode, seules à disposer d'un agent. `docs/CLEPSYDRE.md` documente cette frontière.
+- **Serveur MCP `novahiz-scheduler`** déclaré avec `--no-sched` : il pilote le daemon au lieu de planifier lui-même.
+
+### Fixed
+
+- **Perte de tâches en écriture concurrente.** `mutateTasks` prend `tasks-write.lock` puis relit `tasks.json` sous verrou : deux processus n'écrasent plus leurs ajouts respectifs. `tests/clepsydre-store-concurrency.test.ts` le vérifie avec deux processus réels.
+- **Tâches `veille-mensuelle` et `wifi-monitor`.** Le script de veille vit dans `scripts/` (le retour de `bin/veille-mensuelle.ps1` cassait `tests/install-modes.test.ts`) ; la résolution du routeur passe par `.env.local` puis par le préfixe MAC.
+
+### Removed
+
+- `clepsydre_add_prompt_task`, la valeur `prompt` de `clepsydre_add_task` et le champ `prompt` des tâches. Un workflow qui en dépendait doit utiliser une automation OpenCode.
+
 ## [0.16.3] - 2026-11-30
 
 ### Corrigé
