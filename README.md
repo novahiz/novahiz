@@ -15,7 +15,7 @@
 | Front-end | `novahiz-angular`, `novahiz-react` (Vite), `novahiz-nextjs`, `novahiz-svelte` |
 | Bureau | `novahiz-desktop` — Windows, macOS et Linux (UIA / AX / AT-SPI) |
 
-> **Version 0.16.2** — une seule commande installe tout : skills officiels et serveur Playwright MCP fournis dans le paquet, outils système (uv, Dart, adb) installés automatiquement dans le dossier de l'utilisateur, sans sudo. `novahiz update --all` rafraîchit ensuite l'ensemble. Un seul agent primaire (`novahiz`) réunit classification, exécution et orchestration ; `lea` couvre l'e-commerce / dropshipping.
+> **Version 0.16.3** — une seule commande installe tout : skills officiels et serveur Playwright MCP fournis dans le paquet, outils système (uv, Dart, adb) installés automatiquement dans le dossier de l'utilisateur, sans sudo. `novahiz update --all` rafraîchit ensuite l'ensemble. Un seul agent primaire (`novahiz`) réunit classification, exécution et orchestration ; `lea` couvre l'e-commerce / dropshipping.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐

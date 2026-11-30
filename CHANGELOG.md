@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.3] - 2026-11-30
+
+### Corrigé
+
+- **README publié.** Documentation resserrée : seules les fonctionnalités, la liste des skills et les commandes d'installation sont conservées.
+- **Description du dépôt.** Version alignée sur la version publiée.
+
 ## [0.16.2] - 2026-11-30
 
 ### Corrigé
