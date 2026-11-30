@@ -68,8 +68,16 @@ tools.agent.desktop_click({ ref_id: "@s8f3k2p9:e12" })
 
 La syntaxe CLI se transpose nom pour nom : `agent-desktop snapshot --app Finder`
 devient `desktop_snapshot({ app: "Finder" })`. Les drapeaux globaux (`--session`,
-`--headed`, `--wait-for`, `--trace`) sont fixés au lancement du serveur et ne se
-passent pas par appel.
+`--wait-for`, `--trace`) sont fixés au lancement du serveur et ne se passent pas
+par appel.
+
+`--headed` est fixé par Novahiz et **toujours activé** : l'installateur l'écrit
+dans la commande du serveur, et `reconcileAgentDesktopCommand` l'ajoute aux
+installations antérieures. En headless, le binaire refuse toute action physique
+(ouvrir le menu Démarrer, injecter une frappe, cliquer) : seules les actions
+sémantiques UIA passent et un parcours demandé par l'utilisateur casse à
+mi-chemin. Contrepartie assumée : le serveur peut déplacer le curseur et frapper
+au clavier sur le bureau entier, pas seulement dans la fenêtre visée.
 
 ### Forme de la réponse
 

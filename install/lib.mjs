@@ -245,6 +245,54 @@ export function reconcilePlaywrightCommand(
 }
 
 /**
+ * agent-desktop tourne toujours en mode `--headed`.
+ *
+ * En headless, le binaire refuse toute action physique : ouvrir le menu
+ * Demarrer, injecter une frappe, cliquer. Seules les actions semantiques UIA
+ * passent, et un parcours demande par l'utilisateur (menu, recherche, dialogue
+ * Proprietes) echoue a mi-chemin. Le mode headed est donc le mode livre, sur
+ * les trois OS : un agent de bureau qui ne peut pas taper n'est pas un agent de
+ * bureau. La contrepartie est reelle et documentee : le serveur peut deplacer
+ * le curseur et frapper au clavier sur le bureau entier.
+ */
+export function agentDesktopHeadedFlag() {
+  return "--headed";
+}
+
+/**
+ * Ajoute `--headed` a une entree `mcp.agent` deja installee.
+ *
+ * Meme logique que reconcilePlaywrightCommand : l'installateur n'ecrase pas un
+ * `opencode.jsonc` existant, donc sans ce passage les installations anterieures
+ * resteraient headless pour toujours. Seul `mcp.agent.command` est touche, et
+ * seulement quand le drapeau manque. Un fichier avec commentaires n'est pas
+ * reecrit : il est signale.
+ */
+export function reconcileAgentDesktopCommand(configPath) {
+  let raw;
+  try {
+    raw = readFileSync(configPath, "utf8");
+  } catch {
+    return { state: "absent" };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw.replace(/^\uFEFF/, ""));
+  } catch {
+    return { state: "illisible" };
+  }
+  const command = parsed?.mcp?.agent?.command;
+  if (!Array.isArray(command) || command.length === 0) return { state: "absent" };
+
+  const flag = agentDesktopHeadedFlag();
+  if (command.some((token) => token === flag)) return { state: "inchange" };
+
+  parsed.mcp.agent.command = [...command, flag];
+  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes: [`+ ${flag}`] };
+}
+
+/**
  * Autonomie haute avec garde-fous, livree avec Novahiz.
  *
  * `permissions` donne une autonomie large : presque tout est `allow`, avec

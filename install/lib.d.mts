@@ -81,6 +81,10 @@ export declare function reconcilePlaywrightCommand(
   platform?: string,
   env?: Record<string, string | undefined>,
 ): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
+export declare function agentDesktopHeadedFlag(): string;
+export declare function reconcileAgentDesktopCommand(
+  configPath: string,
+): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
 
 /** Regle de permissions/politique livree avec le profil d'autonomie. */
 export interface AutonomyRule {

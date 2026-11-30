@@ -16,6 +16,7 @@ import {
   defaultConfig,
   deferOpencodePhase,
   detectedHarnesses,
+  agentDesktopHeadedFlag,
   findNpmAncestorPid,
   harnessCliPresent,
   installMode,
@@ -31,6 +32,7 @@ import {
   playwrightProfileDir,
   playwrightProfileFlag,
   readJson,
+  reconcileAgentDesktopCommand,
   reconcileAutonomyPolicy,
   reconcilePlaywrightCommand,
   repoRoot,
@@ -922,10 +924,13 @@ async function main() {
       // Absent (--omit=optional, plateforme non supportee, telechargement
       // refuse), le serveur n'est pas declare : on ne livre jamais une entree
       // MCP morte. La meme entree sert sur les trois OS, le lanceur resout.
+      // `--headed` est obligatoire : en headless le binaire refuse toute action
+      // physique (menu Demarrer, frappe, clic) et un parcours utilisateur casse
+      // a mi-chemin. Voir agentDesktopHeadedFlag() dans lib.mjs.
       if (resolveAgentDesktopBinary()) {
         mcp["agent"] = {
           "type": "local",
-          "command": [nodeBin, join(home, "mcp", "agent-desktop", "index.mjs")],
+          "command": [nodeBin, join(home, "mcp", "agent-desktop", "index.mjs"), agentDesktopHeadedFlag()],
           "timeout": 120000,
           "environment": mcpEnv,
           "enabled": true
@@ -986,6 +991,16 @@ async function main() {
         note(`  playwright: entree alignee sur la politique du navigateur (${reconcile.changes.join(", ")})`);
       } else if (reconcile.state === "illisible") {
         note(`  playwright: ${join(configDir, "opencode.jsonc")} contient des commentaires, non modifie — ajoutez ${playwrightBrowserFlag()} et ${playwrightProfileFlag()}`);
+      }
+      // agent-desktop est livre en mode headed. Une installation anterieure a
+      // une entree sans `--headed` : elle resterait limitee aux actions
+      // semantiques et echouerait sur tout parcours clavier ou souris. On
+      // ajoute le drapeau au tableau `command` existant, sans rien ecraser.
+      const agentDesktop = reconcileAgentDesktopCommand(configPath);
+      if (agentDesktop.state === "corrige") {
+        note(`  agent-desktop: mode headed force (${agentDesktop.changes.join(", ")})`);
+      } else if (agentDesktop.state === "illisible") {
+        note(`  agent-desktop: ${join(configDir, "opencode.jsonc")} contient des commentaires, non modifie — ajoutez ${agentDesktopHeadedFlag()} a la commande du serveur agent`);
       }
       // Les regles d'autonomie doivent aussi profiter aux installations
       // deja en place. Une cle presentee par l'utilisateur n'est jamais
