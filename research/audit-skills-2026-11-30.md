@@ -84,6 +84,50 @@ n'impose aucune skill. Conséquence : aucune skill erronée n'est exigée, mais
 `novahiz-python` n'est pas chargée sur un prompt Python. À traiter en montant le
 poids de `pytest`, si le besoin se confirme.
 
+## Résolutions appliquées (2026-11-30)
+
+### `test-skill` — supprimée
+
+Stub de 120 octets, présent au runtime seulement. Supprimée ; OpenCode a confirmé
+la disparition de l'identifiant. Aucune référence dans le catalogue ni dans les
+règles.
+
+### `lea-cj-product-research` — conservée locale, décision documentée
+
+Elle n'est **pas** un oubli de registre, et l'ajouter au registre aurait été une
+faute. Son `SKILL.md` fait 29 Ko et nomme une boutique cliente (ESTAW Group), deux
+fournisseurs (Yiwu Renfan, Guangzhou Manjiang) et une stratégie de marge avec des
+seuils de prix par marché. `package.json > files` publie `skills/` en entier : la
+mettre au registre l'aurait livrée à tous les utilisateurs du paquet npm.
+
+Décision : elle reste dans le runtime OpenCode, avec un fichier `LOCAL-ONLY.md`
+qui explique pourquoi. Un audit futur qui la retrouve « au runtime seulement » ne
+verra pas un défaut mais cette décision.
+
+### Routage `pytest` — corrigé et vérifié
+
+```
+avant : "corrige les tests pytest qui echouent"  -> primary=test, enforcedSkills=[]
+après : "corrige les tests pytest qui echouent"  -> primary=python
+
+gate("tests/test_money.py", même prompt, loaded: [])
+  -> allow=false, roadmap=python-delivery, rules=[R25-python], missing=[novahiz-python]
+gate(..., loaded: ["novahiz-python"]) -> allow=true
+```
+
+Le `enforcedSkills: []` affiché par `classify` était un artefact de lecture : la
+sortie contient plusieurs tableaux et le premier est vide. Le gate, lui, impose
+bien `novahiz-python`.
+
+Non-régression vérifiée :
+
+```
+"ecris des tests unitaires pour le module de facturation" -> primary=code
+"ajoute des tests end-to-end sur le panier"               -> primary=test
+```
+
+`sync` : 118 skills (117 + 1 retrait), 0 erreur.
+
 ## Ce que cet audit ne prouve pas
 
 - Il compare des textes, pas des comportements : deux skills peuvent se

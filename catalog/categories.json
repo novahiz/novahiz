@@ -2495,7 +2495,7 @@
       },
       {
         "term": "pytest",
-        "weight": 2
+        "weight": 4
       },
       {
         "term": "mypy",
