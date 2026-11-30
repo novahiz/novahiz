@@ -138,13 +138,14 @@ L'installateur 0.15.0 supprime les étapes manuelles et les téléchargements im
 
 ## Agents livrés
 
-### `novahiz` — un seul agent primaire
+Deux agents sont fournis pour opencode :
 
-L'ancien `novahiz-orchestrator` a été fusionné dans `novahiz` : il n'existe plus qu'un agent primaire. Il classe la demande, charge les skills requises, travaille sous le gate et, quand la tâche dépasse une seule passe, délègue à `novahiz-executor`, `novahiz-researcher` et `novahiz-reviewer` avec des briefs autoportants, puis rejoue lui-même chaque vérification avant de rapporter. Les permissions OpenCode V2 sont des règles ordonnées : `question` et `plan_enter` autorisés, sous-agents limités à ces trois là. Les champs V1 `permission` et `temperature` ont été retirés. Le fichier de l'ancien orchestrateur est supprimé par `novahiz-install --clean` grâce à `install/retired.json`.
+| Agent | Rôle |
+|-------|------|
+| `novahiz` | Agent primaire unique : classification, skills, gate et délégation aux trois workers sanctionnés. |
+| `lea` | E-commerce et dropshipping en français : recherche produit, marges, fournisseurs, fiches et campagnes. |
 
-### `lea` — e-commerce et dropshipping
-
-`lea` est livrée dans `adapters/opencode/agent/lea.md` et copiée avec les autres agents dans `~/.config/opencode/agent/`. Elle répond en français, impose le navigateur (Playwright MCP sur Edge, repli WebKit hors Windows), exige l'enregistrement avant tout changement de page, et applique les règles de recherche produit : critères mainstream / problème / effet waouh, marges après tous coûts, benchmark local avant pricing, SEO complet, et registre des produits écartés par région (`lea-blacklist.md`). Ses skills e-commerce externes s'installent avec les commandes indiquées dans l'agent ; une skill absente est signalée, jamais inventée.
+Configuration, permissions et règles de comportement : [docs/AGENTS.md](docs/AGENTS.md).
 
 ---
 
@@ -545,6 +546,7 @@ Voir [docs/CLI.md](docs/CLI.md) pour la référence complète — commandes, fla
 | [docs/RULES.md](docs/RULES.md) | Référence des règles du gate |
 | [docs/CONSTITUTION.md](docs/CONSTITUTION.md) | Principes du projet |
 | [docs/HARNESSES.md](docs/HARNESSES.md) | Guide des adaptateurs de harness |
+| [docs/AGENTS.md](docs/AGENTS.md) | Agents livrés : configuration et comportement |
 | [docs/TOKENS.md](docs/TOKENS.md) | Diagnostics de tokens |
 
 ---
