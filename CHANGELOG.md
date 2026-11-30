@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [0.16.0] - 2026-11-30
+## [0.16.1] - 2026-11-30
 
 ### Added
 
@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **Installateur.** Prise en charge du nouveau serveur `agent-desktop`, nettoyage des chemins orphelins et réconciliation des paramètres Playwright (Edge, profil persistant).
-- **Version unifiée.** `0.16.0` succède à `0.14.1` et repasse au-dessus des versions `0.15.x` restées bloquées sur le registre npm ; c'est la première version publique qui expose l'ensemble des ajouts ci-dessus.
+- **Version unifiée.** `0.16.1` succède à `0.14.1` et repasse au-dessus des versions `0.15.x` et `0.16.0` restées bloquées à l'état « staged » sur le registre npm ; c'est la première version publique qui expose l'ensemble des ajouts ci-dessus.
 
 ## [0.14.1] - 2026-11-27
 
