@@ -55,6 +55,16 @@ if (daemon) {
   }
   console.error(`[clepsydre] daemon demarre pid=${process.pid} ${new Date().toISOString()}`);
   // Un intervalle *reference* maintient le process en vie sans stdin MCP.
+  // wake() relit tasks.json : une tache ajoutee par le MCP (autre process)
+  // devient donc active dans la minute, sans redemarrer le daemon.
+  setInterval(() => {
+    try {
+      scheduler.wake();
+    } catch (error) {
+      console.error(`[clepsydre] wake periodique en erreur : ${String(error)}`);
+    }
+  }, 60_000);
+  // Heartbeat horaire pour distinguer "vivant" de "gele" dans le journal.
   setInterval(() => {
     console.error(`[clepsydre] heartbeat ${new Date().toISOString()}`);
   }, 3_600_000);
