@@ -7,14 +7,19 @@
 //   node index.mjs              serveur stdio (opencode, doctor, tests)
 //   node index.mjs --call outil arguments.json   un appel, une reponse, exit
 //   node index.mjs --no-sched   serveur sans ordonnanceur (tests deterministes)
+//   node index.mjs --daemon      ordonnanceur autonome, sans stdin MCP (tache Windows)
 
 import { createInterface } from "node:readline";
 import { readFileSync } from "node:fs";
 import { handle } from "./src/protocol.ts";
 import { getScheduler } from "./src/tools.ts";
+import { acquireProcessLock } from "./src/lock.ts";
+import { homedir } from "node:os";
+import path from "node:path";
 
 const args = process.argv.slice(2);
 const noSched = args.includes("--no-sched");
+const daemon = args.includes("--daemon");
 
 if (args.includes("--call")) {
   // Mode one-shot : les arguments JSON arrivent sur stdin (jamais sur argv :
@@ -40,37 +45,58 @@ if (args.includes("--call")) {
 const scheduler = getScheduler();
 if (!noSched) scheduler.start();
 
-const reader = createInterface({ input: process.stdin });
-// Si le parent (opencode) meurt ou ferme le tube, stdout.write lève : on sort
-// proprement au lieu de planter sur une exception non captee.
-const safeWrite = (text) => {
-  try {
-    process.stdout.write(text);
-  } catch (err) {
-    if (err?.code === "EPIPE") process.exit(0);
-    throw err;
+let daemonLock = null;
+if (daemon) {
+  const dir = process.env.CLEPSYDRE_HOME ?? path.join(homedir(), ".novahiz", "clepsydre");
+  daemonLock = await acquireProcessLock(dir, "daemon");
+  if (!daemonLock) {
+    console.error("[clepsydre] daemon deja actif dans un autre processus, sortie");
+    process.exit(0);
   }
-};
-reader.on("line", (line) => {
-  const trimmed = line.trim();
-  if (trimmed.length === 0) return;
-  let message;
-  try {
-    message = JSON.parse(trimmed);
-  } catch {
-    safeWrite(`${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })}\n`);
-    return;
-  }
-  const response = handle(message);
-  if (response) safeWrite(`${JSON.stringify(response)}\n`);
-});
-reader.on("close", () => {
-  scheduler.stop();
-  process.exit(0);
-});
+  console.error(`[clepsydre] daemon demarre pid=${process.pid} ${new Date().toISOString()}`);
+  // Un intervalle *reference* maintient le process en vie sans stdin MCP.
+  setInterval(() => {
+    console.error(`[clepsydre] heartbeat ${new Date().toISOString()}`);
+  }, 3_600_000);
+} else {
+  runStdio();
+}
+
+function runStdio() {
+  const reader = createInterface({ input: process.stdin });
+  // Si le parent (opencode) meurt ou ferme le tube, stdout.write lève : on sort
+  // proprement au lieu de planter sur une exception non captee.
+  const safeWrite = (text) => {
+    try {
+      process.stdout.write(text);
+    } catch (err) {
+      if (err?.code === "EPIPE") process.exit(0);
+      throw err;
+    }
+  };
+  reader.on("line", (line) => {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) return;
+    let message;
+    try {
+      message = JSON.parse(trimmed);
+    } catch {
+      safeWrite(`${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })}\n`);
+      return;
+    }
+    const response = handle(message);
+    if (response) safeWrite(`${JSON.stringify(response)}\n`);
+  });
+  reader.on("close", () => {
+    scheduler.stop();
+    process.exit(0);
+  });
+}
+
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
     scheduler.stop();
+    if (daemonLock) daemonLock.release();
     process.exit(0);
   });
 }

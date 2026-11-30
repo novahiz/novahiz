@@ -180,11 +180,58 @@ function recomputeNext(task: Task): string | null {
   }
 }
 
+/** Relance un executeur en echec avec un backoff exponentiel borne.
+ *  Une tache reussie ou ignoree n'est pas relancee. */
+export async function executeTaskWithRetry(task: Task): Promise<ExecOutcome> {
+  const retries = Math.min(Math.max(Math.trunc(Number(task.retries ?? 0)) || 0, 0), 10);
+  let last: ExecOutcome | undefined;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    if (attempt > 0) {
+      const wait = Math.min(Math.max(Number(task.retryDelayMs) || 0, 0), 300_000)
+        || Math.min(30_000, 1_000 * 2 ** (attempt - 1));
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+    last = await executeTask(task);
+    if (last.status !== "failed") return last;
+  }
+  return {
+    ...last!,
+    output: `tentatives=${retries + 1}\n${last!.output}`.slice(0, OUTPUT_MAX_CHARS)
+  };
+}
+
+/**
+ * Alerte optionnelle en cas d'echec : webhook global CLEPSYDRE_ALERT_WEBHOOK.
+ * L'URL n'est jamais journalisee et un envoi rate ne change pas le statut.
+ */
+async function alertFailure(task: Task, execution: Execution): Promise<void> {
+  const url = process.env.CLEPSYDRE_ALERT_WEBHOOK;
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        source: "clepsydre",
+        taskId: task.id,
+        taskName: task.name,
+        status: execution.status,
+        error: execution.error,
+        finishedAt: execution.finishedAt,
+        output: execution.output
+      }),
+      signal: AbortSignal.timeout(5_000)
+    });
+  } catch (error) {
+    console.error("[clepsydre] alerte d'echec non livree :", String(error));
+  }
+}
+
 /** Execute, met a jour les compteurs, ajoute la ligne d'historique. */
 export async function executeAndRecord(task: Task, context: RunContext): Promise<Execution> {
   const startedAt = new Date().toISOString();
   const started = Date.now();
-  const outcome = await executeTask(task);
+  const outcome = await executeTaskWithRetry(task);
   const finishedAt = new Date().toISOString();
   const execution: Execution = {
     id: newId("e"),
@@ -201,6 +248,7 @@ export async function executeAndRecord(task: Task, context: RunContext): Promise
     scheduledFor: context.scheduledFor
   };
   appendExecution(execution);
+  if (execution.status === "failed") await alertFailure(task, execution);
   mutateTasks((tasks) => {
     const target = findTask(tasks, task.id);
     if (!target) return;

@@ -16,8 +16,11 @@
 // toute l'execution ; la liberation re-evalue les echeances et rattrape
 // l'occurrence due une seule fois.
 
+import { homedir } from "node:os";
+import path from "node:path";
 import { appendExecution, findTask, loadTasks, mutateTasks, newId, saveTasks, type Task } from "./store.ts";
 import { nextRun, parseSchedule, type Schedule } from "./cron.ts";
+import { acquireProcessLockSync } from "./lock.ts";
 
 export type CatchUp = "run-once" | "skip" | "run-all";
 
@@ -272,7 +275,7 @@ export class Scheduler {
     this.busy.add(task.id);
     const context: RunContext = { trigger: "manual", scheduledFor: null };
     void Promise.resolve()
-      .then(() => this.run(task, context))
+      .then(() => this.runLocked(task, context))
       .catch(() => {
         // L'executeur journalise deja l'echec : on evite surtout un rejet
         // non capte qui tuerait le serveur.
@@ -283,6 +286,28 @@ export class Scheduler {
     return { ok: true };
   }
 
+  /**
+   * Verrou inter-processus : une seule execution par tache, meme si deux
+   * instances de clepsydre (MCP et daemon) voient le meme declenchement.
+   */
+  private runLocked(task: Task, context: RunContext): Promise<unknown> {
+    const dir = this.dir ?? path.join(homedir(), ".novahiz", "clepsydre");
+    const name = `task-${task.id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+    const lock = acquireProcessLockSync(dir, name);
+    if (!lock) {
+      console.error(`[clepsydre] ${task.name} ignoree : execution deja en cours dans un autre processus`);
+      return Promise.resolve(undefined);
+    }
+    let running: Promise<unknown>;
+    try {
+      running = Promise.resolve(this.run(task, context));
+    } catch (error) {
+      lock.release();
+      return Promise.reject(error);
+    }
+    return running.finally(() => lock.release());
+  }
+
   /** Declenchement manuel avec attente : usage programmatique et tests. */
   async runNow(id: string): Promise<TriggerOutcome & { result?: unknown }> {
     const { tasks } = loadTasks(this.dir);
@@ -291,7 +316,7 @@ export class Scheduler {
     if (this.busy.has(task.id)) return { ok: false, reason: `exécution déjà en cours : ${task.name}` };
     this.busy.add(task.id);
     try {
-      const result = await this.run(task, { trigger: "manual", scheduledFor: null });
+      const result = await this.runLocked(task, { trigger: "manual", scheduledFor: null });
       return { ok: true, result };
     } catch (error) {
       return { ok: false, reason: error instanceof Error ? error.message : String(error) };
@@ -313,7 +338,7 @@ export class Scheduler {
         scheduledFor: new Date(scheduled[index]).toISOString()
       };
       return Promise.resolve()
-        .then(() => this.run(task, context))
+        .then(() => this.runLocked(task, context))
         .catch(() => {
           // L'executeur journalise deja l'echec : on evite surtout un rejet
           // non capte qui tuerait le serveur.

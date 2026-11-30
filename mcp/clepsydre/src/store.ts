@@ -33,6 +33,10 @@ export interface Task {
   args?: string[];
   cwd?: string;
   timeoutMs?: number;
+  /** Nombre de nouvelles tentatives apres un echec (0 par defaut, max 10). */
+  retries?: number;
+  /** Delai de base en ms entre deux tentatives (backoff exponentiel, plafonne a 30 s). */
+  retryDelayMs?: number;
   /** http */
   url?: string;
   method?: string;

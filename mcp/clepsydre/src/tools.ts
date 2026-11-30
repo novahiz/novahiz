@@ -124,7 +124,9 @@ function buildTask(args: Json, type: TaskType): Task {
     runCount: 0,
     lastRunAt: null,
     nextRunAt: null,
-    lastStatus: null
+    lastStatus: null,
+    retries: optionalNumber(args, "retries"),
+    retryDelayMs: optionalNumber(args, "retryDelayMs")
   };
   if (type === "shell") {
     task.command = optionalString(args, "command");
@@ -180,7 +182,9 @@ const baseProperties: Json = {
   },
   enabled: { type: "boolean", description: "Active immédiatement (défaut true)." },
   description: { type: "string", description: "Description libre." },
-  timezone: { type: "string", description: "Fuseau IANA (ex. Europe/Paris). Défaut : fuseau du système." }
+  timezone: { type: "string", description: "Fuseau IANA (ex. Europe/Paris). Défaut : fuseau du système." },
+  retries: { type: "number", minimum: 0, maximum: 10, description: "Nouvelles tentatives après un échec (0 par défaut)." },
+  retryDelayMs: { type: "number", minimum: 0, maximum: 300000, description: "Délai de base entre tentatives : backoff exponentiel plafonné à 30 s." }
 };
 
 const shellProperties: Json = {
@@ -403,7 +407,9 @@ function updateTask(args: Json): Json {
     runCount: existing.runCount,
     lastRunAt: existing.lastRunAt,
     nextRunAt: existing.nextRunAt,
-    lastStatus: existing.lastStatus
+    lastStatus: existing.lastStatus,
+    retries: existing.retries,
+    retryDelayMs: existing.retryDelayMs
   };
   for (const key of [
     "name",
@@ -412,6 +418,8 @@ function updateTask(args: Json): Json {
     "args",
     "cwd",
     "timeoutMs",
+    "retries",
+    "retryDelayMs",
     "url",
     "method",
     "headers",

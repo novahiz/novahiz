@@ -12,6 +12,7 @@ import { verifierPolitiquePlaywright } from "../playwright-policy.ts";
 import { backupHealth } from "../backup.ts";
 import { evolutionHealth } from "../evolution.ts";
 import { manifestHealth } from "../manifest.ts";
+import { homeDir as clepsydreHome, loadTasks } from "../../mcp/clepsydre/src/store.ts";
 import {
   DEFAULT_LIMIT_CHARS,
   DEFAULT_LIMIT_LINES,
@@ -1034,6 +1035,24 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
       label: "MCP novahiz-scheduler probe",
       ok: clepsydreProbe.ok,
       detail: clepsydreProbe.detail,
+      blocking: false
+    });
+
+    // Etat des taches planifiees : un echec silencieux doit apparaitre au
+    // docteur, pas seulement dans l'historique du scheduler.
+    const clepsydreState = loadTasks(clepsydreHome());
+    const failedTasks = clepsydreState.tasks.filter(
+      (task) => task.enabled && task.lastStatus === "failed"
+    );
+    checks.push({
+      id: "clepsydre-failed-tasks",
+      label: "Taches planifiees en echec",
+      ok: failedTasks.length === 0 && !clepsydreState.warning,
+      detail: clepsydreState.warning
+        ? clepsydreState.warning
+        : failedTasks.length > 0
+          ? `${failedTasks.map((task) => `${task.name} (${task.id})`).join("; ")} — voir clepsydre_get_task_results`
+          : `${clepsydreState.tasks.filter((task) => task.enabled).length} tache(s) active(s), aucune en echec`,
       blocking: false
     });
 
