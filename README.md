@@ -4,7 +4,7 @@
 
 19 catégories, 97 skills, 14 gate rules, 8 MCP providers — tout déterministe, tout local, tout JSON.
 
-> **Version 0.14.1** — une seule commande installe tout : skills officiels et serveur Playwright MCP fournis dans le paquet, outils système (uv, Dart, adb) installés automatiquement dans le dossier de l'utilisateur, sans sudo. `novahiz update --all` rafraîchit ensuite l'ensemble. Un seul agent primaire (`novahiz`) réunit classification, exécution et orchestration ; `lea` couvre l'e-commerce / dropshipping.
+> **Version 0.16.0** — une seule commande installe tout : skills officiels et serveur Playwright MCP fournis dans le paquet, outils système (uv, Dart, adb) installés automatiquement dans le dossier de l'utilisateur, sans sudo. `novahiz update --all` rafraîchit ensuite l'ensemble. Un seul agent primaire (`novahiz`) réunit classification, exécution et orchestration ; `lea` couvre l'e-commerce / dropshipping.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐

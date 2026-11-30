@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-11-30
+
+### Added
+
+- **Skills de framework et de plateforme.** Ajout de `novahiz-angular`, `novahiz-data`, `novahiz-desktop`, `novahiz-django`, `novahiz-dotnet`, `novahiz-fastapi`, `novahiz-go`, `novahiz-laravel`, `novahiz-nextjs`, `novahiz-node`, `novahiz-o2switch`, `novahiz-php`, `novahiz-python`, `novahiz-rails`, `novahiz-react`, `novahiz-rust` et `novahiz-svelte`, avec catalogue, règles de routage et garde-fous associés.
+- **Serveur MCP `agent-desktop`.** Pilotage des applications de bureau par arbre d'accessibilité, avec résolution de binaire optionnelle selon l'OS. L'installateur ne déclare le serveur que si un binaire est réellement disponible.
+- **Avis de mise à jour.** Détection de la dernière version avec cache daté (24 h) et canal `git` ou `npm`, sans appel réseau à chaque session.
+
+### Changed
+
+- **Installateur.** Prise en charge du nouveau serveur `agent-desktop`, nettoyage des chemins orphelins et réconciliation des paramètres Playwright (Edge, profil persistant).
+- **Version unifiée.** `0.16.0` succède à `0.14.1` et repasse au-dessus des versions `0.15.x` restées bloquées sur le registre npm ; c'est la première version publique qui expose l'ensemble des ajouts ci-dessus.
+
 ## [0.14.1] - 2026-11-27
 
 ### Fixed

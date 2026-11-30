@@ -1,6 +1,6 @@
 {
   "name": "novahiz",
-  "version": "0.14.1",
+  "version": "0.16.0",
   "optionalDependencies": {
     "agent-desktop": "1.3.1"
   },

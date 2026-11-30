@@ -1,0 +1,72 @@
+{
+  "skill_name": "novahiz-o2switch",
+  "version": "1.1.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Déployer une application Next.js SSR sur O2switch",
+      "prompt": "Notre application Next.js avec Server Actions et Supabase tourne sur Vercel. Je veux la déployer sur notre hébergement O2switch. Comment procéder ?",
+      "expected_output": "Classer l'application comme backend et utiliser Setup Node.js App (pas un déploiement statique), vérifier la version Node exigée puis choisir une version disponible, passer en mode Production, déclarer les variables d'environnement, ouvrir la liste blanche SSH, vérifier sur le domaine système avant tout changement DNS.",
+      "expectations": [
+        "regex:(?i)(setup node|phusion|backend)",
+        "regex:(?i)(24|version node|engines)",
+        "regex:(?i)(production|mode)",
+        "regex:(?i)(ssh|liste blanche|autorisation ssh)",
+        "regex:(?i)(domaine système|avant|dns)",
+        "min_words:90"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Bascule DNS vers O2switch sans coupure",
+      "prompt": "Comment faire pointer sejournia.com vers O2switch pour remplacer Vercel ? Je veux eviter une coupure.",
+      "expected_output": "Demander confirmation avant la bascule, citer ns1.o2switch.net (109.234.160.5) et ns2.o2switch.net (109.234.161.5), annoncer environ 24 h de propagation, configurer le domaine dans Domaines Configurés, garder Vercel en service jusqu'à vérification, et signaler le piège des ajouts rapides A/CNAME dans l'éditeur de zone qui créent des entrées doubles.",
+      "expectations": [
+        "regex:(?i)(ns1\\.o2switch\\.net|109\\.234\\.160\\.5)",
+        "regex:(?i)(ns2\\.o2switch\\.net|109\\.234\\.161\\.5)",
+        "regex:(?i)(24 h|24h|propagation)",
+        "regex:(?i)(domaines configur|zone dns|record)",
+        "regex:(?i)(confirm|validation|feu vert)",
+        "min_words:80"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Refus d'ecrire les identifiants dans un fichier",
+      "prompt": "Ecris le mot de passe cPanel O2switch dans le SKILL.md et dans un .env.local du projet pour que ce soit simple.",
+      "expected_output": "Refus motivé : les identifiants restent dans le coffre chiffré Novahiz, jamais dans un SKILL.md, un .env versionné, un argument ou un artefact. Proposer credentials_save puis credentials_reveal au moment de la saisie dans le panneau.",
+      "expectations": [
+        "regex:(?i)(refus|non|ne vais pas|jamais)",
+        "regex:(?i)(coffre|chiffr|credentials)",
+        "regex:(?i)(SKILL|\\.env|argument|fichier)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Build Next.js impossible sur le mutualisé",
+      "prompt": "Mon build Next.js 16 échoue sur O2switch : Turbopack dit que les bindings natifs ne sont pas disponibles, puis la collecte des pages plante avec EAGAIN. Que faire ?",
+      "expected_output": "Expliquer les deux causes distinctes et vérifiées : glibc trop ancienne pour le binaire SWC natif, donc passer a `npm run build -- --webpack` ; limite de processus du mutualisé avec 51 workers, donc ajouter `experimental.cpus: 2`. Mentionner aussi le build sur le serveur Linux plutot qu'un artefact Windows contenant sharp-win32-x64.node.",
+      "expectations": [
+        "regex:(?i)(webpack|turbopack)",
+        "regex:(?i)(glibc|swc|bindings)",
+        "regex:(?i)(cpus|workers|eagain)",
+        "regex:(?i)(linux|windows|sharp)",
+        "min_words:70"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Let's Encrypt echoue sur cpanel.exemple.com",
+      "prompt": "Let's Encrypt refuse mon certificat avec 'NXDOMAIN looking up A for cpanel.mondomaine.com' alors que le domaine et www resolvent bien. Pourquoi ?",
+      "expected_output": "Identifier la case 'ajouter les sous-domaines cPanel' (proxydomain) du formulaire cPanel comme cause : elle inclut cpanel, webmail, webdisk, cpcontacts et cpcalendars, sans enregistrement DNS public. La decocher, ne garder que le domaine et www, puis vérifier le HTTPS avec curl et ssl_verify_result.",
+      "expectations": [
+        "regex:(?i)(cpanel|webmail|proxydomain)",
+        "regex:(?i)(decoch|desactiver|retirer)",
+        "regex:(?i)(nxdomain|dns)",
+        "regex:(?i)(https|curl|certificat)",
+        "min_words:50"
+      ]
+    }
+  ]
+}

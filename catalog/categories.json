@@ -3164,5 +3164,60 @@
         }
       ]
     }
+  },
+  {
+    "id": "o2switch",
+    "label": "O2switch / cPanel",
+    "priority": 45,
+    "keywords": [
+      {
+        "term": "o2switch",
+        "weight": 4
+      },
+      {
+        "term": "cpanel",
+        "weight": 3
+      },
+      {
+        "term": "setup node.js app",
+        "weight": 3
+      },
+      {
+        "term": "ns1.o2switch.net",
+        "weight": 3
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-o2switch"
+    ],
+    "roadmap": {
+      "id": "o2switch-deploy",
+      "steps": [
+        {
+          "id": "versions",
+          "label": "Vérifier la version Node et le chemin de l'application cPanel",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-o2switch"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Décider variables d'environnement, domaine et DNS",
+          "kind": "advisory",
+          "requireSkills": [
+            "novahiz-o2switch"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Prouver le déploiement par un appel HTTP et le certificat TLS",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-o2switch"
+          ]
+        }
+      ]
+    }
   }
 ]
