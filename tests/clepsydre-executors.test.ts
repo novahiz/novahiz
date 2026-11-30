@@ -69,16 +69,6 @@ describe("tokenize", () => {
 });
 
 describe("executeTask", () => {
-  test("prompt : le texte est retourne, rien n'est execute", async () => {
-    setup();
-    const outcome = await executeTask(
-      shellTask({ id: "t-p", name: "p", type: "prompt", prompt: "verifier les logs" })
-    );
-    assert.equal(outcome.status, "completed");
-    assert.equal(outcome.output, "verifier les logs");
-    assert.equal(outcome.exitCode, null);
-  });
-
   test("shell sans commande : echec propre", async () => {
     setup();
     const outcome = await executeTask(shellTask({ command: undefined, args: [] }));

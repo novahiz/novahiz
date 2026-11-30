@@ -96,13 +96,13 @@ describe("creation", () => {
     assert.equal((shell.task as Json).type, "shell");
     const http = ok("clepsydre_add_http_task", { name: "h", url: "http://127.0.0.1:9/x", method: "GET" });
     assert.equal((http.task as Json).type, "http");
-    const prompt = ok("clepsydre_add_prompt_task", { name: "p", prompt: "verifier les logs" });
-    assert.equal((prompt.task as Json).type, "prompt");
+    // Les rappels de prompt sont assures par les automations OpenCode.
+    assert.match(ko("clepsydre_add_prompt_task", { name: "p", prompt: "x" }), /outil inconnu/);
   });
 
   test("tache a la demande (schedule null)", () => {
     setup();
-    const payload = ok("clepsydre_add_task", { name: "manuelle", type: "prompt", prompt: "x", schedule: null });
+    const payload = ok("clepsydre_add_task", { name: "manuelle", type: "shell", command: "echo hi", schedule: null });
     assert.equal((payload.task as Json).schedule, null);
   });
 
@@ -110,7 +110,7 @@ describe("creation", () => {
     setup();
     assert.match(ko("clepsydre_add_task", { name: "x", type: "shell" }), /command ou args/);
     assert.match(ko("clepsydre_add_task", { name: "x", type: "http" }), /url/);
-    assert.match(ko("clepsydre_add_task", { name: "x", type: "prompt" }), /prompt/);
+    assert.match(ko("clepsydre_add_task", { name: "x", type: "prompt" }), /shell ou http/);
     assert.match(ko("clepsydre_add_task", { name: "x", type: "nope" }), /type : shell/);
     assert.match(ko("clepsydre_add_task", { name: "x", type: "shell", command: "echo", schedule: "* * * *" }), /5 attendus/);
     assert.match(ko("clepsydre_add_task", { name: "x", type: "shell", command: "echo", timezone: "Mars/Phobos" }), /fuseau horaire inconnu/);

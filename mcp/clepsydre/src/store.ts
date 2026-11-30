@@ -15,8 +15,9 @@ import { randomUUID } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { acquireProcessLockSync, type ProcessLock } from "./lock.ts";
 
-export type TaskType = "shell" | "http" | "prompt";
+export type TaskType = "shell" | "http";
 export type RunStatus = "completed" | "failed" | "skipped";
 
 export interface Task {
@@ -42,8 +43,6 @@ export interface Task {
   method?: string;
   headers?: Record<string, string>;
   body?: string;
-  /** prompt */
-  prompt?: string;
   createdAt: string;
   updatedAt: string;
   runCount: number;
@@ -137,12 +136,44 @@ export function saveTasks(tasks: Task[], dir = homeDir()): void {
 
 export type Mutation = (tasks: Task[]) => void;
 
-/** Charge, applique la mutation, persiste : le seul chemin d'écriture. */
+/** Attente synchrone bornée, sans dépendance ni timer. */
+function sleepSync(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * Verrou d'écriture de tasks.json. Le daemon et le serveur MCP écrivent le
+ * même fichier : sans verrou, le dernier écrivain écrase l'ajout de l'autre.
+ * En cas de contention prolongée on poursuit quand même (mieux vaut une
+ * écriture non sérialisée qu'une tâche perdue), en le signalant sur stderr.
+ */
+function acquireStoreLock(dir: string, waitMs = 2_000): ProcessLock | null {
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    const lock = acquireProcessLockSync(dir, "tasks-write");
+    if (lock) return lock;
+    if (Date.now() >= deadline) return null;
+    sleepSync(5);
+  }
+}
+
+/** Charge, applique la mutation, persiste : le seul chemin d'écriture.
+ *  La relecture a lieu sous verrou, donc une mutation ne repart jamais d'un
+ *  état périmé. */
 export function mutateTasks(mutation: Mutation, dir = homeDir()): Task[] {
-  const { tasks } = loadTasks(dir);
-  mutation(tasks);
-  saveTasks(tasks, dir);
-  return tasks;
+  ensureDir(dir);
+  const lock = acquireStoreLock(dir);
+  if (!lock) {
+    console.error("[clepsydre] verrou tasks.json indisponible : ecriture non serialisee");
+  }
+  try {
+    const { tasks } = loadTasks(dir);
+    mutation(tasks);
+    saveTasks(tasks, dir);
+    return tasks;
+  } finally {
+    lock?.release();
+  }
 }
 
 export function findTask(tasks: Task[], id: string): Task | undefined {

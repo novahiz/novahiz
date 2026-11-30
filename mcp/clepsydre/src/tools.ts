@@ -143,9 +143,6 @@ function buildTask(args: Json, type: TaskType): Task {
     task.body = optionalString(args, "body");
     task.timeoutMs = optionalNumber(args, "timeoutMs");
     if (!task.url) throw new Error("url : une URL HTTP est requise");
-  } else {
-    task.prompt = optionalString(args, "prompt");
-    if (!task.prompt) throw new Error("prompt : un texte de rappel est requis");
   }
   return task;
 }
@@ -202,10 +199,6 @@ const httpProperties: Json = {
   timeoutMs: { type: "number", minimum: 1000, maximum: 3600000, description: "Délai maximum en millisecondes (défaut 30000, max 1 h)." }
 };
 
-const promptProperties: Json = {
-  prompt: { type: "string", description: "Texte retourné au modèle au déclenchement." }
-};
-
 // Audit MCP 2026-11-24 : les annotations doivent decrire l'effet reel de
 // l'outil. Le défaut (MUTATING) couvre creation/modification/etat : une ecriture
 // qui n'est ni destructive ni idempotente. Les lectures et suppressions portent
@@ -244,13 +237,12 @@ export const TOOLS: readonly ToolDefinition[] = [
   tool(
     "clepsydre_add_task",
     "Add a scheduled task",
-    "Crée une tâche planifiée (shell, webhook HTTP ou rappel de prompt). L'identifiant est généré si omis.",
+    "Crée une tâche planifiée shell ou webhook HTTP. Les rappels de prompt reviennent aux automations OpenCode. L'identifiant est généré si omis.",
     {
       ...baseProperties,
-      type: { enum: ["shell", "http", "prompt"], description: "Type de tâche." },
+      type: { enum: ["shell", "http"], description: "Type de tâche." },
       ...shellProperties,
-      ...httpProperties,
-      ...promptProperties
+      ...httpProperties
     },
     ["name", "type"]
   ),
@@ -269,13 +261,6 @@ export const TOOLS: readonly ToolDefinition[] = [
     ["name", "url"]
   ),
   tool(
-    "clepsydre_add_prompt_task",
-    "Add a prompt reminder task",
-    "Raccourci de clepsydre_add_task pour un rappel de prompt.",
-    { ...baseProperties, ...promptProperties },
-    ["name", "prompt"]
-  ),
-  tool(
     "clepsydre_update_task",
     "Update a task",
     "Modifie une tâche existante (nom, expression, fuseau, champs du type). Changer schedule ou timezone recalcule la prochaine échéance.",
@@ -283,8 +268,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       id: { type: "string", description: "Identifiant ou nom de la tâche." },
       ...baseProperties,
       ...shellProperties,
-      ...httpProperties,
-      ...promptProperties
+      ...httpProperties
     },
     ["id"]
   ),
@@ -363,8 +347,8 @@ export const TOOLS: readonly ToolDefinition[] = [
 
 function requireType(args: Json): TaskType {
   const value = args.type;
-  if (value !== "shell" && value !== "http" && value !== "prompt") {
-    throw new Error("type : shell, http ou prompt attendu");
+  if (value !== "shell" && value !== "http") {
+    throw new Error("type : shell ou http attendu");
   }
   return value;
 }
@@ -401,7 +385,6 @@ function updateTask(args: Json): Json {
     method: existing.method,
     headers: existing.headers,
     body: existing.body,
-    prompt: existing.prompt,
     createdAt: existing.createdAt,
     updatedAt: existing.updatedAt,
     runCount: existing.runCount,
@@ -423,8 +406,7 @@ function updateTask(args: Json): Json {
     "url",
     "method",
     "headers",
-    "body",
-    "prompt"
+    "body"
   ] as const) {
     if (args[key] !== undefined) {
       (next as unknown as Json)[key] = args[key];
@@ -538,7 +520,6 @@ export function callTool(name: string, args: Json): Json {
     if (name === "clepsydre_add_task") return addTask(args);
     if (name === "clepsydre_add_shell_task") return addTask(args, "shell");
     if (name === "clepsydre_add_http_task") return addTask(args, "http");
-    if (name === "clepsydre_add_prompt_task") return addTask(args, "prompt");
     if (name === "clepsydre_update_task") return updateTask(args);
     if (name === "clepsydre_remove_task") return removeTaskTool(args);
     if (name === "clepsydre_list_tasks") {

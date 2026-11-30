@@ -1,7 +1,8 @@
-// clepsydre — executeurs des trois types de taches, puis journalisation.
+// clepsydre — executeurs des deux types de taches, puis journalisation.
 //   shell  : execFile, JAMAIS de shell (pas d'interpretation de la commande)
 //   http   : fetch avec timeout et taille de reponse bornee
-//   prompt : le texte est retourne au modele, rien n'est execute
+// Les rappels de prompt ne sont plus geres ici : ce role revient aux
+// automations OpenCode, qui disposent d'un agent et d'une session.
 // Chaque execution met a jour les compteurs de la tache et ajoute une ligne au
 // journal : l'historique reste consultable meme si le process redemarre.
 
@@ -161,9 +162,7 @@ async function runHttp(task: Task): Promise<ExecOutcome> {
  *  est la responsabilite de executeAndRecord. */
 export async function executeTask(task: Task): Promise<ExecOutcome> {
   if (task.type === "shell") return runShell(task);
-  if (task.type === "http") return runHttp(task);
-  const prompt = task.prompt ?? "";
-  return { status: "completed", output: prompt, exitCode: null };
+  return runHttp(task);
 }
 
 /** Recalcule la prochaine echeance apres une execution (une tache one-shot

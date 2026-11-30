@@ -36,9 +36,10 @@ const CACHE_META = { ttlMs: 0, cacheScope: "private" } as const;
 const SERVER_INFO = { name: "novahiz-scheduler", version: serverVersion };
 const CAPABILITIES: Json = { tools: {} };
 const INSTRUCTIONS =
-  "clepsydre planifie des taches (shell, webhook HTTP, rappel de prompt) et les declenche " +
+  "clepsydre planifie des taches shell et webhook HTTP et les declenche " +
   "selon une expression cron, un intervalle ou une date unique. Les taches et leur historique " +
-  "sont persistes localement, sans appel reseau.";
+  "sont persistes localement, sans appel reseau. Les rappels de prompt relevent des " +
+  "automations OpenCode, qui disposent d'un agent.";
 
 function textResult(payload: object, isError = false): Json {
   return { resultType: "complete", content: [{ type: "text", text: JSON.stringify(payload) }], isError };
