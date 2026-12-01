@@ -148,5 +148,24 @@
     "license": "Apache-2.0",
     "categories": ["code", "planning"],
     "purpose": "Novahiz rule gate: validates an edit against the skills roadmap before it lands (allow / required / missing skills), with ledger enforcement parity with the CLI. Extracted from the novahiz-tools server."
+  },
+  {
+    "id": "laravel-boost",
+    "label": "Laravel Boost (project-local skills)",
+    "kind": "skill",
+    "provides": [
+      "laravel-best-practices",
+      "mcp-development",
+      "socialite-development",
+      "pest-testing",
+      "echo-development",
+      "laravel-permission-development",
+      "debug-using-debugbar",
+      "deploying-laravel-cloud"
+    ],
+    "source": "https://github.com/laravel/boost",
+    "license": "MIT",
+    "categories": ["laravel"],
+    "purpose": "Laravel Boost installs its skills in <project>/.agents/skills through php artisan boost:install, according to the packages declared in boost.json. Novahiz reads them project-locally (gate rule R21-laravel) and never installs them globally."
   }
 ]

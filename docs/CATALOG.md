@@ -6,9 +6,9 @@ The catalog is the knowledge base of Novahiz. It defines what categories exist, 
 
 ```
 catalog/
-├── categories.json    # 19 categories with keywords, skills, roadmaps
-├── rules.json         # 14 pre-edit rules (file class + content triggers)
-├── providers.json     # 11 external providers (7 MCP + 4 skill packs)
+├── categories.json    # 20 categories with keywords, skills, roadmaps
+├── rules.json         # 15 pre-edit rules (file class + content triggers)
+├── providers.json     # 14 external providers (8 MCP + 5 skill packs + 1 commands)
 └── overrides.json     # Manual skill curation (power, stars, tags)
 ```
 
@@ -21,7 +21,7 @@ Each category is a JSON object:
   "id": "database-supabase",
   "label": "Database / Supabase",
   "priority": 57,
-  "keywords": ["supabase", "postgres", "sql", "rls", "migration", ...],
+  "keywords": ["supabase", "postgres", "sql", "rls", "supabase migration", ...],
   "negativeKeywords": ["mockup", "landing"],
   "defaultSkills": ["novahiz-supabase", "novahiz-postgres"],
   "roadmap": {
@@ -59,6 +59,29 @@ Each category is a JSON object:
 ### Optional steps
 
 A step with `"optional": true` is suggested but not enforced by the gate.
+
+### Laravel project-local skills
+
+The `laravel` category targets PHP/Blade work. It is selected by prompt
+keywords (`laravel`, `blade`, `eloquent`, `artisan`, `pest`, ...) and by path
+signals (`.blade.php`, `app/Http/**`, `routes/**`, `database/migrations/**`,
+`*.php`).
+
+Laravel Boost installs its skills in `<project>/.agents/skills`, and the set
+depends on the packages declared in `boost.json`. Those skills are read from
+the project root, never copied into the global index:
+
+- `R21-laravel` requires `laravel-best-practices` on a PHP/Blade edit, and only
+  when the project root carries an `artisan` file.
+- The `laravel-boost` provider declares its ids in `provides`, so the doctor
+  counts them as deliverable without running a global install.
+- Boost keeps ownership of the MCP server (`php artisan boost:mcp`) and of
+  `php artisan boost:install`; Novahiz only recognises what Boost wrote.
+
+Laravel migrations (`database/migrations/*.php`) are not Supabase migrations.
+`R3-supabase` selects `**/supabase/**` only, and the `database-supabase` path
+signal accepts `supabase/**` and `*.sql`. The generic `migration` keyword was
+removed, so a Laravel migration no longer demands the Supabase skills.
 
 ## rules.json
 
@@ -114,6 +137,11 @@ Lists external tools that Novahiz can register as MCP servers:
 |------|-------------|
 | `mcp` | Registered as MCP server in opencode config |
 | `skill` | Installed as a skill pack via npm |
+
+A `skill` provider may also carry `provides`: the skill ids it supplies
+outside a global install command. `laravel-boost` uses it for the skills Boost
+writes into a project's `.agents/skills`, so the doctor counts them as
+deliverable while no global install runs.
 
 ## overrides.json
 

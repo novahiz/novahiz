@@ -97,6 +97,11 @@ export type Provider = {
   // (idempotent `deps --install`): when ALL of them exist in a skill root the
   // install command is skipped. Absent = always run.
   installedWhen?: string[];
+  // Skills this pack supplies without a global install command. Laravel Boost
+  // writes them into <project>/.agents/skills through `php artisan
+  // boost:install`. They count as deliverable for the doctor row, but no
+  // `deps --install` command runs for them.
+  provides?: string[];
   // Official refresh command, distinct from `install` (2026-10-15). `install`
   // is skipped once installedWhen is satisfied, so it can never bring an
   // already-installed pack up to date; `update` is what `deps --install

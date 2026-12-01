@@ -13,12 +13,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Mode daemon pour clepsydre.** `index.mjs --daemon` fait tourner l'ordonnanceur sans stdin MCP, avec verrou `daemon.lock` (PID périmé détecté), `wake()` toutes les 60 s qui relit `tasks.json` et heartbeat horaire. `scripts/clepsydre-daemon-detached.mjs` le lance détaché, `clepsydre-daemon.vbs` du dossier Démarrage le relance au logon : les tâches `shell` et `http` s'exécutent OpenCode fermé.
 - **Réessais et alerte d'échec.** Champs `retries` (0 à 10) et `retryDelayMs` avec backoff exponentiel plafonné à 30 s ; `CLEPSYDRE_ALERT_WEBHOOK` reçoit un POST JSON quand une tâche échoue définitivement.
 - **Diagnostic des tâches.** `novahiz doctor --deep` signale les tâches actives dont le dernier statut est `failed`.
+- **Skills projet-locales.** Le gate découvre `<projet>/.agents/skills` sans `sync` global, rendant les skills Boost Laravel visibles. `providers.json` gagne un champ `provides` : `laravel-boost` liste ses ids comme livrables, Boost garde la main sur le MCP et sur `boost:install`.
 
 ### Changed
 
 - **agent-desktop est livré en mode `--headed`, sans exception.** L'installateur écrit le drapeau dans `mcp.agent.command`, et `reconcileAgentDesktopCommand` l'ajoute aux configurations existantes lors d'un `novahiz upgrade`. En headless le binaire refuse toute action physique (menu Démarrer, frappe clavier, clic) : un parcours demandé par l'utilisateur échouait à mi-chemin. Ce mode suppose une session graphique active ; sur une machine sans affichage, le serveur ne démarre pas. Contrepartie documentée dans la skill `novahiz-desktop` : le serveur peut déplacer le curseur et frapper au clavier sur le bureau entier.
 - **Périmètre de clepsydre resserré.** Les tâches de type `prompt` sont retirées : clepsydre se limite à `shell` et `http`, les rappels de prompt reviennent aux automations OpenCode, seules à disposer d'un agent. `docs/CLEPSYDRE.md` documente cette frontière.
 - **Serveur MCP `novahiz-scheduler`** déclaré avec `--no-sched` : il pilote le daemon au lieu de planifier lui-même.
+- **Migrations Laravel hors périmètre Supabase.** `R3-supabase` sélectionne `**/supabase/**` uniquement ; le signal chemin `database-supabase` accepte `supabase/**` et `*.sql` ; le mot-clé générique `migration` est supprimé. Un fichier `database/migrations/*.php` conserve la roadmap Laravel et `laravel-best-practices` sans exiger `novahiz-supabase` / `novahiz-postgres`.
 
 ### Fixed
 
