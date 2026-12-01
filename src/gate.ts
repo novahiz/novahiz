@@ -12,6 +12,7 @@ import { capture } from "./snap.ts";
 import { claimedByAny, conflictingClaim, migrationCommand } from "./claims.ts";
 import { sessionFamily } from "./lineage.ts";
 import { activeSessionsOnProject, isProjectRoot, projectRootForPath } from "./sessions.ts";
+import { projectSkillRoots, readSkillIdsFromRoots } from "./catalog.ts";
 import type { openDb } from "./db.ts";
 
 type GateDb = ReturnType<typeof openDb>;
@@ -226,7 +227,7 @@ export function contentSatisfies(content: string, patterns: string[]): boolean {
 // the globs are resolved from the project root (the nearest ancestor of the
 // edited file holding .git, package.json or pubspec.yaml) and scanned from the
 // glob's literal prefix, so a rule never walks node_modules.
-const PROJECT_ROOT_MARKERS = [".git", "package.json", "pubspec.yaml"];
+const PROJECT_ROOT_MARKERS = [".git", "package.json", "pubspec.yaml", "artisan"];
 const PROJECT_SKIP_DIRS = new Set([".git", "node_modules"]);
 
 export function projectRootOf(filePath: string): string | null {
@@ -649,7 +650,14 @@ export function evaluateGate(input: GateInput): GateResult {
       }
     }
 
-    const installed = input.installedSkills ?? null;
+    // Laravel Boost keeps its skills in <project>/.agents/skills, outside the
+    // global index. Resolve the project root here so those skills are visible
+    // to the gate without a global `novahiz sync`.
+    if (projectRoot === undefined) projectRoot = pathless ? null : projectRootOf(path);
+    const extraSkillRoots = projectSkillRoots(projectRoot ?? null);
+    const installed = input.installedSkills
+      ? new Set([...input.installedSkills, ...readSkillIdsFromRoots(extraSkillRoots)])
+      : null;
     const indexAvailable = input.installedIndexAvailable !== false;
     const effective: string[] = [];
     const unmatchedRequired: string[] = [];
@@ -675,7 +683,7 @@ export function evaluateGate(input: GateInput): GateResult {
       // sur disque sous l'un des skillRoots (détection "dans l'index mais absent du disque").
       if (installed) {
         let foundOnDisk = false;
-        for (const root of input.spec.config.skillRoots) {
+        for (const root of [...input.spec.config.skillRoots, ...extraSkillRoots]) {
           const expanded = root.startsWith("~") ? join(homedir(), root.slice(2)) : root;
           const absRoot = isAbsolute(expanded) ? expanded : join(input.spec.root, expanded);
           const candidate = join(absRoot, skill, "SKILL.md");

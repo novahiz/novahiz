@@ -32,6 +32,19 @@ describe("classify: les chemins parlent quand le prompt se tait", () => {
     assert.ok(db!.pathSignals.some((signal) => signal.includes("database path")));
   });
 
+  test("une migration Laravel ne classe pas en database-supabase", () => {
+    const result = classify(spec, "nouvelle table users", {
+      files: ["database/migrations/2026_11_29_000000_create_users_table.php"],
+    });
+    assert.equal(category(result, "database-supabase"), undefined);
+    assert.ok(category(result, "laravel"));
+  });
+
+  test("le mot migration seul ne classe plus en database-supabase", () => {
+    const result = classify(spec, "ajoute une migration pour les utilisateurs");
+    assert.equal(category(result, "database-supabase"), undefined);
+  });
+
   test("un fichier de test pèse sur la catégorie test", () => {
     const result = classify(spec, "couvre ce cas", {
       files: ["tests/foo.test.ts"],

@@ -130,6 +130,8 @@ Each rule has a `when` block with optional selectors:
 |----------|---------|
 | `fileClasses` | Match the file's class |
 | `pathGlobs` | Match the file path against glob patterns |
+| `pathExcludes` | Never apply the rule to a matching path |
+| `projectGlobs` | Match a file under the project root (e.g. `artisan` for Laravel) |
 | `promptCategories` | Match the prompt's classified categories |
 | `contentMatches` | Check if the diff content contains prose/style/regex |
 | `contentExcludes` | Check if the diff content does NOT contain patterns |
@@ -137,6 +139,31 @@ Each rule has a `when` block with optional selectors:
 Selectors are combined with `when.match`:
 - `"all"` (default) — ALL selectors must match
 - `"any"` — ANY selector can match
+
+`projectGlobs` is always combined with AND: it is a scope guard, not an
+alternative selector.
+
+## Project-local skills
+
+The installed-skills index is global, but some packs install their skills
+inside the project. Laravel Boost writes `<project>/.agents/skills` through
+`php artisan boost:install`, and the set follows the packages declared in
+`boost.json`. The gate resolves that root from the edited file (`artisan`,
+`.git`, `package.json` or `pubspec.yaml` marks the project root), merges the
+ids with the global index, and checks the files on disk there. No global
+`novahiz sync` is needed, and a project without Boost simply sees no extra
+skills.
+
+## Laravel migrations are not Supabase migrations
+
+A Laravel project keeps its migrations in `database/migrations/*.php`. That path
+is not a Supabase signal: `R3-supabase` now selects `**/supabase/**` only, the
+`database-supabase` path signal accepts `supabase/**` and `*.sql`, and the
+generic `migration` keyword is gone. A Laravel migration therefore keeps the
+Laravel roadmap (`R21-laravel`, `laravel-best-practices`) without demanding
+`novahiz-supabase` / `novahiz-postgres`. A Supabase migration still matches
+through `supabase/**` or `*.sql`, and a prompt that says "supabase migration"
+still lands in the Supabase category.
 
 ## Content analysis
 

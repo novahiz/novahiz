@@ -2,16 +2,19 @@ import { describe, test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { evaluateGate, projectGlobsMatch, projectRootOf } from "../src/gate.ts";
-import { loadSpec, NovahizHome } from "../src/spec.ts";
+import { loadSpec } from "../src/spec.ts";
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // R16-stitch-fidelity: "load the skill when the edited file is UI code of a
 // project that carries Stitch references". The rule is only enforceable if the
 // selector (when.projectGlobs) really resolves the repository, the rule ships
 // in the catalogue, and the skill is present in the installed index.
-const spec = loadSpec(NovahizHome());
+const spec = loadSpec(repoRoot);
 const SKILL = "novahiz-stitch-fidelity";
 const INDEX = new Set([SKILL, "novahiz-plan", "novahiz-clarify", "novahiz-analyse", "novahiz-implement", "novahiz-converge", "novahiz-code-review"]);
 
@@ -56,7 +59,7 @@ describe("R16-stitch-fidelity gate", () => {
     assert.deepEqual(rule!.when.projectGlobs, ["stitch/**"]);
     assert.ok(rule!.when.pathGlobs?.includes("**/*.tsx"), "R16 must select UI files");
     const scoped = spec.rules.filter((entry) => entry.when.projectGlobs && entry.when.projectGlobs.length > 0).map((entry) => entry.id);
-    assert.deepEqual(scoped, ["R16-stitch-fidelity"]);
+    assert.deepEqual(scoped, ["R16-stitch-fidelity", "R21-laravel"]);
   });
 
   test("stitch-verify step exists in the expo and flutter roadmaps (kind verify)", () => {
