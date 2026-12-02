@@ -539,14 +539,21 @@ function packDelivery(spec: ReturnType<typeof loadSpec>): { exact: Set<string>; 
   return { exact, prefixes };
 }
 
-/** Skill ids the package itself carries in `packageRootDir/skills`. */
+/** Skill ids shipped by the package. Skills are grouped by scope
+ *  (`technologies/`, `hosts/`, `migration/`), so the walk must be recursive. */
 function shippedSkills(packageRootDir: string): Set<string> {
   const shipped = new Set<string>();
   const shippedDir = join(packageRootDir, "skills");
   if (existsSync(shippedDir)) {
-    for (const entry of readdirSync(shippedDir, { withFileTypes: true })) {
-      if (entry.isDirectory()) shipped.add(entry.name);
-    }
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const chemin = join(dir, entry.name);
+        if (existsSync(join(chemin, "SKILL.md"))) shipped.add(entry.name);
+        else walk(chemin);
+      }
+    };
+    walk(shippedDir);
   }
   return shipped;
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,6 +72,7 @@ test("referenced: rien d'absent -> only the present count", () => {
 test("referenced: skill expédie absent -> blocking, sans conseil de pack", () => {
   const dir = barePackageRoot();
   mkdirSync(join(dir, "skills", "shipped-skill"), { recursive: true });
+  writeFileSync(join(dir, "skills", "shipped-skill", "SKILL.md"), "---\nname: shipped-skill\ndescription: test\n---\n\n# Test\n");
   try {
     const spec = makeSpec({ defaultSkills: ["shipped-skill"], providers: [] });
     const row = referencedSkillsCheck(spec, withIndex([]), dir);
