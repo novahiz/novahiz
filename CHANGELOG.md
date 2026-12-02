@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Skills universels séparés par portée.** `technologies/` pour les compétences liées à une technologie indépendante de l'hébergeur (MariaDB, auth sécurisée, stockage privé), `hosts/` pour les contraintes propres à un hébergeur (O2switch), `migration/` pour la méthode générique de migration entre systèmes. Les skills propriétaires remplacent les skills tiers mis en scène dans un dossier hors installation.
+
 - **Politique agent-desktop vérifiée par le docteur.** `novahiz doctor` contrôle la commande réellement installée (`Desktop agent policy`) et signale l'absence de `--headed` comme la présence de `--headless`.
 - **Cas d'usage et limites documentés** : `docs/AGENT-DESKTOP.md` couvre la faisabilité (application sans arbre d'accessibilité = arrêt), les refs à usage unique, la réobservation après action et la posture de sécurité.
 - **Catégorie `desktop` du catalogue élargie** : mots-clés menu Démarrer, barre des tâches, explorateur de fichiers, centre de notifications, presse-papiers, et étapes de roadmap `feasibility`, `headed`, `reobserve`.

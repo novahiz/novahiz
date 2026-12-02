@@ -2146,6 +2146,315 @@
     }
   },
   {
+    "id": "system-migration",
+    "label": "System Migration",
+    "priority": 54,
+    "keywords": [
+      {
+        "term": "migration systeme",
+        "weight": 3
+      },
+      {
+        "term": "system migration",
+        "weight": 3
+      },
+      {
+        "term": "supabase to mariadb",
+        "weight": 3
+      },
+      {
+        "term": "remplacer supabase",
+        "weight": 3
+      },
+      {
+        "term": "cutover",
+        "weight": 2
+      },
+      {
+        "term": "dual-run",
+        "weight": 2
+      },
+      {
+        "term": "parity test",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": ["novahiz-system-migration"],
+    "roadmap": {
+      "id": "system-migration",
+      "steps": [
+        {
+          "id": "inventory",
+          "label": "Inventory every source capability and dependency",
+          "kind": "skill",
+          "requireSkills": ["novahiz-system-migration"]
+        },
+        {
+          "id": "capability-map",
+          "label": "Map each capability to target, substitute or accepted loss",
+          "kind": "advisory",
+          "requireSkills": ["novahiz-system-migration"]
+        },
+        {
+          "id": "build-target",
+          "label": "Build the target implementation in parallel",
+          "kind": "advisory",
+          "requireSkills": ["novahiz-system-migration"]
+        },
+        {
+          "id": "convert-data",
+          "label": "Convert data with an idempotent script",
+          "kind": "verify",
+          "requireSkills": ["novahiz-system-migration"]
+        },
+        {
+          "id": "parity",
+          "label": "Run parity tests and record results",
+          "kind": "verify",
+          "requireSkills": ["novahiz-system-migration"]
+        },
+        {
+          "id": "cutover",
+          "label": "Cut over with a tested rollback path",
+          "kind": "verify",
+          "requireSkills": ["novahiz-system-migration"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "mariadb",
+    "label": "MariaDB",
+    "priority": 53,
+    "keywords": [
+      {
+        "term": "mariadb",
+        "weight": 3
+      },
+      {
+        "term": "mysql",
+        "weight": 3
+      },
+      {
+        "term": "mysql2",
+        "weight": 3
+      },
+      {
+        "term": "sql parameterise",
+        "weight": 2
+      },
+      {
+        "term": "migration sql mariadb",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": ["novahiz-mariadb-backend"],
+    "roadmap": {
+      "id": "mariadb-backend",
+      "steps": [
+        {
+          "id": "schema",
+          "label": "Design MariaDB schema with ownership columns and indexes",
+          "kind": "skill",
+          "requireSkills": ["novahiz-mariadb-backend"]
+        },
+        {
+          "id": "migrations",
+          "label": "Write versioned idempotent migrations and backup before execution",
+          "kind": "verify",
+          "requireSkills": ["novahiz-mariadb-backend"]
+        },
+        {
+          "id": "data-layer",
+          "label": "Implement parameterized data access with user scoping",
+          "kind": "advisory",
+          "requireSkills": ["novahiz-mariadb-backend"]
+        },
+        {
+          "id": "isolation",
+          "label": "Verify one user cannot read another user's rows",
+          "kind": "verify",
+          "requireSkills": ["novahiz-mariadb-backend"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "custom-auth",
+    "label": "Custom authentication",
+    "priority": 52,
+    "keywords": [
+      {
+        "term": "authentification maison",
+        "weight": 3
+      },
+      {
+        "term": "custom authentication",
+        "weight": 3
+      },
+      {
+        "term": "session cookie",
+        "weight": 3
+      },
+      {
+        "term": "scrypt",
+        "weight": 3
+      },
+      {
+        "term": "otp",
+        "weight": 2
+      },
+      {
+        "term": "password reset",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": ["novahiz-secure-auth"],
+    "roadmap": {
+      "id": "secure-auth",
+      "steps": [
+        {
+          "id": "password-storage",
+          "label": "Use scrypt with per-user salt and constant-time comparison",
+          "kind": "skill",
+          "requireSkills": ["novahiz-secure-auth"]
+        },
+        {
+          "id": "session",
+          "label": "Hash session tokens and set HttpOnly Secure SameSite cookies",
+          "kind": "verify",
+          "requireSkills": ["novahiz-secure-auth"]
+        },
+        {
+          "id": "otp",
+          "label": "Hash OTP, enforce TTL, attempts and single use",
+          "kind": "verify",
+          "requireSkills": ["novahiz-secure-auth"]
+        },
+        {
+          "id": "roles",
+          "label": "Verify roles on the server for every protected action",
+          "kind": "verify",
+          "requireSkills": ["novahiz-secure-auth"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "private-storage",
+    "label": "Private storage",
+    "priority": 51,
+    "keywords": [
+      {
+        "term": "stockage prive",
+        "weight": 3
+      },
+      {
+        "term": "private storage",
+        "weight": 3
+      },
+      {
+        "term": "signed url",
+        "weight": 3
+      },
+      {
+        "term": "secure upload",
+        "weight": 3
+      },
+      {
+        "term": "file validation",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": ["novahiz-private-storage"],
+    "roadmap": {
+      "id": "private-storage",
+      "steps": [
+        {
+          "id": "location",
+          "label": "Store files outside the document root",
+          "kind": "skill",
+          "requireSkills": ["novahiz-private-storage"]
+        },
+        {
+          "id": "validation",
+          "label": "Validate MIME, size and generated names",
+          "kind": "verify",
+          "requireSkills": ["novahiz-private-storage"]
+        },
+        {
+          "id": "authorization",
+          "label": "Authorize every read server-side",
+          "kind": "verify",
+          "requireSkills": ["novahiz-private-storage"]
+        },
+        {
+          "id": "signed-url",
+          "label": "Use expiring single-use signed URLs for sensitive files",
+          "kind": "verify",
+          "requireSkills": ["novahiz-private-storage"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "o2switch",
+    "label": "O2switch hosting",
+    "priority": 50,
+    "keywords": [
+      {
+        "term": "o2switch",
+        "weight": 3
+      },
+      {
+        "term": "cpanel",
+        "weight": 3
+      },
+      {
+        "term": "passenger",
+        "weight": 3
+      },
+      {
+        "term": "hebergement mutualise",
+        "weight": 2
+      },
+      {
+        "term": "webpack build serveur",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": ["novahiz-o2switch-node-backend"],
+    "roadmap": {
+      "id": "o2switch-node",
+      "steps": [
+        {
+          "id": "constraints",
+          "label": "Check host constraints: no Docker, no root, no arbitrary ports",
+          "kind": "skill",
+          "requireSkills": ["novahiz-o2switch-node-backend"]
+        },
+        {
+          "id": "build",
+          "label": "Build with --webpack and copy standalone assets",
+          "kind": "verify",
+          "requireSkills": ["novahiz-o2switch-node-backend"]
+        },
+        {
+          "id": "restart",
+          "label": "Restart the application in cPanel and verify with HTTP",
+          "kind": "verify",
+          "requireSkills": ["novahiz-o2switch-node-backend"]
+        },
+        {
+          "id": "cron",
+          "label": "Use cPanel cron or protected endpoint for scheduled work",
+          "kind": "verify",
+          "requireSkills": ["novahiz-o2switch-node-backend"]
+        }
+      ]
+    }
+  },
+  {
     "id": "desktop",
     "label": "Desktop UI",
     "priority": 47,

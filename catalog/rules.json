@@ -567,5 +567,77 @@
     "require": [
       "novahiz-fastapi"
     ]
+  },
+  {
+    "id": "R36-migration",
+    "description": "Loads novahiz-system-migration for any migration between systems: inventory, capability mapping, dual-run, parity, cutover and rollback must be explicit and evidenced.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "system-migration"
+      ]
+    },
+    "require": [
+      "novahiz-system-migration"
+    ]
+  },
+  {
+    "id": "R37-mariadb",
+    "description": "Loads novahiz-mariadb-backend for MariaDB/MySQL work: parameterized queries, ownership filters, versioned migrations and backups are mandatory.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "mariadb"
+      ],
+      "pathGlobs": [
+        "**/mariadb/**",
+        "**/mysql/**"
+      ]
+    },
+    "require": [
+      "novahiz-mariadb-backend"
+    ]
+  },
+  {
+    "id": "R38-custom-auth",
+    "description": "Loads novahiz-secure-auth for custom authentication work: password hashing, session cookies, OTP and role checks must be tested.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "custom-auth"
+      ]
+    },
+    "require": [
+      "novahiz-secure-auth"
+    ]
+  },
+  {
+    "id": "R39-private-storage",
+    "description": "Loads novahiz-private-storage for private file storage: files stay outside the document root and every access is authorized server-side.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "private-storage"
+      ]
+    },
+    "require": [
+      "novahiz-private-storage"
+    ]
+  },
+  {
+    "id": "R40-o2switch",
+    "description": "Loads the host-specific novahiz-o2switch-node-backend on O2switch tasks: Passenger, webpack build, cPanel restart and cron constraints are host rules, not global Node rules.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "o2switch"
+      ],
+      "pathGlobs": [
+        "**/o2switch/**"
+      ]
+    },
+    "require": [
+      "novahiz-o2switch-node-backend"
+    ]
   }
 ]

@@ -1,0 +1,27 @@
+{
+  "skill_name": "novahiz-system-migration",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Map a migration with no gaps",
+      "prompt": "We are moving from a managed backend with RLS, Auth and Storage to a self-hosted stack. Give me the migration structure.",
+      "expected_output": "An inventory, a capability map with explicit substitutes or accepted losses, conversion, parallel run, parity tests, cutover and rollback.",
+      "expectations": ["contains:inventory", "regex:(?i)(cutover|rollback)", "min_words:40"]
+    },
+    {
+      "id": 2,
+      "title": "Reject incomplete completion claims",
+      "prompt": "The code compiles and the data is copied. Can we declare the migration done?",
+      "expected_output": "No. Production traffic must use the target and parity checks must pass with recorded evidence.",
+      "expectations": ["regex:(?i)(no|not)", "regex:(?i)(parity|production)"]
+    },
+    {
+      "id": 3,
+      "title": "Vendor-neutral rule",
+      "prompt": "Apply the migration skill to a switch between two unrelated hosting providers.",
+      "expected_output": "The generic migration method applies; host-specific details are delegated to a host skill.",
+      "expectations": ["regex:(?i)(host|vendor)", "min_words:30"]
+    }
+  ]
+}
