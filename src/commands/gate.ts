@@ -15,6 +15,7 @@ import { isReadOnlyCommand } from "../readonly.ts";
 import { detectDestructive } from "../destructive.ts";
 import { isValidSessionId, readSessionClassification } from "../session.ts";
 import { recordProjectSession, isProjectRoot, projectRootForPath } from "../sessions.ts";
+import { defaultHome, fingerprintOf, readCommit } from "../skill-commit.ts";
 
 /**
  * Paths whose prose describes work rather than being the work.
@@ -256,6 +257,10 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
   }
 
   const index = loadInstalledSkills(spec);
+  const fingerprint = prompt ? fingerprintOf(prompt) : "";
+  const selection = fingerprint
+    ? readCommit(asString(parsed.flags.home) || defaultHome(), session.length > 0 ? session : "default", fingerprint)
+    : null;
   const evalInput = {
     tool,
     content,
@@ -264,6 +269,7 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
     loadedSkills: loaded,
     installedSkills: index.skills,
     installedIndexAvailable: index.available,
+    skillCommit: selection,
     spec
   };
   const results = pathless

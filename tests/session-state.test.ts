@@ -162,7 +162,7 @@ describe("session: CLI classify --session", () => {
   });
 
   test("sans etat ni prompt, une categorie explicite n'est pas neutralisee", () => {
-    const result = gate("ses_empty", "git checkout main", ["--categories", "flutter", "--prompt", "implement a login button"]);
+    const result = gate("ses_empty", "git checkout main", ["--categories", "design-ui", "--prompt", "implement a login button"]);
     assert.equal(result.status, 2, result.stdout);
     const json = JSON.parse(result.stdout) as { allow: boolean; requiredSkills: string[] };
     assert.equal(json.allow, false);
@@ -194,32 +194,32 @@ describe("session: CLI classify --session", () => {
       }
     );
 
-  test("bout en bout Flutter: \"continue\" garde la roadmap et bloque, puis se debloque", () => {
-    const session = "ses_flutter_e2e";
-    const filePath = "lib/ui/features/welcome/views/welcome_view.dart";
-    const first = classify("implement a Flutter login widget on the welcome screen", session);
+  test("bout en bout design-ui: \"continue\" garde la roadmap et bloque, puis se debloque", () => {
+    const session = "ses_design_e2e";
+    const filePath = "components/AuthBrandPanel.tsx";
+    const first = classify("implement a login button on the welcome screen", session);
     assert.equal(first.status, 0, first.stderr);
     const firstJson = JSON.parse(first.stdout) as { categories: { id: string }[]; tier: string };
     assert.equal(firstJson.tier, "full");
-    assert.ok(firstJson.categories.some((entry) => entry.id === "flutter"));
+    assert.ok(firstJson.categories.some((entry) => entry.id === "design-ui"));
 
     const cont = classify("continue", session);
     assert.equal(cont.status, 0, cont.stderr);
     const contJson = JSON.parse(cont.stdout) as { continuedFrom?: string };
     assert.ok(contJson.continuedFrom);
 
-    const blocked = gateEdit(session, filePath, ["--categories", "flutter", "--prompt", contJson.continuedFrom!]);
+    const blocked = gateEdit(session, filePath, ["--categories", "design-ui", "--prompt", contJson.continuedFrom!]);
     assert.equal(blocked.status, 2, blocked.stdout);
     const blockedJson = JSON.parse(blocked.stdout) as { allow: boolean; requiredSkills: string[] };
     assert.equal(blockedJson.allow, false);
     assert.ok(blockedJson.requiredSkills.includes("novahiz-plan"));
     assert.ok(blockedJson.requiredSkills.includes("novahiz-implement"));
     assert.ok(blockedJson.requiredSkills.includes("novahiz-converge"));
-    assert.ok(blockedJson.requiredSkills.includes("flutter-apply-architecture-best-practices"));
+    assert.ok(blockedJson.requiredSkills.includes("novahiz-wireframe"));
 
     const allowed = gateEdit(session, filePath, [
       "--categories",
-      "flutter",
+      "design-ui",
       "--prompt",
       contJson.continuedFrom!,
       "--loaded",

@@ -26,6 +26,13 @@ function makeProject(opts: { stitch: boolean }): string {
   roots.push(root);
   mkdirSync(join(root, ".git"));
   mkdirSync(join(root, "src"));
+  // Qualité conforme pour isoler R16 des règles R41–R43.
+  writeFileSync(
+    join(root, "package.json"),
+    JSON.stringify({ name: "stitch-probe", devDependencies: { prettier: "3.10.2", eslint: "9.0.0" } })
+  );
+  writeFileSync(join(root, ".prettierrc.json"), "{}\n");
+  writeFileSync(join(root, "eslint.config.mjs"), "export default [];\n");
   writeFileSync(join(root, "src", "App.tsx"), "export const App = () => null;\n");
   if (opts.stitch) {
     mkdirSync(join(root, "stitch"));
@@ -59,14 +66,12 @@ describe("R16-stitch-fidelity gate", () => {
     assert.deepEqual(scoped, ["R16-stitch-fidelity"]);
   });
 
-  test("stitch-verify step exists in the expo and flutter roadmaps (kind verify)", () => {
-    for (const id of ["expo", "flutter"]) {
-      const category = spec.categories.find((entry) => entry.id === id);
-      const step = category?.roadmap?.steps.find((entry) => entry.id === "stitch-verify");
-      assert.ok(step, `stitch-verify step missing from the ${id} roadmap`);
-      assert.equal(step!.kind, "verify");
-      assert.deepEqual(step!.requireSkills, [SKILL]);
-    }
+  test("stitch-verify step exists in the design-ui roadmap (kind verify)", () => {
+    const category = spec.categories.find((entry) => entry.id === "design-ui");
+    const step = category?.roadmap?.steps.find((entry) => entry.id === "stitch-verify");
+    assert.ok(step, "stitch-verify step missing from the design-ui roadmap");
+    assert.equal(step!.kind, "verify");
+    assert.deepEqual(step!.requireSkills, [SKILL]);
   });
 
   test("stitch-fidelity provider declares its adb prerequisite", () => {

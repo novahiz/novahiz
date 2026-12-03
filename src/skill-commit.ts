@@ -1,0 +1,203 @@
+// Sélection de skills par le modèle, afin que le gate exige les skills choisies.
+//
+// Audit 2026-12-03, décision utilisateur :
+//  - la classification reste déterministe (src/classify.ts) ;
+//  - le réécriveur de prompt alimente déjà cette classification (plugin) ;
+//  - `novahiz_skillpack` expose les skills disponibles ;
+//  - le modèle peut écarter une skill de roadmap **advisory** avec une raison,
+//    jamais une skill exigée par une règle (sécurité, R18, etc.) ;
+//  - sans commit valide, le gate reste fail-closed sur ses exigences complètes.
+//
+// Stockage volontairement indépendant du ledger : un fichier JSON atomique par
+// installation, avec TTL et empreinte du prompt réécrit. Une entrée périmée ou
+// d'une autre session n'est jamais appliquée. Ce choix évite une migration de
+// schéma SQLite et garde le mécanisme lisible et testable en isolation.
+
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import type { Spec } from "./spec.ts";
+
+export type DroppedSkill = { skill: string; reason: string };
+
+export type SkillCommit = {
+  session: string;
+  fingerprint: string;
+  selected: string[];
+  dropped: DroppedSkill[];
+  categories: string[];
+  createdAt: string;
+  expiresAt: string;
+};
+
+type Store = { version: 1; entries: SkillCommit[] };
+
+export const COMMIT_TTL_MS = 30 * 60 * 1000;
+const MAX_ENTRIES = 64;
+
+export function defaultHome(): string {
+  const override = process.env.NOVAHIZ_HOME;
+  return override && override.trim().length > 0 ? override.trim() : join(homedir(), ".config", "novahiz");
+}
+
+export function commitPath(home = defaultHome()): string {
+  return join(home, "skill-commit.json");
+}
+
+/** Empreinte courte et stable du texte réécrit qui a servi à la classification. */
+export function fingerprintOf(text: string): string {
+  return createHash("sha256").update(text).digest("hex").slice(0, 20);
+}
+
+/** Skills que le modèle ne peut jamais écarter : celles exigées par une règle. */
+export function mandatorySkills(spec: Spec): Set<string> {
+  const result = new Set<string>();
+  for (const rule of spec.rules) {
+    for (const skill of rule.require ?? []) result.add(skill);
+  }
+  return result;
+}
+
+function isEntry(value: unknown): value is SkillCommit {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as Partial<SkillCommit>;
+  return (
+    typeof entry.session === "string" &&
+    typeof entry.fingerprint === "string" &&
+    Array.isArray(entry.selected) &&
+    entry.selected.every((skill) => typeof skill === "string") &&
+    Array.isArray(entry.dropped) &&
+    entry.dropped.every(
+      (item) => item && typeof item.skill === "string" && typeof item.reason === "string" && item.reason.length > 0
+    ) &&
+    typeof entry.createdAt === "string" &&
+    typeof entry.expiresAt === "string"
+  );
+}
+
+function readStore(home: string): Store {
+  const path = commitPath(home);
+  if (!existsSync(path)) return { version: 1, entries: [] };
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as Partial<Store>;
+    if (parsed.version !== 1 || !Array.isArray(parsed.entries)) return { version: 1, entries: [] };
+    return { version: 1, entries: parsed.entries.filter(isEntry) };
+  } catch {
+    return { version: 1, entries: [] };
+  }
+}
+
+function writeStore(home: string, store: Store): void {
+  mkdirSync(home, { recursive: true });
+  const target = commitPath(home);
+  const temporary = `${target}.${process.pid}.tmp`;
+  writeFileSync(temporary, `${JSON.stringify(store, null, 2)}\n`, "utf8");
+  renameSync(temporary, target);
+}
+
+/** Commit valide pour cette session et cette empreinte, ou null (fail-closed). */
+export function readCommit(
+  home: string,
+  session: string,
+  fingerprint: string,
+  now = Date.now()
+): SkillCommit | null {
+  if (!session || !fingerprint) return null;
+  const store = readStore(home);
+  let found: SkillCommit | null = null;
+  for (const entry of store.entries) {
+    if (entry.session !== session || entry.fingerprint !== fingerprint) continue;
+    if (Date.parse(entry.expiresAt) <= now) continue;
+    // Le plus récent gagne en cas de commits multiples.
+    if (!found || Date.parse(entry.createdAt) > Date.parse(found.createdAt)) found = entry;
+  }
+  return found;
+}
+
+export type ValidationResult = { ok: true } | { ok: false; errors: string[] };
+
+export function validateSelection(
+  input: { selected?: unknown; dropped?: unknown; categories?: unknown },
+  spec: Spec,
+  installed?: Set<string>
+): ValidationResult {
+  const errors: string[] = [];
+  const selected = Array.isArray(input.selected) ? input.selected : null;
+  if (!selected || selected.length === 0 || !selected.every((item) => typeof item === "string" && item.trim())) {
+    errors.push("selected doit être une liste non vide d'identifiants de skills");
+  }
+  const dropped = Array.isArray(input.dropped) ? input.dropped : null;
+  if (
+    dropped &&
+    !dropped.every(
+      (item) =>
+        item &&
+        typeof item === "object" &&
+        typeof (item as DroppedSkill).skill === "string" &&
+        typeof (item as DroppedSkill).reason === "string" &&
+        (item as DroppedSkill).reason.trim().length > 0
+    )
+  ) {
+    errors.push("dropped doit être une liste d'objets { skill, reason } avec une raison non vide");
+  }
+
+  const mandatory = mandatorySkills(spec);
+  const selectedSet = new Set((selected ?? []).filter((item): item is string => typeof item === "string"));
+  const droppedItems = (dropped ?? []) as DroppedSkill[];
+
+  for (const skill of selectedSet) {
+    if (mandatory.has(skill)) continue; // redondant avec les règles, accepté.
+    if (installed && !installed.has(skill)) errors.push(`skill inconnue : ${skill}`);
+  }
+  for (const item of droppedItems) {
+    if (!item || typeof item.skill !== "string") continue;
+    if (mandatory.has(item.skill)) {
+      errors.push(`${item.skill} est exigée par une règle et ne peut pas être écartée`);
+    }
+    if (selectedSet.has(item.skill)) {
+      errors.push(`${item.skill} ne peut pas être à la fois sélectionnée et écartée`);
+    }
+    if (!item.reason || !item.reason.trim()) {
+      errors.push(`une raison est obligatoire pour écarter ${item.skill}`);
+    }
+  }
+
+  if (input.categories !== undefined && (!Array.isArray(input.categories) || !input.categories.every((c) => typeof c === "string"))) {
+    errors.push("categories doit être une liste de chaînes");
+  }
+  return errors.length === 0 ? { ok: true } : { ok: false, errors };
+}
+
+/** Écrit un commit validé, supprime les entrées périmées et borne le stock. */
+export function writeCommit(
+  home: string,
+  input: {
+    session: string;
+    fingerprint: string;
+    selected: string[];
+    dropped: DroppedSkill[];
+    categories?: string[];
+    ttlMs?: number;
+  },
+  now = Date.now()
+): SkillCommit {
+  const ttl = typeof input.ttlMs === "number" && input.ttlMs > 0 ? Math.min(input.ttlMs, COMMIT_TTL_MS) : COMMIT_TTL_MS;
+  const entry: SkillCommit = {
+    session: input.session || "default",
+    fingerprint: input.fingerprint,
+    selected: [...new Set(input.selected)],
+    dropped: input.dropped.map((item) => ({ skill: item.skill, reason: item.reason.trim() })),
+    categories: input.categories ?? [],
+    createdAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + ttl).toISOString(),
+  };
+  const store = readStore(home);
+  store.entries = store.entries.filter(
+    (old) => !(old.session === entry.session && old.fingerprint === entry.fingerprint) && Date.parse(old.expiresAt) > now
+  );
+  store.entries.unshift(entry);
+  store.entries = store.entries.slice(0, MAX_ENTRIES);
+  writeStore(home, store);
+  return entry;
+}

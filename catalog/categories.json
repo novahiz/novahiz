@@ -36,19 +36,6 @@
       "cli"
     ],
     "defaultSkills": [
-      "flutter-apply-architecture-best-practices",
-      "dart-run-static-analysis",
-      "expo-overview",
-      "expo-router",
-      "expo-app-clip",
-      "expo-brownfield",
-      "expo-data-fetching",
-      "expo-dom",
-      "expo-examples",
-      "expo-migrate-module",
-      "expo-module",
-      "expo-project-structure",
-      "expo-web-to-native",
       "novahiz-import-catalog",
       "novahiz-site-rebuild"
     ],
@@ -115,290 +102,6 @@
     }
   },
   {
-    "id": "flutter",
-    "label": "Flutter / Dart",
-    "priority": 61,
-    "keywords": [
-      {
-        "term": "flutter",
-        "weight": 3
-      },
-      {
-        "term": "dart",
-        "weight": 2
-      },
-      "widget",
-      "widgets",
-      "pubspec",
-      "hot reload",
-      "hot restart",
-      "cupertino",
-      "materialapp",
-      "material design",
-      "riverpod",
-      "bloc",
-      "getx",
-      "sliver",
-      "scaffold",
-      "dart analyze",
-      "flutter test",
-      "widget test",
-      "integration_test",
-      "platform channel"
-    ],
-    "negativeKeywords": [
-      "supabase",
-      "rls"
-    ],
-    "defaultSkills": [
-      "flutter-apply-architecture-best-practices",
-      "dart-run-static-analysis",
-      "dart-add-unit-test"
-    ],
-    "roadmap": {
-      "id": "flutter-feature",
-      "steps": [
-        {
-          "id": "plan",
-          "label": "Set the direction",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-plan"
-          ]
-        },
-        {
-          "id": "clarify",
-          "label": "Remove ambiguities",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-clarify"
-          ]
-        },
-        {
-          "id": "tasks",
-          "label": "Break into tasks",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-task"
-          ]
-        },
-        {
-          "id": "analyse",
-          "label": "Analyze the affected code",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-analyse"
-          ]
-        },
-        {
-          "id": "architecture",
-          "label": "Apply Flutter architecture best practices",
-          "kind": "skill",
-          "requireSkills": [
-            "flutter-apply-architecture-best-practices"
-          ]
-        },
-        {
-          "id": "analyze",
-          "label": "Run Dart static analysis",
-          "kind": "skill",
-          "requireSkills": [
-            "dart-run-static-analysis"
-          ]
-        },
-        {
-          "id": "implement",
-          "label": "Implement incrementally",
-          "kind": "edit",
-          "requireSkills": [
-            "novahiz-implement"
-          ]
-        },
-        {
-          "id": "tests",
-          "label": "Add unit or widget tests",
-          "kind": "skill",
-          "requireSkills": [
-            "dart-add-unit-test"
-          ]
-        },
-        {
-          "id": "stitch-verify",
-          "label": "Verify screens against Stitch references (projects carrying stitch/**)",
-          "kind": "verify",
-          "requireSkills": [
-            "novahiz-stitch-fidelity"
-          ],
-          "optional": true
-        },
-        {
-          "id": "impeccable-critique",
-          "label": "Impeccable critique (UI work)",
-          "kind": "skill",
-          "requireSkills": [
-            "impeccable"
-          ],
-          "optional": true
-        },
-        {
-          "id": "converge",
-          "label": "Converge",
-          "kind": "verify",
-          "requireSkills": [
-            "novahiz-converge"
-          ]
-        },
-        {
-          "id": "review",
-          "label": "Self-review",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-code-review"
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "expo",
-    "label": "Expo / React Native",
-    "priority": 61,
-    "keywords": [
-      {
-        "term": "expo",
-        "weight": 3
-      },
-      {
-        "term": "react native",
-        "weight": 3
-      },
-      "expo router",
-      "expo sdk",
-      "expo install",
-      "expo-go",
-      "eas build",
-      "eas update",
-      "app.json",
-      "app.config",
-      "react-native",
-      "metro bundler",
-      "dev client"
-    ],
-    "negativeKeywords": [
-      "flutter",
-      "pubspec"
-    ],
-    "defaultSkills": [
-      "expo-overview"
-    ],
-    "roadmap": {
-      "id": "expo-feature",
-      "steps": [
-        {
-          "id": "plan",
-          "label": "Set the direction",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-plan"
-          ]
-        },
-        {
-          "id": "clarify",
-          "label": "Remove ambiguities",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-clarify"
-          ]
-        },
-        {
-          "id": "tasks",
-          "label": "Break into tasks",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-task"
-          ]
-        },
-        {
-          "id": "analyse",
-          "label": "Analyze the affected code",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-analyse"
-          ]
-        },
-        {
-          "id": "expo-routes",
-          "label": "Expo Router navigation (route or screen work)",
-          "kind": "skill",
-          "requireSkills": [
-            "expo-router"
-          ],
-          "optional": true
-        },
-        {
-          "id": "expo-native",
-          "label": "Expo native module (native code work)",
-          "kind": "skill",
-          "requireSkills": [
-            "expo-module"
-          ],
-          "optional": true
-        },
-        {
-          "id": "expo-build",
-          "label": "Dev client / EAS build setup",
-          "kind": "skill",
-          "requireSkills": [
-            "expo-dev-client"
-          ],
-          "optional": true
-        },
-        {
-          "id": "expo-upgrade",
-          "label": "Expo SDK upgrade",
-          "kind": "skill",
-          "requireSkills": [
-            "expo-upgrade"
-          ],
-          "optional": true
-        },
-        {
-          "id": "implement",
-          "label": "Implement incrementally",
-          "kind": "edit",
-          "requireSkills": [
-            "novahiz-implement"
-          ]
-        },
-        {
-          "id": "stitch-verify",
-          "label": "Verify screens against Stitch references (projects carrying stitch/**)",
-          "kind": "verify",
-          "requireSkills": [
-            "novahiz-stitch-fidelity"
-          ],
-          "optional": true
-        },
-        {
-          "id": "converge",
-          "label": "Converge",
-          "kind": "verify",
-          "requireSkills": [
-            "novahiz-converge"
-          ]
-        },
-        {
-          "id": "review",
-          "label": "Self-review",
-          "kind": "skill",
-          "requireSkills": [
-            "novahiz-code-review"
-          ]
-        }
-      ]
-    }
-  },
-  {
     "id": "debug",
     "label": "Debug",
     "priority": 58,
@@ -416,12 +119,7 @@
       "fix",
       "reproduce"
     ],
-    "defaultSkills": [
-      "dart-fix-runtime-errors",
-      "flutter-fix-layout-issues",
-      "expo-dev-client",
-      "expo-upgrade"
-    ],
+    "defaultSkills": [],
     "roadmap": {
       "id": "bugfix",
       "steps": [
@@ -638,11 +336,7 @@
       "pytest",
       "playwright test"
     ],
-    "defaultSkills": [
-      "flutter-add-widget-test",
-      "dart-add-unit-test",
-      "expo-skill-eval"
-    ],
+    "defaultSkills": [],
     "roadmap": {
       "id": "testing",
       "steps": [
@@ -1354,6 +1048,15 @@
           "requireSkills": [
             "novahiz-wcag-audit"
           ]
+        },
+        {
+          "id": "stitch-verify",
+          "label": "Verify screens against Stitch references (projects carrying stitch/**)",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-stitch-fidelity"
+          ],
+          "optional": true
         },
         {
           "id": "converge",
@@ -2179,7 +1882,9 @@
         "weight": 2
       }
     ],
-    "defaultSkills": ["novahiz-system-migration"],
+    "defaultSkills": [
+      "novahiz-system-migration"
+    ],
     "roadmap": {
       "id": "system-migration",
       "steps": [
@@ -2187,37 +1892,49 @@
           "id": "inventory",
           "label": "Inventory every source capability and dependency",
           "kind": "skill",
-          "requireSkills": ["novahiz-system-migration"]
+          "requireSkills": [
+            "novahiz-system-migration"
+          ]
         },
         {
           "id": "capability-map",
           "label": "Map each capability to target, substitute or accepted loss",
           "kind": "advisory",
-          "requireSkills": ["novahiz-system-migration"]
+          "requireSkills": [
+            "novahiz-system-migration"
+          ]
         },
         {
           "id": "build-target",
           "label": "Build the target implementation in parallel",
           "kind": "advisory",
-          "requireSkills": ["novahiz-system-migration"]
+          "requireSkills": [
+            "novahiz-system-migration"
+          ]
         },
         {
           "id": "convert-data",
           "label": "Convert data with an idempotent script",
           "kind": "verify",
-          "requireSkills": ["novahiz-system-migration"]
+          "requireSkills": [
+            "novahiz-system-migration"
+          ]
         },
         {
           "id": "parity",
           "label": "Run parity tests and record results",
           "kind": "verify",
-          "requireSkills": ["novahiz-system-migration"]
+          "requireSkills": [
+            "novahiz-system-migration"
+          ]
         },
         {
           "id": "cutover",
           "label": "Cut over with a tested rollback path",
           "kind": "verify",
-          "requireSkills": ["novahiz-system-migration"]
+          "requireSkills": [
+            "novahiz-system-migration"
+          ]
         }
       ]
     }
@@ -2248,7 +1965,9 @@
         "weight": 2
       }
     ],
-    "defaultSkills": ["novahiz-mariadb-backend"],
+    "defaultSkills": [
+      "novahiz-mariadb-backend"
+    ],
     "roadmap": {
       "id": "mariadb-backend",
       "steps": [
@@ -2256,25 +1975,33 @@
           "id": "schema",
           "label": "Design MariaDB schema with ownership columns and indexes",
           "kind": "skill",
-          "requireSkills": ["novahiz-mariadb-backend"]
+          "requireSkills": [
+            "novahiz-mariadb-backend"
+          ]
         },
         {
           "id": "migrations",
           "label": "Write versioned idempotent migrations and backup before execution",
           "kind": "verify",
-          "requireSkills": ["novahiz-mariadb-backend"]
+          "requireSkills": [
+            "novahiz-mariadb-backend"
+          ]
         },
         {
           "id": "data-layer",
           "label": "Implement parameterized data access with user scoping",
           "kind": "advisory",
-          "requireSkills": ["novahiz-mariadb-backend"]
+          "requireSkills": [
+            "novahiz-mariadb-backend"
+          ]
         },
         {
           "id": "isolation",
           "label": "Verify one user cannot read another user's rows",
           "kind": "verify",
-          "requireSkills": ["novahiz-mariadb-backend"]
+          "requireSkills": [
+            "novahiz-mariadb-backend"
+          ]
         }
       ]
     }
@@ -2309,7 +2036,9 @@
         "weight": 2
       }
     ],
-    "defaultSkills": ["novahiz-secure-auth"],
+    "defaultSkills": [
+      "novahiz-secure-auth"
+    ],
     "roadmap": {
       "id": "secure-auth",
       "steps": [
@@ -2317,25 +2046,33 @@
           "id": "password-storage",
           "label": "Use scrypt with per-user salt and constant-time comparison",
           "kind": "skill",
-          "requireSkills": ["novahiz-secure-auth"]
+          "requireSkills": [
+            "novahiz-secure-auth"
+          ]
         },
         {
           "id": "session",
           "label": "Hash session tokens and set HttpOnly Secure SameSite cookies",
           "kind": "verify",
-          "requireSkills": ["novahiz-secure-auth"]
+          "requireSkills": [
+            "novahiz-secure-auth"
+          ]
         },
         {
           "id": "otp",
           "label": "Hash OTP, enforce TTL, attempts and single use",
           "kind": "verify",
-          "requireSkills": ["novahiz-secure-auth"]
+          "requireSkills": [
+            "novahiz-secure-auth"
+          ]
         },
         {
           "id": "roles",
           "label": "Verify roles on the server for every protected action",
           "kind": "verify",
-          "requireSkills": ["novahiz-secure-auth"]
+          "requireSkills": [
+            "novahiz-secure-auth"
+          ]
         }
       ]
     }
@@ -2366,7 +2103,9 @@
         "weight": 2
       }
     ],
-    "defaultSkills": ["novahiz-private-storage"],
+    "defaultSkills": [
+      "novahiz-private-storage"
+    ],
     "roadmap": {
       "id": "private-storage",
       "steps": [
@@ -2374,25 +2113,33 @@
           "id": "location",
           "label": "Store files outside the document root",
           "kind": "skill",
-          "requireSkills": ["novahiz-private-storage"]
+          "requireSkills": [
+            "novahiz-private-storage"
+          ]
         },
         {
           "id": "validation",
           "label": "Validate MIME, size and generated names",
           "kind": "verify",
-          "requireSkills": ["novahiz-private-storage"]
+          "requireSkills": [
+            "novahiz-private-storage"
+          ]
         },
         {
           "id": "authorization",
           "label": "Authorize every read server-side",
           "kind": "verify",
-          "requireSkills": ["novahiz-private-storage"]
+          "requireSkills": [
+            "novahiz-private-storage"
+          ]
         },
         {
           "id": "signed-url",
           "label": "Use expiring single-use signed URLs for sensitive files",
           "kind": "verify",
-          "requireSkills": ["novahiz-private-storage"]
+          "requireSkills": [
+            "novahiz-private-storage"
+          ]
         }
       ]
     }
@@ -2423,7 +2170,9 @@
         "weight": 2
       }
     ],
-    "defaultSkills": ["novahiz-o2switch-node-backend"],
+    "defaultSkills": [
+      "novahiz-o2switch-node-backend"
+    ],
     "roadmap": {
       "id": "o2switch-node",
       "steps": [
@@ -2431,25 +2180,33 @@
           "id": "constraints",
           "label": "Check host constraints: no Docker, no root, no arbitrary ports",
           "kind": "skill",
-          "requireSkills": ["novahiz-o2switch-node-backend"]
+          "requireSkills": [
+            "novahiz-o2switch-node-backend"
+          ]
         },
         {
           "id": "build",
           "label": "Build with --webpack and copy standalone assets",
           "kind": "verify",
-          "requireSkills": ["novahiz-o2switch-node-backend"]
+          "requireSkills": [
+            "novahiz-o2switch-node-backend"
+          ]
         },
         {
           "id": "restart",
           "label": "Restart the application in cPanel and verify with HTTP",
           "kind": "verify",
-          "requireSkills": ["novahiz-o2switch-node-backend"]
+          "requireSkills": [
+            "novahiz-o2switch-node-backend"
+          ]
         },
         {
           "id": "cron",
           "label": "Use cPanel cron or protected endpoint for scheduled work",
           "kind": "verify",
-          "requireSkills": ["novahiz-o2switch-node-backend"]
+          "requireSkills": [
+            "novahiz-o2switch-node-backend"
+          ]
         }
       ]
     }
@@ -3539,7 +3296,7 @@
     }
   },
   {
-    "id": "o2switch",
+    "id": "o2switch-cpanel",
     "label": "O2switch / cPanel",
     "priority": 45,
     "keywords": [

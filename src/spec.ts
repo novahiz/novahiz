@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import type { ComplexityTier } from "./complexity.ts";
+import type { ToolId } from "./quality.ts";
 
 type Keyword = { term: string; weight?: number };
 export type CategoryKeyword = string | Keyword;
@@ -47,6 +48,8 @@ type RuleWhen = {
    * root — e.g. "stitch/**". Expresses "only in projects that carry X", which no
    * per-file selector can. */
   projectGlobs?: string[];
+  /** Politique de qualité : active dès qu'au moins un outil nommé manque. */
+  projectToolsMissing?: ToolId[];
   promptCategories?: string[];
   contentMatches?: string[];
   contentExcludes?: string[];

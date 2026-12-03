@@ -12,6 +12,12 @@ import { loadSpec } from "../src/spec.ts";
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const spec = loadSpec(repoRoot);
 
+// R41–R43 imposent novahiz-format et novahiz-code-quality dans tout projet
+// où Prettier/ESLint ne sont pas configurés — cas de ces fixtures.
+function withQuality(skills: string[]): string[] {
+  return [...new Set([...skills, "novahiz-format", "novahiz-code-quality"])].sort();
+}
+
 function roadmapEnforced(categoryId: string): string[] {
   const category = spec.categories.find((entry) => entry.id === categoryId);
   assert.ok(category?.roadmap, `roadmap manquante pour ${categoryId}`);
@@ -50,7 +56,7 @@ describe("gate/classify: une seule source de verite", () => {
       installedIndexAvailable: true,
       spec
     });
-    assert.deepEqual([...result.requiredSkills].sort(), roadmapEnforced("audit"));
+    assert.deepEqual([...result.requiredSkills].sort(), withQuality(roadmapEnforced("audit")));
     assert.ok(!result.requiredSkills.includes("novahiz-wcag-audit"));
     assert.ok(!result.matchedRules.includes("R6-Novahiz"));
     assert.ok(!result.matchedRules.includes("R10-security"));
@@ -74,7 +80,7 @@ describe("gate/classify: une seule source de verite", () => {
       spec
     });
     assert.equal(result.tier, "full");
-    assert.deepEqual([...result.requiredSkills].sort(), roadmapEnforced("audit"));
+    assert.deepEqual([...result.requiredSkills].sort(), withQuality(roadmapEnforced("audit")));
   });
 
   test("le prompt FR bouton de connexion est classe design-ui en lite", () => {
@@ -97,10 +103,10 @@ describe("gate/classify: une seule source de verite", () => {
     assert.ok(!result.categories.some((entry) => entry.id === "design-ui"));
   });
 
-  test("le gate exige design et wireframe sur une vue Flutter design-ui", () => {
+  test("le gate exige design et wireframe sur un composant TSX design-ui", () => {
     const result = evaluateGate({
       tool: "edit",
-      filePath: "lib/ui/features/auth/views/login_view.dart",
+      filePath: "components/AuthBrandPanel.tsx",
       content: "x".repeat(900),
       prompt: "ajoute un bouton de connexion sur l'écran d'accueil",
       categories: ["design-ui"],
@@ -124,21 +130,23 @@ describe("gate/classify: une seule source de verite", () => {
     }
   });
 
-  test("le projet Flutter: la roadmap complete sans skill de design en trop", () => {
+  test("le projet design-ui: la roadmap complete est imposee sans doublon", () => {
     const result = evaluateGate({
       tool: "edit",
-      filePath: "lib/ui/features/welcome/views/welcome_view.dart",
+      filePath: "components/AuthBrandPanel.tsx",
       content: "x".repeat(600),
       prompt: "implement a login button on the welcome screen",
-      categories: ["flutter"],
+      categories: ["design-ui"],
       tier: "full",
       loadedSkills: [],
       installedSkills: null,
       installedIndexAvailable: true,
       spec
     });
-    assert.deepEqual([...result.requiredSkills].sort(), roadmapEnforced("flutter"));
-    assert.ok(!result.requiredSkills.includes("novahiz-wcag-audit"));
+    const expected = withQuality([
+      ...new Set([...roadmapEnforced("design-ui"), "novahiz-humanizer", "ui-craft-rules", "ui-slop-remover"])
+    ]);
+    assert.deepEqual([...result.requiredSkills].sort(), expected);
   });
 
   test("un audit de performance route vers performance et charge le skill dedie", () => {

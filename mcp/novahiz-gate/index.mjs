@@ -17,6 +17,9 @@ import { loadSpec } from "../../src/spec.ts";
 import { loadInstalledSkills } from "../../src/catalog.ts";
 import { openDb } from "../../src/db.ts";
 import { recordProjectSession, projectRootForPath } from "../../src/sessions.ts";
+import { isReadOnlyCommand } from "../../src/readonly.ts";
+import { detectDestructive } from "../../src/destructive.ts";
+import { defaultHome, fingerprintOf, readCommit } from "../../src/skill-commit.ts";
 
 const SUPPORTED_PROTOCOLS = ["2024-11-05", "2025-06-18"];
 let SERVER_VERSION = "0.0.0";
@@ -41,7 +44,9 @@ const TOOLS = [
         content: { type: "string", description: "The edited content, used for content-aware rules." },
         prompt: { type: "string", description: "Optional prompt used to auto-classify when categories is omitted or empty." },
         categories: { type: "array", items: { type: "string" }, description: "Category ids. When omitted or empty, inferred from prompt, content, or file path." },
-        loaded: { type: "array", items: { type: "string" } }
+        loaded: { type: "array", items: { type: "string" } },
+        session: { type: "string", description: "Session id used to scope the model's skill selection." },
+        home: { type: "string", description: "Novahiz home holding skill-commit.json (default: NOVAHIZ_HOME or ~/.config/novahiz)." }
       }
     }
   }
@@ -118,6 +123,60 @@ function callTool(name, args) {
     if (args?.session !== undefined && typeof args.session !== "string") {
       throw new Error("Invalid params: session must be a string");
     }
+
+    // Parité avec le CLI (`src/commands/gate.ts:99-104`) : un outil absent de
+    // gate.tools n'est pas un objet du gate. Sans ce test le MCP évaluait
+    // `read`, puis exigeait les skills du roadmap pour une simple lecture.
+    const tool = String(args?.tool ?? "edit").toLowerCase();
+    const gatedTools = (spec.config.gate.tools ?? []).map((entry) => String(entry).toLowerCase());
+    if (!gatedTools.includes(tool)) {
+      return toolResult({ allow: true, tool, reason: "tool is not gated" }, false);
+    }
+
+    // Mêmes exemptions shell que le CLI (`src/commands/gate.ts:129-165`) :
+    // une commande en lecture seule ne coûte pas cinq chargements de skills,
+    // mais une commande destructive reste soumise à R20.
+    if (tool === "bash" || tool === "shell") {
+      const command =
+        typeof args?.command === "string"
+          ? args.command
+          : typeof args?.cmd === "string"
+            ? args.cmd
+            : typeof args?.content === "string"
+              ? args.content
+              : "";
+      const signal = detectDestructive(command);
+      if (signal.destructive) {
+        const missing = signal.kind === "file" ? [] : ["novahiz-supabase", "novahiz-postgres"];
+        const loadedSet = new Set((args?.loaded ?? []).map(String));
+        const missingSkills = missing.filter((skill) => !loadedSet.has(skill));
+        if (missingSkills.length > 0 || signal.confirmed) {
+          return toolResult(
+            {
+              allow: false,
+              tool,
+              destructive: true,
+              kind: signal.kind,
+              confirmed: signal.confirmed,
+              requiredSkills: missing,
+              missingSkills,
+              reasons: [
+                `destructive ${signal.kind ?? "command"} detected${signal.confirmed ? " with confirmation flag" : ""}`,
+                ...missingSkills.map(
+                  (skill) => `R20-destructive: load ${skill} with skill({id: "${skill}"}) before destroying data`
+                ),
+                "An inventory in read-only mode and an explicit confirmation are required before any deletion."
+              ]
+            },
+            false
+          );
+        }
+      }
+      if (isReadOnlyCommand(command)) {
+        return toolResult({ allow: true, tool, readonly: true, reason: "read-only shell command" }, false);
+      }
+    }
+
     // Auto-classify when categories is omitted or empty: seed from prompt,
     // fall back to content, then file path. Explicit categories always win.
     // The seed rule is shared with the CLI (`src/seed.ts`): a documentation
@@ -141,12 +200,11 @@ function callTool(name, args) {
       }
     }
     const index = loadInstalledSkills(spec);
-    const tool = String(args?.tool ?? "edit").toLowerCase();
     const session = typeof args?.session === "string" ? args.session : "";
-    // Union, not fallback (audit P1-M): skills recorded in the DB stay visible
-    // when the caller's loaded list is partial (subagent session, hot reload),
-    // exactly like the CLI gate (src/commands/gate.ts). A session that cannot
-    // read its own DB fails closed — never a silent unscoped verdict.
+    // `loaded` est déclaratif : il n'est cru que tant qu'aucune ligne de
+    // session n'existe en base. Dès qu'il y en a, la base fait foi (voir plus
+    // bas). Le CLI fusionne les deux listes ; cette nuance est documentée ici
+    // pour ne pas laisser croire à une union inconditionnelle côté MCP.
     let loaded = args?.loaded ? args.loaded.map(String) : [];
     let unverifiedLoaded = [];
     let mdb = null;
@@ -194,15 +252,28 @@ function callTool(name, args) {
         );
       }
     }
+    // Sélection advisory du modèle : liée au prompt réécrit et à la session.
+    // Sans empreinte ni commit valide, `skillCommit` vaut null et le gate
+    // conserve toutes ses exigences déterministes (fail-closed).
+    const promptText = typeof args?.prompt === "string" ? args.prompt : "";
+    const fingerprint = promptText ? fingerprintOf(promptText) : "";
+    const selection = fingerprint
+      ? readCommit(
+          args?.home ? String(args.home) : defaultHome(),
+          typeof args?.session === "string" && args.session ? args.session : "default",
+          fingerprint
+        )
+      : null;
     const result = evaluateGate({
       tool,
       filePath: file,
       content: typeof args?.content === "string" ? args.content : "",
-      prompt: typeof args?.prompt === "string" ? args.prompt : "",
+      prompt: promptText,
       categories,
       loadedSkills: loaded,
       installedSkills: index.skills,
       installedIndexAvailable: index.available,
+      skillCommit: selection,
       spec
     });
     // Ledger enforcement parity with the CLI gate (audit P1-D/M1): trace

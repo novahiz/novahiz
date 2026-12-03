@@ -3,6 +3,20 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.17.0] - 2026-12-03
+
+### Added
+
+- **Politique de qualité obligatoire.** Prettier `3.10.2` est une dépendance de Novahiz, donc disponible dès l'installation. Les commandes `novahiz quality init|check|tool|install|format` et les alias `novahiz format` / `novahiz format:check` écrivent la configuration, vérifient l'état du projet et formatent sans dépendre d'un binaire global.
+- **Panel d'outils open source par stack** : Prettier (JS/TS/React/JSON/CSS/MD/YAML), ESLint (JS/TS/React), PHP-CS-Fixer, rustfmt, RuboCop, gofmt, Ruff, dart format et ktlint. `src/quality.ts` détecte la stack, vérifie installation et configuration, et fournit la commande d'installation exacte.
+- **Règles strictes R41-quality-prettier, R42-quality-eslint et R43-quality-stack.** Le prédicat `when.projectToolsMissing` du gate bloque toute édition dans un projet où un outil requis manque. Fail-closed si la racine du projet ne peut pas être prouvée. Contournement `NOVAHIZ_GATE_REPAIR=1` réservé à l'installation.
+- **Skills propriétaires `novahiz-format` et `novahiz-code-quality`** : contrat skill-craft complet, 7 évaluations chacune, références et script `herald-summary.mjs` pour transformer un rapport Herald en lots vérifiables.
+- **`novahiz init` peut provisionner la qualité** via `novahiz quality init --install` ; sur projet existant, la configuration est écrite et la commande d'installation est imposée par le gate.
+
+### Changed
+
+- Catalogue porté à 38 règles et 115 skills installées ; documentation du gate et README alignés.
+
 ## [Unreleased]
 
 ### Added

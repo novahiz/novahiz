@@ -149,7 +149,8 @@ describe("token-economy — opt-in strict (NOVAHIZ_TOKEN_ECONOMY)", () => {
       { cwd: process.cwd(), env, encoding: "utf8" }
     );
     assert.equal(result.status, 0, result.stderr);
-    return result.stdout.trim();
+    // Node 26 colorizes booleans in console.log even when stdout is piped.
+    return result.stdout.replace(/\x1b\[[0-9;]*m/g, "").trim();
   };
 
   test("absente de l'environnement -> plugin coupe", () => {

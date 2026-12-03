@@ -391,19 +391,6 @@
         "code"
       ]
     },
-    "flutter-apply-architecture-best-practices": {
-      "power": 5,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "architecture",
-        "quality"
-      ],
-      "categories": [
-        "flutter",
-        "code"
-      ]
-    },
     "dart-run-static-analysis": {
       "power": 5,
       "stars": null,
@@ -413,7 +400,6 @@
         "analyze"
       ],
       "categories": [
-        "flutter",
         "code",
         "audit"
       ]
@@ -427,79 +413,7 @@
         "quality"
       ],
       "categories": [
-        "flutter",
         "test"
-      ]
-    },
-    "flutter-build-responsive-layout": {
-      "power": 4,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "layout",
-        "quality"
-      ],
-      "categories": [
-        "flutter",
-        "design-ui"
-      ]
-    },
-    "flutter-fix-layout-issues": {
-      "power": 4,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "layout",
-        "debug"
-      ],
-      "categories": [
-        "flutter",
-        "debug"
-      ]
-    },
-    "flutter-add-widget-test": {
-      "power": 4,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "test"
-      ],
-      "categories": [
-        "flutter",
-        "test"
-      ]
-    },
-    "flutter-setup-declarative-routing": {
-      "power": 3,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "routing"
-      ],
-      "categories": [
-        "flutter"
-      ]
-    },
-    "flutter-implement-json-serialization": {
-      "power": 3,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "json"
-      ],
-      "categories": [
-        "flutter"
-      ]
-    },
-    "flutter-setup-localization": {
-      "power": 3,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "i18n"
-      ],
-      "categories": [
-        "flutter"
       ]
     },
     "browser-session": {
@@ -521,7 +435,6 @@
         "cli"
       ],
       "categories": [
-        "flutter",
         "code"
       ]
     },
@@ -534,7 +447,6 @@
         "coverage"
       ],
       "categories": [
-        "flutter",
         "test"
       ]
     },
@@ -546,7 +458,6 @@
         "debug"
       ],
       "categories": [
-        "flutter",
         "debug"
       ]
     },
@@ -559,7 +470,6 @@
         "mocks"
       ],
       "categories": [
-        "flutter",
         "test"
       ]
     },
@@ -572,7 +482,6 @@
         "migration"
       ],
       "categories": [
-        "flutter",
         "code"
       ]
     },
@@ -584,7 +493,6 @@
         "packages"
       ],
       "categories": [
-        "flutter",
         "code"
       ]
     },
@@ -597,7 +505,6 @@
         "native"
       ],
       "categories": [
-        "flutter",
         "code"
       ]
     },
@@ -609,7 +516,6 @@
         "docs"
       ],
       "categories": [
-        "flutter",
         "docs-writing"
       ]
     },
@@ -621,7 +527,6 @@
         "ffi"
       ],
       "categories": [
-        "flutter",
         "code"
       ]
     },
@@ -633,7 +538,6 @@
         "path"
       ],
       "categories": [
-        "flutter",
         "code"
       ]
     },
@@ -645,7 +549,6 @@
         "patterns"
       ],
       "categories": [
-        "flutter",
         "code"
       ]
     },
@@ -657,7 +560,6 @@
         "syntax"
       ],
       "categories": [
-        "flutter",
         "code"
       ]
     },
@@ -669,7 +571,6 @@
         "docs"
       ],
       "categories": [
-        "flutter",
         "docs-writing"
       ]
     },
@@ -871,42 +772,6 @@
         "expo"
       ]
     },
-    "flutter-add-integration-test": {
-      "power": 4,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "test"
-      ],
-      "categories": [
-        "flutter",
-        "test"
-      ]
-    },
-    "flutter-add-widget-preview": {
-      "power": 4,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "preview"
-      ],
-      "categories": [
-        "flutter",
-        "test"
-      ]
-    },
-    "flutter-use-http-package": {
-      "power": 4,
-      "stars": null,
-      "tags": [
-        "flutter",
-        "http"
-      ],
-      "categories": [
-        "flutter",
-        "code"
-      ]
-    },
     "impeccable": {
       "power": 5,
       "stars": null,
@@ -1019,7 +884,7 @@
         "general"
       ]
     },
-    "supabase": {
+    "novahiz-supabase": {
       "power": 4,
       "stars": null,
       "tags": [
@@ -1030,7 +895,7 @@
         "database-supabase"
       ]
     },
-    "supabase-postgres-best-practices": {
+    "novahiz-postgres": {
       "power": 4,
       "stars": null,
       "tags": [

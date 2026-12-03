@@ -13,6 +13,8 @@ import { claimedByAny, conflictingClaim, migrationCommand } from "./claims.ts";
 import { sessionFamily } from "./lineage.ts";
 import { activeSessionsOnProject, isProjectRoot, projectRootForPath } from "./sessions.ts";
 import type { openDb } from "./db.ts";
+import { mandatorySkills, type SkillCommit } from "./skill-commit.ts";
+import { qualityCheck } from "./quality.ts";
 
 type GateDb = ReturnType<typeof openDb>;
 
@@ -78,7 +80,6 @@ const CLASS_BY_EXTENSION: Record<string, FileClass> = {
   ps1: "code",
   sql: "code",
   lua: "code",
-  dart: "code",
   ex: "code",
   exs: "code",
   erl: "code",
@@ -308,7 +309,7 @@ function selectorMatches(rule: Rule, classification: FileClass, path: string, ca
      * through the path selector. UI-capable sources keep matching.
      */
     const designRule = when.promptCategories?.includes("design-ui") ?? false;
-    const uiPath = /\.(css|scss|sass|less|styl|html?|vue|svelte|astro|jsx|tsx|dart|swift|kt|kts)$/i.test(path);
+    const uiPath = /\.(css|scss|sass|less|styl|html?|vue|svelte|astro|jsx|tsx|swift|kt|kts)$/i.test(path);
     if (designRule && !uiPath) return false;
 
     if (
@@ -329,6 +330,9 @@ function selectorMatches(rule: Rule, classification: FileClass, path: string, ca
       if (!when.fileClasses.includes(classification)) return false;
     }
     if (when.pathGlobs && when.pathGlobs.length > 0) checks.push(when.pathGlobs.some((glob) => globToRegExp(glob).test(path)));
+    // Le verdict réel est calculé dans evaluateGate (qualité du projet) ; ici
+    // on signale seulement que la règle possède bien un sélecteur actif.
+    if (when.projectToolsMissing && when.projectToolsMissing.length > 0) checks.push(true);
     if (when.promptCategories && when.promptCategories.length > 0) {
       checks.push(when.promptCategories.some((category) => categories.includes(category)));
     }
@@ -422,6 +426,8 @@ type GateInput = {
    * with no detectable file). Only prompt-scoped selectors are evaluated;
    * path/file rules cannot match and are skipped without the M1 warning. */
   pathless?: boolean;
+  /** Sélection advisory du modèle, validée et périssable (novahiz_skills_commit). */
+  skillCommit?: SkillCommit | null;
   spec: Spec;
 };
 
@@ -533,6 +539,7 @@ export function evaluateGate(input: GateInput): GateResult {
     // Resolved lazily: only a rule carrying projectGlobs pays for the walk up to
     // the project root (and the result is reused by every following rule).
     let projectRoot: string | null | undefined;
+    let projectQuality: ReturnType<typeof qualityCheck> | null = null;
 
     for (const rule of input.spec.rules) {
       // Cheap-first (audit 2026-10-14): an O(1) guard runs before the glob
@@ -557,6 +564,29 @@ export function evaluateGate(input: GateInput): GateResult {
         if (pathless) continue;
         if (projectRoot === undefined) projectRoot = projectRootOf(path);
         if (!projectGlobsMatch(projectRoot, rule.when.projectGlobs)) continue;
+      }
+      // Audit 2026-12-03 : politique de qualité obligatoire. La règle s'active
+      // dès qu'un outil requis manque dans le projet. Sans racine prouvable on
+      // applique la règle (fail closed) : c'est précisément le cas d'un projet
+      // non initialisé que la règle doit forcerc à l'être.
+      if (rule.when.projectToolsMissing && rule.when.projectToolsMissing.length > 0) {
+        if (pathless) continue;
+        if (projectRoot === undefined) projectRoot = projectRootOf(path);
+        if (projectRoot) {
+          if (!projectQuality || projectQuality.root !== projectRoot) {
+            projectQuality = qualityCheck(projectRoot);
+          }
+          const quality = projectQuality;
+          const missing =
+            !quality ||
+            rule.when.projectToolsMissing.some((id) => {
+              // Un outil non requis par la stack du projet ne bloque pas :
+              // on n'exige que les outils que `requiredTools` a retenus.
+              const status = quality.tools.find((tool) => tool.id === id);
+              return status ? !status.ready : false;
+            });
+          if (!missing) continue;
+        }
       }
       // Tier gating for roadmap steps lives in the roadmap loop below; no rule
       // carries the pipeline any more (R6 was removed), so a rule's require
@@ -606,7 +636,7 @@ export function evaluateGate(input: GateInput): GateResult {
     ]);
     const designSkillApplies = (skill: string) => {
       if (classification === "design") return true;
-      const uiSource = /\.(tsx|jsx|vue|svelte|astro|dart|swift|kt|kts)$/i.test(path);
+      const uiSource = /\.(tsx|jsx|vue|svelte|astro|swift|kt|kts)$/i.test(path);
       return uiSource || !DESIGN_ONLY_SKILLS.has(skill);
     };
 
@@ -655,12 +685,13 @@ export function evaluateGate(input: GateInput): GateResult {
     const unmatchedRequired: string[] = [];
     const presentButMissingOnDisk: string[] = [];
     for (const skill of requiredSkills) {
-      // Compétence absente de l'index : non exigée, mais signalée pour un sync.
-      // Quand l'index est lisible mais que le jeu installé est inconnu (null),
-      // on enforce tout par défaut (comportement historique).
+      // Audit 2026-12-03 : un index périmé ne doit pas ouvrir le gate. La
+      // compétence manquante reste exigée (fail-closed, comme un index illisible
+      // à :664-672) et `unmatchedRequired` devient un diagnostic, pas une
+      // exemption. Quand l'index est lisible mais que le jeu installé est
+      // inconnu (null), on enforce tout par défaut (comportement historique).
       if (indexAvailable && installed && !installed.has(skill)) {
         unmatchedRequired.push(skill);
-        continue;
       }
       if (!indexAvailable) {
         // Index illisible : on ne peut pas vérifier l'installation, donc on ne
@@ -697,6 +728,22 @@ export function evaluateGate(input: GateInput): GateResult {
       effective.push(skill);
     }
 
+    // Audit 2026-12-03 : le modèle peut écarter une skill de roadmap advisory
+    // via `novahiz_skills_commit`. Les skills exigées par une règle (sécurité,
+    // skill-craft, design-craft…) restent obligatoires, et l'absence de commit
+    // valide conserve toutes les exigences (fail-closed).
+    let selectionNote = "";
+    if (input.skillCommit) {
+      const mandatory = mandatorySkills(input.spec);
+      const selected = new Set(input.skillCommit.selected);
+      const before = effective.length;
+      for (let index = effective.length - 1; index >= 0; index -= 1) {
+        const skill = effective[index];
+        if (!mandatory.has(skill) && !selected.has(skill)) effective.splice(index, 1);
+      }
+      selectionNote = `skill selection applied: ${effective.length}/${before} required skills kept, ${input.skillCommit.dropped.length} advisory opt-out(s) recorded`;
+    }
+
     const loaded = new Set(input.loadedSkills ?? []);
     // P1.3: si une skill requise est manquante mais que son CLI est présent dans
     // node_modules/.bin, on n'en fait pas une compétence bloquante — on émet un
@@ -723,6 +770,7 @@ export function evaluateGate(input: GateInput): GateResult {
     const placeholder = placeholderEligible && hasPlaceholder(content);
 
     const reasons: string[] = [];
+    if (selectionNote) reasons.push(selectionNote);
     reasons.push(...cliWarnings);
     // P8 (2026-10-14): `rule.description` was declared in spec.ts and read by
     // nobody — metadata that never reached the model, so a block only ever said
@@ -733,8 +781,15 @@ export function evaluateGate(input: GateInput): GateResult {
     // once — later skills carry its id alone.
     if (missingSkills.length > 0) {
       const spelledOut = new Set<string>();
+      const matchedRuleIds = new Set(matchedRules);
       for (const skill of missingSkills) {
-        const owners = input.spec.rules.filter((rule) => rule.require.includes(skill));
+        // Une règle filtrée (when.tools, pathExcludes, promptCategories...) ne
+        // justifie pas un blocage : sinon `reasons` cite R17 sur un fichier de
+        // test exclu alors que `matchedRules` est vide. On n'impute le skill
+        // qu'aux règles réellement matchées, le reste venant de la roadmap.
+        const owners = input.spec.rules.filter(
+          (rule) => rule.require.includes(skill) && matchedRuleIds.has(rule.id)
+        );
         const why =
           owners.length === 0
             ? "required by the active category roadmap"
@@ -750,10 +805,11 @@ export function evaluateGate(input: GateInput): GateResult {
         );
       }
     }
-    // C3: an index gap must be visible, not silent. The skill is not enforced
-    // (kept out of requiredSkills) — say so loudly so a sync gets triggered.
+    // C3 + audit 2026-12-03 : un écart d'index reste visible et désormais
+    // contraignant. Le message dit explicitement que la compétence est exigée
+    // malgré l'index, pour qu'un `novahiz skills sync` corrige la cause.
     for (const skill of unmatchedRequired) {
-      reasons.push(`required skill not in index, not enforced: ${skill} — run "novahiz" sync to realign`);
+      reasons.push(`required skill absent from index, still enforced: ${skill} — run "novahiz skills sync" to realign`);
     }
     if (placeholder) reasons.push("placeholder marker found in content");
 
@@ -988,10 +1044,17 @@ export function enforceLedgerChecks(
           entry.reasons.push(reason);
         }
       }
-      if (results.some((entry) => entry.reasons.some((reason) => reason.startsWith("plan review due")))) {
-        reasons.push(reviewDue(db, task.id, ledgerConfig.review).reason);
-      } else if (reviewDue(db, task.id, ledgerConfig.review).due) {
-        reviewWarning = reviewDue(db, task.id, ledgerConfig.review).reason;
+      // Audit 2026-12-03 : le signal de revue est propre au projet de la
+      // tâche. Sans ce filtre, une tâche active d'un autre dépôt injectait
+      // « plan review due » dans chaque appel du gate, puis le plugin le
+      // transformait en directive novahiz_task action=review.
+      const taskInScope =
+        !task.project_root || results.some((entry) => entry.path.length > 0 && inProject(entry.path));
+      const review = reviewDue(db, task.id, ledgerConfig.review);
+      if (taskInScope && results.some((entry) => entry.reasons.some((reason) => reason.startsWith("plan review due")))) {
+        reasons.push(review.reason);
+      } else if (taskInScope && review.due) {
+        reviewWarning = review.reason;
       }
     }
   }

@@ -27,6 +27,7 @@ import { commandCredentials } from "./commands/credentials.ts";
 import { commandBackup, commandEvolution, commandManifest } from "./commands/backup.ts";
 import { commandImprove } from "./commands/improve.ts";
 import { commandRepair } from "./commands/repair.ts";
+import { commandQuality } from "./commands/quality.ts";
 import { scopedCommit } from "./gitguard.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -243,6 +244,15 @@ async function main(argv: string[]): Promise<void> {
       return commandVerify(parsed);
     case "skillpack":
       return commandSkillpack(parsed);
+    case "quality":
+      process.exitCode = commandQuality(parsed);
+      return;
+    case "format":
+      process.exitCode = commandQuality({ ...parsed, positionals: ["quality", "format", ...parsed.positionals.slice(1)] });
+      return;
+    case "format:check":
+      process.exitCode = commandQuality({ ...parsed, positionals: ["quality", "format", ...parsed.positionals.slice(1)], flags: { ...parsed.flags, check: true } });
+      return;
     case "dev":
       return commandDev(parsed);
     case "secrets":

@@ -76,7 +76,7 @@ Workflow d'évaluation :
 4. Noter (`scripts/generate-grading.py`) : chaque attente PASS/FAIL avec l'épreuve testée, puis un taux. Sort `1` si une attente échoue.
 5. Comparer (`scripts/generate-comparison.py`) : verdict A/B sur deux `grading.json`. La mise à jour de `history.json` est **manuelle**, et à faire seulement après un verdict.
 
-Le format `evals.json` est obligatoire (voir `references/evals-spec.md`, schémas dans `references/schemas.md`). `history.json` n'est requis qu'à partir de la première comparaison ; une seule entée porte `current_best: true`, et elle doit être précédée d'un verdict.
+Le format `evals.json` est obligatoire pour toute skill **créée ou réécrite par ce pipeline** (voir `references/evals-spec.md`, schémas dans `references/schemas.md`). Les skills historiques installées avant l'adoption du contrat en sont exemptes tant qu'elles ne sont pas réécrites ; `novahiz skill-audit` les signale sans les bloquer. `history.json` n'est requis qu'à partir de la première comparaison ; une seule entrée porte `current_best: true`, et elle doit être précédée d'un verdict.
 
 ---
 

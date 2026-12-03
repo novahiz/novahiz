@@ -25,11 +25,11 @@ function specWith(providers: Spec["providers"]): Spec {
   return { providers, config: { providers: { disabled: [] } } } as unknown as Spec;
 }
 
-test("le catalogue livré donne une commande update aux quatre packs de skills", () => {
+test("le catalogue livré donne une commande update aux trois packs de skills restants", () => {
   const spec = loadSpec(repoRoot);
   assert.ok(spec.providers.length > 0, "catalogue illisible: ce test n'a rien prouvé");
 
-  const ids = ["flutter-skills", "dart-skills", "expo-skills", "impeccable"];
+  const ids = ["dart-skills", "expo-skills", "impeccable"];
   for (const id of ids) {
     const provider = spec.providers.find((entry) => entry.id === id);
     assert.ok(provider, `provider absent du catalogue: ${id}`);

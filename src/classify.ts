@@ -218,7 +218,7 @@ export function enforcedOfCategory(category: Category): string[] {
   for (const step of category.roadmap?.steps ?? []) {
     // Every non-optional step counts, whatever its kind: `edit:implement` and
     // `verify:converge` carry skills too. Restricting to kind "skill" made
-    // lite/debug roadmaps advertise nothing while the gate demanded R6's
+    // lite/debug roadmaps advertise nothing while the gate demanded
     // implement/converge — the block and the gate disagreed.
     if (step.optional) continue;
     for (const skill of step.requireSkills ?? []) {
@@ -306,7 +306,7 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
 
   const selected = scored.slice(0, Math.max(0, maxCategories));
   // H8: when nothing matched and fallback is misconfigured, force "general" so
-  // the gate still applies R6 rules instead of silently allowing everything.
+  // the gate still applies the general roadmap instead of silently allowing everything.
   if (selected.length === 0) {
     if (fallbackCategory.length > 0 && spec.categories.some((entry) => entry.id === fallbackCategory)) {
       selected.push({ id: fallbackCategory, score: 0, confidence: 0, margin: 0, terms: [], negatives: [], pathSignals: [] });
@@ -341,8 +341,13 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
         }
       }
     } else {
-      // Full: all skills
-      for (const skill of skillsOfCategory(category)) {
+      // Audit 2026-12-03 : `requiredSkills` doit refléter ce que le gate
+      // exige réellement (`src/gate.ts:610-647`), c'est-à-dire les étapes non
+      // optionnelles. `skillsOfCategory` ajoutait les `defaultSkills` et les
+      // étapes optionnelles, donc l'en-tête annonçait des skills que le gate
+      // n'exigeait pas. `enforcedSkills` reste la vue primaire sur la
+      // catégorie principale.
+      for (const skill of enforcedOfCategory(category)) {
         if (!requiredSkills.includes(skill)) requiredSkills.push(skill);
       }
     }

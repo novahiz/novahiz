@@ -19,6 +19,7 @@ import { listCredentials, revealCredential, setCredential, syncCredentialIndex, 
 import { listEvidence, projectKey, runVerification } from "../../src/evidence.ts";
 import { activeSessionsOnProject, defaultSessionForProject, worktreeHint } from "../../src/sessions.ts";
 import { buildSkillpack } from "../../src/skillpack.ts";
+import { defaultHome, fingerprintOf, mandatorySkills, readCommit, validateSelection, writeCommit } from "../../src/skill-commit.ts";
 import { claimPaths, listClaims, releasePaths } from "../../src/claims.ts";
 import { recordSessionLink } from "../../src/lineage.ts";
 import { createBackup, listBackups, restoreBackup, verifyBackup } from "../../src/backup.ts";
@@ -313,6 +314,50 @@ const TOOLS = [
         skills: { type: "array", items: { type: "string" }, description: "Explicit skill ids instead of a category." },
         maxChars: { type: "number", description: "Character budget for the whole pack (default 12000)." },
         session: { type: "string", description: "Session used to report what is already loaded." }
+      }
+    }
+  },
+  {
+    name: "novahiz_skills_commit",
+    description:
+      "Record which of the skills exposed by novahiz_skillpack the model judges necessary for this task. Mandatory skills required by a gate rule can never be dropped; advisory roadmap skills can be dropped only with a reason. The commit is bound to the rewritten-prompt fingerprint and expires. Without a valid commit the gate keeps all deterministic requirements (fail-closed). Call this before editing when you intend to skip advisory skills.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        selected: { type: "array", items: { type: "string" }, description: "Skill ids the model keeps for this task. Non-empty." },
+        dropped: {
+          type: "array",
+          description: "Advisory skills the model skips, each with an explicit reason.",
+          items: {
+            type: "object",
+            properties: {
+              skill: { type: "string" },
+              reason: { type: "string" }
+            },
+            required: ["skill", "reason"]
+          }
+        },
+        fingerprint: { type: "string", description: "Fingerprint of the rewritten prompt (novahiz_skills_status returns the expected value)." },
+        categories: { type: "array", items: { type: "string" }, description: "Categories from the classification." },
+        session: { type: "string", description: "Session id; omit for the default session." },
+        home: { type: "string", description: "Novahiz home holding skill-commit.json (default: NOVAHIZ_HOME or ~/.config/novahiz)." },
+        ttlMs: { type: "number", description: "Lifetime in ms, capped at 30 min (default 30 min)." }
+      },
+      required: ["selected", "fingerprint"]
+    }
+  },
+  {
+    name: "novahiz_skills_status",
+    description:
+      "Show the available skills for a category or explicit ids, the expected rewritten-prompt fingerprint, and the current model selection (selected, dropped with reasons, expiry). Use it before novahiz_skills_commit.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        category: { type: "string", description: "Category id from the classifier." },
+        prompt: { type: "string", description: "Rewritten prompt to fingerprint." },
+        session: { type: "string", description: "Session id; omit for the default session." },
+        home: { type: "string", description: "Novahiz home holding skill-commit.json (default: NOVAHIZ_HOME or ~/.config/novahiz)." },
+        maxChars: { type: "number", description: "Character budget for the skill pack (default 12000)." }
       }
     }
   },
@@ -976,6 +1021,46 @@ function callTool(name, args) {
       loaded,
       missingToLoad: pack.skills.map((skill) => skill.id).filter((id) => !loaded.includes(id))
     });
+  }
+  if (name === "novahiz_skills_status") {
+    const category = args?.category ? String(args.category) : undefined;
+    const fingerprint = args?.prompt ? fingerprintOf(String(args.prompt)) : "";
+    const session = args?.session ? String(args.session) : "default";
+    const home = args?.home ? String(args.home) : defaultHome();
+    const pack = buildSkillpack(spec, {
+      category,
+      maxChars: Number.isFinite(args?.maxChars) ? Number(args.maxChars) : undefined
+    });
+    return toolResult({
+      category,
+      fingerprint,
+      pack,
+      selection: fingerprint ? readCommit(home, session, fingerprint) : null,
+      mandatory: [...mandatorySkills(spec)]
+    });
+  }
+  if (name === "novahiz_skills_commit") {
+    const fingerprint = String(args?.fingerprint ?? "");
+    if (!fingerprint) return toolResult({ ok: false, error: "fingerprint is required" });
+    const session = args?.session ? String(args.session) : "default";
+    const selected = Array.isArray(args?.selected) ? args.selected.map(String) : [];
+    const dropped = Array.isArray(args?.dropped) ? args.dropped : [];
+    const categories = Array.isArray(args?.categories) ? args.categories.map(String) : [];
+    const validation = validateSelection(
+      { selected, dropped, categories },
+      spec,
+      loadInstalledSkills(spec).skills
+    );
+    if (!validation.ok) return toolResult({ ok: false, errors: validation.errors });
+    const entry = writeCommit(args?.home ? String(args.home) : defaultHome(), {
+      session,
+      fingerprint,
+      selected,
+      dropped,
+      categories,
+      ttlMs: Number.isFinite(args?.ttlMs) ? Number(args.ttlMs) : undefined
+    });
+    return toolResult({ ok: true, commit: entry });
   }
   if (name === "novahiz_task") {
     const action = String(args?.action ?? "status");

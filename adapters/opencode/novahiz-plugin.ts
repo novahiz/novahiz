@@ -621,7 +621,7 @@ const GATE_TOOLS = new Set(
     // Keep in sync with DEFAULT_CONFIG.gate.tools (src/spec.ts), install/lib.mjs,
     // novahiz.config.example.json, the live novahiz.config.json, and
     // docs/CONFIGURATION.md.
-    : ["edit", "write", "patch", "apply_patch", "bash", "shell", "snap_restore", "clepsydre_add_task", "clepsydre_add_shell_task", "clepsydre_add_http_task", "clepsydre_update_task", "clepsydre_remove_task", "clepsydre_run_task_now", "clepsydre_enable_task"]
+    : ["edit", "write", "patch", "apply_patch", "bash", "shell", "snap_restore", "clepsydre_add_task", "clepsydre_add_shell_task", "clepsydre_add_http_task", "clepsydre_add_prompt_task", "clepsydre_update_task", "clepsydre_remove_task", "clepsydre_run_task_now", "clepsydre_enable_task"]
   ).map((tool) => tool.toLowerCase())
 );
 
@@ -1526,7 +1526,17 @@ async function setup(ctx: Context): Promise<Cleanup> {
   // posee par T1/T2/T5, absente sinon). Construit UNE fois, re-emis ensuite.
   const buildInheritanceBlock = (slots: readonly MemorySlotMeta[], maxChars: number): string[] => {
     try {
-      const picked = pickInheritance(slots);
+      // Audit 2026-12-03 : un index peut annoncer des slots dont le fichier
+      // n'existe plus (ou qui appartient à une autre racine). On ne cite que
+      // des slots vérifiables sur disque, sinon le modèle reçoit des ids
+      // fantômes et la directive memory_get échoue.
+      const visibleSlots = slots.filter(
+        (slot) =>
+          typeof slot.file === "string" &&
+          slot.file.length > 0 &&
+          existsSync(join(process.cwd(), "project-memory", slot.file))
+      );
+      const picked = pickInheritance(visibleSlots);
       const recent = picked.recent.map((entry) => {
         const file = slots.find((slot) => slot.id === entry.id)?.file;
         if (typeof file !== "string" || file.length === 0) return entry;
@@ -2031,6 +2041,9 @@ async function setup(ctx: Context): Promise<Cleanup> {
         });
       }
       if (enforced.length > 0) lines.push(`Required skills (roadmap): ${enforced.join(", ")}`);
+      lines.push(
+        "Advisory roadmap skills may be skipped only by calling novahiz_skills_commit({ selected, dropped: [{ skill, reason }], fingerprint }) with values from novahiz_skills_status({ prompt: <rewritten prompt>, category }). Skills required by a gate rule are mandatory and cannot be dropped. Without a valid commit the gate keeps every requirement."
+      );
       if (suggested.length > 0) lines.push(`Suggested skills: ${suggested.join(", ")}`);
       if (providers.length > 0) lines.push(`Tools for this task: ${providers.join(", ")}`);
       const updateNotice = readUpdateNotice();

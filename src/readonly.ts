@@ -225,7 +225,7 @@ export function isReadOnlyCommand(command: string): boolean {
     return argsAreVersionOnly(tokens) || scriptIsReadOnly(tokens);
   }
   if (cmd === "npx") return npxIsReadOnly(tokens);
-  if (["node", "python", "python3", "py", "dart", "flutter", "go", "cargo", "rustc", "java"].includes(cmd)) {
+  if (["node", "python", "python3", "py", "dart", "go", "cargo", "rustc", "java"].includes(cmd)) {
     return argsAreVersionOnly(tokens);
   }
   return SIMPLE_READ_ONLY.has(cmd);

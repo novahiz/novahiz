@@ -22,28 +22,85 @@ Le gate pose une seule question : les skills exigées par le contexte sont-elles
 
 ## Deux sources d'exigence
 
-**Les règles** (`catalog/rules.json`) se déclenchent sur le chemin, la classe de fichier, la catégorie active ou le contenu :
+**Les règles** (`catalog/rules.json`, 38 règles actives ; audit du 03/12/2026). Elles se déclenchent sur le chemin, la classe de fichier, la catégorie active, le contenu ou l'état de qualité du projet (`when.projectToolsMissing`). La description courte ci-dessous est celle du catalogue, qui fait foi :
 
-| Règle | Se déclenche sur | Exige |
-|---|---|---|
-| R13-design-craft | tâche design frontend (catégorie design-ui, fichiers style css/scss/html/…) | `novahiz-humanizer`, `ui-slop-remover`, `ui-craft-rules` |
-| R14-impeccable | mêmes sélecteurs que R13 (design-ui ou fichiers style) | `impeccable` |
-| R3-supabase | chemin `**/supabase/**` ou `**/migrations/**`, catégorie `database-supabase` | `supabase`, `supabase-postgres-best-practices` |
+| Règle | Rôle |
+|---|---|
+| R3-supabase | charger les skills Supabase sur toute tâche Supabase |
+| R4-playwright | charger `novahiz-browser` sur toute tâche Playwright ou test navigateur |
+| R7-assessment | charger le pipeline Idea Assessment |
+| R8-docs | charger `novahiz-docs` sur l'édition de documentation (docs/, README, CHANGELOG ou prompt docs-writing) |
+| R9-code-review | charger `novahiz-code-review` sur une revue ou un edit de 200+ caractères |
+| R11-accessibility | charger `novahiz-wcag-audit` en design-ui, quand l'accessibilité est dans le périmètre |
+| R12-web-extract | charger `novahiz-web-extract` avant une extraction web |
+| R13-design-craft | charger `novahiz-humanizer`, `ui-slop-remover`, `ui-craft-rules` sur design frontend uniquement |
+| R14-impeccable | charger `impeccable` sur les mêmes sélecteurs que R13 |
+| R15-token-economy | charger `token-economy` quand on modifie la fonctionnalité elle-même |
+| R16-stitch-fidelity | charger `novahiz-stitch-fidelity` avant toute UI d'un projet qui porte `stitch/**` |
+| R17-wireframe | charger `novahiz-wireframe` sur toute tâche design-ui ou fichier screen/view/component |
+| R18-skill-craft | charger `novahiz-skill-craft` avant création ou modification d'un SKILL.md |
+| R19-web-performance | charger `novahiz-webperf-audit` sur toute tâche de performance web |
+| R20-desktop | charger `novahiz-desktop` sur toute tâche d'UI native ou Electron |
+| R21-laravel | charger `novahiz-laravel` (Eloquent, artisan, migrations, files d'attente) |
+| R22-php | charger `novahiz-php` hors framework |
+| R23-node | charger `novahiz-node` sur Node/Express |
+| R24-data | charger `novahiz-data` sur schéma Prisma/Supabase (RLS, index, migrations destructives) |
+| R25-python | charger `novahiz-python` hors Django |
+| R26-django | charger `novahiz-django` sur tout projet Django |
+| R27-rust | charger `novahiz-rust` sur tout fichier Rust |
+| R28-go | charger `novahiz-go` sur tout fichier Go |
+| R29-angular | charger `novahiz-angular` sur tout composant Angular |
+| R30-react | charger `novahiz-react` sur tout projet React |
+| R31-nextjs | charger `novahiz-nextjs` sur App Router |
+| R32-svelte | charger `novahiz-svelte` sur tout fichier Svelte |
+| R33-dotnet | charger `novahiz-dotnet` sur tout projet .NET |
+| R34-rails | charger `novahiz-rails` sur tout projet Rails |
+| R35-fastapi | charger `novahiz-fastapi` sur toute API FastAPI |
+| R36-migration | charger `novahiz-system-migration` sur toute migration entre systèmes |
+| R37-mariadb | charger `novahiz-mariadb-backend` sur MariaDB/MySQL |
+| R38-custom-auth | charger `novahiz-secure-auth` sur une authentification maison |
+| R39-private-storage | charger `novahiz-private-storage` sur le stockage privé |
+| R40-o2switch | charger `novahiz-o2switch-node-backend` sur une tâche O2switch (Passenger, webpack, cPanel) |
+| R41-quality-prettier | bloquer toute édition si Prettier n'est pas installé et configuré ; exige `novahiz-format` |
+| R42-quality-eslint | bloquer toute édition JS/TS/React sans ESLint configuré ; exige `novahiz-code-quality` |
+| R43-quality-stack | bloquer toute édition PHP/Rust/Ruby/Go/Python/Dart/Kotlin sans formateur configuré ; exige `novahiz-code-quality` |
 
-Hors design frontend, `novahiz-humanizer` et `ui-slop-remover` ne sont plus exigés par le gate. `impeccable` suit la même logique via R14.
+Identifiants historiques retirés : R1, R2, R5, R6 et R10. Aucun code ne doit encore les citer comme actifs. R3 charge `novahiz-supabase` et `novahiz-postgres`.
+
+Hors design frontend, `novahiz-humanizer` et `ui-slop-remover` ne sont pas exigés par R13. `impeccable` suit la même logique via R14.
 
 **Les étapes de roadmap** (`catalog/categories.json`) : toutes les étapes non optionnelles qui portent `requireSkills` ajoutent leurs skills au gate, quel que soit leur `kind` (`skill`, `edit`, `verify`, `advisory`). Le seul filtre est `optional` — une étape `edit:implement` ou `verify:converge` bloque donc comme une étape `skill`. Les étapes sans `requireSkills` n'ajoutent rien, elles ne servent qu'à la checklist et au rapport.
 
-## Sémantique de l'index (gate.ts, lignes 404 à 422)
+## Politique de qualité obligatoire (R41–R43)
+
+Une règle peut porter `when.projectToolsMissing: [ids...]`. Le gate vérifie alors, sur la racine du projet déduite du fichier édité, que chaque outil est **installé et configuré** (`src/quality.ts`). Si un outil manque, la règle s'applique et exige sa skill : `novahiz-format` pour Prettier, `novahiz-code-quality` pour ESLint et les outils spécifiques aux langues. Sans racine prouvable, la règle s'applique aussi (fail closed).
+
+Chemin de réparation : `novahiz quality check` → `novahiz quality init` → commande d'install affichée → `novahiz format` → `novahiz format:check`. Sur projet neuf, `novahiz quality init --install` fait tout d'un coup. `NOVAHIZ_GATE_REPAIR=1` ne permet que l'installation, jamais d'éditer du code non formaté.
+
+`novahiz quality init` écrit `.prettierrc.json`, `.prettierignore`, `.editorconfig` et `.novahiz/quality.json`. Les outils couverts sont Prettier, ESLint, PHP-CS-Fixer, rustfmt, RuboCop, gofmt, Ruff, dart format et ktlint.
+
+## Sélection advisory par le modèle (correctif du 03/12/2026)
+
+La classification reste déterministe. Le réécriveur de prompt intégré au plugin fournit le texte classifié. Le modèle peut ensuite **écarter une skill de roadmap advisory** si elle est sans rapport avec la tâche, en enregistrant un choix auditable :
+
+1. `novahiz_skills_status({ prompt: <texte réécrit>, category, session })` renvoie l'empreinte du prompt, les skills exposées par `novahiz_skillpack`, les skills obligatoires et la sélection courante.
+2. `novahiz_skills_commit({ fingerprint, selected, dropped: [{ skill, reason }], session })` enregistre le choix. `selected` doit être non vide. Une skill exigée par une règle (sécurité, R18, design-craft) ne peut jamais figurer dans `dropped`. Chaque écart exige une raison.
+3. Le gate et le CLI lisent ce commit avec la même empreinte et la même session. Le commit expire après 30 minutes. **Sans commit valide, toutes les exigences déterministes restent actives** (fail-closed).
+
+Le verdict porte alors `skill selection applied: N/M required skills kept, K advisory opt-out(s) recorded` dans ses `reasons`. Les skills obligatoires restent exigées même si le modèle les a omises de `selected`. Un commit d'une autre session, d'une autre empreinte ou périmé est ignoré.
+
+`home` est un paramètre optionnel de ces outils et du gate (`skill-commit.json`) ; par défaut il vaut `NOVAHIZ_HOME` ou `~/.config/novahiz`.
+
+## Sémantique de l'index (src/gate.ts, dépendances de `effective`)
 
 ```
-index disponible ET skill absente de l'index  ->  unmatchedRequired
+index disponible ET skill absente de l'index  ->  unmatchedRequired + effective (fail-closed)
 sinon                                          ->  effective
 ```
 
 Trois conséquences à connaître :
 
-1. Skill absente de l'index (`build/installed-skills.json`, écrit au dernier `sync`) : elle n'est pas exigée, mais jamais en silence — le gate ajoute `required skill not in index, not enforced: <skill> — run "novahiz" sync to realign` aux `reasons` de la réponse, et le CLI l'imprime en warning sur stderr.
+1. Skill absente de l'index (`build/installed-skills.json`, écrit au dernier `sync`) : elle reste **exigée** (correctif du 03/12/2026) et le gate ajoute `required skill absent from index, still enforced: <skill> — run "novahiz skills sync" to realign` aux `reasons`. Le CLI l'imprime aussi en warning sur stderr.
 2. Skill présente dans l'index mais absente du disque : elle reste exigée et rien ne peut la charger. Blocage jusqu'au prochain `sync`.
 3. Index illisible : tout est exigé. Le gate devient plus strict, jamais plus laxiste.
 

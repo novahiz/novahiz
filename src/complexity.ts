@@ -12,7 +12,9 @@
  *   6. Action Verb Intensity (0.05) — implement vs fix vs rename
  *
  * Three tiers:
- *   - trivial: typo fixes, comments, config changes → no pipeline
+ *   - trivial: typo fixes, cosmetic comments → no pipeline. A config change
+ *     is a real action and is scored normally (usually lite); see the
+ *     commented-out patterns below, kept as the record of that decision.
  *   - lite: bug fixes, minor additions → implement + converge only
  *   - full: features, refactors, audits → complete 6-step pipeline
  */
@@ -304,7 +306,6 @@ export function scoreComplexity(prompt: string): ComplexityTier {
   //   trivial >= 3 && full < 2 → trivial (short, no complexity, no repair verb)
   //   lite >= 2 && full < 2 → lite
   //   default: use length heuristic
-  if (full >= 3) return "full";
   if (full >= 2) return "full";
   if (dims.actionIntensity.full >= 2 && wordCount >= 5) return "full";
   if (full >= 1 && wordCount >= 12) return "full";

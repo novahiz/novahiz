@@ -1,6 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 type Json = Record<string, any>;
@@ -17,6 +19,22 @@ const list = JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", param
 // ciblent le comportement par defaut, gate actif.
 const childEnv = { ...process.env };
 delete childEnv.NOVAHIZ_GATE;
+
+function rpcIn(server: string, lines: string[], extraEnv: Record<string, string>): Json[] {
+  const run = spawnSync(process.execPath, [server], {
+    encoding: "utf8",
+    input: lines.join("\n") + "\n",
+    env: { ...childEnv, ...extraEnv },
+    timeout: 60_000
+  });
+  assert.equal(run.status, 0, run.stderr);
+  return run.stdout.trim().split("\n").map((line) => JSON.parse(line) as Json);
+}
+
+function callIn(server: string, tool: string, input: string, env: Record<string, string>) {
+  const responses = rpcIn(server, [init, JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: tool, arguments: JSON.parse(input) } })], env);
+  return responses[responses.length - 1];
+}
 
 function rpc(server: string, lines: string[]): Json[] {
   const run = spawnSync(process.execPath, [server], {
@@ -84,6 +102,26 @@ describe("mcp/novahiz-gate", () => {
     const response = JSON.parse(run.stdout.trim()) as Json;
     assert.equal((response.error as Json).code, -32601);
   });
+
+  test("parité CLI : un outil hors de gate.tools n'est pas évalué", () => {
+    const run = call(GATE, "novahiz_gate", JSON.stringify({ file: "README.md", tool: "read", categories: ["general"] }));
+    assert.equal(run.status, 0, run.stderr);
+    const response = JSON.parse(run.stdout.trim()) as Json;
+    const payload = ((response.result as Json).content as { text: string }[])[0].text;
+    const verdict = JSON.parse(payload) as Json;
+    assert.equal(verdict.allow, true);
+    assert.match(String(verdict.reason ?? ""), /tool is not gated/);
+  });
+
+  test("parité CLI : un shell en lecture seule est exempté", () => {
+    const run = call(GATE, "novahiz_gate", JSON.stringify({ file: "README.md", tool: "bash", command: "git status", categories: ["general"] }));
+    assert.equal(run.status, 0, run.stderr);
+    const response = JSON.parse(run.stdout.trim()) as Json;
+    const payload = ((response.result as Json).content as { text: string }[])[0].text;
+    const verdict = JSON.parse(payload) as Json;
+    assert.equal(verdict.allow, true);
+    assert.equal(verdict.readonly, true);
+  });
 });
 
 describe("novahiz-core sans le gate", () => {
@@ -102,5 +140,64 @@ describe("novahiz-core sans le gate", () => {
     assert.equal(run.status, 1, run.stdout);
     const response = JSON.parse(run.stdout.trim()) as Json;
     assert.equal((response.error as Json).code, -32601);
+  });
+
+  test("sélection advisory : status, commit, puis gate allégé", () => {
+    const home = mkdtempSync(join(tmpdir(), "novahiz-core-commit-"));
+    const env: Record<string, string> = {};
+    try {
+      const prompt = "prompt réécrit de test pour la sélection de skills";
+      const status = callIn(CORE, "novahiz_skills_status", JSON.stringify({ prompt, category: "general", home }), env);
+      assert.ok(status.result, `status error: ${JSON.stringify(status)}`);
+      const statusPayload = JSON.parse(((status.result as Json).content as { text: string }[])[0].text) as Json;
+      assert.match(String(statusPayload.fingerprint), /^[0-9a-f]{20}$/);
+      assert.ok(Array.isArray(statusPayload.mandatory));
+
+      const commit = callIn(
+        CORE,
+        "novahiz_skills_commit",
+        JSON.stringify({
+          fingerprint: statusPayload.fingerprint,
+          session: "test-session",
+          home,
+          selected: ["novahiz-supabase"],
+          dropped: [{ skill: "novahiz-plan", reason: "étape advisory sans rapport avec ce test" }],
+          categories: ["general"]
+        }),
+        env
+      );
+      const commitPayload = JSON.parse(((commit.result as Json).content as { text: string }[])[0].text) as Json;
+      assert.equal(commitPayload.ok, true, JSON.stringify(commitPayload));
+
+      const lines = [
+        init,
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: 4,
+          method: "tools/call",
+          params: {
+            name: "novahiz_gate",
+            arguments: {
+              file: "README.md",
+              tool: "edit",
+              prompt,
+              session: "test-session",
+              categories: ["general"],
+              content: "x".repeat(400),
+              home
+            }
+          }
+        })
+      ];
+      const responses = rpcIn(GATE, lines, env);
+      const verdict = JSON.parse(((responses[1].result as Json).content as { text: string }[])[0].text) as Json;
+      assert.ok(
+        (verdict.reasons as string[]).some((reason) => reason.includes("skill selection applied")),
+        JSON.stringify(verdict.reasons)
+      );
+      assert.ok(!(verdict.requiredSkills as string[]).includes("novahiz-plan"));
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
   });
 });

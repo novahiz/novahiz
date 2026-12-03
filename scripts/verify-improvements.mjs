@@ -65,16 +65,16 @@ check("NX-01", "un fichier .ts en catégorie design n'exige aucune skill design"
   }
 });
 
-check("NX-01b", "une vue Flutter .dart garde les skills design", () => {
+check("NX-01b", "un composant TSX garde les skills design", () => {
   const result = gate({
-    filePath: "lib/ui/features/auth/views/login_view.dart",
+    filePath: "components/AuthBrandPanel.tsx",
     content: "x".repeat(900),
     prompt: "ajoute un bouton de connexion sur l'écran d'accueil",
   });
   for (const skill of ["novahiz-humanizer", "impeccable", "novahiz-wireframe"]) {
     assert.ok(
       result.requiredSkills.includes(skill),
-      `skill design perdue sur une vue Flutter : ${skill}`,
+      `skill design perdue sur un composant TSX : ${skill}`,
     );
   }
 });

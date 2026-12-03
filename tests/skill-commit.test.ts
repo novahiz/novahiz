@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+
+import { evaluateGate } from "../src/gate.ts";
+import { loadSpec } from "../src/spec.ts";
+import {
+  fingerprintOf,
+  mandatorySkills,
+  readCommit,
+  validateSelection,
+  writeCommit
+} from "../src/skill-commit.ts";
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const spec = loadSpec(repoRoot);
+
+function tempHome(): string {
+  return mkdtempSync(join(tmpdir(), "novahiz-skill-commit-"));
+}
+
+test("fingerprintOf est déterministe et discriminante", () => {
+  assert.equal(fingerprintOf("texte réécrit"), fingerprintOf("texte réécrit"));
+  assert.notEqual(fingerprintOf("texte réécrit"), fingerprintOf("autre texte"));
+  assert.match(fingerprintOf("x"), /^[0-9a-f]{20}$/);
+});
+
+test("mandatorySkills vient des règles, pas des roadmaps", () => {
+  const mandatory = mandatorySkills(spec);
+  assert.ok(mandatory.has("novahiz-supabase"));
+  assert.ok(mandatory.has("novahiz-skill-craft"));
+});
+
+test("validateSelection refuse l'écart d'une skill obligatoire", () => {
+  const mandatory = mandatorySkills(spec);
+  const target = [...mandatory][0];
+  const result = validateSelection(
+    { selected: ["novahiz-supabase"], dropped: [{ skill: target, reason: "pas utile" }] },
+    spec
+  );
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.ok(result.errors.some((error) => error.includes(target)));
+});
+
+test("validateSelection exige une raison non vide", () => {
+  const result = validateSelection({ selected: ["novahiz-supabase"], dropped: [{ skill: "novahiz-plan", reason: "  " }] }, spec);
+  assert.equal(result.ok, false);
+});
+
+test("commit : lecture scoped par session et empreinte, TTL respecté", () => {
+  const home = tempHome();
+  try {
+    const now = Date.now();
+    const entry = writeCommit(
+      home,
+      {
+        session: "session-a",
+        fingerprint: "fp-1",
+        selected: ["novahiz-supabase"],
+        dropped: [],
+        categories: ["general"]
+      },
+      now
+    );
+    assert.equal(readCommit(home, "session-a", "fp-1", now + 1000)?.expiresAt, entry.expiresAt);
+    assert.equal(readCommit(home, "session-b", "fp-1", now + 1000), null);
+    assert.equal(readCommit(home, "session-a", "fp-2", now + 1000), null);
+    assert.equal(readCommit(home, "session-a", "fp-1", now + 31 * 60 * 1000), null);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("le gate applique la sélection : advisory écartée, règle conservée", () => {
+  const mandatory = mandatorySkills(spec);
+  const general = spec.categories.find((category) => category.id === "general");
+  assert.ok(general);
+  const advisory = (general.roadmap?.steps ?? [])
+    .flatMap((step) => step.requireSkills ?? [])
+    .find((skill) => !mandatory.has(skill));
+  assert.ok(advisory, "la catégorie general doit contenir au moins une skill advisory");
+
+  const base = {
+    tool: "edit" as const,
+    filePath: join(repoRoot, "src", "probe.ts"),
+    content: "x".repeat(400),
+    tier: "full" as const,
+    categories: ["general"],
+    loadedSkills: [],
+    installedSkills: new Set<string>(),
+    installedIndexAvailable: true,
+    spec
+  };
+  const withoutCommit = evaluateGate(base);
+  assert.ok(withoutCommit.requiredSkills.includes(advisory));
+
+  const withCommit = evaluateGate({
+    ...base,
+    skillCommit: {
+      session: "session-a",
+      fingerprint: "fp-1",
+      selected: [...mandatory],
+      dropped: [{ skill: advisory, reason: "étape advisory sans rapport avec ce correctif" }],
+      categories: ["general"],
+      createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString()
+    }
+  });
+  assert.ok(!withCommit.requiredSkills.includes(advisory));
+  assert.ok(withCommit.reasons.some((reason) => reason.includes("skill selection applied")));
+});
+
+test("sans commit valide, le gate reste fail-closed", () => {
+  const result = evaluateGate({
+    tool: "edit",
+    filePath: join(repoRoot, "src", "probe.ts"),
+    content: "x".repeat(400),
+    tier: "full",
+    categories: ["general"],
+    loadedSkills: [],
+    installedSkills: new Set<string>(),
+    installedIndexAvailable: true,
+    skillCommit: null,
+    spec
+  });
+  assert.equal(result.allow, false);
+  assert.ok(result.requiredSkills.length > 0);
+  assert.ok(!result.reasons.some((reason) => reason.includes("skill selection applied")));
+});

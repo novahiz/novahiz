@@ -94,7 +94,7 @@ The full pipeline applies to `code`, `debug`, `browser`, `design-ui`, `database-
 
 - **Choices through the interface**: every user-facing decision runs through the `question` tool. Interactive table, options described by consequence, recommended option first. No prose questions or confirmation requests in chat. Chat carries context and content; the interface carries choices.
 - **novahiz-humanizer, ui-slop-remover, ui-craft-rules** only on frontend design tasks (R13).
-- **Supabase skills** (`supabase`, `supabase-postgres-best-practices`) on the `database-supabase` category.
+- **Supabase skills** (`novahiz-supabase`, `novahiz-postgres`) on the `database-supabase` category.
 - **Honesty**: no claimed execution without real output. Uncertainty gets stated.
 - **Critique**: an inconsistent, ambiguous, risky, or weak request gets challenged, with an alternative on the table.
 - **Next steps**: at the end, a useful next step is proposed, even when the useful step is to do nothing.

@@ -3,150 +3,309 @@
     "id": "playwright",
     "label": "Playwright MCP",
     "kind": "mcp",
-    "command": ["node", "~/.config/novahiz/vendor/mcp/playwright/cli.js"],
+    "command": [
+      "node",
+      "~/.config/novahiz/vendor/mcp/playwright/cli.js"
+    ],
     "source": "https://github.com/microsoft/playwright-mcp (vendored in vendor/mcp/playwright, Apache-2.0)",
     "license": "Apache-2.0",
-    "categories": ["browser", "design-ui"]
+    "categories": [
+      "browser",
+      "design-ui"
+    ]
   },
   {
     "id": "novahiz-search",
     "label": "Novahiz Search",
     "kind": "mcp",
-    "command": ["node", "~/.config/novahiz/mcp/lodestone/index.mjs"],
+    "command": [
+      "node",
+      "~/.config/novahiz/mcp/lodestone/index.mjs"
+    ],
     "source": "https://github.com/novahiz/novahiz",
     "license": "Apache-2.0",
-    "categories": ["code", "review"],
+    "categories": [
+      "code",
+      "review"
+    ],
     "purpose": "House clean-room MCP: FTS5 full-text search, symbols, call graph, repo map, git status. Zero npm dependencies (node:sqlite, node:fs, node:child_process); read-only tools, relative paths, bounded results."
   },
   {
     "id": "novahiz-docs",
     "label": "novahiz-docs Documentation",
     "kind": "mcp",
-    "command": ["node", "~/.config/novahiz/mcp/novahiz-docs/index.mjs"],
+    "command": [
+      "node",
+      "~/.config/novahiz/mcp/novahiz-docs/index.mjs"
+    ],
     "source": "https://github.com/novahiz/novahiz",
     "license": "Apache-2.0",
-    "categories": ["code"]
+    "categories": [
+      "code"
+    ]
   },
   {
     "id": "novahiz-scheduler",
     "label": "Novahiz Scheduler",
     "kind": "mcp",
-    "command": ["node", "~/.config/novahiz/mcp/clepsydre/index.mjs"],
+    "command": [
+      "node",
+      "~/.config/novahiz/mcp/clepsydre/index.mjs"
+    ],
     "source": "https://github.com/novahiz/novahiz",
     "license": "Apache-2.0",
-    "categories": ["devops"],
+    "categories": [
+      "devops"
+    ],
     "purpose": "Local stdio scheduler written in this repository (zero npm dependency, own cron parser, atomic JSON store). Replaces the external mcp-cron server; no third-party scheduler code is used."
   },
   {
     "id": "novahiz-core",
     "label": "Novahiz Core",
     "kind": "mcp",
-    "command": ["node", "~/.config/novahiz/mcp/novahiz-tools/index.mjs"],
+    "command": [
+      "node",
+      "~/.config/novahiz/mcp/novahiz-tools/index.mjs"
+    ],
     "source": "https://github.com/novahiz/novahiz",
     "license": "Apache-2.0",
-    "categories": ["code", "planning"],
+    "categories": [
+      "code",
+      "planning"
+    ],
     "purpose": "Novahiz stdio MCP (novahiz_providers, novahiz_deps, memory tools). The opencode plugin resolves this path from the home directory itself; edit the command for other harnesses."
-  },
-  {
-    "id": "dart",
-    "label": "Dart / Flutter MCP",
-    "kind": "mcp",
-    "command": ["dart", "mcp-server"],
-    "requires": ["dart"],
-    "source": "https://github.com/dart-lang/ai/tree/main/pkgs/dart_mcp_server",
-    "license": "BSD-3-Clause",
-    "categories": ["code", "debug", "design-ui", "flutter"],
-    "purpose": "Official Dart SDK MCP: analyzer diagnostics, symbols, test launch, runtime inspection."
-  },
-  {
-    "id": "flutter-skills",
-    "label": "Flutter agent skills",
-    "kind": "skill",
-    "install": ["npx", "-y", "skills@1.7.0", "add", "flutter/skills", "--skill", "*", "-g", "-a", "opencode", "-y"],
-    "update": ["npx", "-y", "skills@1.7.0", "update", "-g", "-y"],
-    "installedWhen": ["flutter-apply-architecture-best-practices"],
-    "source": "https://github.com/flutter/skills",
-    "license": "BSD-3-Clause",
-    "categories": ["code", "design-ui", "flutter"],
-    "purpose": "25 official Flutter/Dart agent skills (layouts, tests, architecture, routing, l10n). Official repo per the Flutter blog 'Introducing Skills for Dart and Flutter' (flutter/skills; flutter/agent-plugins resolves to the same repository, verified identical main HEAD 0ef3972). `update` runs the upstream `skills update` subcommand — the refresh deps --install alone can never perform."
   },
   {
     "id": "dart-skills",
     "label": "Dart agent skills",
     "kind": "skill",
-    "install": ["npx", "-y", "skills@1.7.0", "add", "dart-lang/skills", "--skill", "*", "-g", "-a", "opencode", "-y"],
-    "update": ["npx", "-y", "skills@1.7.0", "update", "-g", "-y"],
-    "installedWhen": ["dart-add-unit-test"],
+    "install": [
+      "npx",
+      "-y",
+      "skills@1.7.0",
+      "add",
+      "dart-lang/skills",
+      "--skill",
+      "*",
+      "-g",
+      "-a",
+      "opencode",
+      "-y"
+    ],
+    "update": [
+      "npx",
+      "-y",
+      "skills@1.7.0",
+      "update",
+      "-g",
+      "-y"
+    ],
+    "installedWhen": [
+      "dart-add-unit-test"
+    ],
     "source": "https://github.com/dart-lang/skills",
     "license": "BSD-3-Clause",
-    "categories": ["code", "debug", "flutter"],
-    "purpose": "15 official Dart skills (subset of flutter/skills, kept for provenance). `update` runs upstream `skills update -g`."
+    "categories": [
+      "code",
+      "debug"
+    ],
+    "purpose": "15 official Dart skills. `update` runs upstream `skills update -g`."
   },
   {
     "id": "expo-skills",
     "label": "Expo agent skills",
     "kind": "skill",
-    "install": ["npx", "-y", "skills@1.7.0", "add", "expo/skills", "--skill", "expo-overview", "expo-project-structure", "expo-router", "expo-animation", "expo-native-ui", "expo-design-system", "expo-ui", "expo-data-fetching", "expo-dom", "expo-web-to-native", "expo-module", "expo-migrate-module", "expo-brownfield", "expo-dev-client", "expo-examples", "expo-app-clip", "expo-upgrade", "expo-skill-eval", "expo-skill-feedback", "-g", "-a", "opencode", "-y"],
-    "update": ["npx", "-y", "skills@1.7.0", "update", "-g", "-y"],
-    "installedWhen": ["expo-overview"],
+    "install": [
+      "npx",
+      "-y",
+      "skills@1.7.0",
+      "add",
+      "expo/skills",
+      "--skill",
+      "expo-overview",
+      "expo-project-structure",
+      "expo-router",
+      "expo-animation",
+      "expo-native-ui",
+      "expo-design-system",
+      "expo-ui",
+      "expo-data-fetching",
+      "expo-dom",
+      "expo-web-to-native",
+      "expo-module",
+      "expo-migrate-module",
+      "expo-brownfield",
+      "expo-dev-client",
+      "expo-examples",
+      "expo-app-clip",
+      "expo-upgrade",
+      "expo-skill-eval",
+      "expo-skill-feedback",
+      "-g",
+      "-a",
+      "opencode",
+      "-y"
+    ],
+    "update": [
+      "npx",
+      "-y",
+      "skills@1.7.0",
+      "update",
+      "-g",
+      "-y"
+    ],
+    "installedWhen": [
+      "expo-overview"
+    ],
     "source": "https://github.com/expo/skills",
     "license": "MIT",
-    "categories": ["code", "expo"],
+    "categories": [
+      "code",
+      "expo"
+    ],
     "purpose": "19 official Expo framework skills (expo-* group); the 7 eas-* paid-service skills are excluded. Installed to ~/.agents/skills; when git clone fails, fetch the tarball from codeload.github.com and copy the skill folders. `update` runs upstream `skills update -g` (docs.expo.dev/skills)."
   },
   {
     "id": "impeccable",
     "label": "Impeccable design skill",
     "kind": "skill",
-    "install": ["npx", "-y", "skills@1.7.0", "add", "pbakaus/impeccable", "--skill", "impeccable", "-g", "-a", "opencode", "-y"],
-    "update": ["npx", "-y", "skills@1.7.0", "update", "-g", "-y"],
-    "installedWhen": ["impeccable"],
+    "install": [
+      "npx",
+      "-y",
+      "skills@1.7.0",
+      "add",
+      "pbakaus/impeccable",
+      "--skill",
+      "impeccable",
+      "-g",
+      "-a",
+      "opencode",
+      "-y"
+    ],
+    "update": [
+      "npx",
+      "-y",
+      "skills@1.7.0",
+      "update",
+      "-g",
+      "-y"
+    ],
+    "installedWhen": [
+      "impeccable"
+    ],
     "source": "https://github.com/pbakaus/impeccable",
     "license": "Apache-2.0",
-    "categories": ["design-ui"],
+    "categories": [
+      "design-ui"
+    ],
     "purpose": "Upstream Impeccable skill (critique, audit and polish playbooks) required by gate rule R14. Installed to ~/.agents/skills; rerun the command to update. `update` runs upstream `skills update -g` (the CLI/engine refresh stays the separate npm step)."
   },
   {
     "id": "novahiz-scan",
     "label": "Novahiz Scan",
     "kind": "mcp",
-    "command": ["node", "~/.config/novahiz/mcp/argus/src/cli.mjs"],
+    "command": [
+      "node",
+      "~/.config/novahiz/mcp/argus/src/cli.mjs"
+    ],
     "source": "https://github.com/novahiz/novahiz",
     "license": "MIT",
-    "categories": ["audit"],
+    "categories": [
+      "audit"
+    ],
     "purpose": "Local stdio static-analysis server (zero npm dependency): scans files and directories with local security rules (SQL injection, XSS, command injection, hardcoded secrets, insecure deserialization), creates custom rules behind a ReDoS gate, exports json/sarif/csv/html. Original clean-room implementation for the audit category."
   },
   {
     "id": "stitch-fidelity",
     "label": "Stitch fidelity capture (adb + Android emulator)",
     "kind": "commands",
-    "requires": ["adb"],
+    "requires": [
+      "adb"
+    ],
     "bootstrap": {
       "win32": [
-        "winget", "install", "--id", "Google.PlatformTools", "-e",
-        "--accept-package-agreements", "--accept-source-agreements"
+        "winget",
+        "install",
+        "--id",
+        "Google.PlatformTools",
+        "-e",
+        "--accept-package-agreements",
+        "--accept-source-agreements"
       ],
-      "darwin": ["brew", "install", "--cask", "android-platform-tools"],
-      "linux-debian": ["sudo", "apt-get", "install", "-y", "adb"],
-      "linux-rpm": ["sudo", "dnf", "install", "-y", "android-tools"],
-      "linux-arch": ["sudo", "pacman", "-S", "--noconfirm", "android-tools"],
-      "linux-alpine": ["sudo", "apk", "add", "android-tools"],
-      "linux": ["install", "android", "platform-tools", "(adb)", "with", "your", "package", "manager"],
-      "default": ["install", "Android", "platform-tools", "(adb)", "on", "PATH"]
+      "darwin": [
+        "brew",
+        "install",
+        "--cask",
+        "android-platform-tools"
+      ],
+      "linux-debian": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "adb"
+      ],
+      "linux-rpm": [
+        "sudo",
+        "dnf",
+        "install",
+        "-y",
+        "android-tools"
+      ],
+      "linux-arch": [
+        "sudo",
+        "pacman",
+        "-S",
+        "--noconfirm",
+        "android-tools"
+      ],
+      "linux-alpine": [
+        "sudo",
+        "apk",
+        "add",
+        "android-tools"
+      ],
+      "linux": [
+        "install",
+        "android",
+        "platform-tools",
+        "(adb)",
+        "with",
+        "your",
+        "package",
+        "manager"
+      ],
+      "default": [
+        "install",
+        "Android",
+        "platform-tools",
+        "(adb)",
+        "on",
+        "PATH"
+      ]
     },
     "source": "https://github.com/novahiz/novahiz",
     "license": "Apache-2.0",
-    "categories": ["design-ui", "expo", "flutter"],
+    "categories": [
+      "design-ui",
+      "expo"
+    ],
     "purpose": "Prerequisite for skill novahiz-stitch-fidelity: `adb` drives the capture (uiautomator dump, screencap, input). `emulator` is only needed to auto-start a device when nothing is online (adb.autoStart); `stitch_capture.mjs --check` reports all seven readiness items."
   },
   {
     "id": "novahiz-gate",
     "label": "novahiz-gate",
     "kind": "mcp",
-    "command": ["node", "~/.config/novahiz/mcp/novahiz-gate/index.mjs"],
+    "command": [
+      "node",
+      "~/.config/novahiz/mcp/novahiz-gate/index.mjs"
+    ],
     "source": "https://github.com/novahiz/novahiz",
     "license": "Apache-2.0",
-    "categories": ["code", "planning"],
+    "categories": [
+      "code",
+      "planning"
+    ],
     "purpose": "Novahiz rule gate: validates an edit against the skills roadmap before it lands (allow / required / missing skills), with ledger enforcement parity with the CLI. Extracted from the novahiz-tools server."
   }
 ]

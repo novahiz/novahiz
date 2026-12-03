@@ -9,6 +9,7 @@ import { ensureCredentialIndexSlot } from "../credentials.ts";
 import { readProjectName } from "../autodocs.ts";
 import { ensureProjectAutoDocsConfig } from "./autodocs.ts";
 import { projectInit, syncProjectDocsToVault } from "./second-memory.ts";
+import { qualityInit, qualityInstall } from "../quality.ts";
 import * as ui from "../render.ts";
 
 type StepStatus = "created" | "skipped" | "dry-run" | "failed";
@@ -416,6 +417,7 @@ function obsidianDocs(cwd: string, dryRun: boolean, project: ProjectInfo, folder
 
 export function commandInit(parsed: Parsed): void {
   const cwd = process.cwd();
+  const hadPackage = existsSync(join(cwd, "package.json"));
   const home = NovahizHome();
   const dryRun = flagOn(parsed, "dry-run");
   const docsOnly = flagOn(parsed, "docs-only");
@@ -475,6 +477,32 @@ export function commandInit(parsed: Parsed): void {
             : verifyStatus === "exists"
               ? ".novahiz/verify.json already exists (left untouched)"
               : ".novahiz/verify.json created with the detected scripts"
+      });
+    }
+    if (dryRun) {
+      steps.push({
+        id: "quality",
+        label: "Quality policy",
+        status: "dry-run",
+        detail: "would write .prettierrc.json, .prettierignore, .editorconfig and .novahiz/quality.json"
+      });
+    } else {
+      const quality = qualityInit(cwd);
+      let detail = `${quality.written.length} quality file(s) written`;
+      if (!hadPackage && quality.installCommands.length > 0) {
+        const installed = qualityInstall(cwd);
+        const failed = installed.results.filter((entry) => entry.status !== 0);
+        detail += `; ${installed.results.length - failed.length}/${installed.results.length} toolchain(s) installed`;
+        if (failed.length > 0) detail += `; failed: ${failed.map((entry) => entry.command).join(", ")}`;
+      } else if (quality.installCommands.length > 0) {
+        detail += `; run: ${quality.installCommands.join(" | ")}`;
+      }
+      steps.push({
+        id: "quality",
+        label: "Quality policy",
+        status: quality.report.ready ? "skipped" : "created",
+        detail,
+        advice: quality.report.ready ? undefined : "novahiz format && novahiz format:check"
       });
     }
     const folder = obsidianProject(dryRun, project);

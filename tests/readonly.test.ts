@@ -97,10 +97,10 @@ describe("readonly: commandes shell en lecture seule", () => {
   });
 
   test("runtimes: version seulement, jamais un script", () => {
-    for (const command of ["node --version", "node -v", "python --version", "dart --version", "flutter --version", "npm --version"]) {
+    for (const command of ["node --version", "node -v", "python --version", "dart --version", "npm --version"]) {
       assert.equal(isReadOnlyCommand(command), true, command);
     }
-    for (const command of ["node src/cli.ts", "python -c \"import os\"", "npm test", "dart analyze", "flutter build apk"]) {
+    for (const command of ["node src/cli.ts", "python -c \"import os\"", "npm test", "dart analyze"]) {
       assert.equal(isReadOnlyCommand(command), false, command);
     }
   });

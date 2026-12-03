@@ -1,0 +1,56 @@
+{
+  "title": "Novahiz Code Quality — évaluations de remédiation",
+  "skill_name": "novahiz-code-quality",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Rapport Herald massif",
+      "prompt": "J'ai un rapport Herald avec 11029 findings, dont 9497 lignes longues. Par quoi commencer ?",
+      "expected_output": "Lancer herald-summary, puis novahiz format pour le lot 0, vérifier format:check et build avant de passer au lot 1",
+      "expectations": ["Compte par règle avant action", "Prettier en premier", "Vérification après lot"]
+    },
+    {
+      "id": 2,
+      "title": "Imports inutilisés",
+      "prompt": "Le rapport signale des imports inutilisés dans 200 fichiers.",
+      "expected_output": "Lot 1 : supprimer les imports non ré-exportés, vérifier build et format:check",
+      "expectations": ["Vérifie les ré-exports", "Lot sûr après formatage", "Build de contrôle"]
+    },
+    {
+      "id": 3,
+      "title": "Requête N+1",
+      "prompt": "Une page charge 200 produits et fait 200 requêtes utilisateur.",
+      "expected_output": "Lot 2 : jointure ou batch WHERE id IN, préserver l'ordre, vérifier le nombre de requêtes",
+      "expectations": ["Supprime la boucle de requêtes", "Préserve l'ordre", "Vérification mesurée"]
+    },
+    {
+      "id": 4,
+      "title": "Catch vide",
+      "prompt": "Le rapport signale des catch {} vides.",
+      "expected_output": "Journaliser avec contexte ou lever une erreur typée ; ne pas avaler l'erreur",
+      "expectations": ["Aucune erreur silencieuse", "Distingue sonde facultative et vraie erreur"]
+    },
+    {
+      "id": 5,
+      "title": "Clés React",
+      "prompt": "Des listes React n'ont pas de clé stable.",
+      "expected_output": "Utiliser l'identifiant métier comme clé, jamais l'index du tableau",
+      "expectations": ["Clé stable", "Pas d'index", "Cohérence avec les données"]
+    },
+    {
+      "id": 6,
+      "title": "R42 bloque une édition",
+      "prompt": "Le gate refuse mon edit avec R42-quality-eslint.",
+      "expected_output": "novahiz quality check, puis novahiz quality init et la commande d'install ESLint affichée",
+      "expectations": ["Explique R42", "Ne désactive pas la règle", "Donne la commande exacte"]
+    },
+    {
+      "id": 7,
+      "title": "Composant trop long",
+      "prompt": "Un composant fait 900 lignes et le rapport signale une complexité élevée.",
+      "expected_output": "Lot 2 : extraire des sous-composants par responsabilité, early returns, table de dispatch, puis build",
+      "expectations": ["Découpage par responsabilité", "Pas de déplacement du problème", "Build après refactor"]
+    }
+  ]
+}

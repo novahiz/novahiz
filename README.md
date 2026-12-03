@@ -2,7 +2,7 @@
 
 > **Couche d'application sans dépendance pour les agents de code IA** — classe les prompts, attribue des roadmaps d'exécution, bloque les éditions non sûres tant que les bonnes skills ne sont pas chargées, et persiste les décisions d'une session à l'autre — tout cela de façon déterministe, sans appel de modèle.
 
-36 catégories, 118 skills, 30 règles de gate, 9 serveurs MCP — tout déterministe, tout local, tout JSON.
+39 catégories, 115 skills installées, 38 règles de gate, 10 serveurs MCP — tout déterministe, tout local, tout JSON. Ces chiffres évoluent : `novahiz check` affiche les comptages courants (relevé du 03/12/2026).
 
 ### Technologies couvertes par une skill propriétaire
 
@@ -33,10 +33,10 @@
 
 ## Comment se déroule une session
 
-1. **Classifier** — chaque prompt est noté contre 36 catégories (mots-clés pondérés, aucun appel de modèle). Le résultat porte jusqu'à trois catégories, une principale, un niveau de confiance, un **tier** (`trivial` / `lite` / `full`), et les skills que le gate attendra.
+1. **Classifier** — chaque prompt est noté contre 39 catégories (mots-clés pondérés, aucun appel de modèle). Le résultat porte jusqu'à trois catégories, une principale, un niveau de confiance, un **tier** (`trivial` / `lite` / `full`), et les skills que le gate attendra.
 2. **Roadmap** — la catégorie principale sélectionne une roadmap ordonnée, et le plugin injecte sa checklist dans la session : l'agent suit plan → clarify → tasks → analyse → implement → converge au lieu d'improviser un ordre.
 3. **Gate sur chaque écriture** — les appels `edit` / `write` / `patch` / `bash` / `shell` sont vérifiés selon la classe de fichier, les règles actives, les skills de roadmap et le contenu (tokens de placeholder) : **allow** ou **block**, en local, sans appel de modèle dans le chemin de décision.
-4. **Gate reload, pas une impasse** — un blocage nomme exactement les skills manquantes et la règle de retry : charger chacune, rejouer l'appel une seule fois. Une skill absente de l'index installé est signalée, jamais appliquée. `NOVAHIZ_GATE=off` est la seule soupape, et elle est bruyante.
+4. **Gate reload, pas une impasse** — un blocage nomme exactement les skills manquantes et la règle de retry : charger chacune, rejouer l'appel une seule fois. Une skill absente de l'index installé est signalée et reste **exigée** (fail-closed) depuis le correctif du 03/12/2026. `NOVAHIZ_GATE=off` est la seule soupape, et elle est bruyante.
 5. **Vérifier et converger** — les roadmaps se terminent par des étapes `verify` qui exigent une preuve ; `novahiz-converge` note le code face à la demande d'origine et transforme chaque reste en étape traçable du ledger.
 6. **Persister** — décisions, causes racines et prochaines étapes survivent à la session via la couche mémoire (ci-dessous), et `novahiz report` boucle la boucle avec un résumé de session.
 
@@ -46,7 +46,7 @@
                  └─ tier, skills ──────│         └─ block : charger les skills nommées, retry une fois
 ```
 
-**36 catégories**, **118 skills**, **30 règles de gate**, **9 serveurs MCP** — tout déterministe, tout local, tout JSON.
+**39 catégories**, **115 skills installées**, **38 règles de gate**, **10 serveurs MCP** — dont R41–R43 qui imposent Prettier, ESLint et les formateurs par langue. Tout déterministe, tout local, tout JSON.
 
 ---
 
@@ -149,7 +149,7 @@ Configuration, permissions et règles de comportement : [docs/AGENTS.md](docs/AG
 
 ## Le classifier
 
-Chaque prompt utilisateur passe par le classifier. Il note les mots-clés pondérés contre 36 catégories et retient les meilleurs matchs. Un nom de framework pèse 4, ce qui évite qu'un mot générique comme « composant » fasse passer une tâche React pour du design.
+Chaque prompt utilisateur passe par le classifier. Il note les mots-clés pondérés contre 39 catégories et retient les meilleurs matchs. Un nom de framework pèse 4, ce qui évite qu'un mot générique comme « composant » fasse passer une tâche React pour du design.
 
 ```mermaid
 flowchart LR
@@ -405,7 +405,7 @@ Deux pièces complémentaires : la session consomme moins sans perdre en puissan
 
 ## Skills installées
 
-Novahiz livre 95 skills au total — le cœur du dépôt, plus les packs officiels installés par défaut au setup :
+Novahiz livre 115 skills installées au total — le cœur du dépôt, plus les packs officiels installés par défaut au setup :
 
 | Catégorie | Skills | Objectif |
 |-----------|--------|----------|

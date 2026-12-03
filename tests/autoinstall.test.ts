@@ -23,9 +23,9 @@ function tempDir(): string {
 
 describe("autoinstall: plan identique sur les trois plateformes", () => {
   for (const platform of ["win32", "linux", "darwin"]) {
-    test(`${platform} : uv, dart et adb sont tous planifies`, () => {
+    test(`${platform} : uv et adb sont tous planifies`, () => {
       const plan = toolInstallPlan(platform, "x64", "", { LOCALAPPDATA: tempDir() });
-      assert.deepEqual(plan.map((tool) => tool.id), ["uv", "dart", "adb"]);
+      assert.deepEqual(plan.map((tool) => tool.id), ["uv", "adb"]);
       for (const tool of plan) {
         assert.match(tool.url, /^https:\/\//);
         assert.ok(tool.archiveMember.length > 0);
@@ -34,16 +34,14 @@ describe("autoinstall: plan identique sur les trois plateformes", () => {
     });
   }
 
-  test("les URLs sont epinglees pour uv et Dart, et varient avec l'OS", () => {
+  test("les URLs sont epinglees pour uv et adb, et varient avec l'OS", () => {
     const win = toolInstallPlan("win32", "x64", "", { LOCALAPPDATA: tempDir() });
     const linux = toolInstallPlan("linux", "x64");
     assert.match(win[0].url, /download\/0\.13\.8\/uv-x86_64-pc-windows-msvc\.zip$/);
     assert.match(linux[0].url, /download\/0\.13\.8\/uv-x86_64-unknown-linux-gnu\.tar\.gz$/);
     assert.equal(linux[0].archiveMember, "uv-x86_64-unknown-linux-gnu/uv");
-    assert.match(win[1].url, /3\.13\.5\/sdk\/dartsdk-windows-x64-release\.zip$/);
-    assert.match(linux[1].url, /3\.13\.5\/sdk\/dartsdk-linux-x64-release\.zip$/);
-    assert.match(win[2].url, /platform-tools-latest-windows\.zip$/);
-    assert.match(linux[2].url, /platform-tools-latest-linux\.zip$/);
+    assert.match(win[1].url, /platform-tools-latest-windows\.zip$/);
+    assert.match(linux[1].url, /platform-tools-latest-linux\.zip$/);
   });
 
   test("un outil deja present n'est pas telecharge", () => {
@@ -67,7 +65,7 @@ describe("vendoring : installation operationnelle hors ligne", () => {
 
   test("les packs de skills officiels sont dans le depot", () => {
     const skillsDir = join(root, "skills");
-    for (const prefix of ["dart-add-unit-test", "expo-router", "flutter-build-responsive-layout", "impeccable"]) {
+    for (const prefix of ["dart-add-unit-test", "expo-router", "impeccable"]) {
       assert.equal(existsSync(join(skillsDir, prefix, "SKILL.md")), true, prefix);
     }
     assert.equal(existsSync(join(skillsDir, "UPSTREAM-NOTICE.md")), true);

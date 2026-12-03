@@ -16,7 +16,7 @@ import {
   commandeAgentDesktop,
   verifierPolitiqueAgentDesktop
 } from "../agent-desktop-policy.ts";
-import { homeDir as clepsydreHome, loadTasks } from "../../mcp/clepsydre/src/store.ts";
+import { homeDir as clepsydreHome, loadTasks } from "../clepsydre-read.ts";
 import {
   DEFAULT_LIMIT_CHARS,
   DEFAULT_LIMIT_LINES,
@@ -166,7 +166,7 @@ function resolveExecutable(cmd: string): string | null {
 }
 
 /** Version of an installed package copy, read from the nearest package.json
- *  walking up from the script argument (audit R6: a stale npm hoist — e.g.
+ *  walking up from the script argument (audit: a stale npm hoist — e.g.
  *  runtime@4.6.0 vs catalog 4.7.0 — must surface as a problem, not hide). */
 function readInstalledVersion(scriptPath: string, packageBase: string): string {
   try {
@@ -246,7 +246,7 @@ export function mcpEntryProblems(
     if (command[0] !== "npx" && command[0] !== catalogBase && !runsCatalogPkg) {
       problems.push(`${name}: runs ${command[0]}, catalog expects ${catalogBase}`);
     } else if (runsCatalogPkg && command[0] !== "npx" && command[0] !== catalogBase) {
-      // Audit R6: read the installed copy's own version — a stale npm hoist
+      // Audit: read the installed copy's own version — a stale npm hoist
       // (installed 4.6.0 vs catalog 4.7.0) must surface as a problem, not
       // hide behind the note.
       const scriptArg = command.find((arg) => {
@@ -725,10 +725,10 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
   //   minChange:200 (audit 2026-09-25) those rules only apply to a real
   //   change, so the probe carries a CSS payload over the threshold. An empty
   //   payload is a trivial touch and is now correctly not gated.
-  // - category probe: R6 matches a classified code prompt; tier is set
-  //   explicitly because probe text is file content, not a prompt, and
-  //   determineTier would call it trivial and skip R6. R8 joins it on
-  //   README.md (docs tree covered since the same audit).
+  // - category probe: the code roadmap requires plan/clarify/implement/converge;
+  //   tier is set explicitly because probe text is file content, not a prompt,
+  //   and determineTier would call it trivial and skip those skills. R8 joins
+  //   it on README.md (docs tree covered since the same audit).
   // - trivial probe: the sub-threshold touch must stay allowed — that is the
   //   contract minChange:200 introduced.
   const probeInput = {
@@ -753,8 +753,15 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
   });
   const trivialProbe = evaluateGate({ ...probeInput, filePath: "src/hero.css", content: ".x{color:#000}" });
   const blocked = (r: typeof pathProbe) => r.allow === false && r.missingSkills.length > 0;
+  // R41–R43 imposent les outils de qualité même sur une micro-édition : ce
+  // blocage est voulu. Le probe « trivial » ne doit rester ouvert que vis-à-vis
+  // des règles de code/design, pas de la politique de qualité.
+  const qualitySkills = new Set(["novahiz-format", "novahiz-code-quality"]);
+  const blockedByNonQuality = (r: typeof pathProbe) =>
+    r.allow === false && r.missingSkills.some((skill) => !qualitySkills.has(skill));
   const gateOk =
-    spec.rules.length === 0 || (blocked(pathProbe) && blocked(classProbe) && !blocked(trivialProbe));
+    spec.rules.length === 0 ||
+    (blocked(pathProbe) && blocked(classProbe) && !blockedByNonQuality(trivialProbe));
   const probeSkills = [...new Set([...pathProbe.missingSkills, ...classProbe.missingSkills])];
   checks.push({
     id: "gate",

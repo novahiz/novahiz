@@ -242,7 +242,6 @@
         "**/*.jsx",
         "**/*.vue",
         "**/*.svelte",
-        "**/*.dart",
         "**/*.css",
         "**/*.scss",
         "**/*.html"
@@ -638,6 +637,51 @@
     },
     "require": [
       "novahiz-o2switch-node-backend"
+    ]
+  },
+  {
+    "id": "R41-quality-prettier",
+    "description": "Strict quality policy: every edit in a project without Prettier installed and configured is blocked until novahiz quality init --install has been run.",
+    "when": {
+      "match": "all",
+      "projectToolsMissing": [
+        "prettier"
+      ]
+    },
+    "require": [
+      "novahiz-format"
+    ]
+  },
+  {
+    "id": "R42-quality-eslint",
+    "description": "Strict quality policy: JavaScript, TypeScript and React projects must have ESLint configured before code edits.",
+    "when": {
+      "match": "all",
+      "projectToolsMissing": [
+        "eslint"
+      ]
+    },
+    "require": [
+      "novahiz-code-quality"
+    ]
+  },
+  {
+    "id": "R43-quality-stack",
+    "description": "Language-specific formatting and lint policy: PHP, Rust, Ruby, Go, Python, Dart and Kotlin projects must have their formatter configured before edits.",
+    "when": {
+      "match": "any",
+      "projectToolsMissing": [
+        "php-cs-fixer",
+        "rustfmt",
+        "rubocop",
+        "gofmt",
+        "ruff",
+        "dart-format",
+        "ktlint"
+      ]
+    },
+    "require": [
+      "novahiz-code-quality"
     ]
   }
 ]

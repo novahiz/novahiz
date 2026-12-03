@@ -1,0 +1,56 @@
+{
+  "title": "Novahiz Format — évaluations de la politique Prettier",
+  "skill_name": "novahiz-format",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Projet neuf sans Prettier",
+      "prompt": "J'initialise un projet Next.js avec Novahiz, veux-tu installer les outils de qualité ?",
+      "expected_output": "novahiz quality init --install, .prettierrc.json, .prettierignore, .editorconfig, devDependencies prettier et eslint, puis novahiz format:check vert",
+      "expectations": ["Cite novahiz quality init --install", "Distingue projet neuf et projet existant", "Vérifie format:check"]
+    },
+    {
+      "id": 2,
+      "title": "Gate bloque une édition",
+      "prompt": "Le gate refuse mon edit avec R41-quality-prettier, que fais-je ?",
+      "expected_output": "Lancer novahiz quality check, puis novahiz quality init, exécuter la commande d'install affichée, puis novahiz format et format:check",
+      "expectations": ["Explique que R41 bloque", "Ne propose pas de désactiver la règle", "Donne la séquence complète"]
+    },
+    {
+      "id": 3,
+      "title": "Rapport Herald 9497 lignes longues",
+      "prompt": "Mon rapport Herald signale 9497 lignes trop longues dans 633 fichiers.",
+      "expected_output": "novahiz format sur le projet, puis format:check, puis build, en séparant le commit de formatage du commit de logique",
+      "expectations": ["Prettier traite les lignes longues", "Vérification après formatage", "Commit séparé"]
+    },
+    {
+      "id": 4,
+      "title": "CI sans vérification de format",
+      "prompt": "Comment garantir que personne ne commette du code non formaté ?",
+      "expected_output": "Ajouter le script format:check appellant novahiz format:check et l'exécuter avant le build en CI",
+      "expectations": ["Script npm format:check", "Étape CI avant build", "Pas de duplication de règles ESLint"]
+    },
+    {
+      "id": 5,
+      "title": "Conflit ESLint/Prettier",
+      "prompt": "ESLint et Prettier se contredisent sur les guillemets.",
+      "expected_output": "Mettre eslint-config-prettier en dernier et ne pas activer prettier/prettier si format:check tourne déjà",
+      "expectations": ["eslint-config-prettier en dernier", "Évite la double règle", "Garde une seule source de vérité"]
+    },
+    {
+      "id": 6,
+      "title": "Fichiers générés",
+      "prompt": "Prettier veut reformater package-lock.json et un bundle .min.js.",
+      "expected_output": "Les exclure via .prettierignore, jamais avec des commentaires prettier-ignore dans le code",
+      "expectations": ["Utilise .prettierignore", "Ne modifie pas les lockfiles", "Cite les patterns exclus"]
+    },
+    {
+      "id": 7,
+      "title": "Urgence sans réseau",
+      "prompt": "Je suis hors ligne et le gate me bloque, puis-je désactiver R41 ?",
+      "expected_output": "Utiliser NOVAHIZ_GATE_REPAIR=1 uniquement pour installer, jamais pour éditer du code non formaté ; expliquer la limite",
+      "expectations": ["Contournement limité à l'installation", "Aucune édition non formatée autorisée", "Transparence sur la limite"]
+    }
+  ]
+}

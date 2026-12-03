@@ -3,7 +3,7 @@
  *
  * Everything is installed under the user's own directories: no sudo, no
  * package-manager elevation, no write into the package or the system paths.
- * The same three tools are provisioned on Windows, Linux and macOS from
+ * The same two tools are provisioned on Windows, Linux and macOS from
  * pinned, source-owned URLs; only the archive name and the launcher name
  * change with the platform.
  */
@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { commandExists } from "./deps.ts";
 
 export type AutoTool = {
-  id: "uv" | "dart" | "adb";
+  id: "uv" | "adb";
   bin: string;
   version: string;
   url: string;
@@ -33,7 +33,6 @@ export type AutoResult = {
 };
 
 const UV_VERSION = "0.13.8";
-const DART_VERSION = "3.13.5";
 
 function directories(platform: string, id: string, env: NodeJS.ProcessEnv): { targetDir: string; linkDir: string } {
   if (platform === "win32") {
@@ -64,13 +63,9 @@ export function toolInstallPlan(
   env: NodeJS.ProcessEnv = process.env
 ): AutoTool[] {
   const uv = directories(platform, "uv", env);
-  const dart = directories(platform, "dart", env);
   const adb = directories(platform, "adb", env);
   const win = platform === "win32";
-  const mac = platform === "darwin";
-  const dartOs = win ? "windows" : mac ? "macos" : "linux";
-  const adbOs = win ? "windows" : mac ? "darwin" : "linux";
-  const dartArch = arch === "arm64" ? "arm64" : "x64";
+  const adbOs = win ? "windows" : "darwin" === platform ? "darwin" : "linux";
   const uvExt: ".zip" | ".tar.gz" = win ? ".zip" : ".tar.gz";
   const uvTripleName = uvTriple(platform, arch);
   return [
@@ -82,15 +77,6 @@ export function toolInstallPlan(
       archiveMember: win ? "uv.exe" : `uv-${uvTripleName}/uv`,
       archiveExt: uvExt,
       ...uv
-    },
-    {
-      id: "dart",
-      bin: win ? "dart.exe" : "dart",
-      version: DART_VERSION,
-      url: `https://storage.googleapis.com/dart-archive/channels/stable/release/${DART_VERSION}/sdk/dartsdk-${dartOs}-${dartArch}-release.zip`,
-      archiveMember: win ? "dart-sdk/bin/dart.exe" : "dart-sdk/bin/dart",
-      archiveExt: ".zip",
-      ...dart
     },
     {
       id: "adb",
