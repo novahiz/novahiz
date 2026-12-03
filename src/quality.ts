@@ -261,7 +261,7 @@ const PRETTIER_RC = {
 };
 
 const PRETTIER_IGNORE = [
-  "node_modules", "dist", "build", ".next", "coverage", "vendor",
+  "node_modules", "dist", "build", ".next", "coverage", "vendor", ".playwright-mcp", "tmp",
   "*.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock",
   "*.min.js", "*.map", "generated"
 ];

@@ -94,7 +94,7 @@ export function commandQuality(parsed: Parsed): number {
 
     const isCmd = bin.endsWith(".cmd");
     const run = isCmd
-      ? spawnSync(bin, args, { cwd: root, stdio: "inherit", env: process.env })
+      ? spawnSync(bin, args, { cwd: root, stdio: "inherit", env: process.env, shell: true })
       : spawnSync(process.execPath, [bin, ...args], { cwd: root, stdio: "inherit", env: process.env });
     if (run.error) {
       console.error(run.error.message);
