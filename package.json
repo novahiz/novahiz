@@ -88,6 +88,7 @@
     "msgpackr-extract@3.0.4": true
   },
   "dependencies": {
+    "oxlint": "1.96.0",
     "prettier": "3.10.2"
   }
 }

@@ -2,7 +2,7 @@
 
 > **Couche d'application sans dépendance pour les agents de code IA** — classe les prompts, attribue des roadmaps d'exécution, bloque les éditions non sûres tant que les bonnes skills ne sont pas chargées, et persiste les décisions d'une session à l'autre — tout cela de façon déterministe, sans appel de modèle.
 
-39 catégories, 115 skills installées, 38 règles de gate, 10 serveurs MCP — tout déterministe, tout local, tout JSON. Ces chiffres évoluent : `novahiz check` affiche les comptages courants (relevé du 03/12/2026).
+39 catégories, 115 skills installées, 39 règles de gate, 10 serveurs MCP — tout déterministe, tout local, tout JSON. Ces chiffres évoluent : `novahiz check` affiche les comptages courants (relevé du 03/12/2026).
 
 ### Technologies couvertes par une skill propriétaire
 
@@ -46,7 +46,7 @@
                  └─ tier, skills ──────│         └─ block : charger les skills nommées, retry une fois
 ```
 
-**39 catégories**, **115 skills installées**, **38 règles de gate**, **10 serveurs MCP** — dont R41–R43 qui imposent Prettier, ESLint et les formateurs par langue. Tout déterministe, tout local, tout JSON.
+**39 catégories**, **115 skills installées**, **39 règles de gate**, **10 serveurs MCP** — dont R41–R43 qui imposent Prettier, ESLint et les formateurs par langue. Tout déterministe, tout local, tout JSON.
 
 ---
 

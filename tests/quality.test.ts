@@ -18,7 +18,7 @@ function tempProject(withDeps: boolean): string {
     join(root, "package.json"),
     JSON.stringify(
       withDeps
-        ? { name: "probe", devDependencies: { prettier: "3.10.2", eslint: "9.0.0" } }
+        ? { name: "probe", devDependencies: { prettier: "3.10.2", eslint: "9.0.0", oxlint: "1.96.0" } }
         : { name: "probe" },
       null,
       2
@@ -90,7 +90,7 @@ test("R41 exige novahiz-format quand Prettier manque", () => {
 
     writeFileSync(
       join(root, "package.json"),
-      JSON.stringify({ name: "probe", devDependencies: { prettier: "3.10.2", eslint: "9.0.0" } })
+      JSON.stringify({ name: "probe", devDependencies: { prettier: "3.10.2", eslint: "9.0.0", oxlint: "1.96.0" } })
     );
     writeFileSync(join(root, "eslint.config.mjs"), "export default [];\n");
     const clean = evaluateGate({

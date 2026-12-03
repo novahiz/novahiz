@@ -40,7 +40,7 @@ Playbook des refactorisations : `references/refactor-playbook.md`.
 
 | Stack | Outil | Règle de gate |
 |---|---|---|
-| JS/TS/React | Prettier + ESLint + TypeScript strict | R41, R42 |
+| JS/TS/React | Prettier + ESLint (JS/MJS) + oxlint (TS/TSX) + TypeScript strict | R41, R42, R44 |
 | JSON/CSS/MD/YAML | Prettier | R41 |
 | PHP | PHP-CS-Fixer | R43 |
 | Rust | rustfmt | R43 |
@@ -51,3 +51,5 @@ Playbook des refactorisations : `references/refactor-playbook.md`.
 | Kotlin | ktlint | R43 |
 
 `novahiz quality check` indique ce qui manque ; `novahiz quality init --install` installe sur projet neuf, la commande affichée sert sur projet existant.
+
+`novahiz lint` exécute oxlint avec `.oxlintrc.json` ; `novahiz lint --fix` applique les corrections automatiques sûres. oxlint est fourni avec Novahiz (1.96.0, MIT) et couvre les fichiers TypeScript 7 qu'`typescript-eslint` ne peut pas analyser. Ne pas contourner R44 en supprimant la règle : installer oxlint.

@@ -21,6 +21,7 @@ import { spawnSync } from "node:child_process";
 export type ToolId =
   | "prettier"
   | "eslint"
+  | "oxlint"
   | "php-cs-fixer"
   | "rustfmt"
   | "rubocop"
@@ -63,6 +64,17 @@ export const TOOLS: ToolDef[] = [
     markers: ["package.json"],
     install: "npm install --save-dev eslint @eslint/js typescript-eslint eslint-config-prettier",
     homepage: "https://eslint.org",
+    license: "MIT"
+  },
+  {
+    id: "oxlint",
+    label: "oxlint",
+    stack: ["js", "ts", "react"],
+    npm: "oxlint",
+    configs: [".oxlintrc.json", "oxlint.json", ".oxlintrc"],
+    markers: ["package.json"],
+    install: "npm install --save-dev --save-exact oxlint@1.96.0",
+    homepage: "https://oxlint.io",
     license: "MIT"
   },
   {
@@ -266,6 +278,17 @@ const PRETTIER_IGNORE = [
   "*.min.js", "*.map", "generated"
 ];
 
+const OXLINT_RC = {
+  categories: {
+    correctness: "error",
+    suspicious: "warn",
+    perf: "warn"
+  },
+  rules: {
+    "no-console": "warn"
+  }
+};
+
 const EDITORCONFIG = "root = true\n\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true\nindent_style = space\nindent_size = 2\ntrim_trailing_whitespace = true\n";
 
 function writeIfMissing(path: string, content: string): boolean {
@@ -284,6 +307,9 @@ export function qualityInit(root: string): { written: string[]; report: ReturnTy
   if (tools.some((tool) => tool.id === "prettier")) {
     if (writeIfMissing(join(root, ".prettierrc.json"), `${JSON.stringify(PRETTIER_RC, null, 2)}\n`)) written.push(".prettierrc.json");
     if (writeIfMissing(join(root, ".prettierignore"), `${PRETTIER_IGNORE.join("\n")}\n`)) written.push(".prettierignore");
+  }
+  if (tools.some((tool) => tool.id === "oxlint")) {
+    if (writeIfMissing(join(root, ".oxlintrc.json"), `${JSON.stringify(OXLINT_RC, null, 2)}\n`)) written.push(".oxlintrc.json");
   }
   if (writeIfMissing(join(root, ".editorconfig"), EDITORCONFIG)) written.push(".editorconfig");
 
@@ -331,6 +357,17 @@ export function prettierBin(root: string): string | null {
   if (existsSync(local)) return local;
   try {
     return createRequire(import.meta.url).resolve("prettier/bin/prettier.cjs");
+  } catch {
+    return null;
+  }
+}
+
+/** Binaire oxlint du projet, avec repli sur la dépendance Novahiz. */
+export function oxlintBin(root: string): string | null {
+  const local = join(root, "node_modules", ".bin", process.platform === "win32" ? "oxlint.cmd" : "oxlint");
+  if (existsSync(local)) return local;
+  try {
+    return createRequire(import.meta.url).resolve("oxlint/bin/oxlint");
   } catch {
     return null;
   }

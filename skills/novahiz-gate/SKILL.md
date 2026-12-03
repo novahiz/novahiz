@@ -22,7 +22,7 @@ Le gate pose une seule question : les skills exigées par le contexte sont-elles
 
 ## Deux sources d'exigence
 
-**Les règles** (`catalog/rules.json`, 38 règles actives ; audit du 03/12/2026). Elles se déclenchent sur le chemin, la classe de fichier, la catégorie active, le contenu ou l'état de qualité du projet (`when.projectToolsMissing`). La description courte ci-dessous est celle du catalogue, qui fait foi :
+**Les règles** (`catalog/rules.json`, 39 règles actives ; audit du 03/12/2026). Elles se déclenchent sur le chemin, la classe de fichier, la catégorie active, le contenu ou l'état de qualité du projet (`when.projectToolsMissing`). La description courte ci-dessous est celle du catalogue, qui fait foi :
 
 | Règle | Rôle |
 |---|---|
@@ -64,6 +64,7 @@ Le gate pose une seule question : les skills exigées par le contexte sont-elles
 | R41-quality-prettier | bloquer toute édition si Prettier n'est pas installé et configuré ; exige `novahiz-format` |
 | R42-quality-eslint | bloquer toute édition JS/TS/React sans ESLint configuré ; exige `novahiz-code-quality` |
 | R43-quality-stack | bloquer toute édition PHP/Rust/Ruby/Go/Python/Dart/Kotlin sans formateur configuré ; exige `novahiz-code-quality` |
+| R44-quality-ts-lint | bloquer toute édition TS/TSX sans oxlint configuré (TypeScript 7 n'est pas couvert par typescript-eslint) ; exige `novahiz-code-quality` |
 
 Identifiants historiques retirés : R1, R2, R5, R6 et R10. Aucun code ne doit encore les citer comme actifs. R3 charge `novahiz-supabase` et `novahiz-postgres`.
 
@@ -77,7 +78,7 @@ Une règle peut porter `when.projectToolsMissing: [ids...]`. Le gate vérifie al
 
 Chemin de réparation : `novahiz quality check` → `novahiz quality init` → commande d'install affichée → `novahiz format` → `novahiz format:check`. Sur projet neuf, `novahiz quality init --install` fait tout d'un coup. `NOVAHIZ_GATE_REPAIR=1` ne permet que l'installation, jamais d'éditer du code non formaté.
 
-`novahiz quality init` écrit `.prettierrc.json`, `.prettierignore`, `.editorconfig` et `.novahiz/quality.json`. Les outils couverts sont Prettier, ESLint, PHP-CS-Fixer, rustfmt, RuboCop, gofmt, Ruff, dart format et ktlint.
+`novahiz quality init` écrit `.prettierrc.json`, `.prettierignore`, `.oxlintrc.json`, `.editorconfig` et `.novahiz/quality.json`. Les outils couverts sont Prettier, ESLint, oxlint, PHP-CS-Fixer, rustfmt, RuboCop, gofmt, Ruff, dart format et ktlint. oxlint couvre les fichiers `.ts/.tsx` que `typescript-eslint` ne peut pas analyser avec TypeScript 7.
 
 ## Sélection advisory par le modèle (correctif du 03/12/2026)
 

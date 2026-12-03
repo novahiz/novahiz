@@ -7,6 +7,7 @@ import type { Parsed } from "./context.ts";
 import { asString, splitList } from "./context.ts";
 import {
   checkTool,
+  oxlintBin,
   prettierBin,
   qualityCheck,
   qualityInit,
@@ -77,6 +78,29 @@ export function commandQuality(parsed: Parsed): number {
     return failed ? 1 : 0;
   }
 
+  if (action === "lint") {
+    const bin = oxlintBin(root);
+    if (!bin) {
+      console.error("oxlint introuvable : lancez `novahiz quality init --install` ou `novahiz quality install --tools oxlint`.");
+      return 2;
+    }
+    const args: string[] = [];
+    const config = resolve(root, ".oxlintrc.json");
+    if (existsSync(config)) args.push("-c", config);
+    if (parsed.flags.fix === true) args.push("--fix");
+    const files = parsed.positionals.slice(2);
+    args.push(...(files.length > 0 ? files : ["."]));
+    const isCmd = bin.endsWith(".cmd");
+    const run = isCmd
+      ? spawnSync(bin, args, { cwd: root, stdio: "inherit", env: process.env, shell: true })
+      : spawnSync(bin, args, { cwd: root, stdio: "inherit", env: process.env });
+    if (run.error) {
+      console.error(run.error.message);
+      return 2;
+    }
+    return run.status ?? 1;
+  }
+
   if (action === "format") {
     const bin = prettierBin(root);
     if (!bin) {
@@ -103,6 +127,6 @@ export function commandQuality(parsed: Parsed): number {
     return run.status ?? 1;
   }
 
-  console.error(`action quality inconnue : ${action} (attendu init|check|tool|install|format)`);
+  console.error(`action quality inconnue : ${action} (attendu init|check|tool|install|lint|format)`);
   return 2;
 }

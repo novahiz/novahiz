@@ -338,7 +338,7 @@
   },
   {
     "id": "R21-laravel",
-    "description": "Charge novahiz-laravel sur toute tâche Laravel : Eloquent, artisan, migrations et files d'attente se vérifient contre le projet réel, jamais de mémoire.",
+    "description": "Load novahiz-laravel for any Laravel task: Eloquent, artisan commands, migrations and queues must be checked against the real project, never from memory.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -351,7 +351,7 @@
   },
   {
     "id": "R22-php",
-    "description": "Charge novahiz-php sur toute tâche PHP hors framework : la version décide de la syntaxe, et phpstan est la seule preuve statique.",
+    "description": "Load novahiz-php for framework-free PHP work: the PHP version decides syntax, and phpstan is the only static proof.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -364,7 +364,7 @@
   },
   {
     "id": "R23-node",
-    "description": "Charge novahiz-node sur toute tâche Node ou Express : Express 5 change la propagation des erreurs et les jokers de route, et node --test est la preuve.",
+    "description": "Load novahiz-node for any Node or Express task: Express 5 changes error propagation and wildcard route syntax, and node --test is the proof.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -377,7 +377,7 @@
   },
   {
     "id": "R24-data",
-    "description": "Charge novahiz-data sur un schéma Prisma ou Supabase : RLS, index et migrations destructives exigent un plan de requête et une sauvegarde vérifiée.",
+    "description": "Load novahiz-data for Prisma or Supabase schema work: RLS, indexes and destructive migrations require a query plan and a verified backup.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -394,7 +394,7 @@
   },
   {
     "id": "R25-python",
-    "description": "Charge novahiz-python sur toute tâche Python hors Django : l'interpréteur réel, le typage vérifié et les défauts mutables sont les trois causes d'échec les plus fréquentes.",
+    "description": "Load novahiz-python for framework-free Python work: the real interpreter, verified typing and mutable defaults are the three most frequent failure causes.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -407,7 +407,7 @@
   },
   {
     "id": "R26-django",
-    "description": "Charge novahiz-django sur tout projet Django : le N+1 et la dérive de migrations ne produisent aucune erreur, donc ils se prouvent par makemigrations --check et un compteur de requêtes.",
+    "description": "Load novahiz-django for any Django project: N+1 queries and migration drift produce no errors, so they must be proven with makemigrations --check and a query counter.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -424,7 +424,7 @@
   },
   {
     "id": "R27-rust",
-    "description": "Charge novahiz-rust sur tout fichier Rust : clippy en -D warnings et l'absence d'unwrap en bibliothèque sont les deux barrières qui tiennent dans le temps.",
+    "description": "Load novahiz-rust for any Rust file: clippy with -D warnings and the absence of unwrap in library code are the two durable barriers.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -440,7 +440,7 @@
   },
   {
     "id": "R28-go",
-    "description": "Charge novahiz-go sur tout fichier Go : les erreurs enveloppées avec %w et le race detector sont les seules preuves qu'un service concurrent tient.",
+    "description": "Load novahiz-go for any Go file: errors wrapped with %w and the race detector are the only proof that a concurrent service holds.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -457,7 +457,7 @@
   },
   {
     "id": "R29-angular",
-    "description": "Charge novahiz-angular sur tout composant Angular : signaux, OnPush et abonnements bornés se vérifient par ng build et ng test.",
+    "description": "Load novahiz-angular for any Angular component: signals, OnPush and bounded subscriptions must be verified with ng build and ng test.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -473,7 +473,7 @@
   },
   {
     "id": "R30-react",
-    "description": "Charge novahiz-react sur tout projet React : les effets qui dupliquent de l'état et les clés d'index sont les deux défauts que tsc et vitest n'attrapent pas seuls.",
+    "description": "Load novahiz-react for any React project: effects that duplicate state and index-based keys are the two defects that tsc and vitest do not catch alone.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -486,7 +486,7 @@
   },
   {
     "id": "R31-nextjs",
-    "description": "Charge novahiz-nextjs sur toute page App Router : la frontière serveur/client et le cache décident du comportement, et seul le build complet les prouve.",
+    "description": "Load novahiz-nextjs for any App Router page: the server/client boundary and caching decide behavior, and only a full build proves them.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -507,7 +507,7 @@
   },
   {
     "id": "R32-svelte",
-    "description": "Charge novahiz-svelte sur tout fichier Svelte : svelte-check est le seul type-check d'un .svelte, et les runes ne se mélangent pas avec l'ancien style.",
+    "description": "Load novahiz-svelte for any Svelte file: svelte-check is the only type-check for a .svelte file, and runes do not mix with the legacy style.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -523,7 +523,7 @@
   },
   {
     "id": "R33-dotnet",
-    "description": "Charge novahiz-dotnet sur tout projet .NET : les durées de vie d'injection et le suivi EF Core produisent des bugs silencieux que seul un test de comptage révèle.",
+    "description": "Load novahiz-dotnet for any .NET project: DI lifetimes and EF Core tracking produce silent bugs that only a counting test reveals.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -540,7 +540,7 @@
   },
   {
     "id": "R34-rails",
-    "description": "Charge novahiz-rails sur tout projet Rails : le N+1 et l'autorisation par objet sont les deux causes de lenteur et de fuite les plus fréquentes.",
+    "description": "Load novahiz-rails for any Rails project: N+1 queries and object-level authorization are the most frequent causes of slowness and data leaks.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -556,7 +556,7 @@
   },
   {
     "id": "R35-fastapi",
-    "description": "Charge novahiz-fastapi sur toute API FastAPI : un appel bloquant dans une route async gèle le service, et seul un test concurrent le révèle.",
+    "description": "Load novahiz-fastapi for any FastAPI service: a blocking call inside an async route freezes the service, and only a concurrency test reveals it.",
     "when": {
       "match": "any",
       "promptCategories": [
@@ -678,6 +678,19 @@
         "ruff",
         "dart-format",
         "ktlint"
+      ]
+    },
+    "require": [
+      "novahiz-code-quality"
+    ]
+  },
+  {
+    "id": "R44-quality-ts-lint",
+    "description": "TypeScript quality policy: projects with TypeScript or React sources must have oxlint configured. ESLint alone cannot cover TypeScript 7, which typescript-eslint does not yet support.",
+    "when": {
+      "match": "all",
+      "projectToolsMissing": [
+        "oxlint"
       ]
     },
     "require": [

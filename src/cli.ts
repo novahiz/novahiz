@@ -247,6 +247,9 @@ async function main(argv: string[]): Promise<void> {
     case "quality":
       process.exitCode = commandQuality(parsed);
       return;
+    case "lint":
+      process.exitCode = commandQuality({ ...parsed, positionals: ["quality", "lint", ...parsed.positionals.slice(1)] });
+      return;
     case "format":
       process.exitCode = commandQuality({ ...parsed, positionals: ["quality", "format", ...parsed.positionals.slice(1)] });
       return;

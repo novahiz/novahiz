@@ -29,10 +29,11 @@ function makeProject(opts: { stitch: boolean }): string {
   // Qualité conforme pour isoler R16 des règles R41–R43.
   writeFileSync(
     join(root, "package.json"),
-    JSON.stringify({ name: "stitch-probe", devDependencies: { prettier: "3.10.2", eslint: "9.0.0" } })
+    JSON.stringify({ name: "stitch-probe", devDependencies: { prettier: "3.10.2", eslint: "9.0.0", oxlint: "1.96.0" } })
   );
   writeFileSync(join(root, ".prettierrc.json"), "{}\n");
   writeFileSync(join(root, "eslint.config.mjs"), "export default [];\n");
+  writeFileSync(join(root, ".oxlintrc.json"), "{}\n");
   writeFileSync(join(root, "src", "App.tsx"), "export const App = () => null;\n");
   if (opts.stitch) {
     mkdirSync(join(root, "stitch"));
