@@ -21,6 +21,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Mémoire globale du harnais.** `~/.config/opencode/memory/` contient `profile.md`, `preferences.md`, `projects.md` et `journal.md`, plus un `index.md` généré. C'est la première mémoire qui suit l'utilisateur d'un projet à l'autre : elle porte qui il est et comment il travaille, là où `project-memory/` porte le code d'un dépôt. Commande `novahiz memory global <init|status|write|rotate|index>` (`src/global-memory.ts`, `src/commands/memory.ts`). Racine résolue dans l'ordre `NOVAHIZ_GLOBAL_MEMORY`, `OPENCODE_CONFIG_DIR/memory`, `XDG_CONFIG_HOME/opencode/memory`, `~/.config/opencode/memory`, alignée sur `opencodeConfigDir()` pour que CLI et installateur convergent.
+- **Sommaire injecté à coût constant.** `index.md` est listé dans le tableau `instructions` de `opencode.jsonc` : chaque session de chaque projet le charge, et le recharge automatiquement à chaque écriture. Le sommaire est déterministe et plafonné à 60 lignes, pour que la mémoire ne fasse pas grossir le contexte à mesure qu'elle s'enrichit. `instructions.md` documente les trois mémoires et leurs racines distinctes.
+- **Survie aux mises à jour.** `reconcileGlobalMemory()` (`install/lib.mjs`) ajoute `memory/index.md` à `instructions` sur une config déjà installée, sans réécrire le reste et sans toucher à un fichier commenté en JSONC ; l'installateur seme aussi le dossier via `memory global init`, idempotent. Sans ces deux points, seule une installation neuve aurait vu la mémoire.
+- `tests/global-memory.test.ts` : 27 tests couvrant racine, graines idempotentes, append-only, plafond du sommaire, conservation stricte de la rotation (archive + conservé = entrées, aucune doublon, en-tête survivant) et les six états de réconciliation.
+
 - Skills propriétaires `novahiz-video-pipeline` et `novahiz-video-editing` : orchestration multi-rôles avec état durable et checkpoints humains, et montage court local avec EDL validable et rapport QC. Chacune respecte le contrat skill-craft : frontmatter strict, références, script autoportant et 7 cas d'évaluation. Aucun contenu des dépôts de référence n'a été recopié.
 - Références locales téléchargées dans `tmp/video-skills-references/` (`chenyuxiaojin`, `Melvynx`) pour étude, sans exécution de code externe.
 

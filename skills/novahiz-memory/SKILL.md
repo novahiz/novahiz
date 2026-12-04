@@ -2,11 +2,13 @@
 name: novahiz-memory
 description: |
   novahiz-memory is the local context save: the project's MEMORY.md plus the
-  project-memory slots. Project memory never leaves the project - no vault write.
+  project-memory slots, and the global harness memory that follows the user
+  across projects. Project memory never leaves the project - no vault write.
   Mandatory frontmatter, wikilinks, merge rather than duplicate.
   Use when a complex task ends, when the user says "update memory" or "save",
   or when a decision, bug root cause, or next step must survive the session.
-  Triggers on: "memory", "MEMORY.md", save, "note that".
+  Triggers on: "memory", "MEMORY.md", save, "note that", "profil", "preferences",
+  "how I work", "global memory".
 license: Apache-2.0
 compatibility: opencode
 metadata:
@@ -19,14 +21,27 @@ metadata:
 
 A finished session leaves a trace inside the project. It never goes to the Obsidian vault: project memory is read while working on the project, not while browsing the vault.
 
-## Destinations (both local)
+## Destinations (three, one per scope)
 
-| Medium | Path |
-|---|---|
-| Project | `MEMORY.md` at the current project root |
-| Machine | `project-memory/` slots (dated entries with a bounded Résumé and Détails) |
+| Medium | Path | Scope |
+|---|---|---|
+| Project | `MEMORY.md` at the current project root | this project |
+| Machine | `project-memory/` slots (dated entries with a bounded Résumé and Détails) | this project |
+| Harness | `~/.config/opencode/memory/` (`profile.md`, `preferences.md`, `projects.md`, `journal.md`) | every project |
 
 The Obsidian vault belongs to the `novahiz-second-memory` skill: docs, notes, journals and decisions — never project memory. Do not write MEMORY.md content or slots as vault pages, and do not expect `second-memory sync` to mirror anything: sync only archives notes the old mirror left behind.
+
+## The harness memory is the one that follows you
+
+`~/.config/opencode/memory/` records who the user is and how they like to work, so the answer survives a change of repository. It is the only destination not scoped to a project.
+
+- Read `index.md` first: it is a generated summary, injected into every session through `instructions` in `opencode.jsonc`. Never hand-edit it — it is rebuilt by every write.
+- Write with `novahiz memory global write --section <profile|preferences|projects|journal> --text "..."`. The command appends, timestamps journal entries and rebuilds the index. Do not edit the files directly.
+- Append only what stays true next month: a working style, a standing preference, a project state, a decision. Session detail belongs in project memory.
+- Rotate when `novahiz memory global status` reports `journalNeedsRotation: true`: overflow moves to `journal-archive/`, nothing is deleted.
+- Never put a credential there — that is the credential vault's job.
+
+Choosing a destination: does it hold for every project? → harness memory. Does it describe this codebase? → `MEMORY.md` or a slot. Is it a note about something broader than the project? → the vault, via `novahiz-second-memory`.
 
 ## project-memory is the machine layer
 

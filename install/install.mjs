@@ -34,6 +34,7 @@ import {
   readJson,
   reconcileAgentDesktopCommand,
   reconcileAutonomyPolicy,
+  reconcileGlobalMemory,
   reconcilePlaywrightCommand,
   repoRoot,
   saveManifest,
@@ -942,7 +943,14 @@ async function main() {
         // T3: sans ce champ, adapters/opencode/instructions.md n'est lu par
         // rien (ni config, ni agent, ni plugin) — la regle Obsidian/second-memory
         // ne parvenait jamais au modele. Chemin absolu depuis NOVAHIZ_HOME.
-        "instructions": [join(home, "adapters", "opencode", "instructions.md")],
+        "instructions": [
+          join(home, "adapters", "opencode", "instructions.md"),
+          // Memoire globale du harnais : sommaire regenere par
+          // `novahiz memory global index`, relu automatiquement a chaque
+          // changement. Sans elle, seules les installations neuves verraient
+          // la memoire — les mises a jour la laisseraient invisible.
+          join(opencodeConfigDir(), "memory", "index.md"),
+        ],
         // LSP : forme `true` = « activer les serveurs built-in » (doc V2) —
         // auto-detection a la disponibilite des commandes quand le runtime
         // arrivera (audit 2026-10-08 : v2.0.24 n'a pas encore de runtime LSP ;
@@ -1011,10 +1019,36 @@ async function main() {
       } else if (autonomy.state === "illisible") {
         note(`  autonomie: config avec commentaires, non modifiee — ajoutez manuellement permissions et policies`);
       }
+      // La memoire globale du harnais n'existe que si `instructions` la pointe.
+      // Seules les installations neuves la recoivent par la config par defaut :
+      // sans ce passage, une mise a jour laisserait chaque projet existant sans
+      // profil, preferences ni journal. Un fichier commente n'est pas reecrit.
+      const harnessMemory = reconcileGlobalMemory(configPath, join(configDir, "memory", "index.md"));
+      if (harnessMemory.state === "corrige") {
+        note(`  memoire globale: memory/index.md ajoute a instructions`);
+      } else if (harnessMemory.state === "illisible") {
+        note(`  memoire globale: config avec commentaires, non modifiee — ajoutez manuellement memory/index.md a instructions`);
+      }
     }
     // Le profil doit exister avant le premier lancement : le serveur Playwright
     // ne cree pas de dossier parent manquant.
     if (!dryRun) mkdirSync(playwrightProfileDir(process.env), { recursive: true });
+
+    // Graine la memoire globale du harnais. `memory global init` est idempotent :
+    // il ne touche jamais a un fichier deja nourri, donc une mise a jour conserve
+    // le profil, les preferences, les projets et le journal existants.
+    if (!dryRun) {
+      const memoryCmd = cliSpawnArgs(home, "memory", "global", "init");
+      if (memoryCmd) {
+        const memoryResult = spawnSync(memoryCmd[0], memoryCmd.slice(1), {
+          encoding: "utf8",
+          env: { ...process.env, NOVAHIZ_HOME: home }
+        });
+        if (memoryResult.stdout) ui.raw(memoryResult.stdout);
+        if (memoryResult.status !== 0 && memoryResult.stderr) ui.raw(memoryResult.stderr);
+        if (memoryResult.status !== 0) stepFailure = stepFailure ?? "global memory seed";
+      }
+    }
   }
 
   // T7: le vault officiel second-memory est cree a l'installation, avec ses

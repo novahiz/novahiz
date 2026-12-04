@@ -377,6 +377,39 @@ export function reconcileAutonomyPolicy(configPath) {
   return { state: "corrige", changes };
 }
 
+/**
+ * Branche la memoire globale du harnais sur une config existante.
+ *
+ * Sans ce passage, seules les installations neuves chargeraient index.md : une
+ * version mise a jour laisserait la memoire invisible de tous les projets deja
+ * installes. On n'ajoute que l'entree absente — une entree presente, meme
+ * commentee par l'utilisateur, n'est jamais reecrite. Un fichier avec des
+ * commentaires JSONC reste illisible en JSON strict et est signale, pas ecrit.
+ */
+export function reconcileGlobalMemory(configPath, indexPath) {
+  let raw;
+  try {
+    raw = readFileSync(configPath, "utf8");
+  } catch {
+    return { state: "absent" };
+  }
+  let parsed;
+  try {
+    const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+    parsed = JSON.parse(text);
+  } catch {
+    return { state: "illisible" };
+  }
+  if (!Array.isArray(parsed.instructions)) parsed.instructions = [];
+  const found = parsed.instructions.some(
+    (entry) => typeof entry === "string" && entry.replace(/\\/g, "/").endsWith("/memory/index.md"),
+  );
+  if (found) return { state: "inchange" };
+  parsed.instructions.push(indexPath);
+  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes: ["instructions"] };
+}
+
 // Config written on a fresh install. Lives here (not in install.mjs) so tests
 // can assert it without executing the installer.
 export function defaultConfig() {

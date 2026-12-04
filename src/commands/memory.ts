@@ -14,6 +14,16 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync,
 import { dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
+import {
+  appendEntry,
+  globalMemoryRoot,
+  globalMemoryStatus,
+  initGlobalMemory,
+  JOURNAL_CAP,
+  rebuildIndex as rebuildGlobalIndex,
+  rotateJournal,
+  type MemorySection,
+} from "../global-memory.ts";
 import { emit, dbPathFor, flagOn, type Parsed } from "./context.ts";
 import {
   archiveSlot,
@@ -1085,8 +1095,97 @@ function memoryVerify(parsed: Parsed): void {
   });
 }
 
+// Memoire globale du harnais : `novahiz memory global <init|status|write|rotate|index>`.
+// Racine distincte de la memoire projet (voir src/global-memory.ts). Elle n'accepte
+// aucun `--root` : la memoire du harnais n'est pas une memoire de projet. Laisser un
+// projet la deplacer reviendrait a faire migrer les preferences de l'utilisateur a
+// chaque changement de repertoire de travail.
+const GLOBAL_SECTIONS: MemorySection[] = ["profile", "preferences", "projects", "journal"];
+
+function globalHelp(): string {
+  return `Usage: novahiz memory global <init|status|write|rotate|index>
+
+  init               Create the folder and seed files (never overwrites).
+  status             Show files, line counts and journal rotation state.
+  write              Append an entry: --section <profile|preferences|projects|journal> --text "..."
+  rotate             Move journal.md lines beyond ${JOURNAL_CAP} into journal-archive/.
+  index              Regenerate index.md, the summary injected in opencode.jsonc.
+
+Root: ${globalMemoryRoot()}
+Override with NOVAHIZ_GLOBAL_MEMORY. This memory is global to the harness, not to a project.
+`;
+}
+
+function globalCommand(argv: string[], parsed: Parsed): void {
+  const sub = argv[0] ?? "status";
+  // Les flags sont retires du tableau argv par le parseur global (src/commands/context.ts) :
+  // --section et --text vivent dans parsed.flags, pas dans argv.
+  const flag = (name: string): string | undefined => {
+    const value = parsed.flags[name];
+    return typeof value === "string" && value.length > 0 ? value : undefined;
+  };
+  const root = globalMemoryRoot();
+
+  if (sub === "--help" || sub === "help") {
+    process.stdout.write(globalHelp());
+    return;
+  }
+
+  if (sub === "init") {
+    const result = initGlobalMemory(root);
+    process.stdout.write(`${JSON.stringify({ root, created: result.created, existing: result.existing }, null, 2)}\n`);
+    return;
+  }
+
+  if (sub === "status") {
+    process.stdout.write(`${JSON.stringify(globalMemoryStatus(root), null, 2)}\n`);
+    return;
+  }
+
+  if (sub === "write") {
+    const section = (flag("section") ?? "journal") as MemorySection;
+    if (!GLOBAL_SECTIONS.includes(section)) {
+      process.stderr.write(`Unknown section "${section}". Use one of: ${GLOBAL_SECTIONS.join(", ")}\n`);
+      process.exitCode = 1;
+      return;
+    }
+    const text = flag("text");
+    if (!text || text.trim().length === 0) {
+      process.stderr.write(`--text is required and must not be empty.\n`);
+      process.exitCode = 1;
+      return;
+    }
+    try {
+      const result = appendEntry(section, text, root);
+      process.stdout.write(`${JSON.stringify({ section, path: result.path, indexLines: result.indexLines }, null, 2)}\n`);
+    } catch (error) {
+      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (sub === "rotate") {
+    process.stdout.write(`${JSON.stringify(rotateJournal(root), null, 2)}\n`);
+    return;
+  }
+
+  if (sub === "index") {
+    initGlobalMemory(root);
+    process.stdout.write(`${JSON.stringify({ root, indexLines: rebuildGlobalIndex(root) }, null, 2)}\n`);
+    return;
+  }
+
+  process.stderr.write(globalHelp());
+  process.exitCode = 1;
+}
+
 export function memoryCommand(argv: string[], parsed: Parsed): void {
   const sub = argv[0] ?? "status";
+  if (sub === "global") {
+    globalCommand(argv.slice(1), parsed);
+    return;
+  }
   switch (sub) {
     case "status":
       memoryStatus(parsed);
@@ -1107,7 +1206,7 @@ export function memoryCommand(argv: string[], parsed: Parsed): void {
       memoryVerify(parsed);
       return;
     default:
-      process.stderr.write(`novahiz memory: unknown subcommand "${sub}" (status | clean | prune | check-docs | compact | verify)\n`);
+      process.stderr.write(`novahiz memory: unknown subcommand "${sub}" (global | status | clean | prune | check-docs | compact | verify)\n`);
       process.exitCode = 1;
   }
 }

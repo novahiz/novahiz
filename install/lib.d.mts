@@ -99,6 +99,15 @@ export declare function reconcileAutonomyPolicy(
   configPath: string,
 ): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
 
+/**
+ * Branche `memory/index.md` (la memoire globale du harnais) sur le tableau
+ * `instructions` d'une config OpenCode existante, sans ecraser le reste.
+ */
+export declare function reconcileGlobalMemory(
+  configPath: string,
+  indexPath: string,
+): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
+
 export declare function defaultConfig(): NovahizConfig;
 export declare function loadManifest(home: string): NovahizManifest;
 export declare function unsafeHostToken(tokens: string[]): string | null;

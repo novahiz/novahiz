@@ -385,6 +385,16 @@ La skill `novahiz-memory` écrit l'état de clôture d'une tâche à deux endroi
 
 Règles : frontmatter obligatoire (title, category, tags, sources, created, updated, summary), `[[wikilinks]]` depuis la taxonomie, et enrichir la page existante au lieu d'en créer une seconde. Routage ambigu → demander, jamais deviner.
 
+### Mémoire globale du harnais — `~/.config/opencode/memory/`
+
+Trois mémoires, trois racines : `project-memory/` porte le code d'un dépôt, le vault Obsidian porte les notes durables, et cette dernière porte **l'utilisateur lui-même** — qui il est, ce qu'il demande, comment il travaille. C'est la seule qui suive d'un projet à l'autre, donc celle qui évite de redemander les mêmes préférences dans chaque dépôt.
+
+- **Fichiers** : `profile.md`, `preferences.md`, `projects.md`, `journal.md`, plus `index.md` **généré**. Racine résolue dans l'ordre `NOVAHIZ_GLOBAL_MEMORY`, `OPENCODE_CONFIG_DIR/memory`, `XDG_CONFIG_HOME/opencode/memory`, `~/.config/opencode/memory` — même precedence que `opencodeConfigDir()`, pour que la CLI et l'installateur ne créent jamais deux dossiers.
+- **Commande** : `novahiz memory global <init|status|write|rotate|index>`. Écriture en append seul, entrées de journal horodatées, `status` signale `journalNeedsRotation`, `rotate` déplace le débord vers `journal-archive/` **sans jamais supprimer** et conserve l'en-tête du journal.
+- **Injection à coût constant** : `index.md` est listé dans le tableau `instructions` de `opencode.jsonc`, donc chaque session de chaque projet le charge et le recharge automatiquement à chaque écriture. Le sommaire est déterministe et **plafonné à 60 lignes** — la mémoire s'enrichit sans faire grossir le contexte.
+- **Survit aux mises à jour** : `reconcileGlobalMemory()` ajoute `memory/index.md` à `instructions` sur une config déjà installée, sans réécrire le reste ni toucher à un fichier commenté en JSONC, et l'installateur seme le dossier via `memory global init` (idempotent : une mémoire nourrie n'est jamais écrasée).
+- **Limiter** : ni jeton, ni mot de passe — c'est le coffre d'identifiants chiffrés qui s'en charge.
+
 ---
 
 ## Économie de tokens
@@ -510,6 +520,7 @@ Voir [docs/CONFIGURATION.md](docs/CONFIGURATION.md) pour toutes les options.
 | `novahiz snap <sub>` | Snapshots versionnés du ledger (`save` / `list` / `diff` / `restore`) |
 | `novahiz graph <sub>` | Graphe de code du workspace (`build` / `find` / `trace` / `api` / `map` / `fresh`) — le nôtre, en processus, sans binaire externe ([docs/GRAPH.md](docs/GRAPH.md)) |
 | `novahiz memory <sub>` | Hygiène de la mémoire projet (`status` / `clean` / `prune`) — dry-run par défaut, `--apply` pour exécuter ; `prune` archive, rien n'est supprimé |
+| `novahiz memory global <sub>` | Mémoire globale du harnais (`init` / `status` / `write` / `rotate` / `index`) — append seul, rotation plafonnée vers `journal-archive/`, `index` régénère le sommaire injecté |
 | `novahiz report` | Rapport de session |
 | `novahiz skills` | Lister les skills chargées ou disponibles |
 | `novahiz catalog <query>` | Chercher dans le catalogue de skills |
