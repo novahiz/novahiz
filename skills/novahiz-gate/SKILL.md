@@ -85,7 +85,7 @@ Chemin de réparation : `novahiz quality check` → `novahiz quality init` → c
 La classification reste déterministe. Le réécriveur de prompt intégré au plugin fournit le texte classifié. Le modèle peut ensuite **écarter une skill de roadmap advisory** si elle est sans rapport avec la tâche, en enregistrant un choix auditable :
 
 1. `novahiz_skills_status({ prompt: <texte réécrit>, category, session })` renvoie l'empreinte du prompt, les skills exposées par `novahiz_skillpack`, les skills obligatoires et la sélection courante.
-2. `novahiz_skills_commit({ fingerprint, selected, dropped: [{ skill, reason }], session })` enregistre le choix. `selected` doit être non vide. Une skill exigée par une règle (sécurité, R18, design-craft) ne peut jamais figurer dans `dropped`. Chaque écart exige une raison.
+2. `novahiz_skills_commit({ fingerprint, selected, dropped: [{ skill, reason }], session })` enregistre le choix. `selected` doit être non vide. Une skill exigée par une règle (sécurité, R18, design-craft) ne peut jamais figurer dans `dropped`. **Toute skill de roadmap omise de `selected` doit figurer dans `dropped` avec une raison** : une omission silencieuse est refusée. Le commit est rejeté s'il est future-daté ou contradictoire.
 3. Le gate et le CLI lisent ce commit avec la même empreinte et la même session. Le commit expire après 30 minutes. **Sans commit valide, toutes les exigences déterministes restent actives** (fail-closed).
 
 Le verdict porte alors `skill selection applied: N/M required skills kept, K advisory opt-out(s) recorded` dans ses `reasons`. Les skills obligatoires restent exigées même si le modèle les a omises de `selected`. Un commit d'une autre session, d'une autre empreinte ou périmé est ignoré.

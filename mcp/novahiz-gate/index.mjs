@@ -42,6 +42,8 @@ const TOOLS = [
         filePath: { type: "string", description: "Alias of file. Some harnesses rename the parameter when they surface the tool." },
         tool: { type: "string", description: "edit, write or patch." },
         content: { type: "string", description: "The edited content, used for content-aware rules." },
+        command: { type: "string", description: "Shell command to check when tool is bash or shell (alias: cmd)." },
+        cmd: { type: "string", description: "Alias of command for shell tooling." },
         prompt: { type: "string", description: "Optional prompt used to auto-classify when categories is omitted or empty." },
         categories: { type: "array", items: { type: "string" }, description: "Category ids. When omitted or empty, inferred from prompt, content, or file path." },
         loaded: { type: "array", items: { type: "string" } },
@@ -163,7 +165,7 @@ function callTool(name, args) {
               reasons: [
                 `destructive ${signal.kind ?? "command"} detected${signal.confirmed ? " with confirmation flag" : ""}`,
                 ...missingSkills.map(
-                  (skill) => `R20-destructive: load ${skill} with skill({id: "${skill}"}) before destroying data`
+                  (skill) => `destructive-command: load ${skill} with skill({id: "${skill}"}) before destroying data`
                 ),
                 "An inventory in read-only mode and an explicit confirmation are required before any deletion."
               ]
@@ -261,7 +263,9 @@ function callTool(name, args) {
       ? readCommit(
           args?.home ? String(args.home) : defaultHome(),
           typeof args?.session === "string" && args.session ? args.session : "default",
-          fingerprint
+          fingerprint,
+          Date.now(),
+          spec
         )
       : null;
     const result = evaluateGate({

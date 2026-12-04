@@ -53,16 +53,24 @@ type Classification = {
  * destructive safeguards; the generic one only adds process noise.
  */
 const GENERIC_CATEGORIES = new Set(["cleanup", "general"]);
+// Audit 2026-12-04 : `o2switch` (priorité 50, roadmap node-backend) et
+// `o2switch-cpanel` (priorité 45, roadmap deploy) décrivaient la même tâche et
+// s'empilaient, imposant deux skills O2switch différents. La catégorie la plus
+// prioritaire gagne ; l'autre est marquée superseded, pas supprimée du catalogue.
+const O2SWITCH_SUPERSEDED = new Set(["o2switch-cpanel"]);
 
 export function applyRoadmapPrecedence(selected: CategoryScore[]): {
   active: CategoryScore[];
   superseded: string[];
 } {
   if (selected.length < 2) return { active: selected, superseded: [] };
-  const domain = selected.filter((entry) => !GENERIC_CATEGORIES.has(entry.id));
+  const hasCanonicalO2switch = selected.some((entry) => entry.id === "o2switch");
+  const drop = (id: string) =>
+    GENERIC_CATEGORIES.has(id) || (hasCanonicalO2switch && O2SWITCH_SUPERSEDED.has(id));
+  const domain = selected.filter((entry) => !drop(entry.id));
   if (domain.length === 0) return { active: selected, superseded: [] };
-  const superseded = selected.filter((entry) => GENERIC_CATEGORIES.has(entry.id)).map((entry) => entry.id);
-  return { active: selected.filter((entry) => !GENERIC_CATEGORIES.has(entry.id)), superseded };
+  const superseded = selected.filter((entry) => drop(entry.id)).map((entry) => entry.id);
+  return { active: domain, superseded };
 }
 
 type ClassifyOptions = {
@@ -319,7 +327,31 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
   const requiredSkills: string[] = [];
   const invocations: SkillInvocation[] = [];
   const roadmaps: RoadmapView[] = [];
+
+  // Audit 2026-12-04 : le gate n'exige la roadmap que de la catégorie
+  // primaire (`src/gate.ts:617,643`) et n'applique les skills de design que
+  // sur une source UI. `classify` annonçait jusque-là les skills de toutes
+  // les catégories actives, donc l'en-tête du prompt promettait plus que le
+  // gate ne vérifiait.
+  const DESIGN_ONLY_SKILLS = new Set([
+    "novahiz-wireframe",
+    "design-token-pipeline",
+    "novahiz-humanizer",
+    "ui-slop-remover",
+    "ui-craft-rules",
+    "impeccable",
+    "novahiz-wcag-audit",
+  ]);
+  const primaryId = activeCategories[0]?.id;
+  const isDesignClassification = activeCategories.some((item) => item.id === "design-ui");
+  const firstPath = options.files?.[0] ?? "";
+  const designSkillApplies = (skill: string) => {
+    if (isDesignClassification) return true;
+    return /\.(tsx|jsx|vue|svelte|astro|swift|kt|kts)$/i.test(firstPath) || !DESIGN_ONLY_SKILLS.has(skill);
+  };
+
   for (const item of activeCategories) {
+    if (item.id !== primaryId) continue;
     const category = spec.categories.find((entry) => entry.id === item.id);
     if (!category) continue;
 
@@ -335,7 +367,7 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
       // the gate was expected to enforce them.
       for (const step of category.roadmap?.steps ?? []) {
         if (step.optional) continue;
-        const allowed = (step.requireSkills ?? []).filter(liteKeeps);
+        const allowed = (step.requireSkills ?? []).filter((skill) => liteKeeps(skill) && designSkillApplies(skill));
         for (const skill of allowed) {
           if (!requiredSkills.includes(skill)) requiredSkills.push(skill);
         }
@@ -348,6 +380,7 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
       // n'exigeait pas. `enforcedSkills` reste la vue primaire sur la
       // catégorie principale.
       for (const skill of enforcedOfCategory(category)) {
+        if (!designSkillApplies(skill)) continue;
         if (!requiredSkills.includes(skill)) requiredSkills.push(skill);
       }
     }

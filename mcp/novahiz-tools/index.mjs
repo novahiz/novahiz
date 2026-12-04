@@ -1035,7 +1035,7 @@ function callTool(name, args) {
       category,
       fingerprint,
       pack,
-      selection: fingerprint ? readCommit(home, session, fingerprint) : null,
+      selection: fingerprint ? readCommit(home, session, fingerprint, Date.now(), spec) : null,
       mandatory: [...mandatorySkills(spec)]
     });
   }

@@ -285,7 +285,23 @@ const OXLINT_RC = {
     perf: "warn"
   },
   rules: {
-    "no-console": "warn"
+    // Les scripts CLI et les functions logghent volontairement ; un await en
+    // boucle peut être un traitement séquentiel voulu. Le reste est du style,
+    // pas de la qualité : Prettier gère déjà le formatage.
+    "no-console": "off",
+    "no-await-in-loop": "off",
+    "no-underscore-dangle": "off",
+    "no-useless-concat": "off",
+    "unicorn/no-useless-spread": "off",
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "unicorn/prefer-set-has": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/prefer-string-starts-ends-with": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-thenable": "off"
   }
 };
 

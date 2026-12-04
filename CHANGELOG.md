@@ -19,6 +19,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Diagnostics du gate : `unmatchedRequired` est recalculé après la sélection advisory, le message CLI dit « still enforced » comme le moteur, le faux identifiant `R20-destructive` est remplacé par `destructive-command`, et un binaire local dans `node_modules/.bin` ne peut plus ouvrir le gate (seule la correspondance explicite `impeccable` reste un warning).
+- Sélection advisory : toute skill de roadmap omise doit désormais figurer dans `dropped` avec une raison ; `readCommit` rejette les commits future-datés, contradictoires ou invalides et reçoit la spec ; le plugin transmet le prompt complet (au lieu de 300 caractères) et la session explicite, rendant l'empreinte comparable entre `novahiz_skills_status` et le gate.
+- `classify` n'annonce plus que les skills de la catégorie primaire et applique le même filtre design que le gate ; `o2switch-cpanel` est supersedé par `o2switch` au lieu de s'empiler ; `isSafeRegexPattern` refuse `(a|aa)+`, `(a{1,100})+` et `((a+)+)+` ; le schéma MCP du gate déclare `command`/`cmd`.
+- Vérification : ajout des commandes `prepare`, `check` et `hardening-tests` au manifeste `verify`.
+
 ### Added
 
 - **Skills universels séparés par portée.** `technologies/` pour les compétences liées à une technologie indépendante de l'hébergeur (MariaDB, auth sécurisée, stockage privé), `hosts/` pour les contraintes propres à un hébergeur (O2switch), `migration/` pour la méthode générique de migration entre systèmes. Les skills propriétaires remplacent les skills tiers mis en scène dans un dossier hors installation.

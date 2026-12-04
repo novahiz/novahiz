@@ -2007,7 +2007,11 @@ async function setup(ctx: Context): Promise<Cleanup> {
       // using the literal "continue" here would retier the session as trivial
       // and skip the roadmap the classify call just restored.
       const effectivePrompt = parsed.continuedFrom ?? text;
-      lastPromptBySession.set(sessionID, effectivePrompt.slice(0, 300));
+      // Audit 2026-12-04 : le gate hache ce prompt pour retrouver le commit de
+      // sélection. Le tronquer à 300 caractères rendait l'empreinte incomparable
+      // avec celle de novahiz_skills_status et rendait la sélection advisory
+      // inopérante. On garde la limite de la spec (200k), pas 300.
+      lastPromptBySession.set(sessionID, effectivePrompt.slice(0, 200_000));
       const primary = parsed.primary ?? categories[0] ?? null;
       const enforced = parsed.enforcedSkills ?? [];
       const required = parsed.requiredSkills ?? [];
@@ -2042,7 +2046,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
       }
       if (enforced.length > 0) lines.push(`Required skills (roadmap): ${enforced.join(", ")}`);
       lines.push(
-        "Advisory roadmap skills may be skipped only by calling novahiz_skills_commit({ selected, dropped: [{ skill, reason }], fingerprint }) with values from novahiz_skills_status({ prompt: <rewritten prompt>, category }). Skills required by a gate rule are mandatory and cannot be dropped. Without a valid commit the gate keeps every requirement."
+        `Advisory roadmap skills may be skipped only by calling novahiz_skills_commit({ selected, dropped: [{ skill, reason }], fingerprint, session: "${sessionID}" }) with values from novahiz_skills_status({ prompt: <rewritten prompt>, category, session: "${sessionID}" }). Every omitted advisory skill needs a reason. Skills required by a gate rule are mandatory and cannot be dropped. Without a valid commit the gate keeps every requirement.`
       );
       if (suggested.length > 0) lines.push(`Suggested skills: ${suggested.join(", ")}`);
       if (providers.length > 0) lines.push(`Tools for this task: ${providers.join(", ")}`);

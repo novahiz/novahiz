@@ -151,7 +151,7 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
             reasons: [
               `destructive ${signal.kind ?? "command"} detected${signal.confirmed ? " with confirmation flag" : ""}`,
               ...missingSkills.map(
-                (skill) => `R20-destructive: load ${skill} with skill({id: "${skill}"}) before destroying data`
+                (skill) => `destructive-command: load ${skill} with skill({id: "${skill}"}) before destroying data`
               ),
               "An inventory in read-only mode and an explicit confirmation are required before any deletion."
             ]
@@ -259,7 +259,13 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
   const index = loadInstalledSkills(spec);
   const fingerprint = prompt ? fingerprintOf(prompt) : "";
   const selection = fingerprint
-    ? readCommit(asString(parsed.flags.home) || defaultHome(), session.length > 0 ? session : "default", fingerprint)
+    ? readCommit(
+        asString(parsed.flags.home) || defaultHome(),
+        session.length > 0 ? session : "default",
+        fingerprint,
+        Date.now(),
+        spec
+      )
     : null;
   const evalInput = {
     tool,
@@ -357,7 +363,7 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
   if (reviewWarning.length > 0) warnings.push(reviewWarning);
   if (unmatchedRequired.length > 0) {
     warnings.push(
-      `required skills missing from index, therefore not applied: ` + unmatchedRequired.join(", ") + `. Restart novahiz sync to realign the index.`
+      `required skills absent from index, still enforced: ` + unmatchedRequired.join(", ") + `. Run "novahiz skills sync" to realign the index.`
     );
   }
   if (indexMissing) {

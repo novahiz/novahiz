@@ -180,10 +180,18 @@ export function globToRegExp(glob: string): RegExp {
 // C3: nested quantifiers — (a+)+, (x*)*, (a+)? — are the classic ReDoS shape.
 // try/catch stops syntax errors but cannot stop catastrophic backtracking,
 // so reject the shape before compiling.
-const UNSAFE_NESTED_QUANTIFIER = /\([^()]*[+*][^()]*\)[+*?]/;
+const UNSAFE_NESTED_QUANTIFIERS = [
+  /\([^()]*[+*][^()]*\)[+*?{]/,          // (a+)+, (x*)*
+  /\([^()]*\{[0-9]+(?:,[0-9]*)?\}[^()]*\)[+*?{]/, // (a{1,100})+
+  /\([^()]*\|[^()]*\)[+*?{]/,            // (a|aa)+
+  /\(\((?:[^()]|\([^()]*\))*[+*][^()]*\)[^()]*\)[+*?{]/ // ((a+)+)+
+];
 
 export function isSafeRegexPattern(pattern: string): boolean {
-  return !UNSAFE_NESTED_QUANTIFIER.test(pattern);
+  // Audit 2026-12-04 : la garde historique ne couvrait que (a+)+. Les motifs
+  // (a|aa)+, (a{1,100})+ et ((a+)+)+ sont également des formes classiques de
+  // backtracking catastrophique et sont refusés avant compilation.
+  return !UNSAFE_NESTED_QUANTIFIERS.some((candidate) => candidate.test(pattern));
 }
 
 // M3: cache compiled regex patterns to avoid recompilation on every gate check
@@ -742,6 +750,14 @@ export function evaluateGate(input: GateInput): GateResult {
         if (!mandatory.has(skill) && !selected.has(skill)) effective.splice(index, 1);
       }
       selectionNote = `skill selection applied: ${effective.length}/${before} required skills kept, ${input.skillCommit.dropped.length} advisory opt-out(s) recorded`;
+      // Un skill écarté par le commit n'est plus un écart d'index à signaler :
+      // le diagnostic doit décrire l'état courant du verdict, pas l'état avant
+      // la sélection advisory.
+      unmatchedRequired.splice(
+        0,
+        unmatchedRequired.length,
+        ...unmatchedRequired.filter((skill) => effective.includes(skill))
+      );
     }
 
     const loaded = new Set(input.loadedSkills ?? []);
@@ -757,11 +773,17 @@ export function evaluateGate(input: GateInput): GateResult {
     const missingSkills: string[] = [];
     for (const skill of effective) {
       if (loaded.has(skill)) continue;
-      const cliName = cliBySkill[skill] ?? skill;
-      const cliPath = join(input.spec.root, "node_modules", ".bin", cliName);
-      if (existsSync(cliPath)) {
-        cliWarnings.push(`skill ${skill} manquante mais CLI présent dans node_modules/.bin — warning seulement`);
-        continue;
+      // Audit 2026-12-04 : seule une correspondance explicite (impeccable)
+      // peut être dégradée en warning. Le repli `?? skill` faisait dépendre
+      // l'enforcement du contenu de node_modules/.bin : n'importe quel binaire
+      // local pouvait ouvrir le gate.
+      const cliName = cliBySkill[skill];
+      if (cliName) {
+        const cliPath = join(input.spec.root, "node_modules", ".bin", cliName);
+        if (existsSync(cliPath)) {
+          cliWarnings.push(`skill ${skill} manquante mais CLI présent dans node_modules/.bin — warning seulement`);
+          continue;
+        }
       }
       missingSkills.push(skill);
     }

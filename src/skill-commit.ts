@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Spec } from "./spec.ts";
+import { enforcedOfCategory } from "./classify.ts";
 
 export type DroppedSkill = { skill: string; reason: string };
 
@@ -101,16 +102,26 @@ export function readCommit(
   home: string,
   session: string,
   fingerprint: string,
-  now = Date.now()
+  now = Date.now(),
+  spec?: Spec
 ): SkillCommit | null {
   if (!session || !fingerprint) return null;
   const store = readStore(home);
   let found: SkillCommit | null = null;
   for (const entry of store.entries) {
     if (entry.session !== session || entry.fingerprint !== fingerprint) continue;
-    if (Date.parse(entry.expiresAt) <= now) continue;
+    const created = Date.parse(entry.createdAt);
+    const expires = Date.parse(entry.expiresAt);
+    if (!Number.isFinite(created) || !Number.isFinite(expires)) continue;
+    // Audit 2026-12-04 : une entrée future-datée ou mal bornée ne doit pas
+    // gagner sur un commit légitime.
+    if (created > now || expires <= now || expires <= created) continue;
+    // Un store édité à la main peut contenir selected/dropped contradictoires.
+    const selected = new Set(entry.selected);
+    if (entry.dropped.some((item) => selected.has(item.skill))) continue;
+    if (spec && !validateSelection(entry, spec).ok) continue;
     // Le plus récent gagne en cas de commits multiples.
-    if (!found || Date.parse(entry.createdAt) > Date.parse(found.createdAt)) found = entry;
+    if (!found || created > Date.parse(found.createdAt)) found = entry;
   }
   return found;
 }
@@ -163,8 +174,25 @@ export function validateSelection(
     }
   }
 
-  if (input.categories !== undefined && (!Array.isArray(input.categories) || !input.categories.every((c) => typeof c === "string"))) {
+  const categories = Array.isArray(input.categories) ? input.categories.filter((id): id is string => typeof id === "string") : [];
+  if (input.categories !== undefined && categories.length !== (input.categories as unknown[]).length) {
     errors.push("categories doit être une liste de chaînes");
+  }
+  // Audit 2026-12-04 : omettre une skill de roadmap advisory sans la déclarer
+  // dans `dropped` équivalait à l'écarter sans raison traçable.
+  const advisory = new Set<string>();
+  for (const id of categories) {
+    const category = spec.categories.find((item) => item.id === id);
+    if (!category) continue;
+    for (const skill of enforcedOfCategory(category)) {
+      if (!mandatory.has(skill)) advisory.add(skill);
+    }
+  }
+  const droppedSkills = new Set(droppedItems.map((item) => item.skill));
+  for (const skill of advisory) {
+    if (!selectedSet.has(skill) && !droppedSkills.has(skill)) {
+      errors.push(`une raison est obligatoire pour écarter ${skill} (ajoute-la dans dropped)`);
+    }
   }
   return errors.length === 0 ? { ok: true } : { ok: false, errors };
 }

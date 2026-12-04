@@ -113,6 +113,56 @@ test("le gate applique la sélection : advisory écartée, règle conservée", (
   assert.ok(withCommit.reasons.some((reason) => reason.includes("skill selection applied")));
 });
 
+test("une skill advisory omise exige une raison dans dropped", () => {
+  const mandatory = mandatorySkills(spec);
+  const general = spec.categories.find((category) => category.id === "general");
+  assert.ok(general);
+  const advisory = [...new Set((general.roadmap?.steps ?? [])
+    .flatMap((step) => step.requireSkills ?? [])
+    .filter((skill) => !mandatory.has(skill)))];
+  assert.ok(advisory.length > 0);
+
+  const withoutReason = validateSelection(
+    { selected: [...mandatory], categories: ["general"], dropped: [] },
+    spec
+  );
+  assert.equal(withoutReason.ok, false);
+  if (!withoutReason.ok) {
+    assert.ok(withoutReason.errors.some((error) => advisory.some((skill) => error.includes(skill))));
+  }
+
+  const withReason = validateSelection(
+    {
+      selected: [...mandatory],
+      categories: ["general"],
+      dropped: advisory.map((skill) => ({ skill, reason: "étape sans rapport avec ce correctif" }))
+    },
+    spec
+  );
+  assert.equal(withReason.ok, true, JSON.stringify(withReason));
+});
+
+test("un commit future-daté est ignoré", () => {
+  const home = mkdtempSync(join(tmpdir(), "novahiz-skill-commit-future-"));
+  try {
+    const now = Date.now();
+    writeCommit(
+      home,
+      {
+        session: "default",
+        fingerprint: "fp-future",
+        selected: ["novahiz-supabase"],
+        dropped: [],
+        categories: []
+      },
+      now + 60 * 60 * 1000
+    );
+    assert.equal(readCommit(home, "default", "fp-future", now), null);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test("sans commit valide, le gate reste fail-closed", () => {
   const result = evaluateGate({
     tool: "edit",

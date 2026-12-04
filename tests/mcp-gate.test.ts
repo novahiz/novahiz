@@ -161,7 +161,10 @@ describe("novahiz-core sans le gate", () => {
           session: "test-session",
           home,
           selected: ["novahiz-supabase"],
-          dropped: [{ skill: "novahiz-plan", reason: "étape advisory sans rapport avec ce test" }],
+          dropped: ["novahiz-plan", "novahiz-clarify", "novahiz-implement", "novahiz-converge"].map((skill) => ({
+            skill,
+            reason: "étape advisory sans rapport avec ce test"
+          })),
           categories: ["general"]
         }),
         env
