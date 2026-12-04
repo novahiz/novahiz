@@ -52,15 +52,41 @@ import { createInstallerUI } from "./ui.mjs";
 // Novahiz depuis le home. Préfère dist/cli.js (JS compilé, fonctionne sur
 // tous les builds Node, y compris ceux sans support TypeScript compilé) et
 // tombe sur src/cli.ts avec --experimental-strip-types si dist manque.
+// Derniere modification de l'arbre source. Comparer `src/cli.ts` ne suffit pas :
+// une commande vit dans `src/commands/*.ts`, donc on peut editer la source sans
+// bouger l'entree — constate en reel, `memory global` reste rejete en "unknown
+// subcommand" alors que la source le porte.
+function newestMtime(dir) {
+  let newest = 0;
+  const walk = (current) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const path = join(current, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else {
+        const modified = statSync(path).mtimeMs;
+        if (modified > newest) newest = modified;
+      }
+    }
+  };
+  walk(dir);
+  return newest;
+}
+
 function cliSpawnArgs(home, ...args) {
   const cliJs = join(home, "dist", "cli.js");
   const cliTs = join(home, "src", "cli.ts");
-  if (existsSync(cliJs)) {
-    return [process.execPath, cliJs, ...args];
-  }
-  if (existsSync(cliTs)) {
+  const srcDir = join(home, "src");
+  const hasJs = existsSync(cliJs);
+  const hasTs = existsSync(cliTs) && existsSync(srcDir);
+  // `dist` est un artefact de build : dans un checkout de developpement il peut
+  // dater de plusieurs heures, et l'installateur executerait alors un CLI sans
+  // les commandes qu'il vient d'ajouter. On prend la source quand elle est plus
+  // recente ; `src` est publiee avec le paquet.
+  if (hasJs && hasTs && newestMtime(srcDir) > statSync(cliJs).mtimeMs) {
     return [process.execPath, "--experimental-strip-types", cliTs, ...args];
   }
+  if (hasJs) return [process.execPath, cliJs, ...args];
+  if (hasTs) return [process.execPath, "--experimental-strip-types", cliTs, ...args];
   return null;
 }
 
@@ -800,8 +826,46 @@ async function main() {
   if (runCore && !dryRun && deferOpencode && configured.includes("opencode")) {
     note("\nopencode.jsonc generation deferred to the post-npm phase.");
   }
+  if (runCore && dryRun && !deferOpencode && configured.includes("opencode")) {
+    note(`\nWould create/verify ${join(configDir, "opencode.jsonc")} and seed the global harness memory in ${join(opencodeConfigDir(), "memory")}.`);
+  }
   if (runCore && !dryRun && !deferOpencode && configured.includes("opencode")) {
     const configPath = join(configDir, "opencode.jsonc");
+    // La memoire du harnais est toujours globale, meme en --scope=project :
+    // configDir vaut alors `.opencode`, et y semer une memoire locale
+    // reviendrait a donner a chaque projet son propre profil — exactement ce
+    // que cette memoire existe pour eviter.
+    const memoryIndexPath = join(opencodeConfigDir(), "memory", "index.md");
+
+    // Le dossier est seme AVANT la moindre ecriture de config. Une config qui
+    // pointe vers un index.md inexistant laisse chaque session charger une
+    // instruction manquante : on ne promet la memoire que si elle existe deja.
+    // `memory global init` est idempotent — une memoire nourrie n'est jamais
+    // reecrite, donc une mise a jour conserve profil, preferences et journal.
+    let memorySeeded = existsSync(memoryIndexPath);
+    if (!memorySeeded) {
+      const memoryCmd = cliSpawnArgs(home, "memory", "global", "init");
+      if (!memoryCmd) {
+        note("  memoire globale: CLI absente, dossiers non crees — instructions non modifie");
+      } else {
+        const memoryResult = spawnSync(memoryCmd[0], memoryCmd.slice(1), {
+          encoding: "utf8",
+          env: { ...process.env, NOVAHIZ_HOME: home }
+        });
+        if (memoryResult.stdout) ui.raw(memoryResult.stdout);
+        if (memoryResult.stderr) ui.raw(memoryResult.stderr);
+        memorySeeded = existsSync(memoryIndexPath);
+        if (memorySeeded) {
+          // Le chemin annonce est celui reellement cree : en --scope=project,
+          // configDir vaut `.opencode` mais la memoire reste globale.
+          note(`  memoire globale: ${memoryIndexPath} initialise`);
+        } else {
+          note("  memoire globale: seeding a echoue — instructions non modifie");
+          stepFailure = stepFailure ?? "global memory seed";
+        }
+      }
+    }
+
     if (!existsSync(configPath)) {
       note(`\nCreating ${configPath}`);
       const agentsSkillsDir = join(homedir(), ".agents", "skills");
@@ -947,9 +1011,10 @@ async function main() {
           join(home, "adapters", "opencode", "instructions.md"),
           // Memoire globale du harnais : sommaire regenere par
           // `novahiz memory global index`, relu automatiquement a chaque
-          // changement. Sans elle, seules les installations neuves verraient
-          // la memoire — les mises a jour la laisseraient invisible.
-          join(opencodeConfigDir(), "memory", "index.md"),
+          // changement. Ajoute seulement si le dossier existe — pointer vers un
+          // fichier absent ferait charger une instruction manquante a chaque
+          // session. Sur config existante, voir reconcileGlobalMemory plus bas.
+          ...(memorySeeded ? [memoryIndexPath] : []),
         ],
         // LSP : forme `true` = « activer les serveurs built-in » (doc V2) —
         // auto-detection a la disponibilite des commandes quand le runtime
@@ -1022,8 +1087,11 @@ async function main() {
       // La memoire globale du harnais n'existe que si `instructions` la pointe.
       // Seules les installations neuves la recoivent par la config par defaut :
       // sans ce passage, une mise a jour laisserait chaque projet existant sans
-      // profil, preferences ni journal. Un fichier commente n'est pas reecrit.
-      const harnessMemory = reconcileGlobalMemory(configPath, join(configDir, "memory", "index.md"));
+      // profil, preferences ni journal. Un fichier commente n'est pas reecrit,
+      // et un dossier absent ne pointe jamais dans le vide.
+      const harnessMemory = memorySeeded
+        ? reconcileGlobalMemory(configPath, memoryIndexPath)
+        : { state: "absent" };
       if (harnessMemory.state === "corrige") {
         note(`  memoire globale: memory/index.md ajoute a instructions`);
       } else if (harnessMemory.state === "illisible") {
@@ -1033,22 +1101,6 @@ async function main() {
     // Le profil doit exister avant le premier lancement : le serveur Playwright
     // ne cree pas de dossier parent manquant.
     if (!dryRun) mkdirSync(playwrightProfileDir(process.env), { recursive: true });
-
-    // Graine la memoire globale du harnais. `memory global init` est idempotent :
-    // il ne touche jamais a un fichier deja nourri, donc une mise a jour conserve
-    // le profil, les preferences, les projets et le journal existants.
-    if (!dryRun) {
-      const memoryCmd = cliSpawnArgs(home, "memory", "global", "init");
-      if (memoryCmd) {
-        const memoryResult = spawnSync(memoryCmd[0], memoryCmd.slice(1), {
-          encoding: "utf8",
-          env: { ...process.env, NOVAHIZ_HOME: home }
-        });
-        if (memoryResult.stdout) ui.raw(memoryResult.stdout);
-        if (memoryResult.status !== 0 && memoryResult.stderr) ui.raw(memoryResult.stderr);
-        if (memoryResult.status !== 0) stepFailure = stepFailure ?? "global memory seed";
-      }
-    }
   }
 
   // T7: le vault officiel second-memory est cree a l'installation, avec ses

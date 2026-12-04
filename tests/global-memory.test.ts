@@ -309,7 +309,7 @@ describe("contrat d'installation", () => {
   const source = readFileSync(join(here, "..", "install", "install.mjs"), "utf8");
 
   test("l'installateur branche memory/index.md sur une config existante", () => {
-    assert.match(source, /reconcileGlobalMemory\(configPath, join\(configDir, "memory", "index\.md"\)\)/);
+    assert.match(source, /reconcileGlobalMemory\(configPath, memoryIndexPath\)/);
   });
 
   test("l'installateur seme le dossier via la CLI, sans dupliquer les graines", () => {
@@ -317,10 +317,57 @@ describe("contrat d'installation", () => {
   });
 
   test("la config neuve reference deja le sommaire", () => {
-    assert.match(source, /join\(opencodeConfigDir\(\), "memory", "index\.md"\)/);
+    assert.match(source, /const memoryIndexPath = join\(opencodeConfigDir\(\), "memory", "index\.md"\)/);
+  });
+
+  test("le dossier est seme avant la premiere ecriture de config", () => {
+    // Une config pointant vers un index.md absent laisserait chaque session
+    // charger une instruction manquante : le seeding doit preceder l'ecriture.
+    const seeding = source.indexOf('cliSpawnArgs(home, "memory", "global", "init")');
+    const writing = source.indexOf("writeFileSync(configPath, JSON.stringify(");
+    assert.ok(seeding >= 0, "seeding absent");
+    assert.ok(writing >= 0, "ecriture de config absente");
+    assert.ok(seeding < writing, "le seeding doit preceder l'ecriture de config");
+  });
+
+  test("l'entree instructions n'est ajoutee que si le sommaire existe", () => {
+    assert.match(source, /\.\.\.\(memorySeeded \? \[memoryIndexPath\] : \[\]\)/);
+  });
+
+  test("la memoire reste globale en --scope=project", () => {
+    // configDir vaut alors `.opencode` : y semer une memoire locale donnerait a
+    // chaque projet son propre profil, ce que cette memoire evite.
+    assert.match(source, /const memoryIndexPath = join\(opencodeConfigDir\(\)/);
+    assert.doesNotMatch(source, /const memoryIndexPath = join\(configDir, "memory"/);
+  });
+
+  test("le dry-run annonce la memoire au lieu de la creer", () => {
+    assert.match(source, /if \(runCore && dryRun && !deferOpencode && configured\.includes\("opencode"\)\)/);
+    assert.match(source, /Would create\/verify .* and seed the global harness memory/);
+  });
+
+  test("le CLI choisit la source quand elle est plus recente que le build", () => {
+    // Bug reel : dist/cli.js datait d'avant l'ajout de `memory global`, et
+    // l'installateur l'executait malgre une source a jour — seeding refuse en
+    // "unknown subcommand", config creee sans sommaire. Comparer seulement
+    // src/cli.ts ne suffisait pas : la commande vit dans src/commands/*.ts.
+    assert.match(source, /newestMtime\(srcDir\) > statSync\(cliJs\)\.mtimeMs/);
+  });
+
+  test("un seeding echoue signale l'echec et laisse la config intacte", () => {
+    assert.match(source, /stepFailure = stepFailure \?\? "global memory seed"/);
+    const failed = source.indexOf('note("  memoire globale: seeding a echoue');
+    const reconcile = source.indexOf("const harnessMemory = memorySeeded");
+    assert.ok(failed >= 0 && reconcile > failed, "le reconcile doit suivre le diagnostic d'echec");
   });
 
   test("le seeding est ignore en dry-run", () => {
-    assert.match(source, /if \(!dryRun\) \{\s*\n\s*const memoryCmd = cliSpawnArgs\(home, "memory", "global", "init"\)/);
+    // Le bloc complet est sous `!dryRun` : aucune execution de CLI hors dry-run.
+    const block = source.slice(source.indexOf('const memoryIndexPath = join(opencodeConfigDir()'));
+    assert.match(block, /const memoryCmd = cliSpawnArgs\(home, "memory", "global", "init"\)/);
+    assert.doesNotMatch(
+      source.slice(0, source.indexOf('const memoryIndexPath = join(opencodeConfigDir()')),
+      /cliSpawnArgs\(home, "memory", "global", "init"\)/
+    );
   });
 });
