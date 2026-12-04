@@ -225,6 +225,11 @@ export type MemorySection = "profile" | "preferences" | "projects" | "journal";
 /**
  * Ajoute une entree horodatee dans une section, puis regenere l'index.
  * L'ecriture est append-only : rien n'est reecrit, rien n'est perdu.
+ *
+ * Le journal est plat par contrat : `rotateJournal` repere les entrees par leur
+ * tiret de tete, donc une entree sur deux lignes serait decomptee comme une
+ * entree plus une ligne orpheline. Les sauts de ligne y sont aplatis en
+ * espaces ; les autres sections acceptent le multi-ligne.
  */
 export function appendEntry(
   section: MemorySection,
@@ -232,16 +237,16 @@ export function appendEntry(
   root = globalMemoryRoot(),
   now: Date = new Date(),
 ): { path: string; indexLines: number } {
-  const body = text.trim();
-  if (body.length === 0) throw new Error("empty entry");
+  const flat = section === "journal" ? text.replace(/\s*\r?\n\s*/g, " ").trim() : text.trim();
+  if (flat.length === 0) throw new Error("empty entry");
   initGlobalMemory(root);
   const name = section === "journal" ? "journal.md" : `${section}.md`;
   const path = join(root, name);
   if (section === "journal") {
     const stamp = now.toISOString();
-    appendFileSync(path, `- ${stamp} ${body}\n`, "utf8");
+    appendFileSync(path, `- ${stamp} ${flat}\n`, "utf8");
   } else {
-    appendFileSync(path, `\n${body}\n`, "utf8");
+    appendFileSync(path, `\n${text.trim()}\n`, "utf8");
   }
   return { path, indexLines: rebuildIndex(root) };
 }

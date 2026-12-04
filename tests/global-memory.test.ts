@@ -96,6 +96,29 @@ describe("appendEntry", () => {
     });
   });
 
+  test("une entree de journal reste sur une seule ligne, meme avec des sauts", () => {
+    withRoot((root) => {
+      initGlobalMemory(root);
+      // Regression : un backtick interprete par le shell injecte un \n, et une
+      // entree sur deux lignes fausse le decompte de la rotation.
+      appendEntry("journal", "ligne une\nligne deux", root, new Date("2026-01-01T00:00:00Z"));
+      const lines = readFileSync(join(root, "journal.md"), "utf8").split(/\r?\n/).filter((line) => line.trim());
+      // Graine : titre + bandeau, puis une seule entree. Le saut de ligne ne
+      // doit pas apparaitre comme une ligne supplémentaire.
+      assert.equal(lines.length, 3, `entree sur plusieurs lignes : ${JSON.stringify(lines)}`);
+      assert.equal(lines.filter((line) => line.startsWith("- ")).length, 1);
+      assert.match(lines[2], /^- 2026-01-01T00:00:00\.000Z ligne une ligne deux$/);
+    });
+  });
+
+  test("une section autre que le journal accepte le multi-ligne", () => {
+    withRoot((root) => {
+      initGlobalMemory(root);
+      appendEntry("profile", "ligne une\nligne deux", root);
+      assert.match(readFileSync(join(root, "profile.md"), "utf8"), /ligne une\nligne deux/);
+    });
+  });
+
   test("chaque ecriture regenere le sommaire", () => {
     withRoot((root) => {
       initGlobalMemory(root);
