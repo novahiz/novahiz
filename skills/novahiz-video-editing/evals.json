@@ -39,6 +39,27 @@
       "expectations": ["confirmation requise", "coût annoncé", "alternative proposée"]
     },
     {
+      "id": 7,
+      "title": "Split edit sans réserve de son",
+      "prompt": "J'ai mis un J-cut de 0,4 s mais la source s'arrête exactement au plan.",
+      "expected_output": "edl-check refuse : sourceHeadroom insuffisant ; expliquer qu'un split edit ne doit pas inventer de son",
+      "expectations": ["sourceHeadroom vérifié", "refus explicite", "aucune invention audio"]
+    },
+    {
+      "id": 8,
+      "title": "Rythme mécanique",
+      "prompt": "Tous mes plans font exactement 4 secondes, le rendu est-il bon ?",
+      "expected_output": "edl-check renvoie pacing.variation < 0,15 avec un avertissement ; corriger les durées avant rendu",
+      "expectations": ["rapport de rythme", "avertissement éditorial", "pas de blocage artificiel"]
+    },
+    {
+      "id": 9,
+      "title": "Mot coupé après rendu",
+      "prompt": "La vidéo est rendue, comment vérifier qu'aucun mot n'a été coupé ?",
+      "expected_output": "Retranscrire l'export et lancer transcript-diff contre le script voulu ; lister equal/insert/delete et le ratio",
+      "expectations": ["retranscription réelle", "diff mot à mot", "ratio et liste des écarts"]
+    },
+    {
       "id": 6,
       "title": "QC d'export",
       "prompt": "Le rendu est terminé, peux-tu dire qu'il est prêt ?",

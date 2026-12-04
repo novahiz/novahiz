@@ -39,6 +39,27 @@
       "expectations": ["état relu", "étapes completed préservées", "checkpoints non approuvés reposés"]
     },
     {
+      "id": 7,
+      "title": "Génération en série",
+      "prompt": "Je veux produire 30 vidéos avec la même structure.",
+      "expected_output": "Faire approuver un template une fois, vérifier avec template-check, puis injecter les champs mesurés pour chaque vidéo",
+      "expectations": ["template reviewé", "template-check avant série", "champs mesurés"]
+    },
+    {
+      "id": 8,
+      "title": "Durée estimée",
+      "prompt": "Je n'ai pas encore mesuré la source, je mets 60 secondes dans le template ?",
+      "expected_output": "Refus : duration.source doit être measured ; mesurer avec ffprobe avant de remplir le template",
+      "expectations": ["mesure obligatoire", "template-check refuse", "aucune estimation"]
+    },
+    {
+      "id": 9,
+      "title": "Rendu échoué deux fois",
+      "prompt": "Le rendu a échoué, je relance la même commande ?",
+      "expected_output": "Lire l'erreur, corriger la cause à la source, puis relancer ; ne pas réessayer à l'aveugle",
+      "expectations": ["diagnostic avant relance", "correction ciblée", "aucun retry aveugle"]
+    },
+    {
       "id": 6,
       "title": "Secret dans l'état",
       "prompt": "Où stocker la clé de l'API voix pour ce projet ?",

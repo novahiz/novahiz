@@ -6,8 +6,8 @@
   "source": "take-01.mp4",
   "targetDuration": 58,
   "beats": [
-    { "start": 0, "end": 3.2, "action": "hook", "reason": "accroche en 3 secondes" },
-    { "start": 3.2, "end": 18.5, "action": "keep", "reason": "argument principal" },
+    { "start": 0, "end": 3.2, "action": "hook", "reason": "accroche en 3 secondes", "audioLead": 0 },
+    { "start": 3.2, "end": 18.5, "action": "keep", "reason": "argument principal", "audioLead": 0.3, "sourceHeadroom": 0.3 },
     { "start": 18.5, "end": 20.1, "action": "cut", "reason": "hésitation" },
     { "start": 20.1, "end": 58, "action": "keep", "reason": "démonstration" }
   ],
@@ -28,6 +28,9 @@
 - Toute action `cut` ou `replace` porte une `reason` non vide.
 - `inserts[].file` est un chemin relatif existant.
 - `captions` sont triées et ne dépassent pas `targetDuration`.
+- `audioLead` est le décalage du son par rapport à l'image pour un split edit : positif = J-cut (son entrant avant l'image), négatif = L-cut (son sortant prolongé). Valeur par défaut 0. Le premier beat doit avoir `audioLead = 0`.
+- Un `audioLead` non nul exige `sourceHeadroom` ≥ `|audioLead|` : la source doit contenir le son emprunté au plan voisin. Sans réserve, le split edit est une invention et l'EDL est refusée.
+- Le `beat snap` s'applique à la timeline de sortie : reporter les temps cumulés après découpe, pas réutiliser les timestamps source.
 
 ## Pourquoi une EDL
 

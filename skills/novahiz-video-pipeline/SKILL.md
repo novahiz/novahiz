@@ -46,6 +46,23 @@ Inspirée de patterns observés dans deux dépôts publics de skills vidéo, ent
 
 Les étapes 4a et 4b sont parallèles. Les autres sont séquentielles.
 
+## Conception once, rendu à l'échelle
+
+Ne pas concevoir chaque vidéo à la main. Concevoir **un template reviewé par l'humain**, puis générer les autres vidéos en injectant des champs mesurés. Le template est un contrat : champs requis, durées issues de la mesure, zones sûres, sous-titres, et rien d'inventé. Voir `references/template-contract.md`.
+
+## Rendu déterministe
+
+Le rendu est la dernière étape, pas un espace d'improvisation.
+
+- Une même EDL et un même template produisent le même résultat : pas d'aléa, pas d'horloge locale, pas d'URL supposée, pas de nom de champ deviné.
+- Les images et démonstrations sont soit fournies avec licence connue, soit générées puis inspectées ; jamais inventées à partir d'une近似 du script.
+- Toute animation est indexée sur la durée mesurée, pas sur un nombre de frames supposé.
+- Un rendu échoué est relu et corrigé à la source ; on ne relance pas le même appel en boucle.
+
+## Lecture en couches
+
+La transcription est la couche de lecture permanente. Le visuel n'est chargé qu'aux points de décision (planche contact, forme d'onde, extrait). Empiler des images dans le contexte rend la revue moins fiable et plus coûteuse. Voir `references/agentic-practices.md`.
+
 ## Protocole
 
 1. `scripts/pipeline-state.mjs init <dir> --topic "..."` crée l'état avec toutes les étapes `pending`.
@@ -61,9 +78,21 @@ Les étapes 4a et 4b sont parallèles. Les autres sont séquentielles.
 - Rapport de checkpoints : liste `<étape>: <approuvé|en attente|refusé>`.
 - Rapport de remise : JSON avec `ok`, `missing[]`, `warnings[]`.
 
+## Erreurs de conception à exclure
+
+Sept échecs observés dans les systèmes de génération vidéo et leurs parades Novahiz :
+
+1. Durées ou URL inventées → toute valeur vient d'une mesure ou d'une source vérifiée.
+2. Éléments manquants → contrôle de remise avant montage.
+3. Actifs hérités d'une autre marque → licence et origine vérifiées à l'insertion.
+4. Alignement au jugement ou au chrono local → plan indexé sur la durée mesurée.
+5. Données de fusion non validées → `template-check` avant rendu.
+6. Animation dépendante de l'horloge → rendu déterministe, sans `Date.now()` dans la composition.
+7. Nouvelle tentative sans lecture de l'erreur → diagnostic puis correction ciblée.
+
 ## Limites
 
 Cette skill ne remplace pas un moteur de rendu, un service de voix ou un éditeur. Elle ne garantit pas la qualité artistique : elle garantit que le processus est complet, auditable et resumable. Les formats de fichiers vidéo et les réglages de rendu appartiennent à `novahiz-video-editing`.
 
-Références : `references/pipeline-state.md`, `references/handoff-checklist.md`.
-Script : `scripts/pipeline-state.mjs` (`--help` intégré).
+Références : `references/pipeline-state.md`, `references/handoff-checklist.md`, `references/agentic-practices.md`, `references/template-contract.md`.
+Scripts : `scripts/pipeline-state.mjs` (état), `scripts/template-check.mjs` (contrat de template). Tous deux ont `--help` intégré.
