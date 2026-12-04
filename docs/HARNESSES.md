@@ -13,7 +13,7 @@ The plugin exists twice. `adapters/opencode/novahiz-plugin.ts` in the repository
 
 The agent exists twice as well: `adapters/opencode/agent/novahiz.md` is the source and `~/.config/opencode/agent/novahiz.md` is what opencode loads. Both are compared by the `agent` check.
 
-opencode denies the `question` tool to every agent by default. Only the built-in `build` and `plan` agents re-allow it, so a custom primary agent inherits the denial unless it asks. The `novahiz` agent uses the V2 ordered `permissions` rules: it grants `question` and `plan_enter`, denies `subagent` by default, then re-allows only `novahiz-executor`, `novahiz-researcher` and `novahiz-reviewer`. The legacy V1 `permission` map and `temperature` field no longer apply. Drop those grants and the pipeline can no longer ask a clarifying question or validate a plan, and the `agent` check reports the drift. See `docs/AGENTS.md` for the full agent configuration.
+opencode denies the `question` tool to every agent by default. Only the built-in `build` and `plan` agents re-allow it, so a custom primary agent inherits the denial unless it asks. The `novahiz` agent uses the V2 ordered `permissions` rules: it grants `question` and `plan_enter`, denies `subagent` by default, then re-allows only `novahiz-executor`, `novahiz-researcher`, `novahiz-reviewer`, `novahiz-verifier` and `novahiz-docs-auditor`. The legacy V1 `permission` map and `temperature` field no longer apply. Drop those grants and the pipeline can no longer ask a clarifying question or validate a plan, and the `agent` check reports the drift. See `docs/AGENTS.md` for the full agent configuration.
 
 Source: opencode plugin docs (`~/.config/opencode/plugins/`).
 

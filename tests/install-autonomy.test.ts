@@ -109,7 +109,13 @@ describe("contrat du paquet : agents et serveur git", () => {
     const agentDir = join(root, "adapters", "opencode", "agent");
     assert.equal(existsSync(join(agentDir, "novahiz-orchestrator.md")), false);
     const agent = readFileSync(join(agentDir, "novahiz.md"), "utf8");
-    for (const worker of ["novahiz-executor", "novahiz-researcher", "novahiz-reviewer"]) {
+    for (const worker of [
+      "novahiz-executor",
+      "novahiz-researcher",
+      "novahiz-reviewer",
+      "novahiz-verifier",
+      "novahiz-docs-auditor"
+    ]) {
       assert.match(agent, new RegExp(`resource: ${worker}`));
     }
     assert.match(agent, /permissions:/);

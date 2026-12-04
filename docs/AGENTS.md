@@ -4,9 +4,9 @@ Novahiz ships two opencode agents. Their sources live in `adapters/opencode/agen
 
 ## `novahiz` — the single primary agent
 
-`novahiz-orchestrator` was merged into `novahiz` and no longer ships. `novahiz` classifies the request, loads the required skills, works under the gate, and delegates work too large for one pass to exactly three sanctioned workers: `novahiz-executor`, `novahiz-researcher` and `novahiz-reviewer`. Worker briefs are self-contained; the primary agent replays every check itself before reporting. It is the only agent that may use `question` and `plan_enter`.
+`novahiz-orchestrator` was merged into `novahiz` and no longer ships. `novahiz` classifies the request, loads the required skills, works under the gate, and delegates work too large for one pass to exactly five sanctioned workers: `novahiz-executor`, `novahiz-researcher`, `novahiz-reviewer`, `novahiz-verifier` and `novahiz-docs-auditor`. Worker briefs are self-contained; the primary agent replays every check itself before reporting. It is the only agent that may use `question` and `plan_enter`.
 
-opencode V2 custom agents use ordered `permissions` rules: the last matching rule wins. The agent grants `question` and `plan_enter`, denies `subagent` by default, then re-allows only the three workers above. The legacy V1 `permission` map and `temperature` field do not apply. Removing the `question` grant prevents the pipeline from asking clarifying questions or validating a plan, and the `agent` check reports the drift.
+opencode V2 custom agents use ordered `permissions` rules: the last matching rule wins. The agent grants `question` and `plan_enter`, denies `subagent` by default, then re-allows only the five workers above. The legacy V1 `permission` map and `temperature` field do not apply. Removing the `question` grant prevents the pipeline from asking clarifying questions or validating a plan, and the `agent` check reports the drift.
 
 `novahiz-install --clean` removes the retired orchestrator file only when its on-disk sha256 still matches the published value in `install/retired.json` (line endings normalised to LF). A hand-edited file no longer matches and is kept.
 
