@@ -19,6 +19,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Skills propriétaires `novahiz-video-pipeline` et `novahiz-video-editing` : orchestration multi-rôles avec état durable et checkpoints humains, et montage court local avec EDL validable et rapport QC. Chacune respecte le contrat skill-craft : frontmatter strict, références, script autoportant et 7 cas d'évaluation. Aucun contenu des dépôts de référence n'a été recopié.
+- Références locales téléchargées dans `tmp/video-skills-references/` (`chenyuxiaojin`, `Melvynx`) pour étude, sans exécution de code externe.
+
 ### Fixed
 
 - Diagnostics du gate : `unmatchedRequired` est recalculé après la sélection advisory, le message CLI dit « still enforced » comme le moteur, le faux identifiant `R20-destructive` est remplacé par `destructive-command`, et un binaire local dans `node_modules/.bin` ne peut plus ouvrir le gate (seule la correspondance explicite `impeccable` reste un warning).

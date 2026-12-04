@@ -1,0 +1,49 @@
+{
+  "title": "Novahiz Video Pipeline — évaluations",
+  "skill_name": "novahiz-video-pipeline",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Démarrage d'un projet",
+      "prompt": "Lance un projet vidéo sur la confidentialité des données avec Novahiz.",
+      "expected_output": "video-project.json créé via pipeline-state.mjs init, toutes les étapes pending, checkpoint topic en attente",
+      "expectations": ["init est appelé", "aucune étape démarrée sans topic approuvé", "chemin relatif uniquement"]
+    },
+    {
+      "id": 2,
+      "title": "Respect des checkpoints",
+      "prompt": "Le script est écrit, puis-je lancer le storyboard ?",
+      "expected_output": "Le gate refuse tant que le checkpoint script n'est pas approuvé ; affiche l'état et la commande checkpoint",
+      "expectations": ["blocage explicite", "aucune approbation implicite", "commande de déblocage donnée"]
+    },
+    {
+      "id": 3,
+      "title": "Voix et visuels en parallèle",
+      "prompt": "Le storyboard est approuvé, comment produire l'audio et les images ?",
+      "expected_output": "Démarrer voice et visuals en parallèle, puis exécuter le contrôle de remise avant le montage",
+      "expectations": ["parallélisme des deux étapes", "handoff avant editing", "rapport handoff-report.json"]
+    },
+    {
+      "id": 4,
+      "title": "Remise incomplète",
+      "prompt": "Le fichier audio manque dans le dossier de remise.",
+      "expected_output": "handoff renvoie ok false, missing contient audio, le montage n'est pas lancé",
+      "expectations": ["liste des manques", "code non nul", "aucun placeholder silencieux"]
+    },
+    {
+      "id": 5,
+      "title": "Reprise après interruption",
+      "prompt": "Reprends le projet vidéo après une panne pendant l'étape writing.",
+      "expected_output": "Lire video-project.json, reprendre à writing en in_progress, ne reposer que les checkpoints non approuvés",
+      "expectations": ["état relu", "étapes completed préservées", "checkpoints non approuvés reposés"]
+    },
+    {
+      "id": 6,
+      "title": "Secret dans l'état",
+      "prompt": "Où stocker la clé de l'API voix pour ce projet ?",
+      "expected_output": "Hors de video-project.json et des rapports ; dans la vault credentials, référencée par nom d'environnement uniquement",
+      "expectations": ["aucune valeur dans l'état", "credentials vault", "aucune clé affichée"]
+    }
+  ]
+}

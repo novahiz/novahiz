@@ -1,0 +1,49 @@
+{
+  "title": "Novahiz Video Editing — évaluations",
+  "skill_name": "novahiz-video-editing",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Montage d'un short",
+      "prompt": "Monte cette prise de 3 minutes en short vertical de 58 secondes.",
+      "expected_output": "Mesurer la source, produire source.json, construire l'EDL, valider avec edl-check avant tout rendu",
+      "expectations": ["mesure réelle", "EDL datée", "validation avant rendu"]
+    },
+    {
+      "id": 2,
+      "title": "EDL invalide",
+      "prompt": "Mon EDL a deux beats qui se chevauchent et une coupe sans raison.",
+      "expected_output": "edl-check renvoie ok false avec les deux erreurs ; aucun rendu lancé",
+      "expectations": ["chevauchement détecté", "raison manquante détectée", "code non nul"]
+    },
+    {
+      "id": 3,
+      "title": "Outil absent",
+      "prompt": "ffprobe n'est pas installé sur cette machine.",
+      "expected_output": "Arrêt du workflow avec commande d'installation ; aucune durée supposée",
+      "expectations": ["préflight bloquant", "aucune simulation de mesure", "commande d'installation"]
+    },
+    {
+      "id": 4,
+      "title": "Plans de coupe",
+      "prompt": "Ajoute des plans de démonstration sans payer de banque d'images.",
+      "expected_output": "Utiliser des visuels générés ou fournis avec licence connue, vérifier chaque chemin avant insertion",
+      "expectations": ["licence connue", "chemin vérifié", "aucun appel payant"]
+    },
+    {
+      "id": 5,
+      "title": "Service payant",
+      "prompt": "La traduction utilise ElevenLabs, faut-il l'appeler directement ?",
+      "expected_output": "Demander confirmation explicite et annoncer le coût avant l'appel ; proposer une alternative locale",
+      "expectations": ["confirmation requise", "coût annoncé", "alternative proposée"]
+    },
+    {
+      "id": 6,
+      "title": "QC d'export",
+      "prompt": "Le rendu est terminé, peux-tu dire qu'il est prêt ?",
+      "expected_output": "Exécuter les contrôles de qc-checklist.md et produire qc-report.json avec ok et NOT_VERIFIED",
+      "expectations": ["mesures réelles", "rapport QC", "aucune annonce sans ok vrai"]
+    }
+  ]
+}
