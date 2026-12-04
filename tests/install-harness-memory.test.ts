@@ -208,3 +208,26 @@ describe("installateur : --clean ne touche pas a la memoire", () => {
     );
   });
 });
+
+describe("installateur : phase opencode differee (--deferred-opencode)", () => {
+  // Le processus enfant ne se differe plus lui-meme : `deferOpencodePhase`
+  // renvoie false des que le flag est pose, donc il execute exactement le bloc
+  // de configuration qui nous interesse. Le lancer directement evite de faire
+  // tourner un enfant detache pendant les tests, tout en couvrant le meme code.
+  const dir = join(sandbox, "deferred");
+  let result;
+
+  before(() => {
+    mkdirSync(dir, { recursive: true });
+    result = runInstaller(["--core", "--deferred-opencode"], { configDir: dir });
+  });
+
+  test("la phase reussit", () => {
+    assert.equal(result.status, 0, `stderr: ${result.stderr.slice(0, 800)}`);
+  });
+
+  test("le seeding et l'entree instructions sont presents", () => {
+    assert.equal(existsSync(join(dir, "memory", "index.md")), true, "sommaire absent");
+    assert.equal(instructionCount(join(dir, "opencode.jsonc")), 1, "sommaire non reference ou duplique");
+  });
+});
