@@ -410,6 +410,58 @@ export function reconcileGlobalMemory(configPath, indexPath) {
   return { state: "corrige", changes: ["instructions"] };
 }
 
+/**
+ * Resout le binaire skillspector sans deviner : surcharge explicite, puis les
+ * emplacements ou `uv tool install` pose ses shims. Un binaire absent n'est
+ * jamais une raison d'ecrire une entree MCP qui ne demarrerait pas.
+ */
+export function skillspectorCommand(env = process.env, platform = process.platform) {
+  if (typeof env.NOVAHIZ_SKILLSPECTOR_BIN === "string") {
+    // Surcharge explicite : une chaine vide desactive le serveur, un chemin
+    // invalide echoue ferme. Dans les deux cas on ne retombe pas sur un binaire
+    // découvert a cote — l'utilisateur a tranche.
+    const override = expandHome(env.NOVAHIZ_SKILLSPECTOR_BIN);
+    return override && existsSync(override) ? override : null;
+  }
+  const candidates = [
+    join(homedir(), ".local", "bin", platform === "win32" ? "skillspector.exe" : "skillspector"),
+    join(homedir(), ".local", "bin", "skillspector"),
+    join(homedir(), ".local", "bin", "skillspector.cmd"),
+  ];
+  return candidates.find((candidate) => existsSync(candidate)) ?? null;
+}
+
+/**
+ * Ajoute le serveur MCP skillspector a une config deja installee. Le fichier
+ * commente n'est pas reecrit : meme regle que reconcileGlobalMemory.
+ */
+export function reconcileSkillspectorMcp(configPath, command) {
+  if (!command) return { state: "absent" };
+  let raw;
+  try {
+    raw = readFileSync(configPath, "utf8");
+  } catch {
+    return { state: "absent" };
+  }
+  let parsed;
+  try {
+    const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+    parsed = JSON.parse(text);
+  } catch {
+    return { state: "illisible" };
+  }
+  if (!parsed.mcp || typeof parsed.mcp !== "object" || Array.isArray(parsed.mcp)) parsed.mcp = {};
+  if (parsed.mcp.skillspector) return { state: "inchange" };
+  parsed.mcp.skillspector = {
+    type: "local",
+    command: [command, "mcp"],
+    timeout: 120000,
+    enabled: true
+  };
+  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes: ["mcp.skillspector"] };
+}
+
 // Config written on a fresh install. Lives here (not in install.mjs) so tests
 // can assert it without executing the installer.
 export function defaultConfig() {

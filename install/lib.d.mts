@@ -108,6 +108,18 @@ export declare function reconcileGlobalMemory(
   indexPath: string,
 ): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
 
+/** Resout le binaire skillspector (surcharge explicite puis shims uv). */
+export declare function skillspectorCommand(
+  env?: Record<string, string | undefined>,
+  platform?: NodeJS.Platform,
+): string | null;
+
+/** Ajoute `mcp.skillspector` a une config installee, sans toucher au reste. */
+export declare function reconcileSkillspectorMcp(
+  configPath: string,
+  command: string | null,
+): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
+
 export declare function defaultConfig(): NovahizConfig;
 export declare function loadManifest(home: string): NovahizManifest;
 export declare function unsafeHostToken(tokens: string[]): string | null;

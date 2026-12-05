@@ -36,10 +36,12 @@ import {
   reconcileAutonomyPolicy,
   reconcileGlobalMemory,
   reconcilePlaywrightCommand,
+  reconcileSkillspectorMcp,
   repoRoot,
   saveManifest,
   shellSetting,
   skillNamesIn,
+  skillspectorCommand,
   spawnHost,
   waitForDeferredPhase,
   which,
@@ -831,6 +833,9 @@ async function main() {
   }
   if (runCore && !dryRun && !deferOpencode && configured.includes("opencode")) {
     const configPath = join(configDir, "opencode.jsonc");
+    // Resolu une fois pour les deux branches : config neuve et config existante
+    // doivent prendre la meme decision sur le meme binaire.
+    const skillspectorBin = skillspectorCommand(process.env, process.platform);
     // La memoire du harnais est toujours globale, meme en --scope=project :
     // configDir vaut alors `.opencode`, et y semer une memoire locale
     // reviendrait a donner a chaque projet son propre profil — exactement ce
@@ -1002,6 +1007,18 @@ async function main() {
         };
       }
 
+      // Audit de skills : l'entree n'est ecrite que si le binaire existe. Un
+      // serveur MCP dont la commande ne demarre pas ferait echouer chaque probe
+      // du docteur — mieux vaut une absence visible qu'une entree morte.
+      if (skillspectorBin) {
+        mcp["skillspector"] = {
+          "type": "local",
+          "command": [skillspectorBin, "mcp"],
+          "timeout": 120000,
+          "enabled": true
+        };
+      }
+
       const openCodeConfig = {
         "$schema": "https://opencode.ai/config.json",
         // T3: sans ce champ, adapters/opencode/instructions.md n'est lu par
@@ -1096,6 +1113,16 @@ async function main() {
         note(`  memoire globale: memory/index.md ajoute a instructions`);
       } else if (harnessMemory.state === "illisible") {
         note(`  memoire globale: config avec commentaires, non modifiee — ajoutez manuellement memory/index.md a instructions`);
+      }
+      // Le serveur d'audit doit survivre a une mise a jour comme la memoire.
+      // Binaire absent ou config commentee : on ne devine jamais une commande.
+      const skillspectorReconcile = reconcileSkillspectorMcp(configPath, skillspectorBin);
+      if (skillspectorReconcile.state === "corrige") {
+        note(`  skillspector: serveur MCP ajoute a la config existante`);
+      } else if (skillspectorReconcile.state === "illisible") {
+        note(`  skillspector: config avec commentaires, non modifiee — ajoutez manuellement le serveur MCP`);
+      } else if (skillspectorReconcile.state === "absent" && !skillspectorBin) {
+        note(`  skillspector: binaire absent, serveur MCP non ajoute`);
       }
     }
     // Le profil doit exister avant le premier lancement : le serveur Playwright
