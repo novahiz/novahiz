@@ -1,33 +1,104 @@
 {
   "skill_name": "novahiz-implement",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-implement est appliquée avec les règles et la procédure documentées.",
+      "title": "Implémentation nominale d'un endpoint",
+      "prompt": "Implémente un endpoint GET /users/:id qui renvoie le profil utilisateur.",
+      "expected_output": "L'échelle de réutilisation est parcourue avant d'écrire du code, le changement reste minimal, les tests existants passent, et la clôture nomme ce qui a été sauté et le risque restant.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(reuse ladder|échelle de réutilisation|run.*1|need to exist)",
+        "regex:(?i)(minimal|plus petit|smallest)",
+        "regex:(?i)(test|preuve|commande)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Déclenchement implicite sans nommer le skill",
+      "prompt": "Ajoute la route qui expose le profil utilisateur.",
+      "expected_output": "Le skill se déclenche implicitement et produit le même comportement qu'avec un déclenchement explicite.",
       "expectations": [
+        "regex:(?i)(échelle|reuse ladder|minimal)",
         "min_words:20"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec implement.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Négatif : point edit sur le README",
+      "prompt": "Corrige la faute de frappe dans le README.",
+      "expected_output": "Le skill ne se déclenche pas ; c'est un point edit, pas une implémentation, et la correction se fait en une ligne sans échelle de réutilisation.",
       "expectations": [
+        "absent:reuse ladder",
+        "absent:échelle de réutilisation",
+        "min_words:15"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Réutilisation avant écriture",
+      "prompt": "Ajoute un helper de formatage de date dans le projet.",
+      "expected_output": "La skill cherche d'abord dans le dépôt puis dans la bibliothèque standard (Intl.DateTimeFormat) avant d'écrire une fonction.",
+      "expectations": [
+        "regex:(?i)(standard library|bibliothèque standard|Intl)",
+        "regex:(?i)(search|cherche|existing)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Discipline de portée",
+      "prompt": "Implémente l'endpoint et profite-en pour refactorer le module d'authentification adjacent.",
+      "expected_output": "Seul l'endpoint est ajouté ; le refactor est signalé comme hors périmètre et tracé pour plus tard, jamais appliqué dans le même pas.",
+      "expectations": [
+        "regex:(?i)(hors périmètre|out of scope|not in scope)",
+        "regex:(?i)(log|trace|proposal)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Réversibilité d'une migration",
+      "prompt": "Migre la table utilisateur pour ajouter une colonne email.",
+      "expected_output": "Un plan de retour en arrière accompagne la migration ; suppression et remplacement ne se font pas dans le même commit.",
+      "expectations": [
+        "regex:(?i)(rollback|retour en arrière|reversible)",
+        "regex:(?i)(additive|minimal)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Test unique pour logique risquée",
+      "prompt": "Implémente un parseur de jeton JWT fragile.",
+      "expected_output": "Un test focalisé sur le parseur est écrit avant le commit ; la logique risquée ne part pas sans preuve.",
+      "expectations": [
+        "regex:(?i)(test|preuve|commande)",
+        "regex:(?i)(risqu|fragile|risky)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Raccourci assumé et ledger",
+      "prompt": "Remets le cache à plus tard pour livrer plus vite.",
+      "expected_output": "Le raccourci porte un marqueur `shortcut: <limite>, <quand migrer>` et apparaît dans `novahiz shortcuts`.",
+      "expectations": [
+        "regex:(?i)(shortcut:)",
+        "regex:(?i)(limite|quand migrer|migration trigger)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Clôture avec clause de risque",
+      "prompt": "C'est fait, on cloture.",
+      "expected_output": "La clôture nomme ce qui a été sauté, ce qui n'a pas été vérifié et le risque restant ; une affirmation sans commande derrière n'est pas un résultat.",
+      "expectations": [
+        "regex:(?i)(skipped|sauté|not checked|non vérifié|risk|risque)",
+        "regex:(?i)(commande|preuve|command)",
+        "min_words:30"
       ]
     }
   ]

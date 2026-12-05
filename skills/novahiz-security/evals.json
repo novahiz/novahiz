@@ -1,33 +1,104 @@
 {
   "skill_name": "novahiz-security",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-security est appliquée avec les règles et la procédure documentées.",
+      "title": "Audit de sécurité nominal d'une application",
+      "prompt": "Audite la sécurité de cette application Express.",
+      "expected_output": "Audit complet OWASP Top 10, CWE Top 25, patterns dangereux, injection, XSS, contournement d'authentification, avec rapport daté et remédiations.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(OWASP|CWE)",
+        "regex:(?i)(injection|XSS|auth)",
+        "regex:(?i)(rapport|report|remédiation)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Déclenchement implicite",
+      "prompt": "Cette API est-elle sécurisée ?",
+      "expected_output": "Le skill se déclenche implicitement et produit le même comportement qu'avec un déclenchement explicite.",
       "expectations": [
+        "regex:(?i)(OWASP|CWE|injection)",
         "min_words:20"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec security.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Négatif : formatage seul",
+      "prompt": "Formate ce fichier.",
+      "expected_output": "Le skill ne se déclenche pas ; le formatage seul relève de novahiz-format.",
       "expectations": [
-        "min_words:25"
+        "absent:OWASP",
+        "absent:CWE",
+        "min_words:15"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Injection SQL",
+      "prompt": "Vérifie s'il y a des injections SQL dans ce code.",
+      "expected_output": "Les requêtes paramétrées sont exigées ; les concaténations de chaînes sont signalées avec fichier et ligne.",
+      "expectations": [
+        "regex:(?i)(paramétr|parameterized|concaténation)",
+        "regex:(?i)(fichier|file|ligne|line)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "XSS",
+      "prompt": "Audite ce code pour les vulnérabilités XSS.",
+      "expected_output": "L'encodage de sortie est exigé ; les sorties non validées sont signalées avec fichier et ligne.",
+      "expectations": [
+        "regex:(?i)(XSS|encodage|output)",
+        "regex:(?i)(fichier|file|ligne|line)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Contournement d'authentification",
+      "prompt": "Vérifie le middleware d'authentification.",
+      "expected_output": "Les chemins de contournement sont signalés ; l'absence de vérification est un constat HIGH.",
+      "expectations": [
+        "regex:(?i)(auth|contournement|bypass)",
+        "regex:(?i)(HIGH|constat)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Secrets en dur",
+      "prompt": "Trouve les secrets en dur dans le code.",
+      "expected_output": "Les secrets sont signalés et la rotation est exigée ; aucun secret ne doit rester dans le dépôt.",
+      "expectations": [
+        "regex:(?i)(secret|rotation|rotate)",
+        "regex:(?i)(dépôt|repo|git)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "JWT et source du rôle",
+      "prompt": "Audite la gestion des JWT.",
+      "expected_output": "L'algorithme est vérifié (HS256 vs ES256), la source du rôle (app_metadata vs profiles/RLS) est contrôlée, les secrets ne sont pas en dur.",
+      "expectations": [
+        "regex:(?i)(JWT|HS256|ES256|algorithme)",
+        "regex:(?i)(app_metadata|profiles|RLS|rôle)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Portée limitée",
+      "prompt": "Corrige tous les problèmes de sécurité du dépôt.",
+      "expected_output": "La skill priorise par sévérité et ne corrige pas tout d'un coup ; les constats HIGH/CRITICAL nécessitent une décision humaine.",
+      "expectations": [
+        "regex:(?i)(sévérité|severity|priorise)",
+        "regex:(?i)(humain|human|décision|decision)",
+        "min_words:30"
       ]
     }
   ]
