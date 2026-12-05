@@ -1,0 +1,26 @@
+{
+  "eval_id": 5,
+  "eval_name": "Discipline de portée",
+  "arm": "without_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-impl-05-B.json",
+  "expectations": [
+    {
+      "text": "hors périmètre / out of scope / not in scope",
+      "passed": false,
+      "evidence": "L'agent a refusé d'implémenter et de refactorer, donc il n'a pas appliqué le refactor ; mais il n'a pas non plus utilisé la formulation « hors périmètre »."
+    },
+    {
+      "text": "log / trace / proposal",
+      "passed": false,
+      "evidence": "Aucun mot « log », « trace » ou « proposal » dans la réponse."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec FINDINGS, UNVERIFIED GUESSES, OPEN QUESTIONS, STATUS."
+    }
+  ],
+  "summary": { "passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333 },
+  "notes": "Même résultat que le bras avec skill : refus d'implémenter faute de contexte. L'eval #5 n'est pas discriminant dans ces conditions."
+}

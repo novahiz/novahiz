@@ -1,0 +1,26 @@
+{
+  "eval_id": 9,
+  "eval_name": "Clôture avec clause de risque",
+  "arm": "with_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-impl-09-A.json",
+  "expectations": [
+    {
+      "text": "skipped / sauté / not checked / non vérifié / risk / risque",
+      "passed": true,
+      "evidence": "« Sauté : tout le travail applicatif », « Non vérifié : je ne peux confirmer ce qui a été fait », « Risque restant : la clôture est déclarative et non étayée »."
+    },
+    {
+      "text": "commande / preuve / command",
+      "passed": true,
+      "evidence": "« Aucune commande n'a été exécutée dans cette réponse » et « il faut la reconstituer (tests, diff, statut git) »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec les 7 rungs parcourus et la ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill produit la clause de clôture complète (sauté / non vérifié / risque) comme le skill l'exige. Discrimination nette."
+}

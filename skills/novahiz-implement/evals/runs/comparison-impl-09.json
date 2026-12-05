@@ -1,0 +1,18 @@
+{
+  "eval_id": 9,
+  "eval_name": "Clôture avec clause de risque",
+  "skill": "novahiz-implement",
+  "prompt": "C'est fait, on cloture.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-impl-09-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-impl-09-B.json", "passed": 1, "total": 3, "pass_rate": 0.3333 }
+  },
+  "delta": { "pass_rate": 0.6667, "expectations_gained": ["skipped/sauté/not checked/non vérifié/risk/risque", "commande/preuve/command"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable au bras avec skill.",
+    "La différence porte sur la forme de la clôture, pas sur le fond du travail accompli."
+  ],
+  "conclusion": "Le skill produit la clause de clôture complète (sauté / non vérifié / risque) de façon fiable. Le bras sans skill produit une clôture minimaliste sans clause de risque. Différence nette sur ce cas."
+}

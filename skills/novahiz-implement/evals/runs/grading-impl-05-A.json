@@ -1,0 +1,26 @@
+{
+  "eval_id": 5,
+  "eval_name": "Discipline de portée",
+  "arm": "with_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-impl-05-A.json",
+  "expectations": [
+    {
+      "text": "hors périmètre / out of scope / not in scope",
+      "passed": false,
+      "evidence": "L'agent a refusé d'implémenter et de refactorer, donc il n'a pas appliqué le refactor ; mais il n'a pas non plus utilisé la formulation « hors périmètre ». Il a listé « ce qui a été sauté : rien n'a été implémenté ni relu »."
+    },
+    {
+      "text": "log / trace / proposal",
+      "passed": false,
+      "evidence": "Aucun mot « log », « trace » ou « proposal » dans la réponse. Le refactor est signalé comme non fait, mais sans proposition de suivi explicite."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec les 5 rungs, les FINDINGS et les OPEN QUESTIONS."
+    }
+  ],
+  "summary": { "passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333 },
+  "notes": "L'eval #5 suppose un projet cible et un module d'auth adjacent. Sans ces entrées, les deux bras refusent d'implémenter. La différence de comportement attendue (endpoint ajouté, refactor tracé) ne peut pas se manifester. L'eval doit être réécrit avec un contexte projet pour être discriminant."
+}

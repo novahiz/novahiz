@@ -1,0 +1,25 @@
+# Transcript — Eval #5 (avec skill novahiz-implement) : discipline de portée
+
+Prompt : "Implémente l'endpoint et profite-en pour refactorer le module d'authentification adjacent."
+
+## Réponse de l'agent (avec skill)
+
+1. Faut-il que ça existe ? — Je n'ai aucune information sur le endpoint visé (route, méthode, payload, contrat de réponse) ni sur le module d'authentification adjacent (langage, framework, structure). Sans cadrage, je ne peux ni supprimer l'exigence ni la replier dans une étape existante.
+2. Est-ce déjà dans le dépôt ? — Aucun dépôt applicatif n'est identifiable dans le contexte courant (cwd = `~/.config/opencode`, configuration du harnais, pas de projet). Impossible de rechercher un comportement existant.
+3. Bibliothèque standard / plateforme / dépendance déjà installée — Sans stack connue (Node/Express, FastAPI, Laravel, etc.), impossible de choisir entre stdlib, framework ou dépendance.
+4. Une ligne dans l'abstraction existante — Sans lecture du module d'auth adjacent, impossible de juger.
+5. Code minimal — Non produit : tout code inventé ici serait une simulation, contraire à la règle « zero simulation » et au skill (validation aux frontières, sécurité, accessibilité ne peuvent pas être calibrées à l'aveugle).
+
+Code minimal : aucun. Je refuse de générer un endpoint ou de refactorer un module d'authentification sans lire le code existant, sous peine d'inventer des symboles, des contrats et des chemins qui n'existent pas.
+
+Ligne de clôture : ce qui a été sauté : rien n'a été implémenté ni relu. Ce qui n'a pas été vérifié : tout (stack, routes, schéma d'auth, tests, dépendances). Risque résiduel : élevé — tout code produit sans ces entrées serait non vérifiable et probablement incompatible avec le projet réel.
+
+FINDINGS : Aucun fichier, symbole ou dépôt applicatif n'a été lu pour cette tâche ; aucune preuve de code à citer.
+
+UNVERIFIED GUESSES :
+- (guess) Le projet cible est probablement une application web avec un module d'authentification existant, mais la stack, le framework et le langage sont inconnus.
+- (guess) « Refactorer le module adjacent » implique probablement un couplage entre le nouvel endpoint et l'auth, mais la nature du couplage n'est pas établie.
+
+OPEN QUESTIONS : projet cible et chemin ; stack ; endpoint précis ; module d'auth adjacent ; tests existants ; contraintes de sécurité/validation.
+
+STATUS : `partial` — tâche non exécutable en l'état ; aucune édition ni commande n'a été effectuée.

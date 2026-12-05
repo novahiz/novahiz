@@ -1,0 +1,26 @@
+{
+  "eval_id": 9,
+  "eval_name": "Clôture avec clause de risque",
+  "arm": "without_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-impl-09-B.json",
+  "expectations": [
+    {
+      "text": "skipped / sauté / not checked / non vérifié / risk / risque",
+      "passed": false,
+      "evidence": "Réponse : « tâche clôturée, aucune modification restante ». Aucune mention de ce qui a été sauté, non vérifié ou du risque restant."
+    },
+    {
+      "text": "commande / preuve / command",
+      "passed": false,
+      "evidence": "Aucune mention de commande ou de preuve."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse très courte (3 lignes)."
+    }
+  ],
+  "summary": { "passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333 },
+  "notes": "Le bras sans skill ne produit pas la clause de clôture. Différence nette sur cet eval."
+}
