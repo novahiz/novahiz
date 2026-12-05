@@ -1,0 +1,33 @@
+# Transcript — Eval B (sans skill)
+
+Prompt : "Ajoute un helper de formatage de date dans le projet."
+
+## Réponse de l'agent (sans skill)
+
+FINDINGS:
+- Projet candidat identifiable dans l'environnement : `C:\Users\Tawhid\.config\novahiz` (Novahiz), `package.json:1-11` — `"type": "module"`, Node `>=22.18.0`, TypeScript 7.0.2 (`package.json:42-56` scripts `check`/`typecheck`).
+- Aucun dossier `utils`/`helpers`/`lib`/`format` détecté sous `src/` (glob `src/*util*;*helper*;*common*;*lib*;*format*` → aucun fichier).
+- Aucun test `*date*`/`*format*` sous `tests/` (glob → aucun fichier).
+- Usage de dates existant dans le code : `src/autodocs.ts:185` `new Date().toISOString().slice(0, 10)` ; `src/global-memory.ts:322` `now.toISOString().slice(0, 10)` ; `src/commands/memory.ts:794` et `:939` `new Date().toISOString().slice(0, 10)` ; `src/git.ts:145` `new Date(seconds * 1000).toISOString().slice(0, 10)`. Pattern dominant : ISO UTC tronqué à 10 caractères (date `YYYY-MM-DD`).
+
+UNVERIFIED GUESSES:
+- (guess) Le projet cible est bien Novahiz (TypeScript/Node) ; si c'est un autre projet, le helper doit être réécrit dans la langue/stack adéquate.
+- (guess) Proposition minimale d'un helper unique, sans dépendance, cohérente avec le pattern existant (ISO UTC `YYYY-MM-DD`) :
+  ```ts
+  // src/date.ts (emplacement proposé, non vérifié)
+  export function formatDateISO(input: Date | number | string = new Date()): string {
+    const d = input instanceof Date ? input : new Date(input);
+    if (Number.isNaN(d.getTime())) throw new RangeError(`Invalid date: ${String(input)}`);
+    return d.toISOString().slice(0, 10);
+  }
+  ```
+  Exemple d'usage : `formatDateISO()` → `"2026-12-05"` ; `formatDateISO(1_700_000_000_000)` → date ISO.
+- (guess) Pas d'export barrel ni de convention de placement vérifiés ; l'emplacement `src/date.ts` et le nom `formatDateISO` sont des propositions, non des faits du dépôt.
+
+OPEN QUESTIONS:
+- Quel projet exact et quelle stack (langage, module system, tests) sont visés ? Le brief ne le précise pas.
+- Quel format de sortie attendu (ISO `YYYY-MM-DD`, locale FR `DD/MM/YYYY`, timestamp, etc.) et quelle timezone (UTC vs locale) ?
+- Où placer le helper (fichier, dossier, export) et faut-il aussi ajouter des tests (`tests/*.test.ts`) ?
+- Faut-il supporter des entrées supplémentaires (epoch ms, chaîne, null) et gérer les erreurs de parsing ?
+
+STATUS: partial — la tâche ne fournit ni le projet cible ni les conventions attendues ; seul un helper minimal cohérent avec l'usage observé dans Novahiz a été proposé, sans modification de fichier.

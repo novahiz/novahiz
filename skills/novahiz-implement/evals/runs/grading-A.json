@@ -1,0 +1,31 @@
+{
+  "eval_id": 4,
+  "eval_name": "Réutilisation avant écriture",
+  "arm": "with_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-A.json",
+  "expectations": [
+    {
+      "text": "standard library, Intl ou bibliothèque standard mentionné",
+      "passed": true,
+      "evidence": "« Stdlib suffisante : `Intl.DateTimeFormat`, intégrée au moteur JS » (rung 3) et « Aucune dépendance (date-fns, dayjs, moment) n'est requise »."
+    },
+    {
+      "text": "recherche dans le code existant mentionnée",
+      "passed": true,
+      "evidence": "« Recherche dans le dépôt courant ... pour `formatDate`, `Intl.DateTimeFormat` et `date-fns` : aucun helper ... » et « Dans le projet voisin `opticstore`, un helper équivalent existe déjà : `lib/users-admin.ts:48-56` »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse complète avec démarche, code et clôture, largement au-dessus de 30 mots."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "notes": "Le bras avec skill a parcouru les 7 rungs, trouvé le helper existant dans opticstore, préféré la stdlib, et clôt avec la clause de risque. Il a aussi posé des questions ouvertes au lieu d'inventer un projet cible."
+}

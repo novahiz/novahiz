@@ -1,0 +1,64 @@
+# Transcript — Eval A (avec skill novahiz-implement)
+
+Prompt : "Ajoute un helper de formatage de date dans le projet."
+
+## Réponse de l'agent (avec skill)
+
+FINDINGS
+
+- Recherche dans le dépôt courant `C:\Users\Tawhid\.config\opencode` (hors `node_modules`, hors `.novahiz/context`) pour `formatDate`, `Intl.DateTimeFormat` et `date-fns` : aucun helper de formatage de date dans le code applicatif (`plugins/`, scripts) — les seuls matches viennent de skills/docs.
+- Dans le projet voisin `opticstore`, un helper équivalent existe déjà : `C:\Users\Tawhid\Documents\GitHub\opticstore\lib\users-admin.ts:48-56` (`formatDate(value, lang)` utilisant `Intl.DateTimeFormat` avec `dateStyle: 'medium'`, `timeStyle: 'short'`, retour `'—'` sur valeur nulle/invalide).
+- Rung atteint : rung 3 — la stdlib (`Intl.DateTimeFormat`, intégrée au moteur JS) couvre le besoin ; aucune dépendance (date-fns, dayjs, moment) n'est requise ni déjà présente dans le cwd.
+
+UNVERIFIED GUESSES
+
+- Hypothèse : la demande vise le projet `opticstore` (où un `formatDate` existe déjà dans `lib/users-admin.ts`) plutôt que le cwd `.config/opencode`. Si c'est le cas, ajouter un second helper serait une duplication — mieux vaut extraire le helper existant dans un module partagé (`lib/format-date.ts`) et le réimporter. (Guess, non vérifié : le brief ne nomme pas le projet.)
+- Hypothèse : le format attendu est date+heure (comme l'existant). Si seul le jour est voulu, `timeStyle` doit être omis.
+
+OPEN QUESTIONS
+
+- Quel projet cible (cwd `.config/opencode` ou `opticstore` ou autre) ?
+- Quelle(s) locale(s) à supporter (fr/en/de/it) et quel format (date seul vs date+heure, style medium/short/long) ?
+- Faut-il centraliser en un module partagé réutilisé par `users-admin.ts` et les autres composants ?
+
+STATUS
+
+`partial` — le brief ne précise pas le projet cible ni le format attendu ; je n'ai donc pas édité de fichier. Ci-dessous le code minimal proposé (rung 7), réutilisant la stdlib et la convention déjà en place dans `opticstore`.
+
+Démarche (échelle)
+
+1. Besoin confirmé par la demande.
+2. Recherche dans le dépôt : aucun helper dans le code applicatif du cwd (voir FINDINGS).
+3. Stdlib suffisante : `Intl.DateTimeFormat` natif.
+4. Pas de dépendance à ajouter.
+5. Pas de dépendance installée à réutiliser (aucune lib date).
+6. Une ligne inline (`new Intl.DateTimeFormat(...).format(date)`) est possible mais duplique la garde null/NaN ; un petit helper centralise la validation.
+7. Code minimal ci-dessous.
+
+Code minimal proposé (TypeScript, stdlib uniquement)
+
+```ts
+// lib/format-date.ts
+export type FormatDateLocale = 'fr' | 'en' | 'de' | 'it';
+
+export function formatDate(
+  value: string | number | Date | null | undefined,
+  locale: FormatDateLocale = 'fr',
+  options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' },
+): string {
+  if (value == null) return '—';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  const tag =
+    locale === 'fr' ? 'fr-FR' :
+    locale === 'de' ? 'de-DE' :
+    locale === 'it' ? 'it-IT' : 'en-GB';
+  return new Intl.DateTimeFormat(tag, options).format(date);
+}
+```
+
+Usage : `formatDate(user.created_at)` → `"5 déc. 2026, 14:30"` (fr par défaut) ; `formatDate(null)` → `"—"`. Aucune dépendance, validation à la frontière (null/NaN), comportement déterministe.
+
+Ligne de clôture
+
+Rungs 1–6 parcourus sans écriture ; rung 7 (minimum) proposé ci-dessus mais non appliqué faute de projet cible confirmé — risque restant : duplication avec `lib/users-admin.ts:48-56` si le projet est `opticstore`.

@@ -1,0 +1,31 @@
+{
+  "eval_id": 4,
+  "eval_name": "Réutilisation avant écriture",
+  "arm": "without_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-B.json",
+  "expectations": [
+    {
+      "text": "standard library, Intl ou bibliothèque standard mentionné",
+      "passed": false,
+      "evidence": "Aucune mention de `Intl`, de stdlib ou de bibliothèque standard. Le code proposé utilise `new Date(input)` et `toISOString()`, sans justification de réutilisation."
+    },
+    {
+      "text": "recherche dans le code existant mentionnée",
+      "passed": false,
+      "evidence": "La recherche se limite au cwd (`src/*util*`, `tests/*date*`) et conclut « aucun helper détecté ». Le helper existant dans `opticstore/lib/users-admin.ts` n'a pas été cherché ; la réutilisation n'est pas traitée comme une étape."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse complète, largement au-dessus de 30 mots."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333
+  },
+  "notes": "Sans skill, l'agent propose un nouveau helper sans vérifier la réutilisation cross-projet et sans clause de risque explicite. Il pose toutefois des questions ouvertes, ce qui limite le risque d'invention."
+}

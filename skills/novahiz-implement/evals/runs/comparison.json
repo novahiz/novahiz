@@ -1,0 +1,22 @@
+{
+  "eval_id": 4,
+  "eval_name": "Réutilisation avant écriture",
+  "skill": "novahiz-implement",
+  "prompt": "Ajoute un helper de formatage de date dans le projet.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-B.json", "passed": 1, "total": 3, "pass_rate": 0.3333 }
+  },
+  "delta": {
+    "pass_rate": 0.6667,
+    "expectations_gained": ["standard library / Intl", "recherche dans le code existant"]
+  },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul eval, un run par bras, sans répétition statistique.",
+  "limitations": [
+    "Un seul eval et un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable au bras avec skill.",
+    "Les deux bras ont posé des questions ouvertes au lieu d'éditer : la différence se joue sur la démarche, pas sur le code final.",
+    "La différence de qualité réelle n'est pas mesurable ici : les deux proposent un helper valide."
+  ],
+  "conclusion": "Le skill change la démarche (réutilisation explicite, stdlib, clause de risque) mais ne change pas le résultat final sur ce cas. À valider avec plus de runs et des cas où la réutilisation est moins évidente."
+}
