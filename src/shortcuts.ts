@@ -3,7 +3,7 @@
 // Un marqueur sans déclencheur de migration n'est pas une dette suivie : il est
 // ignoré. La sortie est déterministe, triée par chemin puis par ligne.
 
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 
 export interface Shortcut {
@@ -46,14 +46,24 @@ const TEXT_EXTENSIONS = new Set([
   ".rb",
 ]);
 
-export function collectShortcuts(root: string): { entries: Shortcut[]; skipped: number } {
+export interface ShortcutOptions {
+  includeTests?: boolean;
+}
+
+const FIXTURE_DIRS = new Set(["tests", "test", "fixtures", "__fixtures__"]);
+
+export function collectShortcuts(
+  root: string,
+  options: ShortcutOptions = {},
+): { entries: Shortcut[]; skipped: number } {
   const entries: Shortcut[] = [];
   let skipped = 0;
   const base = resolve(root);
+  const excluded = options.includeTests ? SKIPPED_DIRS : new Set([...SKIPPED_DIRS, ...FIXTURE_DIRS]);
 
   const walk = (current: string): void => {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
-      if (SKIPPED_DIRS.has(entry.name)) continue;
+      if (excluded.has(entry.name)) continue;
       const path = join(current, entry.name);
       if (entry.isDirectory()) {
         walk(path);
@@ -95,6 +105,41 @@ export function collectShortcuts(root: string): { entries: Shortcut[]; skipped: 
   walk(base);
   entries.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
   return { entries, skipped };
+}
+
+/**
+ * Ecrit le ledger daté dans `.novahiz/shortcuts.json`. Appelé automatiquement
+ * a la cloture d'un todo : la dette assumée ne dépend plus d'un geste manuel.
+ * L'ecriture est fail-soft : un ledger indisponible ne bloque jamais la tâche.
+ */
+export function recordShortcutLedger(
+  root: string,
+  options: ShortcutOptions = {},
+): { path?: string; count: number; skipped: number; error?: string } {
+  try {
+    const { entries, skipped } = collectShortcuts(root, options);
+    const directory = join(resolve(root), ".novahiz");
+    mkdirSync(directory, { recursive: true });
+    const path = join(directory, "shortcuts.json");
+    writeFileSync(
+      path,
+      `${JSON.stringify(
+        {
+          captured_at: new Date().toISOString(),
+          root: resolve(root),
+          count: entries.length,
+          skipped,
+          entries,
+        },
+        null,
+        2,
+      )}\n`,
+      "utf8",
+    );
+    return { path, count: entries.length, skipped };
+  } catch (error) {
+    return { count: 0, skipped: 0, error: error instanceof Error ? error.message : String(error) };
+  }
 }
 
 export function renderShortcuts(entries: readonly Shortcut[], skipped = 0): string {

@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { asString, dbPathFor, numberFlag, parse, print, readStdin, splitList, type Parsed } from "./context.ts";
 import { loadSpec, NovahizHome } from "../spec.ts";
+import { recordShortcutLedger } from "../shortcuts.ts";
 import { openDb } from "../db.ts";
 import { projectKey } from "../evidence.ts";
 import { activeSessionsOnProject, worktreeHint } from "../sessions.ts";
@@ -313,6 +314,9 @@ function taskDone(parsed: Parsed, db: ReturnType<typeof openDb>, session: string
   }
   const todo = completeTodo(db, id, asString(parsed.flags.proof));
   if (spec.config.ledger?.enabled !== false) recordTodoDone(db, todo.task_id);
+  // Chaque todo clos capture l'état des raccourcis : la dette assumée ne dépend
+  // plus d'un geste manuel. Fail-soft par contrat, jamais bloquant.
+  recordShortcutLedger(process.cwd());
   print({ todo });
   return;
     }

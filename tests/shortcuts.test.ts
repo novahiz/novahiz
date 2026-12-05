@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { after, describe, test } from "node:test";
 
-import { collectShortcuts, renderShortcuts } from "../src/shortcuts.ts";
+import { collectShortcuts, recordShortcutLedger, renderShortcuts } from "../src/shortcuts.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cli = join(root, "src", "cli.ts");
@@ -78,6 +78,41 @@ describe("collectShortcuts", () => {
 
   test("un arbre vide rend un ledger explicite", () => {
     assert.match(renderShortcuts([]), /Aucun raccourci marqué/);
+  });
+
+  test("les fixtures de test sont exclues par défaut et incluses sur demande", () => {
+    put("filtering/tests/fixture.ts", "// shortcut: fixture, migration jamais\n");
+    put("filtering/src/reel.ts", "// shortcut: vrai raccourci, migrer en 2027\n");
+    const defaultRun = collectShortcuts(join(sandbox, "filtering"));
+    const fullRun = collectShortcuts(join(sandbox, "filtering"), { includeTests: true });
+    assert.deepEqual(defaultRun.entries.map((entry) => entry.file), ["src/reel.ts"]);
+    assert.equal(fullRun.entries.length, 2);
+  });
+});
+
+describe("recordShortcutLedger", () => {
+  test("ecrit un ledger date et determine dans .novahiz", () => {
+    put("recorded/src/a.ts", "// shortcut: detail, migration planifiee\n");
+    const result = recordShortcutLedger(join(sandbox, "recorded"));
+    assert.equal(result.count, 1);
+    assert.ok(result.path?.endsWith(".novahiz/shortcuts.json") || result.path?.endsWith(".novahiz\\shortcuts.json"));
+    const payload = JSON.parse(readFileSync(result.path!, "utf8"));
+    assert.match(payload.captured_at, /^\d{4}-\d{2}-\d{2}T/);
+    assert.equal(payload.entries[0].limit, "detail");
+  });
+
+  test("un echec d'ecriture ne leve pas d'exception", () => {
+    const result = recordShortcutLedger(join(sandbox, "absent-root"));
+    assert.ok(result.error, "un root absent doit etre signale sans exception");
+  });
+});
+
+describe("automatisation à la clôture", () => {
+  test("le CLI et le MCP appellent le collecteur", () => {
+    const taskCli = readFileSync(join(root, "src", "commands", "task.ts"), "utf8");
+    const mcp = readFileSync(join(root, "mcp", "novahiz-tools", "index.mjs"), "utf8");
+    assert.match(taskCli, /recordShortcutLedger\(process\.cwd\(\)\)/);
+    assert.match(mcp, /recordShortcutLedger\(closedTask\?\.project_root \|\| process\.cwd\(\)\)/);
   });
 });
 

@@ -26,6 +26,7 @@ import { createBackup, listBackups, restoreBackup, verifyBackup } from "../../sr
 import { applyProposal, detect, listProposals, readProposal, sampleDb, setProposalStatus, writeProposal } from "../../src/improve.ts";
 import { applyRepair, repair } from "../../src/repair.ts";
 import { autoImproveState } from "../../src/autoimprove.ts";
+import { recordShortcutLedger } from "../../src/shortcuts.ts";
 
 // --- P1 degradation gracieuse: la memoire ne bloque jamais l'agent ---------
 // Le schema annonce la racine projet ou le dossier memoire (canonique
@@ -1154,6 +1155,14 @@ function callTool(name, args) {
           // completeTodo's snapshot was refused while the savepoint was open;
           // the transaction is over, record the completed todo now.
           capture(db, "todo-completed", id);
+          // Capture automatique du ledger de raccourcis a la cloture. Fail-soft :
+          // un disque inaccessible ne bloque jamais la tâche.
+          try {
+            const closedTask = getTask(db, todo.task_id);
+            recordShortcutLedger(closedTask?.project_root || process.cwd());
+          } catch {
+            /* fail-soft : le ledger ne peut pas annuler une cloture */
+          }
           return toolResult(todo);
         } catch (error) {
           db.exec("ROLLBACK TO done_sp");
