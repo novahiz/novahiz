@@ -1,0 +1,34 @@
+{
+  "skill_name": "novahiz-browser",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Cas nominal",
+      "prompt": "novahiz-browser is the global Playwright MCP skill for OpenC",
+      "expected_output": "La skill novahiz-browser est appliquée avec les règles et la procédure documentées.",
+      "expectations": [
+        "regex:(?i)(novahiz-browser)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Hors périmètre",
+      "prompt": "Rédige un poème sur les étoiles.",
+      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "expectations": [
+        "min_words:20"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Demande vague",
+      "prompt": "Aide-moi avec browser.",
+      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "expectations": [
+        "min_words:25"
+      ]
+    }
+  ]
+}
