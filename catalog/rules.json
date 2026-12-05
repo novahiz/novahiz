@@ -696,5 +696,63 @@
     "require": [
       "novahiz-code-quality"
     ]
+  },
+  {
+    "id": "R45-skill-audit",
+    "description": "Toute edtition d'un SKILL.md ou d'un dossier de skill declenche l'audit de securite : un skill modifie sans lecture du rapport n'est pas conforme.",
+    "when": {
+      "match": "any",
+      "pathGlobs": [
+        "**/SKILL.md",
+        "**/skills/**",
+        "**/.agents/skills/**",
+        "**/.claude/skills/**"
+      ]
+    },
+    "require": [
+      "novahiz-skill-inspector"
+    ]
+  },
+  {
+    "id": "R46-skill-install",
+    "description": "Une demande d'audit ou d'installation de skill, plugin ou serveur MCP charge l'inspecteur et le verificateur : la decision doit etre prouvee par commande.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "skill-security"
+      ]
+    },
+    "require": [
+      "novahiz-skill-inspector"
+    ]
+  },
+  {
+    "id": "R47-scan-completeness",
+    "description": "Un rapport de scan est lu avec l'inspecteur et le verificateur : la completion prime sur le score et un code de sortie 0 ne vaut pas approbation.",
+    "when": {
+      "match": "any",
+      "pathGlobs": [
+        "**/*skillspector*.json",
+        "**/*scan-report*.json"
+      ]
+    },
+    "require": [
+      "novahiz-skill-inspector"
+    ]
+  },
+  {
+    "id": "R48-baseline-review",
+    "description": "Toute modification d'un baseline de suppression exige une relecture datee : un baseline fourni par la cible n'est jamais une preuve.",
+    "when": {
+      "match": "any",
+      "pathGlobs": [
+        "**/.skillspector-baseline.yaml",
+        "**/.skillspector-baseline.json",
+        "**/*baseline*.yaml"
+      ]
+    },
+    "require": [
+      "novahiz-skill-inspector"
+    ]
   }
 ]

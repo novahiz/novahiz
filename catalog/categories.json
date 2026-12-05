@@ -3349,5 +3349,80 @@
         }
       ]
     }
+  },
+  {
+    "id": "skill-security",
+    "label": "Security audit of agent skills and MCP servers",
+    "priority": 45,
+    "keywords": [
+      "skill",
+      "skill tiers",
+      "installer un skill",
+      "auditer un skill",
+      "scan skill",
+      "scanner ce skill",
+      "skillspector",
+      "skill inspector",
+      "mcp",
+      "serveur mcp",
+      "plugin tiers",
+      "prompt injection",
+      "injection indirecte",
+      "exfiltration",
+      "supply chain",
+      "tool poisoning",
+      "baseline",
+      "safe to install",
+      "est-ce que ce skill est sur",
+      "verifier un skill avant installation"
+    ],
+    "defaultSkills": [
+      "novahiz-skill-inspector"
+    ],
+    "roadmap": {
+      "id": "skill-audit",
+      "steps": [
+        {
+          "id": "inventory",
+          "label": "Identify the target and its provenance",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-skill-inspector"
+          ]
+        },
+        {
+          "id": "static-scan",
+          "label": "Run the static scan and keep the JSON report",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-skill-inspector"
+          ]
+        },
+        {
+          "id": "triage",
+          "label": "Triage findings against OWASP ASI and LLM",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-skill-inspector"
+          ]
+        },
+        {
+          "id": "decision",
+          "label": "Decide APPROVE, CAUTION or REJECT with evidence",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-skill-inspector"
+          ]
+        },
+        {
+          "id": "verify",
+          "label": "Re-scan the installed copy and prove parity",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-skill-inspector"
+          ]
+        }
+      ]
+    }
   }
 ]
