@@ -15,10 +15,11 @@ Cette skill transforme un rapport de qualité en lots de corrections vérifiable
 
 ## Ordre d'intervention
 
-1. **Formatage d'abord** : `novahiz format` puis `novahiz format:check`. Cela supprime mécaniquement les milliers de findings de lignes longues et rend le diff lisible.
-2. **Corrections automatiques sûres** : imports inutilisés, variables non utilisées, `==` → `===`, `return true/false` redondants, `catch {}` vides, clés React absentes, objets littéraux dupliqués.
-3. **Corrections structurelles** : requêtes N+1, complexité cyclomatique, fichiers trop longs, classes de composants.
-4. **Vérification après chaque lot** : `npm run build`, `novahiz format:check`, puis nouveau scan Herald.
+1. **Réutilisation d'abord** : avant toute réécriture, suivre l'échelle de `novahiz-implement` — le besoin existe-t-il, la solution est-elle déjà dans le dépôt, la bibliothèque standard, la plateforme ou une dépendance installée suffisent-elles ? Un finding qui disparaît par réutilisation vaut mieux qu'une correction locale.
+2. **Formatage ensuite** : `novahiz format` puis `novahiz format:check`. Cela supprime mécaniquement les milliers de findings de lignes longues et rend le diff lisible.
+3. **Corrections automatiques sûres** : imports inutilisés, variables non utilisées, `==` → `===`, `return true/false` redondants, `catch {}` vides, clés React absentes, objets littéraux dupliqués.
+4. **Corrections structurelles** : requêtes N+1, complexité cyclomatique, fichiers trop longs, classes de composants.
+5. **Vérification après chaque lot** : `npm run build`, `novahiz format:check`, puis nouveau scan Herald.
 
 Ne jamais mélanger un lot de formatage et un lot de logique dans le même commit.
 
@@ -35,6 +36,7 @@ Playbook des refactorisations : `references/refactor-playbook.md`.
 - Aucune suppression de code « pour faire taire un finding » : un import inutilisé se supprime, une requête N+1 se réécrit, un catch vide se documente ou se lève.
 - Aucune modification de dépendance sans raison explicite et mise à jour du lockfile.
 - Un finding non corrigé reste documenté avec sa raison ; il n'est pas escamoté.
+- Un raccourci assumé porte `shortcut: <limite>, <quand migrer>` ; `novahiz shortcuts` le collecte et le compte dans la clôture. Un raccourci non daté est une dette invisible.
 
 ## Langues et outils
 

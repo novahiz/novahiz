@@ -67,7 +67,7 @@ A violation of a MUST principle in `AGENTS.md` sits at the top level and produce
 
 ## Closure
 
-Report three lists: what is satisfied and proven, what remains open, what could not be evaluated and why. The work ends when the open list is empty or when the user explicitly accepts the remainders.
+Report three lists: what is satisfied and proven, what remains open, what could not be evaluated and why. Add a fourth line that names what was deliberately skipped and the risk that stays with it. "Not checked" is not the same as "checked and fine", and a shortcut without a migration trigger is unfinished debt. Run `novahiz shortcuts` when the work added or removed a `shortcut:` marker, and include the count in the fourth line. The work ends when the open list is empty or when the user explicitly accepts the remainders.
 
 ## UI verification
 

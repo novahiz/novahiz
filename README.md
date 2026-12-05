@@ -521,6 +521,7 @@ Voir [docs/CONFIGURATION.md](docs/CONFIGURATION.md) pour toutes les options.
 | `novahiz graph <sub>` | Graphe de code du workspace (`build` / `find` / `trace` / `api` / `map` / `fresh`) — le nôtre, en processus, sans binaire externe ([docs/GRAPH.md](docs/GRAPH.md)) |
 | `novahiz memory <sub>` | Hygiène de la mémoire projet (`status` / `clean` / `prune`) — dry-run par défaut, `--apply` pour exécuter ; `prune` archive, rien n'est supprimé |
 | `novahiz memory global <sub>` | Mémoire globale du harnais (`init` / `status` / `write` / `rotate` / `index`) — append seul, rotation plafonnée vers `journal-archive/`, `index` régénère le sommaire injecté |
+| `novahiz shortcuts` | Ledger des raccourcis `shortcut: <limite>, <quand migrer>` — `--format json`, racine optionnelle ; dossiers générés et prose exclus |
 | `novahiz report` | Rapport de session |
 | `novahiz skills` | Lister les skills chargées ou disponibles |
 | `novahiz catalog <query>` | Chercher dans le catalogue de skills |

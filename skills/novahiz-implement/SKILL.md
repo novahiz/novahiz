@@ -45,6 +45,22 @@ novahiz_task action="done"  id="<todo>" proof="<command and result>"
 - Contract-first: freeze types and interfaces, then both sides advance together.
 - Risk-first: prove the least certain piece.
 
+## The reuse ladder
+
+Before writing new code, walk these rungs in order and stop at the first one that works. Record the reason in the ledger when the choice is not obvious.
+
+1. Does this need to exist? Remove the requirement, defer it, or fold it into an existing step.
+2. Is it already in this repository? Search for the behaviour before searching for a package.
+3. Can the standard library do it? Prefer what the runtime already ships.
+4. Can the platform or the framework do it? Configuration before code.
+5. Is a dependency already installed that does it? Reuse before adding one.
+6. Can it be done in one line inside the existing abstraction?
+7. Only then write the minimum, with the checks the change actually needs.
+
+Never cut these to save lines: validation at a trust boundary, data-loss protection, security checks, accessibility, and calibration for deterministic code. A deliberate shortcut gets a `shortcut: <limite>, <quand migrer>` comment and is collected by `novahiz shortcuts`. Risky logic gets one focused test before the commit.
+
+Close with what was skipped, what was not checked, and the risk that remains. A claim with no command behind it is not a result.
+
 ## The gate will trigger
 
 Writing code fires rules. On frontend design work, R13 requires `novahiz-humanizer`, `ui-slop-remover` and `ui-craft-rules`, and R14 requires `impeccable` (critique/audit/polish playbooks). Outside design, those skills are not required by the gate. Load design skills before writing, ahead of the refusal.

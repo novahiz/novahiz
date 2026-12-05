@@ -14,6 +14,7 @@ import { commandClean } from "./commands/clean.ts";
 import { commandDoctor } from "./commands/doctor.ts";
 import { commandTokens } from "./commands/tokens.ts";
 import { snapCommand } from "./commands/snap.ts";
+import { commandShortcuts } from "./commands/shortcuts.ts";
 import { graphCommand } from "./commands/graph.ts";
 import { memoryCommand } from "./commands/memory.ts";
 import { secondMemoryCommand } from "./commands/second-memory.ts";
@@ -258,6 +259,8 @@ async function main(argv: string[]): Promise<void> {
       return;
     case "dev":
       return commandDev(parsed);
+    case "shortcuts":
+      return commandShortcuts(parsed);
     case "secrets":
       return commandSecrets(parsed);
     case "credentials":
