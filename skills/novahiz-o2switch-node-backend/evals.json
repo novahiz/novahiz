@@ -1,0 +1,27 @@
+{
+  "skill_name": "novahiz-o2switch-node-backend",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Deploy a Next.js backend",
+      "prompt": "Deploy the new Node backend to O2switch and prove it is actually running.",
+      "expected_output": "Webpack build, standalone copy, cPanel restart and HTTP verification.",
+      "expectations": ["contains:--webpack", "regex:(?i)(restart|http)"]
+    },
+    {
+      "id": 2,
+      "title": "False deployment success",
+      "prompt": "The upload says success but the application still serves the old code.",
+      "expected_output": "Check file date/size on the server, re-extract with python3 -m zipfile, restart and verify.",
+      "expectations": ["contains:python3", "regex:(?i)(date|size)"]
+    },
+    {
+      "id": 3,
+      "title": "Out of scope: Docker",
+      "prompt": "Run Supabase with Docker Compose on this O2switch account.",
+      "expected_output": "Refusal based on verified absence of Docker/root/ports, with VPS alternative.",
+      "expectations": ["regex:(?i)(docker|no root|vps)"]
+    }
+  ]
+}

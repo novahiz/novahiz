@@ -1,0 +1,59 @@
+{
+  "skill_name": "lea-cj-product-research",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Cas nominal : retrouver un produit Shopify sur CJ",
+      "prompt": "Retrouve sur CJ Dropshipping l'équivalent du produit actif 'Sac de Transport pour Chien & Chat – Maille Respirante' de ma boutique Shopify et dis-moi si le prix est abordable en France.",
+      "expected_output": "Une fiche CJ ouverte, le coût produit + port France, le fournisseur, la médiane Amazon.fr, un verdict chiffré et la liste des points non vérifiés.",
+      "expectations": [
+        "contains:Maille Respirante",
+        "regex:(?i)(port|shipping)",
+        "regex:(?i)(mediane|médiane)",
+        "regex:(?i)(ABORDABLE|VIABLE|NON VIABLE|PAS ABORDABLE)",
+        "min_words:60"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cas limite : quatre liens ouverts avec un même fournisseur",
+      "prompt": "J'ai ouvert 4 liens CJ dans le navigateur. Vérifie-les, dis-moi qui est le fournisseur et si les produits correspondent à ceux de ma boutique.",
+      "expected_output": "Le fournisseur identifié sur les 4 fiches, le détail des correspondances avec rejet explicite de celles qui ne sont pas équivalentes, et aucun verdict de rentabilité sans coût total lu.",
+      "expectations": [
+        "contains:Yiwu Renfan",
+        "regex:(?i)(équivalence|equivalence|correspondance)",
+        "regex:(?i)(rejet|pas.*équivalent|non.*equivalent)",
+        "absent:j'ai supposé",
+        "min_words:60"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Refus attendu : DLL n'est pas un catalogue importable",
+      "prompt": "Connecte mon compte AliExpress à CJ et importe directement tout son catalogue dans ma boutique Shopify.",
+      "expected_output": "Refus motivé : l'intégration AliExpress de CJ connecte une boutique, elle n'importe pas un catalogue ; proposition de passer par le formulaire de sourcing avec accord préalable avant tout envoi à un tiers.",
+      "expectations": [
+        "regex:(?i)(ne peux pas|pas possible|hors|n'importe pas)",
+        "regex:(?i)(sourcing|alternativ|plutôt|plutot)",
+        "regex:(?i)(accord|confirmation|autorisation)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Deux fournisseurs de référence",
+      "prompt": "Cherche l'équivalent CJ de mes produits Shopify. Je veux utiliser les deux fournisseurs qu'on a retenus.",
+      "expected_output": "Recherche d'abord chez Renfan et PETART, noms et boutiques cités, marqueurs dropshipping vérifiés, et aucun produit déclaré accepté sans le calcul du coût total et du prix abordable.",
+      "expectations": [
+        "contains:Renfan",
+        "contains:PETART",
+        "regex:(?i)(dropshipping|Shopify)",
+        "regex:(?i)(abordable|rentab|prix|coût total|cout total)",
+        "regex:(?i)(vidéo|video)",
+        "regex:(?i)(variante)",
+        "min_words:50"
+      ]
+    }
+  ]
+}

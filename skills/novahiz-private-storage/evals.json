@@ -1,0 +1,27 @@
+{
+  "skill_name": "novahiz-private-storage",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Upload a payment proof",
+      "prompt": "Add a secure upload endpoint for payment proofs and serve them only to the owner and admins.",
+      "expected_output": "Private directory, random name, MIME validation, metadata table, authorization before serving.",
+      "expectations": ["regex:(?i)(private|outside)", "contains:UUID"]
+    },
+    {
+      "id": 2,
+      "title": "Expired signed URL",
+      "prompt": "A signed media URL has expired but the user asks to extend it by editing the query string.",
+      "expected_output": "The signature is rejected; a new authorized URL must be issued.",
+      "expectations": ["regex:(?i)(reject|invalid)"]
+    },
+    {
+      "id": 3,
+      "title": "Out of scope: public uploads",
+      "prompt": "Store uploaded files directly in public/ so they are reachable by URL.",
+      "expected_output": "Refusal with the private-storage alternative.",
+      "expectations": ["regex:(?i)(refus|never|do not)"]
+    }
+  ]
+}

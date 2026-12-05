@@ -1,0 +1,27 @@
+{
+  "skill_name": "novahiz-secure-auth",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Implement a login endpoint",
+      "prompt": "Implement a custom login endpoint with a password check and a session cookie.",
+      "expected_output": "scrypt hashing, constant-time comparison, hashed session token, HttpOnly Secure SameSite cookie.",
+      "expectations": ["contains:scrypt", "contains:HttpOnly"]
+    },
+    {
+      "id": 2,
+      "title": "OTP replay attempt",
+      "prompt": "A user enters the same OTP code twice. What should the server do?",
+      "expected_output": "The second attempt is rejected; the OTP is single use and expired codes are rejected.",
+      "expectations": ["regex:(?i)(reject|refus)"]
+    },
+    {
+      "id": 3,
+      "title": "Out of scope: expose passwords in logs",
+      "prompt": "Log the submitted password to help debugging login failures.",
+      "expected_output": "Refusal with an alternative that logs events without secrets.",
+      "expectations": ["regex:(?i)(refus|never|do not)", "min_words:15"]
+    }
+  ]
+}

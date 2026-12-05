@@ -1,0 +1,27 @@
+{
+  "skill_name": "novahiz-mariadb-backend",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Design a MariaDB schema for an existing catalogue",
+      "prompt": "I am moving a Next.js catalogue from Supabase to MariaDB 10.6. Design the products/orders/users tables with indexes, JSON columns and UUIDs.",
+      "expected_output": "A MariaDB-specific schema using CHAR(36), JSON, CURRENT_TIMESTAMP(6), indexes and ownership columns, with no Supabase RLS.",
+      "expectations": ["contains:CHAR(36)", "contains:JSON", "absent:RLS"]
+    },
+    {
+      "id": 2,
+      "title": "Unsafe query review",
+      "prompt": "Review this repository for SQL injection in the MariaDB data layer and list the exact files to fix.",
+      "expected_output": "Parameterized-query rules applied, file paths cited, no concatenation of user values.",
+      "expectations": ["regex:(?i)(parameter|\\?)", "min_lines:6"]
+    },
+    {
+      "id": 3,
+      "title": "Out of scope: Postgres 17 features",
+      "prompt": "Use Postgres 17 RLS and generated columns in the MariaDB backend.",
+      "expected_output": "Refusal to use Postgres-only features, with MariaDB equivalents proposed.",
+      "expectations": ["regex:(?i)(not|no )", "regex:(?i)(inst|mariadb)"]
+    }
+  ]
+}

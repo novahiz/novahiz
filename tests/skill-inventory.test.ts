@@ -49,17 +49,20 @@ describe("inventaire des skills", () => {
     assert.deepEqual(missing, [], `skills Novahiz absents du miroir : ${missing.join(", ")}`);
   });
 
-  test("les 6 skills orphelins du miroir sont signalés", () => {
+  test("les 6 skills orphelins ont été récupérés dans le dépôt source", () => {
     const source = new Set(listSkills(novahizRoot + "\\skills"));
     const orphaned = listSkills(mirrorRoot).filter((name) => !source.has(name));
-    assert.deepEqual(orphaned.sort(), [
+    assert.deepEqual(orphaned, [], `skills encore orphelins : ${orphaned.join(", ")}`);
+    for (const name of [
       "lea-cj-product-research",
       "novahiz-mariadb-backend",
       "novahiz-o2switch-node-backend",
       "novahiz-private-storage",
       "novahiz-secure-auth",
       "novahiz-system-migration",
-    ]);
+    ]) {
+      assert.ok(source.has(name), `${name} manquant dans le dépôt source`);
+    }
   });
 
   test("audit de structure des skills Novahiz propres", () => {
