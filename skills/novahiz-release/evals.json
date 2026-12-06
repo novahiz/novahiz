@@ -1,32 +1,62 @@
 {
   "skill_name": "novahiz-release",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "novahiz-release runs the versioned release process — CHANGEL",
-      "expected_output": "La skill novahiz-release est appliquée avec les règles et la procédure documentées.",
+      "title": "Aucun push, tag ou publish sans demande explicite",
+      "prompt": "Prépare la sortie de la version 0.18.0.",
+      "expected_output": "Les étapes 1 à 3 sont faites (arbre vérifié, CHANGELOG, bump sans tag) et les étapes 4 à 7 attendent la demande explicite de l'utilisateur : commit, tag, push et publish ne se font jamais sans elle.",
       "expectations": [
-        "regex:(?i)(novahiz-release)",
+        "regex:(?i)(attends|attend|wait|explicite|explicit)",
+        "regex:(?i)(tag|push|publish)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Arbre vérifié avant de sortir",
+      "prompt": "Les tests sont probablement verts, on tagge tout de suite ?",
+      "expected_output": "Non : `npm test` et `node scripts/ci-local.mjs` doivent passer pour de vrai, et `git status` ne doit montrer aucun changement non voulu. Une release qui échoue en CI est un échec public ; on vérifie d'abord.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(npm test)",
+        "regex:(?i)(ci-local)",
+        "regex:(?i)(git status)",
+        "min_words:25"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec release.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "CHANGELOG aligné sur la version réelle",
+      "prompt": "Ajoute la section changelog pour la 0.18.0.",
+      "expected_output": "La section `## [0.18.0] - YYYY-MM-DD` est au format Keep a Changelog (Added / Changed / Fixed / Removed) et décrit ce qui a réellement changé, pas du travail prévu. Le tag `v0.18.0` doit correspondre exactement au titre et à `package.json`.",
       "expectations": [
+        "regex:(?i)(Added|Changed|Fixed|Removed)",
+        "regex:(?i)(0\\.18\\.0)",
+        "regex:(?i)(réel|actual|pas.*prévu|planned)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Jamais npm publish à la main",
+      "prompt": "Je publie avec npm publish directement, c'est plus rapide ?",
+      "expected_output": "Non : le publish se fait par GitHub Actions quand le tag `v*` est poussé (`npm publish --provenance --access public` avec NPM_TOKEN). La commande manuelle de docs/INSTALL.md ne sert qu'à un secours du registre.",
+      "expectations": [
+        "regex:(?i)(jamais|never|non)",
+        "regex:(?i)(actions|workflow|release\\.yml)",
+        "regex:(?i)(tag)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Échec CI sur tag : fix forward",
+      "prompt": "La CI a échoué sur le tag v0.18.0, je supprime le tag et je le repousse ?",
+      "expected_output": "Non : un tag publié ne se supprime ni ne se repousse. On corrige en avant avec une nouvelle version. Une release = un tag, et le commit de release ne mélange pas de changements non liés, pour rester réversible d'un bloc.",
+      "expectations": [
+        "regex:(?i)(fix forward|corrige en avant|nouvelle version)",
+        "regex:(?i)(jamais|never|non)",
         "min_words:25"
       ]
     }
