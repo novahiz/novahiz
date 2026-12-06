@@ -1,33 +1,62 @@
 {
   "skill_name": "novahiz-analyse",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-analyse est appliquée avec les règles et la procédure documentées.",
+      "title": "Analyse nominale en cinq phases",
+      "prompt": "Comprends le module de paiement avant que j'y touche.",
+      "expected_output": "Les cinq phases sont menées dans l'ordre : reconnaissance (arborescence, manifestes, build, configs, docs), architecture (points d'entrée, chemins critiques de bout en bout, graphe de dépendances, couche de données, surface d'API), qualité (tests, erreurs, typage, sécurité), opérations, puis synthèse. La synthèse vient après les phases, jamais avant.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(reconnaissance|reconnaissance|manifeste|manifest)",
+        "regex:(?i)(architecture|entry point|point d'entrée)",
+        "regex:(?i)(qualité|quality|tests)",
+        "regex:(?i)(synthèse|synthesis)",
+        "min_words:45"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Périmètre utile, pas le dépôt entier",
+      "prompt": "Analyse tout le dépôt, il est gros.",
+      "expected_output": "Refus d'analyser tout : la portée utile de la tâche est ciblée, les fichiers générés, vendored et boilerplate sont sautés, et le dépôt n'est pas re-documenté à chaque tâche.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(générés|generated|vendored|boilerplate)",
+        "regex:(?i)(saut|skip|exclu)",
+        "regex:(?i)(portée utile|useful scope|pas.*entier)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec analyse.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Pas d'observation sans chemin",
+      "prompt": "Résume ce que fait l'authentification.",
+      "expected_output": "Chaque affirmation cite un chemin de fichier réel ; ce qui n'a pas pu être déterminé est dit explicitement, et aucun symbole ou chemin n'est inventé.",
       "expectations": [
+        "regex:(?i)(chemin|path)",
+        "regex:(?i)(pas pu|not determine|inconnu|unknown)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Qui appelle quoi, par l'outil",
+      "prompt": "Qui appelle cette fonction ?",
+      "expected_output": "La question est résolue avec l'outil de carte du code (`lodestone_callers` via le serveur novahiz-search), pas devinée par grep approximatif, et les appelants trouvés sont cités avec leur chemin.",
+      "expectations": [
+        "regex:(?i)(lodestone|callers|code map|carte du code)",
+        "regex:(?i)(pas devin|not guess|vérifi)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : question isolée sans modification",
+      "prompt": "Explique-moi ce que fait Array.prototype.flat en deux phrases.",
+      "expected_output": "Le skill ne se déclenche pas : question générale sur une API de langage, aucun dépôt à comprendre, aucune modification à préparer.",
+      "expectations": [
+        "regex:(?i)(pas de dépôt|no repo|général|general)",
+        "min_words:10"
       ]
     }
   ]
