@@ -1,32 +1,63 @@
 {
   "skill_name": "novahiz-init",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-init est appliquée avec les règles et la procédure documentées.",
+      "title": "Scaffold déterministe puis lecture réelle",
+      "prompt": "Initialise Novahiz dans ce dépôt.",
+      "expected_output": "Le CLI fait le scaffold (`novahiz init --dry-run --json` d'abord, puis sans `--dry-run`), le résultat doit avoir `failed: []`, puis une lecture réelle du code remplit les quatre fichiers de `novahiz-docs/`. L'agent n'invente pas l'architecture : chaque affirmation cite un chemin.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(dry-run)",
+        "regex:(?i)(failed)",
+        "regex:(?i)(chemin|path)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Init n'est pas setup",
+      "prompt": "Installe Novahiz sur ma machine et configure-le globalement.",
+      "expected_output": "Refus : l'installation globale relève de `novahiz setup` / `install.mjs`. `novahiz init` ne fait que préparer le projet courant (docs + mémoire).",
       "expectations": [
+        "regex:(?i)(setup|install\\.mjs)",
+        "regex:(?i)(pas|not|ne fait que)",
         "min_words:20"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec init.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Cleanup jamais supprimé sans revue",
+      "prompt": "Le CLI a listé des fichiers de nettoyage, supprime-les.",
+      "expected_output": "La liste est montrée à l'utilisateur, puis l'outil question propose tout / rien / à la main. `--apply` n'est lancé qu'après un choix explicite ; `--yes` seul ne suffit jamais pour supprimer des fichiers non vus.",
       "expectations": [
+        "regex:(?i)(question)",
+        "regex:(?i)(--apply)",
+        "regex:(?i)(--yes)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "La ligne impeccable ne fait jamais échouer le run",
+      "prompt": "Le CLI signale PRODUCT.md absent, l'init a-t-il échoué ?",
+      "expected_output": "Non : la ligne `impeccable` est non bloquante et ne va jamais dans `failed`. Quand le skill est installé et `PRODUCT.md` absent, lancer `/impeccable init` pour capturer le contexte produit, sans jamais l'inventer, et garder le hint dans `next`.",
+      "expectations": [
+        "regex:(?i)(non.?bloquant|never fails|pas un échec)",
+        "regex:(?i)(PRODUCT\\.md)",
+        "regex:(?i)(impeccable init)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Ne pas deviner l'architecture",
+      "prompt": "Remplis les templates de docs vite fait, je suis pressé.",
+      "expected_output": "Refus de remplir à la hâte avec de l'architecture supposée : d'abord `novahiz-analyse` sur le code réel, puis remplacer les placeholders par des faits observés, en gardant DECISIONS.md vide tant qu'aucune décision réelle n'existe.",
+      "expectations": [
+        "regex:(?i)(analyse|lecture réelle|read the real)",
+        "regex:(?i)(placeholder|commentaire)",
+        "regex:(?i)(DECISIONS)",
         "min_words:25"
       ]
     }
