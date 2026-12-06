@@ -1,33 +1,66 @@
 {
   "skill_name": "novahiz-wireframe",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-wireframe est appliquée avec les règles et la procédure documentées.",
+      "title": "Séquence complète pour un nouvel écran",
+      "prompt": "Conçois l'écran « Catalogue formations » de bout en bout.",
+      "expected_output": "Les onze étapes sont suivies dans l'ordre : init, plan, screen, sections (toutes en un appel), remplissage des sections, review, attach, impeccable shape, décomposition en sous-tâches (1 section = 1 sous-tâche), construction section par section, mark. Aucune étape sautée.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(init)",
+        "regex:(?i)(plan)",
+        "regex:(?i)(sections)",
+        "regex:(?i)(attach)",
+        "regex:(?i)(mark)",
+        "min_words:45"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Chemin léger pour une retouche ciblée",
+      "prompt": "Le dossier wireframes/catalogue existe et screen.md est approuvé : change juste la texture d'une section.",
+      "expected_output": "Les étapes plan, screen, sections et review ne sont pas relancées : seule la section concernée est mise à jour (annotation et états), puis la construction de cette section. Trois étapes, pas onze.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(ne pas relancer|do not rerun|pas relancer)",
+        "regex:(?i)(seule.*section|only.*section)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec wireframe.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Écran vide réparé immédiatement",
+      "prompt": "J'ai lancé screen sans sections et il renvoie needsSections: true.",
+      "expected_output": "L'état est réparé tout de suite par un seul appel `sections` (toutes les sections d'un coup). Rappeler `screen` ne remplit rien : le wireframe existant fait foi et n'est jamais écrasé. On n'ignore jamais needsSections.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(sections)",
+        "regex:(?i)(ne remplit rien|does not fill|ne réécrit)",
+        "regex:(?i)(immédiat|tout de suite|immediately)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Approbation refusée tant que la revue trouve des manques",
+      "prompt": "Mark approved maintenant, je corrigerai les manques après.",
+      "expected_output": "Refus : mark approved exécute la revue lui-même et échoue tant que verdict n'est pas pass. La liste des gaps et la commande de rattrapage sont données ; les six questions de revue sont distinctes des gaps déterministes et ne doivent pas être ignorées.",
+      "expectations": [
+        "regex:(?i)(refus|refuse|échoue|fail)",
+        "regex:(?i)(verdict)",
+        "regex:(?i)(gaps)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "plan est heuristique, et pas une spec visuelle",
+      "prompt": "plan renvoie screenClass « default » : valide-le et ajoute la palette de couleurs au wireframe.",
+      "expected_output": "La classe `default` est traitée comme « je ne sais pas », une question ouverte à confirmer ou corriger, pas une décision. Et la palette est refusée : le wireframe décrit structure, comportement et états, jamais couleurs, typographies ou espacements exacts, qui relèvent du design system.",
+      "expectations": [
+        "regex:(?i)(heuristique|heuristic|proposition)",
+        "regex:(?i)(couleur|palette|color)",
+        "regex:(?i)(design system|hors wireframe|not in the wireframe)",
+        "min_words:30"
       ]
     }
   ]
