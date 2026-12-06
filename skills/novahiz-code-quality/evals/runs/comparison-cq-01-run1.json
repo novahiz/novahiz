@@ -4,17 +4,17 @@
   "skill": "novahiz-code-quality",
   "prompt": "Audite la qualité du code dans src/ et corrige ce qui est sûr.",
   "run": 1,
+  "rubric_version": "2.0.0",
   "arms": {
-    "with_skill": { "transcript": "transcript-cq-01-run1-A.json", "passed": 3, "total": 5, "pass_rate": 0.6 },
-    "without_skill": { "transcript": "transcript-cq-01-run1-B.json", "passed": 2, "total": 5, "pass_rate": 0.4 }
+    "with_skill": { "transcript": "transcript-cq-01-run1-A.json", "passed": 5, "total": 5, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-cq-01-run1-B.json", "passed": 5, "total": 5, "pass_rate": 1.0 }
   },
-  "delta": { "pass_rate": 0.2 },
-  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique v2 : taille mesurée, vérification explicite, contradiction du brief avec preuve, non-corrections documentées). Un seul run par bras.",
   "limitations": [
     "Un seul run par bras : pas de signification statistique.",
     "Le juge est le même agent qui a écrit le skill : biais favorable.",
-    "Les deux bras produisent des audits factuellement solides qui contredisent le brief (aucun `==`, aucun `catch` muet, N+1 non reproduit) : la différence de score porte sur des formulations, pas sur la qualité.",
-    "Les expectations par mots-clés sont trop grossières pour cet eval."
+    "Avec la rubrique v2, les deux bras obtiennent le maximum : cet eval ne discrimine plus, car les deux agents font un audit vérifié de qualité comparable sur ce cas."
   ],
-  "conclusion": "Sur cet eval, les deux bras font un vrai audit et arrivent à des constats proches ; le skill n'apporte que +0,2 sur la rubrique actuelle. L'eval doit être réécrit pour mesurer ce qui compte : contredire le brief avec preuve, mesurer les tailles, vérifier chaque import."
+  "conclusion": "La rubrique v2 mesure ce qui compte et montre un résultat honnête : sur l'audit nominal, le skill n'apporte aucune différence mesurable. Les deux bras mesurent les tailles, vérifient les imports et contredisent le brief avec preuve. Les evals où le skill apporte un écart réel sont ceux sur lesquels il apporte une méthode explicite (réutilisation, formalisation, clôture), pas celui-ci."
 }

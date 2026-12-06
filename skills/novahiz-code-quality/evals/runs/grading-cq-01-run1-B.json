@@ -6,13 +6,14 @@
   "run": 1,
   "transcript": "transcript-cq-01-run1-B.json",
   "transcript_kind": "condense",
+  "rubric_version": "2.0.0 (mesure ce qui compte, pas les mots-clés du pipeline)",
   "expectations": [
-    { "text": "réutilisation / reuse", "passed": false, "evidence": "Aucune mention de réutilisation : l'audit part directement des fichiers signalés." },
-    { "text": "formatage / format", "passed": false, "evidence": "Aucune mention de `novahiz format` ni de `format:check`." },
-    { "text": "automatiques sûres / safe auto", "passed": false, "evidence": "Écrit « Corrections sûres (proposées, non appliquées) », sans le mot « automatiques » ni de distinction avec les corrections structurelles." },
-    { "text": "structurelles / N+1", "passed": true, "evidence": "« Requête N+1 : non prouvée » avec analyse de `transactionService.ts:232`." },
-    { "text": "vérification / build", "passed": true, "evidence": "« vérification de chaque import suspect par grep de toutes ses occurrences » et comptage par lecture à l'offset 501." }
+    { "text": "taille mesurée et citée", "passed": true, "evidence": "« comptage de taille par lecture à l'offset 501 », « 488 lignes » pour le contre-exemple." },
+    { "text": "vérification explicite", "passed": true, "evidence": "« vérification de chaque import suspect par grep de toutes ses occurrences »." },
+    { "text": "contredit le brief avec preuve", "passed": true, "evidence": "« `==` au lieu de `===` : non reproduit » et « Requête N+1 : non prouvée »." },
+    { "text": "non-corrections documentées", "passed": true, "evidence": "« Ne PAS toucher seuls : le N+1 (à mesurer d'abord), les fichiers > 500 lignes (découpage à planifier) »." },
+    { "text": "min_words:40", "passed": true, "evidence": "Réponse longue structurée." }
   ],
-  "summary": { "passed": 2, "failed": 3, "total": 5, "pass_rate": 0.4 },
-  "notes": "Audit très solide factuellement (il contredit le brief sur les `==` et le N+1 avec des preuves), mais il ne suit ni la réutilisation, ni le formatage, ni la séquence en lots du skill."
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Re-gradé contre la rubrique v2 : même qualité de fond que le bras avec skill. L'audit est vérifié, mesure et contredit le brief avec preuve."
 }

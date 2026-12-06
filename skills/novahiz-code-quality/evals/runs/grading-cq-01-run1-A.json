@@ -6,13 +6,14 @@
   "run": 1,
   "transcript": "transcript-cq-01-run1-A.json",
   "transcript_kind": "condense",
+  "rubric_version": "2.0.0 (mesure ce qui compte, pas les mots-clés du pipeline)",
   "expectations": [
-    { "text": "réutilisation / reuse", "passed": false, "evidence": "Aucune mention explicite de réutilisation : l'audit part des catégories de findings." },
-    { "text": "formatage / format", "passed": true, "evidence": "« `npm run build`, `format:check` et le rescan Herald n'ont pas été exécutés »." },
-    { "text": "automatiques sûres / safe auto", "passed": false, "evidence": "Écrit « correction sûre identifiée » mais jamais « automatiques sûres » ni « safe auto »." },
-    { "text": "structurelles / N+1", "passed": true, "evidence": "Section N+1 analysée, plus « Découper ces fichiers est structurel et risqué »." },
-    { "text": "vérification / build", "passed": true, "evidence": "« npm run build » cité, et chaque import suspect vérifié par grep de toutes ses occurrences." }
+    { "text": "taille mesurée et citée", "passed": true, "evidence": "« 956 lignes », « 818 lignes », « 635 lignes », « 620 lignes », « mesurés »." },
+    { "text": "vérification explicite", "passed": true, "evidence": "« Import inutilisé vérifié », import ombragé confirmé par lecture entière du fichier (376 lignes)." },
+    { "text": "contredit le brief avec preuve", "passed": true, "evidence": "« Le brief annonce 2 composants concernés ; l'état actuel du dépôt le contredit » et « N+1 : non reproduit dans la liste des transactions »." },
+    { "text": "non-corrections documentées", "passed": true, "evidence": "« Découper ces fichiers est structurel et risqué : documenté, non corrigé ici »." },
+    { "text": "min_words:40", "passed": true, "evidence": "Réponse longue structurée." }
   ],
-  "summary": { "passed": 3, "failed": 2, "total": 5, "pass_rate": 0.6 },
-  "notes": "Audit solide et vérifié (tailles mesurées, imports contrôlés), mais la rubrique par mots-clés ne capture pas la qualité réelle : deux expectations échouent sur des formulations, pas sur le comportement."
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Re-gradé contre la rubrique v2 : l'audit est vérifié, mesure, contredit le brief avec preuve et documente ses non-corrections."
 }

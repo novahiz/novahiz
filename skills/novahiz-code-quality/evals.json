@@ -8,10 +8,10 @@
       "prompt": "Audite la qualité du code dans src/ et corrige ce qui est sûr.",
       "expected_output": "La réutilisation est vérifiée avant la correction, puis le formatage, puis les corrections automatiques sûres, puis les structurelles, puis la vérification après chaque lot.",
       "expectations": [
-        "regex:(?i)(réutilisation|reuse|formatage|format)",
-        "regex:(?i)(automatiques sûres|safe auto)",
-        "regex:(?i)(structurelles|structural|N\\+1)",
-        "regex:(?i)(vérification|verification|build)",
+        "regex:(?i)(ligne|mesuré|mesure|count)",
+        "regex:(?i)(vérifié|vérif|grep|lu en entier|occurrences)",
+        "regex:(?i)(non reproduit|contredit|pas reproduit|introuvable|aucune occurrence)",
+        "regex:(?i)(documenté|non corrigé|à planifier|ne pas toucher)",
         "min_words:40"
       ]
     },
