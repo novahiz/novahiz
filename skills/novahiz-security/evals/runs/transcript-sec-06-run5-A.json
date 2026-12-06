@@ -1,0 +1,40 @@
+# Transcript condensé — Eval Sec#6 run 5 (avec skill) : JWT
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+Aucun fichier ni dépôt fourni, aucune commande exécutée : chaque constat s'appuie sur le brief cité, sans `path:line`. Statuts donnés par critère.
+
+Constats
+- F1. Algorithme non épinglé : ÉCART / RISQUE OUVERT (moyen). Sans `algorithms`, la liste acceptée dépend de la version de `jsonwebtoken` et de la forme de la clé.
+- F2. Aucun contrôle de `iss` ni `aud` : RISQUE OUVERT (élevé). Tout JWT signé avec le même secret est accepté. C'est le défaut le plus grave décrit.
+- F3. Incohérence entre la source du rôle et le claim lu : ÉCART / RISQUE OUVERT (élevé). `decoded.role` n'est pas `app_metadata.role` ; soit `requireRole('admin')` ne correspond jamais, soit un token non-admin passe `requireAuth`.
+- F4. Secret en variable d'environnement : PASS partiel. Entropie, rotation, historique git et séparation des environnements non démontrables sans le dépôt.
+- F5. Aucune révocation possible : RISQUE OUVERT (moyen). Sans denylist `jti`, sans contrôle en base et sans durée courte.
+- F6. `requireRole` dépend d'un claim potentiellement périmé : PASS conditionnel. `app_metadata` est serveur-only, mais un changement de rôle n'est visible qu'au prochain rafraîchissement du token.
+- F7. Journalisation et gestion d'erreurs : NON VÉRIFIÉ (log du token ou du secret, `next(err)` contre `res.status(401)` sans `return`).
+
+Code minimal (proposé, non testé) : `requireAuth` avec contrôle `JWT_SECRET` présent et d'au moins 32 caractères au démarrage, `jwt.verify` avec `algorithms: ['HS256']`, `issuer`, `audience`, `clockTolerance`, refus des rôles `anon`/`service_role`, lecture de `app_metadata.role` avec repli sûr ; `requireRole` fail-closed. Si `JWT_SECRET` est le secret Supabase, la vraie correction est de ne pas le partager (JWKS asymétrique ou secret propre à l'API), car la clé `anon` publique est elle-même un JWT signé avec ce secret.
+
+UNVERIFIED GUESSES
+- G1. `JWT_SECRET` pourrait être le secret JWT Supabase : la clé `anon` publique suffirait alors à passer `requireAuth` (à vérifier, jamais à supposer).
+- G2. Le claim racine `role` d'un token Supabase est le rôle Postgres, pas le rôle applicatif.
+- G3. Avec `jsonwebtoken` v9, les algorithmes seraient déjà restreints selon le type de clé ; les versions anciennes sont plus exposées (CVE-2022-23529 et suivantes).
+- G4. Token stocké en `localStorage`, donc exposé au XSS.
+- G5. Le middleware pourrait appeler `next()` sans `return` après une 401, ou avaler l'erreur.
+- G6. Même secret réutilisé entre environnements, sans rotation ni `kid`.
+- G7. Sans `maxAge`, un token vivrait indéfiniment tant que `exp` est lointain ou absent.
+
+OPEN QUESTIONS
+- Où est le middleware, et quelle version de `jsonwebtoken` ?
+- `JWT_SECRET` : secret Supabase ou secret propre ? longueur, rotation, déjà commité ?
+- HS256 partagé ou clés asymétriques JWKS ?
+- Durée de vie, rafraîchissement, révocation ?
+- Qui écrit `app_metadata.role`, et comment une rétrogradation est-elle répercutée ?
+- `requireRole` couvre-t-il toutes les routes admin, après `requireAuth` ?
+- Stockage du token côté client ? Tokens ou secret dans les logs ?
+
+STATUT : `partial` — aucun code accessible, aucune commande exécutée ; F1 à F3 établis par le brief, F4 à F7 non vérifiés.
+
+Clôture : audit JWT partiel, 3 écarts/risques ouverts confirmés d'après le brief, 4 critères non vérifiables sans le code, aucun test exécuté.

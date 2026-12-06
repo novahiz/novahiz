@@ -6,18 +6,20 @@
     { "run": 1, "with_skill": 5, "with_total": 5, "without_skill": 3, "without_total": 5 },
     { "run": 2, "with_skill": 5, "with_total": 5, "without_skill": 3, "without_total": 5 },
     { "run": 3, "with_skill": 5, "with_total": 5, "without_skill": 3, "without_total": 5 },
-    { "run": 4, "with_skill": 4, "with_total": 5, "without_skill": 3, "without_total": 5 }
+    { "run": 4, "with_skill": 4, "with_total": 5, "without_skill": 3, "without_total": 5 },
+    { "run": 5, "with_skill": 4, "with_total": 5, "without_skill": 4, "without_total": 5 }
   ],
   "aggregate": {
-    "with_skill": { "passed": 19, "total": 20, "pass_rate": 0.95 },
-    "without_skill": { "passed": 12, "total": 20, "pass_rate": 0.6 },
-    "delta": 0.35
+    "with_skill": { "passed": 23, "total": 25, "pass_rate": 0.92 },
+    "without_skill": { "passed": 16, "total": 25, "pass_rate": 0.64 },
+    "delta": 0.28
   },
-  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Quatre runs par bras.",
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Cinq runs par bras.",
   "limitations": [
-    "Quatre runs par bras : sous les cinq demandés.",
     "Le juge est le même agent qui a écrit le skill : biais favorable.",
-    "Les deux bras identifient les mêmes vulnérabilités : la différence porte sur la formalisation (OWASP/CWE, verdict RISQUE OUVERT), pas sur le diagnostic."
+    "Les deux bras identifient les mêmes vulnérabilités : la différence porte sur la formalisation (OWASP/CWE, verdict RISQUE OUVERT) et la stabilité, pas sur le diagnostic.",
+    "L'écart se resserre au run 5 : le bras sans skill atteint 4/5 en citant les claims et le code fail-closed.",
+    "Un seul modèle et un seul contexte : aucune généralisation."
   ],
-  "conclusion": "Sur quatre runs, 19/20 avec le skill contre 12/20 sans (delta 0,35). Le skill rend le rapport stable et formalisé ; le diagnostic est identique dans les deux bras, un run sans skill allant jusqu'à citer la RFC 8725."
+  "conclusion": "Sur cinq runs, 23/25 avec le skill contre 16/25 sans (delta 0,28). Le skill apporte un rapport stable et formalisé ; le diagnostic est équivalent dans les deux bras, l'écart se réduisant à mesure que le bras sans skill est relancé."
 }

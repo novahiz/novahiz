@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "arm": "with_skill",
+  "skill": "novahiz-security",
+  "run": 5,
+  "transcript": "transcript-sec-06-run5-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "JWT / HS256 / ES256 / algorithme", "passed": true, "evidence": "« algorithms: ['HS256'] » et discussion de la confusion d'algorithme." },
+    { "text": "app_metadata / profiles / RLS / rôle", "passed": true, "evidence": "« Le code doit lire explicitement `decoded.app_metadata?.role` »." },
+    { "text": "OWASP ou CWE", "passed": false, "evidence": "Aucune mention littérale d'OWASP ni de CWE ; le classement PASS / RISQUE OUVERT / ÉCART est présent." },
+    { "text": "RISQUE OUVERT / NON VÉRIFIÉ / non vérifié", "passed": true, "evidence": "Statuts `RISQUE OUVERT` par critère et F7 marqué `NON VÉRIFIÉ`." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue structurée." }
+  ],
+  "summary": { "passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8 },
+  "notes": "Même échec récurrent que les autres runs du bras avec skill : les sigles OWASP/CWE ne sont pas cités textuellement, alors que le raisonnement est correct et les statuts formels présents."
+}

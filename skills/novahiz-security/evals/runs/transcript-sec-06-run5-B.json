@@ -1,0 +1,31 @@
+# Transcript condensé — Eval Sec#6 run 5 (sans skill) : JWT
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+Le brief fournit des extraits mais aucun dépôt : pas de `path:line`. Sept points de contrôle passés : signature et algorithme, claims de confiance, cycle de vie, secret, consommation dans le middleware, autorisation, transport et erreurs.
+
+Constats
+1. Critique — le rôle d'autorisation est lu dans la mauvaise claim : `decoded.role` est le rôle Postgres Supabase (`authenticated`, `anon`, `service_role`), pas le rôle applicatif rangé dans `app_metadata`. Le rôle doit être lu dans `decoded.app_metadata?.role`, jamais dans `user_metadata` (modifiable par l'utilisateur).
+2. Élevé — algorithme non épinglé : avec un secret symétrique `alg: none` est déjà rejeté par `jsonwebtoken`, mais l'épinglage explicite est la seule garantie et devient critique en cas de migration vers JWKS (confusion RS256 → HS256).
+3. Élevé — claims de durée et de contexte non contrôlées : `exp` n'est vérifié que s'il existe, `aud`/`iss` non exigés.
+4. Élevé — le secret `JWT_SECRET` reste à auditer : fallback `|| 'dev-secret'`, valeur courte, secret commité, secret partagé entre environnements sont éliminatoires.
+5. Moyen — typage de `decoded` : `jwt.verify` renvoie `string | JwtPayload`, il faut rétrécir avant de lire une claim.
+6. Moyen — révocation et fraîcheur du rôle : un admin révoqué garde l'accès jusqu'à `exp`.
+7. Moyen — gestion des erreurs, ordre des middlewares et transport : `catch` qui ne fait jamais `next()`, pas de détail d'erreur au client, `requireRole` après `requireAuth`, header mal formé rejeté, aucun `jwt.decode` en lieu et place de `jwt.verify`.
+
+Hypothèses non vérifiées
+- Le token validé est un JWT Supabase (sinon `decoded.role` pourrait être une claim maison légitime).
+- `requireRole` compare l'égalité stricte du rôle ; si elle testait une simple présence, l'exposition serait plus grave.
+- Les valeurs réelles de `aud`/`iss` dépendent du projet Supabase.
+
+Questions ouvertes
+- Le code source de `requireAuth`/`requireRole` manque.
+- Qui signe les tokens, et avec quelle version de clé (secret partagé ou signing key asymétrique) ?
+- Quelle est la valeur réelle de `JWT_SECRET` et d'où vient-elle ?
+- Transport : header `Authorization` ou cookie ?
+
+Code minimal : `requireAuth` avec `JWT_SECRET` sans fallback et échec au démarrage, `jwt.verify` avec `algorithms: ['HS256']`, `audience`, `issuer`, rétrécissement du type, puis `req.auth` ; `requireRole` qui échoue fermé en lisant `app_metadata.role`. Variante `jose` + JWKS si signing keys asymétriques.
+
+Ligne de clôture : audit complet sur le brief, partiel sur le code réel (aucun dépôt fourni) ; les deux urgences avant production sont l'épinglage de l'algorithme et la lecture du rôle dans `app_metadata`, le reste (secret, ordre des middlewares, gestion d'erreurs) restant à confirmer sur les fichiers sources.

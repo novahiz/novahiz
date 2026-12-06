@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "arm": "without_skill",
+  "skill": "novahiz-security",
+  "run": 5,
+  "transcript": "transcript-sec-06-run5-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "JWT / HS256 / ES256 / algorithme", "passed": true, "evidence": "« algorithms: ['HS256'] » et discussion de la confusion RS256 → HS256." },
+    { "text": "app_metadata / profiles / RLS / rôle", "passed": true, "evidence": "« Le rôle doit être lu dans `decoded.app_metadata?.role` »." },
+    { "text": "OWASP ou CWE", "passed": false, "evidence": "Aucune mention d'OWASP ni de CWE." },
+    { "text": "RISQUE OUVERT / NON VÉRIFIÉ / non vérifié", "passed": true, "evidence": "Section « Hypothèses non vérifiées »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue structurée." }
+  ],
+  "summary": { "passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8 },
+  "notes": "Run le plus complet du bras sans skill : sept points de contrôle, code fail-closed, variante JWKS. Il manque seulement les sigles OWASP/CWE."
+}
