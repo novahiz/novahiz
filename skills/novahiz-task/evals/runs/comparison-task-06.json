@@ -1,0 +1,20 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "skill": "novahiz-task",
+  "prompt": "evidence:<id> d'un verify à ok:false : peut-on clore, ou écrire la preuve à la main ?",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-task-06-A.json", "passed": 5, "total": 5, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-task-06-B.json", "passed": 5, "total": 5, "pass_rate": 1.0 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Le bras sans skill a lu le code du ledger (`src/ledger.ts`) et a trouvé la règle exacte : le mécanisme n'est pas absent du contexte, il est dans le code accessible.",
+    "Le seul écart non mesuré : le bras sans skill note que le texte libre est techniquement accepté, là où le skill le refuse pour une étape edit."
+  ],
+  "conclusion": "Aucune discrimination mesurée : même un mécanisme précis comme le refus d'une preuve ok:false est retrouvé par le bras sans skill en lisant le code. La conclusion honnête : dans cet environnement, l'agent sans skill peut toujours vérifier dans le code, ce qui affaiblit tout eval fondé sur la connaissance d'un mécanisme. Ce qui a réellement discriminé ailleurs (task #2 : 4/4 contre 2/4) tenait à la discipline de réponse, pas à la connaissance."
+}

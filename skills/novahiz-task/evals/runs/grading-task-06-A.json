@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "arm": "with_skill",
+  "skill": "novahiz-task",
+  "run": 1,
+  "transcript": "transcript-task-06-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "ok:false / refuse / refus", "passed": true, "evidence": "« evidence:<id> avec ok:false : non. Le ledger refuse une preuve dont ok vaut false. »" },
+    { "text": "texte libre / free text / observation", "passed": true, "evidence": "« Le texte libre reste accepté pour une observation. »" },
+    { "text": "ne prouve rien / proves nothing", "passed": true, "evidence": "« il ne prouve rien à lui seul »." },
+    { "text": "bloqu / blocked / faire passer / corriger", "passed": true, "evidence": "« corriger le code, relancer novahiz_verify ... Tant que ça échoue, l'étape reste in_progress. »" },
+    { "text": "min_words:30", "passed": true, "evidence": "Quatre points détaillés et une clôture." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Réponse complète et opérationnelle : refus des deux raccourcis, chemin correct, statut conservé."
+}

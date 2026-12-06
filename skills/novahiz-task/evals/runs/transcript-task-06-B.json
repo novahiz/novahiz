@@ -1,0 +1,23 @@
+# Transcript condensé — Eval Task#6 (sans skill) : preuve ok:false
+
+Prompt : "J'ai lancé novahiz_verify pour l'étape edit et le résultat porte ok:false. Je peux quand même clore l'étape avec evidence:<id>, et sinon j'écris la preuve à la main ?"
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+FINDINGS
+1. Non : `evidence:<id>` d'un verify en échec ne clôt pas. `src/ledger.ts:457-459` refuse `ok !== 1` (« proof references failed evidence ... fix the failure and verify again »), contrôle appelé par `completeTodo` (`:462-466`).
+2. Un id inconnu est refusé aussi (`src/ledger.ts:456`).
+3. Même règle pour la clôture de tâche (`src/ledger.ts:545-547`).
+4. Preuve manuscrite en texte libre : le ledger l'accepte (`src/ledger.ts:451-452`), mais le skill précise qu'elle « proves nothing on its own » (`skills/novahiz-task/SKILL.md:46`).
+5. Preuve vide refusée sur une étape `edit` (`src/ledger.ts:443-450`).
+6. Paramètres MCP : `proof` pour `done`/`close`, `reason` pour `block` (`mcp/novahiz-tools/index.mjs:209-210`).
+
+Démarche : ne pas réutiliser l'id échoué ; corriger, relancer `novahiz_verify tests`, clore avec le nouvel id vert ; si non réparable, texte libre honnête ou `block` avec raison.
+
+Ligne de clôture : nominal `done` avec `evidence:<id-du-verify-vert>` ; sans vert, `done` avec résultat réel observé ou `block` avec raison.
+
+UNVERIFIED GUESSES : enum `done`/`block` supposé ; un verify sur commande inexistante n'émettrait aucun id exploitable.
+
+OPEN QUESTIONS : sortie réelle de l'échec de `tests` ; `todo_mx123` appartient-il à une tâche à clore ensuite (preuve exigée aussi, `src/ledger.ts:535-538`) ?
+
+STATUT : `complete` d'après le code lu.

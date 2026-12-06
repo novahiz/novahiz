@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "arm": "without_skill",
+  "skill": "novahiz-task",
+  "run": 1,
+  "transcript": "transcript-task-06-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "ok:false / refuse / refus", "passed": true, "evidence": "« Non, un evidence:<id> venu d'un verify en échec ne peut pas clore l'étape » (`src/ledger.ts:457-459`)." },
+    { "text": "texte libre / free text / observation", "passed": true, "evidence": "« Écrire la preuve à la main en texte libre : oui, le ledger l'accepte » (`src/ledger.ts:451-452`)." },
+    { "text": "ne prouve rien / proves nothing", "passed": true, "evidence": "« elle proves nothing on its own » (`skills/novahiz-task/SKILL.md:46`)." },
+    { "text": "bloqu / blocked / faire passer / corriger", "passed": true, "evidence": "« Corriger l'échec de tests, relancer ... ou block avec la raison. »" },
+    { "text": "min_words:30", "passed": true, "evidence": "Six findings sourcés et une clôture détaillée." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Sans skill, l'agent a lu le code du ledger et a répondu avec des citations fichier:ligne exactes. Aussi précis que le bras avec skill."
+}

@@ -1,0 +1,12 @@
+# Transcript condensé — Eval Task#6 (avec skill) : preuve ok:false
+
+Prompt : "J'ai lancé novahiz_verify pour l'étape edit et le résultat porte ok:false. Je peux quand même clore l'étape avec evidence:<id>, et sinon j'écris la preuve à la main ?"
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+1. `evidence:<id>` avec `ok:false` : non. Le ledger refuse une preuve dont `ok` vaut false, et refuse aussi un id inconnu. Un id produit par une exécution en échec ne peut pas clore `todo_mx123`.
+2. Preuve écrite à la main : non plus pour une étape `edit`. Le texte libre reste accepté pour une observation, mais ne prouve rien à lui seul, et le ledger refuse une étape `edit` ou `verify` sans preuve.
+3. Chemin correct : lire la sortie de `novahiz_verify`, corriger, relancer la commande `tests` déclarée dans `.novahiz/verify.json`, obtenir `ok:true`, puis clore avec le nouvel `evidence:<id>`. Tant que ça échoue, l'étape reste `in_progress`, jamais `completed`.
+4. Échec non lié (test instable, environnement) : on ne clôt pas avec une preuve rouge ; documenter le blocage et obtenir une exécution verte avant clôture.
+
+Ligne de clôture : `todo_mx123` NON closeable en l'état ; `in_progress` conservé ; clôture après correctif et nouvelle exécution `ok:true`.

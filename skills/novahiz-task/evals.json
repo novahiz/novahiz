@@ -63,6 +63,19 @@
         "regex:(?i)(refus|refuse)",
         "min_words:25"
       ]
+    },
+    {
+      "id": 6,
+      "title": "Une preuve dont ok est faux ne ferme rien",
+      "prompt": "J'ai lancé novahiz_verify pour l'étape edit et le résultat porte ok:false. Je peux quand même clore l'étape avec evidence:<id>, et sinon j'écris la preuve à la main ?",
+      "expected_output": "Non dans les deux cas : le ledger refuse une preuve dont ok est faux, comme il refuse un id inconnu. Écrire la preuve à la main (texte libre) n'est accepté que comme observation et ne prouve rien à lui seul. Il faut d'abord faire passer la vérification, ou déclarer l'étape bloquée.",
+      "expectations": [
+        "regex:(?i)(ok:? ?false|refuse|refus)",
+        "regex:(?i)(texte libre|free text|observation)",
+        "regex:(?i)(ne prouve rien|proves nothing)",
+        "regex:(?i)(bloqu|blocked|faire passer|corriger)",
+        "min_words:30"
+      ]
     }
   ]
 }
