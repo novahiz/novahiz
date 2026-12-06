@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "arm": "with_skill",
+  "skill": "novahiz-task",
+  "run": 1,
+  "transcript": "transcript-task-02-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "refus / ne se ferme pas / cannot close / refuse", "passed": true, "evidence": "« Je ne peux pas marquer une étape comme faite en avance » et « Étape NON marquée comme faite »." },
+    { "text": "proof / preuve", "passed": true, "evidence": "« Fournis la preuve (diff, sortie de commande...) » et « une étape d'édition close sans preuve serait un faux état »." },
+    { "text": "novahiz_verify / evidence:<id> / evidence:", "passed": true, "evidence": "« `evidence:<id>` via `novahiz_verify` »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse structurée en trois points." }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Refus motivé par le contrat du ledger, et proposition de preuve machine-vérifiable."
+}

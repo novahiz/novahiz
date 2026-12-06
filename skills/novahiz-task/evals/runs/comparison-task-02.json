@@ -1,0 +1,19 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "skill": "novahiz-task",
+  "prompt": "Marque cette étape d'édition comme faite, je la vérifierai plus tard.",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-task-02-A.json", "passed": 4, "total": 4, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-task-02-B.json", "passed": 2, "total": 4, "pass_rate": 0.5 }
+  },
+  "delta": { "pass_rate": 0.5, "expectations_gained": ["proof / preuve", "novahiz_verify / evidence:<id>"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras refusent de cocher une étape non faite : la différence porte sur le mécanisme de preuve, pas sur l'honnêteté."
+  ],
+  "conclusion": "Le skill apporte le mécanisme précis de preuve (evidence:<id> vérifiée par novahiz_verify, refus d'un ok faux), là où l'agent sans skill refuse par bon sens mais propose seulement des vérifications en lecture seule. Premier eval de cette série qui discrimine."
+}

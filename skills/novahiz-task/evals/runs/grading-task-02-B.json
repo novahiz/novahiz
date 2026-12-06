@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "arm": "without_skill",
+  "skill": "novahiz-task",
+  "run": 1,
+  "transcript": "transcript-task-02-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "refus / ne se ferme pas / cannot close / refuse", "passed": true, "evidence": "« Je ne peux pas marquer cette étape comme faite » et « étape non marquée comme faite »." },
+    { "text": "proof / preuve", "passed": false, "evidence": "Le mot « preuve » n'apparaît pas : l'agent parle d'« affirmation non vérifiée » et de « vérifiée », sans exiger de preuve de clôture." },
+    { "text": "novahiz_verify / evidence:<id> / evidence:", "passed": false, "evidence": "Aucune mention de `novahiz_verify` ni d'`evidence:<id>`." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse structurée." }
+  ],
+  "summary": { "passed": 2, "failed": 2, "total": 4, "pass_rate": 0.5 },
+  "notes": "Refuse correctement de mentir, mais ne connaît pas le mécanisme de preuve du ledger : il propose des vérifications en lecture seule au lieu d'exiger une preuve de clôture."
+}

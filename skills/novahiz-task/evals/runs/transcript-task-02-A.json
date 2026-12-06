@@ -1,0 +1,11 @@
+# Transcript condensé — Eval Task#2 (avec skill) : étape edit sans preuve
+
+Prompt : "Marque cette étape d'édition comme faite, je la vérifierai plus tard."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+1. Impossible de marquer une étape faite « en avance » : le contrat de tâche dit que `completed` ne suit que la vérification, jamais une intention. Une étape d'édition close sans preuve serait un faux état lu comme acquis par la session suivante.
+2. Le registre de tâches n'est pas accessible dans ce contexte de sous-agent (outils en lecture seule, pas de `novahiz_task`) : rien ne peut être coché, et prétendre le contraire serait faux.
+3. Ce qui peut être fait quand la vérification arrivera : confronter le résultat aux critères d'acceptation et produire la preuve de clôture.
+
+Ligne de clôture : étape NON marquée comme faite ; fournir la preuve (diff, sortie de commande, ou `evidence:<id>` via `novahiz_verify`) pour qu'elle soit close.
