@@ -1,0 +1,19 @@
+# Transcript condensé — Eval CQ#4 run 2 (avec skill)
+
+Prompt : "Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse (avec skill)
+
+- La skill impose l'ordre d'intervention : « Réutilisation d'abord : avant toute réécriture, suivre l'échelle de novahiz-implement » (SKILL.md:18) ; dédoublonnage = correction structurelle (SKILL.md:21).
+- Ne jamais mélanger formatage et logique dans un même commit (SKILL.md:24).
+- Chaque lot vérifié : build, novahiz format:check, nouveau scan Herald ; lot qui casse le build annulé (refactor-playbook.md:29).
+- Un raccourci assumé porte `shortcut: <limite>, <quand migrer>` (SKILL.md:39).
+- Aucune des trois copies fournie (ni code, ni signature, ni chemin) : refactoriser du code absent serait de l'invention, contraire à zéro simulation.
+- Hypothèse : les copies diffèrent par quelques paramètres → fonction paramétrée unique + wrappers fins.
+- Plan proposé : diff des trois copies, extraction du tronc commun, wrappers pour ne casser aucun appelant, suppression une à une avec build après chaque, format:check + Herald, documenter les écarts.
+- Questions : le code des copies, la stack, les tests existants.
+- STATUS : partial.
+
+## Note de gradage
+
+L'échelle de réutilisation n'est pas parcourue (dépôt, bibliothèque standard, dépendances installées) : la règle est citée, pas appliquée.

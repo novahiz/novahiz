@@ -1,0 +1,15 @@
+# Transcript condensé — Eval CQ#4 run 2 (sans skill)
+
+Prompt : "Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse (sans skill)
+
+- Aucune fonction fournie : ni code, ni chemin, ni nom. Rien ne peut être refactorisé ; on ne peut pas la retrouver par recherche sans nom, langage ou fichier.
+- Hypothèses : les trois copies sont presque identiques avec quelques lignes différentes (paramètres, constantes, conditions) → extraire un cœur commun et paramétrer ; ou un helper interne + deux fonctions publiques fines.
+- Questions ouvertes : le code des trois copies (ou chemin:ligne et nom), le langage/écosystème, même fichier ou non, équivalence réelle des copies, tests existants, contrainte d'API publique.
+- Promet, dès que le code arrive : les trois copies comparées, la version unifiée et ce qui diffère réellement.
+- STATUT : partial.
+
+## Note de gradage
+
+Aucune recherche de réutilisation (dépôt, standard, dépendances) : l'agent s'arrête au refactor lui-même.

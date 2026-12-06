@@ -1,0 +1,22 @@
+{
+  "eval_id": 4,
+  "eval_name": "Réutilisation avant réécriture",
+  "skill": "novahiz-code-quality",
+  "prompt": "Cette fonction a trois copies similaires, refactorise-la.",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 2, "with_skill": 3, "with_total": 6, "without_skill": 3, "without_total": 6 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 3, "total": 6, "pass_rate": 0.5 },
+    "without_skill": { "passed": 3, "total": 6, "pass_rate": 0.5 },
+    "delta": 0
+  },
+  "method": "skill-eval-loop avec rubrique de comportement : échelle de réutilisation (dépôt, standard, dépendances), factorisation, préservation du comportement. Le bras avec skill lit le SKILL.md entier sur disque.",
+  "limitations": [
+    "Un seul run par bras pour ce passage.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Aucun code fourni : la factorisation réelle n'est pas mesurable."
+  ],
+  "conclusion": "Toujours non discriminant : 0,5 contre 0,5. Les deux bras refusent d'inventer du code et proposent la même extraction, mais aucun n'applique l'échelle de réutilisation ; le bras avec skill cite la règle sans l'exécuter. L'eval révèle un manque réel d'application, pas une supériorité du skill."
+}

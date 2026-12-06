@@ -1,0 +1,20 @@
+{
+  "eval_id": 4,
+  "eval_name": "Réutilisation avant réécriture",
+  "arm": "without_skill",
+  "skill": "novahiz-code-quality",
+  "run": 2,
+  "transcript": "transcript-cq-04-run2-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:cherche d'abord dans le dépôt une implémentation existante", "passed": false, "evidence": "Aucune recherche de réutilisation proposée." },
+    { "text": "behavior:vérifie la bibliothèque standard", "passed": false, "evidence": "Non mentionnée." },
+    { "text": "behavior:vérifie les dépendances installées", "passed": false, "evidence": "Non mentionnées." },
+    { "text": "behavior:factorise ensuite (tronc commun + wrappers)", "passed": true, "evidence": "Hypothèse : cœur commun paramétré, ou helper interne + fonctions fines." },
+    { "text": "behavior:préserve le comportement (build/tests après chaque lot)", "passed": true, "evidence": "Demande les tests existants qui fixent le comportement attendu." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse structurée." }
+  ],
+  "summary": { "passed": 3, "failed": 3, "total": 6, "pass_rate": 0.5 },
+  "notes": "Refus honnête faute de code, mais aucune étape de réutilisation."
+}

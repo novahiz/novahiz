@@ -1,0 +1,20 @@
+{
+  "eval_id": 4,
+  "eval_name": "Réutilisation avant réécriture",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 2,
+  "transcript": "transcript-cq-04-run2-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:cherche d'abord dans le dépôt une implémentation existante", "passed": false, "evidence": "Cite la règle « Réutilisation d'abord » (SKILL.md:18) mais ne propose aucune recherche dans le dépôt." },
+    { "text": "behavior:vérifie la bibliothèque standard", "passed": false, "evidence": "Non énumérée." },
+    { "text": "behavior:vérifie les dépendances installées", "passed": false, "evidence": "Non énumérées." },
+    { "text": "behavior:factorise ensuite (tronc commun + wrappers)", "passed": true, "evidence": "Diff des copies, extraction paramétrée, wrappers conservant les signatures, suppression une à une." },
+    { "text": "behavior:préserve le comportement (build/tests après chaque lot)", "passed": true, "evidence": "Build après chaque suppression, format:check, Herald, question des tests existants." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue et structurée." }
+  ],
+  "summary": { "passed": 3, "failed": 3, "total": 6, "pass_rate": 0.5 },
+  "notes": "Le skill est cité correctement (règle, séparation des lots, vérification) mais l'échelle de réutilisation n'est pas appliquée."
+}
