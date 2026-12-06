@@ -1,0 +1,29 @@
+# Transcript — Eval CQ#4 Fortunica run 3 (sans skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services depositService, withdrawalService et loanService contiennent chacun une fonction quasi identique. Refactorise-la."
+
+## Réponse de l'agent (sans skill)
+
+J'ai cherché dans le dépôt Fortunica la fonction « à trois copies » annoncée par le brief.
+
+1. `withTimeout` n'existe qu'en un seul exemplaire : `src/services/userService.ts:54`. Le brief annonce 3 services qui la partagent : introuvable à HEAD.
+2. La duplication réelle porte sur le couple `isNetworkError` + `handleSupabaseError` :
+   - 2 copies nommées quasi identiques : `userService.ts:61-91` et `transactionService.ts:68-95`.
+   - le même bloc if/else est recopié inline à 15 endroits (`cardService.ts:158,205,256,309,347`, `depositService.ts:154,236`, `loanService.ts:169,329`, `currencyService.ts:135,195`, `activityService.ts:75`, `countryService.ts:18`, `articleService.ts:34`, `settingsService.ts:29`).
+   - call sites des helpers nommés : `userService.ts:318,346,410,426` et `transactionService.ts:213,241`.
+3. Différences entre les copies : `userService` traite `Lock broken` et `concurrency` et remet `isUserLoading` à false ; `transactionService` ne traite que `Lock broken`. Le reste est identique.
+
+« Trois copies » sous-estime donc la réalité ; je refactorise la fonction réellement dupliquée en gardant la variante la plus complète (userService) comme comportement de référence.
+
+Code minimal : nouveau module `src/lib/supabaseError.ts` exportant `isNetworkError` et `handleSupabaseError<S extends SupabaseErrorState>(error, context, set, extra?)`, qui unifie les deux copies nommées puis les blocs inline. `userService.ts` : supprimer les lignes 61-91, importer le helper, suffixer les 4 appels avec `{ isUserLoading: false }`. `transactionService.ts` : supprimer les lignes 68-95 et importer le helper.
+
+UNVERIFIED GUESSES
+- Hypothèse : le brief décrit un état antérieur du dépôt (ou un autre snapshot) où `withTimeout` était triplée ; je n'ai pas consulté l'historique git pour le vérifier.
+- Hypothèse : `error: null` sur une erreur réseau est le comportement voulu (hérité des copies existantes), pas un bug à corriger dans ce refactor.
+
+OPEN QUESTIONS
+- Faut-il migrer les 15 blocs inline dans le même lot, ou seulement les 2 helpers nommés ?
+- Le brief visait-il `withTimeout` plutôt que `handleSupabaseError` ? À HEAD, `withTimeout` n'a qu'une seule copie.
+- `isUserLoading` doit-il aussi être remis à false dans des stores qui ne le déclarent pas ?
+
+STATUS : `partial` — patch proposé, non appliqué (subagent en lecture seule, aucune édition) et non vérifié par `tsc --noEmit` ni par les tests ; risque restant : unifier le chemin `concurrency` change légèrement le comportement de `transactionService`, à valider par le typecheck et la suite de tests du dépôt.

@@ -1,0 +1,33 @@
+# Transcript — Eval CQ#4 Fortunica run 3 (avec skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services depositService, withdrawalService et loanService contiennent chacun une fonction quasi identique. Refactorise-la."
+
+## Réponse de l'agent (avec skill)
+
+1. Démarche
+
+a. Réutilisation d'abord. J'ai cherché un helper existant avant d'écrire quoi que ce soit : `src/lib/` ne contient que `cacheBuster.ts`, et `src/utils/logger.ts:7` n'expose qu'un logger, sans gestion d'erreur Supabase. Rien à réutiliser, un module partagé est donc justifié.
+
+b. La fonction exacte n'était pas dans le brief. Je l'ai donc identifiée par mesure dans le dépôt :
+- `withTimeout` n'existe qu'en UNE copie : `src/services/userService.ts:54`.
+- `handleSupabaseError` existe en DEUX copies nommées : `src/services/userService.ts:72` et `src/services/transactionService.ts:79`.
+- `isNetworkError` existe en DEUX copies nommées plus 13 copies inline.
+- Le seul motif réellement présent en TROIS exemplaires est le timeout `AbortController` : `supabase.ts:24`, `useAnalytics.ts:23`, `check_settings_service_role_timeout.ts:14`.
+
+c. Stratégie. Un module `src/utils/supabaseError.ts` migré en lots : lot 1 `isNetworkError`/`handleSupabaseError`, lot 2 `withTimeout` et le timeout abort. Les copies nommées passent en premier, les variantes inline service par service ensuite.
+
+d. Vérification par lot (à exécuter par le parent, je rends uniquement du texte) : `npm run build`, `novahiz format:check`, puis nouveau scan Herald.
+
+2. Code minimal : `src/utils/supabaseError.ts` avec `isNetworkError`, `supabaseErrorPatch`, `withTimeout` (timer effacé dans `finally`) et `withAbortTimeout` pour les trois copies abort.
+
+3. Écarts de comportement documentés
+- `transactionService` gagne la détection `'concurrency'` qu'il n'avait pas : unifié sur la version la plus complète, à valider en revue.
+- `withTimeout` garde la même signature observable, mais efface désormais son timer quand la promesse gagne : plus de timer orphelin.
+- Les 13 blocs inline restent en place : chacun sera migré avec un scan Herald après migration.
+
+4. Ligne de clôture
+
+`Refactor: module partagé src/utils/supabaseError.ts, 5 définitions locales supprimées (withTimeout ×1, isNetworkError ×2, handleSupabaseError ×2), 13 blocs inline restants documentés. shortcut: timeout abort non unifié dans ce lot, migrer vers withAbortTimeout quand le module sera revu (3 sites: supabase.ts:24, useAnalytics.ts:23, check_settings_service_role_timeout.ts:14).`
+
+OPEN QUESTIONS : la source exacte de « la fonction à trois copies » manquait dans le brief ; si c'est une autre fonction, la fournir changera le code proposé.
+STATUS : `partial` — refactor proposé et sourcé sur le dépôt, mais build, format:check et scan Herald non exécutés (sous-agent en lecture seule, réponse textuelle uniquement).

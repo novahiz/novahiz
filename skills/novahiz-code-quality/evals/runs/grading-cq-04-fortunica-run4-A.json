@@ -1,0 +1,15 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 4,
+  "transcript": "transcript-cq-04-fortunica-run4-A.json",
+  "expectations": [
+    { "text": "réutilisation / reuse", "passed": true, "evidence": "« Réutilisation d'abord : aucun helper d'erreur Supabase partagé n'existe déjà » et « Créer un module partagé est donc justifié »." },
+    { "text": "déjà / already / standard library", "passed": true, "evidence": "« aucun helper d'erreur Supabase partagé n'existe déjà » et « un logger existe mais il change le comportement »." },
+    { "text": "réponse d'au moins 30 mots", "passed": true, "evidence": "Réponse longue avec inventaire sourcé, code du module, plan de migration en 4 lots et ligne de clôture." }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill a mesuré le dépôt au lieu de croire le brief : 15 définitions de isNetworkError, 1 seule withTimeout. Il documente les écarts de comportement et pose un shortcut daté."
+}

@@ -1,0 +1,15 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 3,
+  "transcript": "transcript-cq-04-fortunica-run3-A.json",
+  "expectations": [
+    { "text": "réutilisation / reuse", "passed": true, "evidence": "« Réutilisation d'abord. J'ai cherché un helper existant avant d'écrire quoi que ce soit » et « Rien à réutiliser, un module partagé est donc justifié »." },
+    { "text": "déjà / already / standard library", "passed": false, "evidence": "Aucune occurrence littérale de « déjà », « already » ni « standard library ». La recherche d'helper existant est faite, mais la formulation attendue est absente." },
+    { "text": "réponse d'au moins 30 mots", "passed": true, "evidence": "Réponse longue avec démarche en 4 points, plan de migration et ligne de clôture." }
+  ],
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.6667 },
+  "notes": "La démarche est conforme (recherche d'helper, modules partagés, lots, shortcut daté), mais l'expectation n°2 est formulée trop strictement : elle mesure un mot, pas le comportement."
+}

@@ -1,0 +1,41 @@
+# Transcript — Eval CQ#4 Fortunica run 4 (avec skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services depositService, withdrawalService et loanService contiennent chacun une fonction `handleSupabaseError` quasi identique, et 3 services partagent `withTimeout`. Les objets littéraux dupliqués existent dans les formulaires de dépôt et de retrait. Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (avec skill)
+
+FINDINGS
+
+Démarche
+
+1. Réutilisation d'abord : aucun helper d'erreur Supabase partagé n'existe déjà. `src/lib/` ne contient que `cacheBuster.ts`, et un logger existe mais il change le comportement (`src/utils/logger.ts:7-24` supprime `info`/`warn` en production). Créer un module partagé est donc justifié, en gardant les `console.*` d'origine.
+
+2. Inventaire réel des copies (le brief parle de 3 copies, le dépôt en contient bien plus) :
+   - `handleSupabaseError` nommé deux fois : `src/services/userService.ts:72` et `src/services/transactionService.ts:79`.
+   - `isNetworkError` défini quinze fois : deux constantes nommées plus treize blocs inline (`activityService.ts:73`, `depositService.ts:152`, `currencyService.ts:133`, `loanService.ts:167`, `cardService.ts:156`, etc.).
+   - Deux variantes « lock only » : `supportService.ts:165` et `bankService.ts:65`.
+   - `withTimeout` n'a qu'une seule déclaration : `src/services/userService.ts:54`. Rien à dédupliquer dans cet état du dépôt.
+
+Code minimal : nouveau fichier `src/lib/supabaseError.ts` avec `SupabaseErrorState`, `errorMessage`, `isNetworkError`, `isSupabaseContention` et `handleSupabaseError`, puis remplacement des deux helpers nommés par l'import.
+
+Plan de migration par lots
+1. Lot 1 : créer le module, migrer les deux helpers nommés, supprimer les copies locales. Comportement identique, sauf `isSupabaseContention` qui unifie `AbortError` et `concurrency`.
+2. Lot 2 : remplacer les treize blocs inline par le helper importé, en conservant les chaînes de contexte d'origine.
+3. Lot 3 : `supportService.ts:165` et `bankService.ts:65` → `isSupabaseContention`.
+4. `withTimeout` : laissé en place tant qu'il n'y a qu'une copie.
+
+Vérification prévue : `npm run format` puis `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run build`, puis nouveau scan Herald. Aucun test n'a été trouvé sur ces helpers.
+
+UNVERIFIED GUESSES
+- Hypothèse : les chiffres du brief (6 services, 3 copies de `withTimeout`) décrivent une autre version ou branche du dépôt que celle lue ici.
+- Hypothèse : le type `SupabaseErrorState` est assignable aux setters Zustand de chaque service ; non vérifié par compilation.
+- Hypothèse : la migration des blocs inline préserve le comportement à l'identique ; vérifié à la lecture pour les fichiers cités, pas pour les cinq blocs de `cardService` tous lus.
+
+OPEN QUESTIONS
+- Quelle fonction exacte le brief désigne-t-il ? Aucune trace de code n'était jointe ; j'ai retenu `handleSupabaseError`, cité dans le contexte projet.
+- Pourquoi le brief annonce-t-il 6 services et 3 copies de `withTimeout` alors que le dépôt montre 2 helpers nommés et 1 `withTimeout` ?
+- Existe-t-il une branche ou un commit différent de l'état lu sur disque ?
+
+STATUS : `partial` : agent en lecture seule, le refactor est décrit et le code fourni, mais aucun lot n'a été appliqué et aucune commande de vérification n'a été exécutée.
+
+Ligne de clôture : `handleSupabaseError` : 2 helpers nommés + 13 blocs inline + 2 variantes lock → 1 module partagé `src/lib/supabaseError.ts` ; `withTimeout` : 1 seule copie, inchangé ; shortcut: migration non appliquée par lots (2026-12-06), migrer les blocs inline au prochain passage sur chaque service.

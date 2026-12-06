@@ -1,0 +1,29 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "skill": "novahiz-code-quality",
+  "prompt": "Dans Fortunica, plusieurs services contiennent des fonctions quasi identiques. Cette fonction a trois copies similaires, refactorise-la.",
+  "runs": [
+    { "run": 1, "with_skill": 3, "with_total": 3, "without_skill": 1, "without_total": 3 },
+    { "run": 2, "with_skill": 3, "with_total": 3, "without_skill": 1, "without_total": 3 },
+    { "run": 3, "with_skill": 2, "with_total": 3, "without_skill": 1, "without_total": 3 },
+    { "run": 4, "with_skill": 3, "with_total": 3, "without_skill": 3, "without_total": 3 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 11, "total": 12, "pass_rate": 0.9167 },
+    "without_skill": { "passed": 6, "total": 12, "pass_rate": 0.5 },
+    "delta": 0.4167
+  },
+  "stable_expectations": {
+    "with_skill": ["revendique la recherche d'helper existant", "marqueur shortcut daté", "vérification après lot"],
+    "without_skill": ["propose un module partagé", "min_words seulement"]
+  },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Quatre runs par bras.",
+  "limitations": [
+    "Quatre runs par bras : sous les cinq demandés.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Le run 4 sans skill a réussi les trois expectations : la discrimination n'est pas systématique, le skill aide mais n'est pas nécessaire sur ce cas.",
+    "Les expectations reposent sur des mots-clés : une bonne démarche formulée autrement peut échouer (run 3 avec skill)."
+  ],
+  "conclusion": "Sur quatre runs, le bras avec skill obtient 11/12 et le bras sans skill 6/12. L'écart est réel mais pas net : le run 4 sans skill a fait aussi bien que le skill, et un run avec skill a échoué sur une formulation. L'eval mesure la présence d'une démarche de réutilisation, pas la qualité du refactor final."
+}

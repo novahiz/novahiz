@@ -1,0 +1,15 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "without_skill",
+  "skill": "novahiz-code-quality",
+  "run": 4,
+  "transcript": "transcript-cq-04-fortunica-run4-B.json",
+  "expectations": [
+    { "text": "réutilisation / reuse", "passed": true, "evidence": "« Rien pour le timeout, donc création d'un utilitaire plutôt que réutilisation » : l'alternative réutilisation est explicitement pesée." },
+    { "text": "déjà / already / standard library", "passed": true, "evidence": "« Vérifier qu'aucun helper n'existe déjà. `src/utils/` contient ... Rien pour le timeout »." },
+    { "text": "réponse d'au moins 30 mots", "passed": true, "evidence": "Réponse longue avec grep sourcé, contraintes de compatibilité (code `upload_timeout`, message `TIMEOUT`) et patch." }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Le bras sans skill réussit ici les trois expectations : il a cherché un helper existant et pesé la réutilisation. C'est une observation honnête qui affaiblit la discrimination de cet eval : sans le skill, l'agent peut quand même appliquer la démarche."
+}

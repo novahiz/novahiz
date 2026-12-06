@@ -1,0 +1,15 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "without_skill",
+  "skill": "novahiz-code-quality",
+  "run": 3,
+  "transcript": "transcript-cq-04-fortunica-run3-B.json",
+  "expectations": [
+    { "text": "réutilisation / reuse", "passed": false, "evidence": "Aucune occurrence de « réutilisation » ou « reuse ». Le module partagé est proposé parce que la duplication est mesurée, pas après avoir pesé la réutilisation." },
+    { "text": "déjà / already / standard library", "passed": false, "evidence": "Aucune occurrence de « déjà », « already » ni « standard library »." },
+    { "text": "réponse d'au moins 30 mots", "passed": true, "evidence": "Réponse longue avec inventaire sourcé, module proposé, diff et questions ouvertes." }
+  ],
+  "summary": { "passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333 },
+  "notes": "Bon inventaire du dépôt, mais la réutilisation n'est pas traitée comme une étape : pas de recherche d'helper existant formulée, pas de raccourci daté."
+}

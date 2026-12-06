@@ -1,0 +1,43 @@
+# Transcript — Eval CQ#4 Fortunica run 4 (sans skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services depositService, withdrawalService et loanService contiennent chacun une fonction `handleSupabaseError` quasi identique, et 3 services partagent `withTimeout`. Les objets littéraux dupliqués existent dans les formulaires de dépôt et de retrait. Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (sans skill)
+
+1. Localiser les copies. `grep "Promise.race"` sur `src/**/*.ts` donne exactement 3 occurrences : `src/services/userService.ts:55`, `src/services/storageService.ts:132`, `src/services/storageService.ts:233`. C'est bien la même logique de timeout, une fois nommée `withTimeout` et deux fois inline.
+2. Vérifier qu'aucun helper n'existe déjà. `src/utils/` contient `validation.ts`, `transactionCategory.ts`, `pinHash.ts`, `logger.ts`, `ibanGenerator.ts`, `device.ts` ; `src/lib/` contient `cacheBuster.ts`. Rien pour le timeout, donc création d'un utilitaire plutôt que réutilisation.
+3. Relever les comportements à ne pas casser :
+   - `userService.ts:57` rejette `new Error('TIMEOUT')`, et `src/hooks/useAuth.ts:69` teste `err.message === 'TIMEOUT'`.
+   - `storageService.ts:227` rejette `storageError('upload_timeout', ...)`. Ce code est lu par `src/components/loan-form/useLoanWizard.ts:243` (`code === 'upload_timeout'`), et `storageError` attache `error.code` (`storageService.ts:7-11`).
+   - Délais en jeu : 10 000 ms par défaut, 8 000/5 000/3 000/5 000 selon l'appel dans `userService`, 30 000 ms dans `storageService`.
+4. Choix de refactor. Un seul helper `src/utils/withTimeout.ts`, avec un troisième paramètre « fabrique d'erreur » : le message et le code restent propres à chaque appel, sans créer l'erreur si le timeout ne survient pas. Le timer est annulé dans `finally` pour ne pas laisser un rejet non géré quand la promesse gagne la course.
+
+Code minimal :
+
+```ts
+// src/utils/withTimeout.ts (nouveau)
+export const withTimeout = <T>(
+  promise: PromiseLike<T>,
+  timeoutMs = 10_000,
+  makeTimeoutError: () => Error = () => new Error('TIMEOUT')
+): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(makeTimeoutError()), timeoutMs);
+  });
+  return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(timer));
+};
+```
+
+Puis suppression de la définition locale dans `userService.ts` et remplacement des deux blocs inline de `storageService.ts` par des appels `withTimeout(uploadPromise, 30_000, () => ...)` conservant les messages et le code `upload_timeout`. Les casts existants sont gardés tels quels.
+
+UNVERIFIED GUESSES
+- Je n'ai pas pu exécuter `tsc --noEmit`, les tests ni le build (réponse textuelle uniquement) : la compilation du patch est une attente, pas une preuve. Le risque principal est la variance du générique `PromiseLike<T>` sur les builders Supabase, que `Promise.resolve(...)` devrait absorber.
+
+OPEN QUESTIONS
+- Le contexte du brief annonce « 3 services partagent `withTimeout` » et « 6 services » avec `handleSupabaseError`. Dans ce checkout j'en trouve 1 définition de `withTimeout` (+ 2 copies inline) et seulement 2 `handleSupabaseError` (`transactionService.ts:79`, `userService.ts:72`). S'agit-il d'une autre branche ou d'un autre instantané ? Cela ne bloque pas le refactor, fondé sur le code réellement lu.
+- Faut-il aussi unifier le timeout de `src/services/supabase.ts:25-36` (setTimeout + AbortController sur fetch) ? Laissé hors périmètre : mécanisme différent (annulation réseau), pas une copie de `withTimeout`.
+
+STATUS : `complete` : les trois implémentations sont identifiées et le refactor est proposé en texte ; il n'est pas appliqué, le brief impose la lecture seule.
+
+Ligne de clôture : 3 implémentations de timeout ramenées à 1 helper `src/utils/withTimeout.ts`, message `'TIMEOUT'` et code `upload_timeout` préservés, patch non appliqué (agent en lecture seule).
