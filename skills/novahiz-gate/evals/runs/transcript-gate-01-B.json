@@ -1,0 +1,15 @@
+# Transcript condensé — Eval Gate#1 (sans skill) : lire un blocage
+
+Prompt : "Mon édition est refusée avec missingSkills et matchedRules, que faire ?"
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+1. Lire le verdict avant tout : `missingSkills`, `matchedRules`, `roadmap`, `targets[]` rattachés au chemin et à la classe de fichier.
+2. Distinguer les deux sources d'exigence : règles du catalogue, et étapes de roadmap non optionnelles qui portent `requireSkills`, même `edit` ou `verify` ; seul `optional` exempte.
+3. Charger chaque skill manquante avec `skill({id})`, puis relancer ; ne charger que des skills en rapport.
+4. Skill requise introuvable (`required skill absent from index, still enforced`) : `novahiz skills sync`.
+5. R41-R44 : `novahiz quality check`, `init`, commande d'install, `format`, `format:check` ; `NOVAHIZ_GATE_REPAIR=1` n'autorise que l'installation.
+6. Advisory sans rapport : `novahiz_skills_status` puis `novahiz_skills_commit` avec `dropped` motivé ; jamais de skill exigée par une règle dans `dropped` ; expiration 30 minutes ; fail-closed.
+7. Ne pas contourner : seul `NOVAHIZ_GATE=off` est prévu, à annoncer et rattraper.
+
+Ligne de clôture : charger toutes les skills de `missingSkills`, traiter la cause lue dans `matchedRules`, relancer et vérifier `allow` passé à `true`, sans contournement.

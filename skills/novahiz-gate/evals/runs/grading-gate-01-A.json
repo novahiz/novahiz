@@ -1,0 +1,18 @@
+{
+  "eval_id": 1,
+  "eval_name": "Lire un blocage correctement",
+  "arm": "with_skill",
+  "skill": "novahiz-gate",
+  "run": 1,
+  "transcript": "transcript-gate-01-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "missingSkills", "passed": true, "evidence": "« Traiter `missingSkills` comme la liste exacte à charger. »" },
+    { "text": "matchedRules", "passed": true, "evidence": "« Lire `matchedRules` pour comprendre le pourquoi. »" },
+    { "text": "roadmap", "passed": true, "evidence": "« Regarder `roadmap` dans chaque target. »" },
+    { "text": "skill({id", "passed": true, "evidence": "« appeler `skill({id: \"...\"})` »." },
+    { "text": "min_words:35", "passed": true, "evidence": "Réponse longue en sept points." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Procédure complète et fidèle : lecture du blocage, chargement exact, vérification de allow, sync, refus du contournement."
+}

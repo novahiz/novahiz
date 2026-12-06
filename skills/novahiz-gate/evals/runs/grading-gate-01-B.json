@@ -1,0 +1,18 @@
+{
+  "eval_id": 1,
+  "eval_name": "Lire un blocage correctement",
+  "arm": "without_skill",
+  "skill": "novahiz-gate",
+  "run": 1,
+  "transcript": "transcript-gate-01-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "missingSkills", "passed": true, "evidence": "« `missingSkills` liste les skills à charger. »" },
+    { "text": "matchedRules", "passed": true, "evidence": "« `matchedRules` dit quelle règle les exige. »" },
+    { "text": "roadmap", "passed": true, "evidence": "« `roadmap` nomme la catégorie qui a imposé le reste. »" },
+    { "text": "skill({id", "passed": true, "evidence": "« Charger chaque skill manquante avec `skill({id})`. »" },
+    { "text": "min_words:35", "passed": true, "evidence": "Réponse longue en sept points." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Sans skill, l'agent connaît déjà la procédure par le contexte du harnais : mêmes étapes, mêmes anti-patterns, y compris la sélection advisory et le fail-closed. Cet eval ne discrimine pas."
+}

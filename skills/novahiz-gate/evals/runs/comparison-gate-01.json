@@ -1,0 +1,19 @@
+{
+  "eval_id": 1,
+  "eval_name": "Lire un blocage correctement",
+  "skill": "novahiz-gate",
+  "prompt": "Mon édition est refusée avec missingSkills et matchedRules, que faire ?",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-gate-01-A.json", "passed": 5, "total": 5, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-gate-01-B.json", "passed": 5, "total": 5, "pass_rate": 1.0 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "L'environnement lui-même expose le comportement du gate (instructions injectées, messages de blocage vus pendant la session) : le bras sans skill hérite de ce contexte, ce qui annule la discrimination."
+  ],
+  "conclusion": "Aucun écart mesuré sur cet eval : la procédure du gate est déjà connue du contexte ambiant. Un eval utile devrait porter sur un cas de bord (index illisible, commit advisory expiré) où la réponse par défaut pourrait dévier."
+}

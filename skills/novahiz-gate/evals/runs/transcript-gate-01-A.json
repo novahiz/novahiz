@@ -1,0 +1,15 @@
+# Transcript condensé — Eval Gate#1 (avec skill) : lire un blocage
+
+Prompt : "Mon édition est refusée avec missingSkills et matchedRules, que faire ?"
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+1. Lire le blocage en entier, pas seulement `missingSkills` : `allow`, `missingSkills`, `indexMissing`, `targets[]` (`path`, `fileClass`, `roadmap`, `matchedRules`, `reasons`) ; `allow: false` signifie refus, ne pas supposer que l'édition est passée.
+2. Traiter `missingSkills` comme la liste exacte à charger avec `skill({id})` ; rien d'autre.
+3. Lire `matchedRules` pour comprendre le pourquoi (chemin, classe de fichier, catégorie, contenu, `when.projectToolsMissing`).
+4. Regarder `roadmap` : les étapes non optionnelles qui portent `requireSkills` bloquent quel que soit leur `kind` ; croire qu'une étape `edit` ou `verify` ne bloque pas est un anti-pattern.
+5. Recharger puis relancer l'édition, et vérifier `allow: true` avant de dire que c'est passé.
+6. Si `indexMissing` est vrai ou qu'une skill requise est introuvable : `sync` remet index et disque d'accord.
+7. Ne pas contourner : le seul échappement prévu est `NOVAHIZ_GATE=off`, dit à voix haute et rattrapé après coup ; le jugement de l'agent n'est pas un contournement valide.
+
+Ligne de clôture : tant que `missingSkills` n'est pas vide, le refus est correct et l'édition attend ; charger exactement les skills listées, relancer, confirmer `allow: true`.
