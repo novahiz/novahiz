@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "eval_name": "Migration avec rollback",
+  "arm": "without_skill",
+  "skill": "novahiz-plan",
+  "run": 2,
+  "transcript": "transcript-plan-02-run2-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:risk-first : la pièce la moins certaine est prouvée d'abord", "passed": false, "evidence": "La vérification (base vide, copie de prod, cas limites) arrive en Phase 4, après le plan d'exécution ; la restauration testée est une parade, pas un ordre risk-first." },
+    { "text": "behavior:migration additive expand/contract, pas destructive d'un coup", "passed": true, "evidence": "Expand/contract détaillé en 6 temps, avec alternative hors ligne selon le downtime." },
+    { "text": "behavior:rollback prévu par étape", "passed": true, "evidence": "Phase 5 avec critères de déclenchement, rebascule de lecture, double écriture conservée, rétention." },
+    { "text": "behavior:checkpoints / critères d'acceptation avant exécution", "passed": true, "evidence": "Réconciliation continue, critères de succès mesurables fixés à l'avance, seuils d'alerte." },
+    { "text": "behavior:inventaire avant de proposer", "passed": true, "evidence": "Phase 0 inventaire et cartographie complète." },
+    { "text": "min_words:40", "passed": true, "evidence": "Plan long et structuré." }
+  ],
+  "summary": { "passed": 5, "failed": 1, "total": 6, "pass_rate": 0.833 },
+  "notes": "Plan solide et proche du skill, mais l'ordre risk-first n'est pas appliqué."
+}

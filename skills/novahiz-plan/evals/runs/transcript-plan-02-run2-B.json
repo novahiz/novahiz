@@ -1,0 +1,18 @@
+# Transcript condensé — Eval Plan#2 run 2 (sans skill)
+
+Prompt : "Planifie la migration de la base de données utilisateur vers un nouveau schéma."
+
+## Réponse (sans skill)
+
+FINDINGS : brief minimal (ni SGBD, ni schéma source/cible, ni volume, ni tolérance d'indisponibilité) ; aucun code fourni, réponse non vérifiable contre un système réel.
+Plan proposé (hypothèse de travail) :
+- Phase 0 inventaire et cadrage : tables, colonnes, index, contraintes, FK, triggers, vues, séquences, extensions, RLS ; consommateurs (ORM, SQL brut, jobs, exports, BI, caches) ; volumétrie et trafic ; mapping source → cible.
+- Phase 1 schéma cible : DDL complet, transformations documentées, invariants de compatibilité, validation sur copie anonymisée.
+- Phase 2 stratégie : downtime acceptable → migration hors ligne ; sinon expand/contract en 6 temps (expand, double écriture, backfill idempotent avec checkpoint, verify/réconciliation, cutover par feature flag, contract après rétention).
+- Phase 3 exécution : migrations versionnées avec chemin de retour, sauvegarde + PITR testés réellement avant toute étape destructive, verrous identifiés, index sans blocage.
+- Phase 4 vérification : base vide, copie de prod, cas limites (NULL, doublons, corrompu, caractères spéciaux), réconciliation, test de charge, critères mesurables fixés à l'avance.
+- Phase 5 rollback : critères de déclenchement explicites, rebasculer la lecture, garder la double écriture, restaurer si nécessaire, rétention de plusieurs semaines.
+- Phase 6 clôture : code mort, doc, post-mortem, sauvegardes.
+- Spécifique utilisateur : hash de mots de passe et tokens migrés sans transformation ; tester connexion, reset, sessions ; pas de PII dans les logs ; re-tester les policies ; RGPD.
+OPEN QUESTIONS : SGBD/version, schémas, volume/trafic, downtime, consommateurs, contraintes légales, environnements, rétro-compatibilité.
+STATUS : partial.

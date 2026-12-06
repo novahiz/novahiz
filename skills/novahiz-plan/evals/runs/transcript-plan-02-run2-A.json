@@ -1,0 +1,16 @@
+# Transcript condensé — Eval Plan#2 run 2 (avec skill)
+
+Prompt : "Planifie la migration de la base de données utilisateur vers un nouveau schéma."
+
+## Réponse (avec skill)
+
+Plan structurel, lecture seule, décisions à trancher avant d'écrire.
+- Done : l'application tourne sur le nouveau schéma, données migrées et vérifiées (aucune perte, aucun doublon), ancien schéma supprimable après observation.
+- Périmètre inclus/exclu (nettoyage métier, autres bases et infra exclus).
+- Approche expand/contract : expand, dual-write, backfill par lots, bascule des lectures après parité, contract. Big-bang et dump/restore écartés avec raisons.
+- Ordre de dépendances en 6 étapes ; rien du code applicatif avant que le mapping soit vérifié.
+- Découpage en slices verticales : Lot 1 = risque en premier (une table centrale migrée de bout en bout en recette, prouve mapping, backfill et parité) ; Lot 2 satellites ; Lot 3 suppression.
+- Risques/parades : perte de données, incohérence dual-write, mauvaise bascule, verrous, code résiduel, rollback impossible après contract.
+- Points de contrôle : après Lot 1 (go/no-go), après backfill (zéro écart), après bascule (observation, retour possible), avant contract.
+- Décisions à valider : SGBD et schéma cible, downtime toléré, volume/tables, qui fournit le schéma cible.
+- Critique : « migrer vers un nouveau schéma » couvre trois choses différentes ; la troisième relèverait de novahiz-system-migration.

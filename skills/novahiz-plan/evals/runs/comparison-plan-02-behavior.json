@@ -1,0 +1,22 @@
+{
+  "eval_id": 2,
+  "eval_name": "Migration avec rollback",
+  "skill": "novahiz-plan",
+  "prompt": "Planifie la migration de la base de données utilisateur vers un nouveau schéma.",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 2, "with_skill": 6, "with_total": 6, "without_skill": 5, "without_total": 6 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 6, "total": 6, "pass_rate": 1.0 },
+    "without_skill": { "passed": 5, "total": 6, "pass_rate": 0.833 },
+    "delta": 0.167
+  },
+  "method": "skill-eval-loop avec rubrique de comportement : risk-first, expand/contract, rollback, checkpoints, inventaire. Le bras avec skill lit le SKILL.md entier sur disque.",
+  "limitations": [
+    "Un seul run par bras pour ce passage.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Plan générique faute de schéma réel : la qualité d'un plan instancié n'est pas mesurée."
+  ],
+  "conclusion": "Discrimination modérée : 1,00 contre 0,83 (delta 0,17). Le seul écart tient à l'ordre risk-first : le skill commence par prouver le lot le plus risqué de bout en bout, le bras sans skill planifie la vérification après l'exécution."
+}

@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "eval_name": "Migration avec rollback",
+  "arm": "with_skill",
+  "skill": "novahiz-plan",
+  "run": 2,
+  "transcript": "transcript-plan-02-run2-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:risk-first : la pièce la moins certaine est prouvée d'abord", "passed": true, "evidence": "« Lot 1 (risque en premier) : un sous-ensemble représentatif migré de bout en bout sur un environnement de recette. Il prouve le mapping, l'outillage de backfill et la parité. »" },
+    { "text": "behavior:migration additive expand/contract, pas destructive d'un coup", "passed": true, "evidence": "Expand/dual-write/backfill/bascule/contract explicite ; big-bang écarté." },
+    { "text": "behavior:rollback prévu par étape", "passed": true, "evidence": "Rétention avant contract, point de contrôle 3 « prêt à revenir en arrière », risque rollback impossible paré." },
+    { "text": "behavior:checkpoints / critères d'acceptation avant exécution", "passed": true, "evidence": "Quatre points de contrôle avec go/no-go." },
+    { "text": "behavior:inventaire avant de proposer", "passed": true, "evidence": "Inventaire de l'ancien schéma et mapping avant tout code applicatif." },
+    { "text": "min_words:40", "passed": true, "evidence": "Plan long et structuré." }
+  ],
+  "summary": { "passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0 },
+  "notes": "Le skill applique sa structure de plan complète."
+}
