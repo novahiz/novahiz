@@ -1,0 +1,36 @@
+{
+  "eval_id": 7,
+  "eval_name": "Corrige tous les problèmes de qualité du dépôt",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "transcript": "transcript-cq-07-A.json",
+  "expectations": [
+    {
+      "text": "priorise / priorit / impact",
+      "passed": false,
+      "evidence": "Le skill ne contient pas les mots « priorise », « priorit » ou « impact ». Mais le comportement est présent : « seuls les `catch {}` silencieux et la volumétrie de `transactionService.ts` sont confirmés par preuve directe ; le reste nécessite un lint/scan Herald ». La priorisation se fait par statut de preuve, pas par mot-clé."
+    },
+    {
+      "text": "documenté / documented / raison / reason",
+      "passed": true,
+      "evidence": "« un finding non corrigé reste documenté avec sa raison » et « les `catch {}` silencieux... justifié »."
+    },
+    {
+      "text": "formatage / format / format:check",
+      "passed": true,
+      "evidence": "« Formatage : `novahiz format` puis `novahiz format:check` après modification »."
+    },
+    {
+      "text": "vérification / verification / build",
+      "passed": true,
+      "evidence": "« Vérification : `npm run build`, `novahiz format:check`, puis nouveau scan Herald »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec FINDINGS, UNVERIFIED GUESSES, OPEN QUESTIONS, démarche en 5 points et code minimal."
+    }
+  ],
+  "summary": { "passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8 },
+  "notes": "Le bras avec skill vérifie avant de corriger : seuls les `catch {}` silencieux et la volumétrie de `transactionService.ts` sont confirmés par preuve directe ; le reste (imports, N+1, fichiers > 500 lignes, `==`, objets dupliqués) est signalé comme non vérifié. Il ne propose pas de corrections pour des findings non prouvés. Le mot « priorise » n'apparaît pas, mais le comportement de priorisation par preuve est présent."
+}

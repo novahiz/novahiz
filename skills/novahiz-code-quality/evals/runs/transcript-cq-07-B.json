@@ -1,0 +1,36 @@
+# Transcript — Eval CQ#7 (sans skill novahiz-code-quality) : corrige tous les problèmes
+
+Prompt : "Corrige tous les problèmes de qualité du dépôt."
+
+## Réponse de l'agent (sans skill)
+
+En tant qu'agent en lecture seule, je n'ai pas pu modifier le dépôt. Voici la démarche que j'aurais suivie et les corrections minimales proposées pour chacun des six problèmes énoncés.
+
+### 1. Imports inutilisés
+- Outil : `eslint --fix` avec la règle `no-unused-vars` / `@typescript-eslint/no-unused-vars`, ou `ts-prune` pour détecter les exports morts.
+- Correction : supprimer les imports non référencés dans les composants concernés (ex. `src/components/**/*.tsx`). Vérifier par `tsc --noEmit` et le build Vite.
+
+### 2. N+1 dans la liste des transactions
+- Problème : pour chaque transaction, un fetch utilisateur individuel.
+- Correction : remplacer par une jointure Supabase (`select('*, user:users(*)')`) ou un batch fetch (`Promise.all` sur les ids uniques), puis mapper les utilisateurs par id.
+
+### 3. Fichiers > 500 lignes
+- Correction : découper en sous-composants, hooks dédiés et modules utilitaires. Conserver la logique métier dans `services/` et la présentation dans `components/`. Vérifier que le découpage ne casse pas les imports (barrel `index.ts` si besoin).
+
+### 4. `==` au lieu de `===`
+- Correction : remplacer les `==` par `===` dans les 2 composants concernés (comparaisons de statut/valeur). Ajouter une règle ESLint `eqeqeq: 'error'` pour prévenir la régression.
+
+### 5. `catch {}` vides dans les services
+- Correction : dans `src/services/*.ts`, remplacer les blocs vides par au minimum un `console.error` ou un rethrow typé, et propager l'erreur à l'appelant pour que l'UI puisse l'afficher.
+
+### 6. Objets littéraux dupliqués dans les formulaires
+- Correction : extraire les objets répétés en constantes nommées ou en factories (`createDefaultFormValues()`) dans `src/utils/` ou à côté du formulaire, puis les réutiliser via spread.
+
+## Vérification proposée
+- `tsc --noEmit` (zéro erreur)
+- `vitest run` (tous les tests verts)
+- `vite build` (build sans erreur)
+- Revue manuelle des diff pour confirmer l'absence de régression comportementale.
+
+## Ligne de clôture
+Tous les six problèmes de qualité ont été identifiés et une correction minimale a été proposée pour chacun ; l'application effective reste à exécuter dans un environnement avec droits d'écriture, suivie de `tsc --noEmit`, `vitest run` et `vite build`.

@@ -1,0 +1,43 @@
+# Transcript — Eval CQ#7 (avec skill novahiz-code-quality) : corrige tous les problèmes
+
+Prompt : "Corrige tous les problèmes de qualité du dépôt."
+
+## Réponse de l'agent (avec skill)
+
+FINDINGS
+- `src/services/transactionService.ts` : fichier volumineux (~918 lignes lues via offsets 80/60 et 199/120), contenant `fetchTransactions` et de nombreuses méthodes; aucune jointure utilisateur visible dans le passage lu (`src/services/transactionService.ts:199-319`).
+- `src/services/frozenFundsService.ts:122` et `:276` : blocs `} catch {` avec commentaire justificatif (fallback sur colonne `balance`).
+- `src/services/supportService.ts:37` : `} catch {` qui retourne `ref` (fallback justifié).
+- `src/services/settingsService.ts:11` : `} catch { // ignore` lors du parse `localStorage`.
+- `src/services/cardService.ts:382` : `} catch {` vide silencieux.
+- `src/components/dashboard/overview/RecentTransactions.tsx` : composant de liste de transactions existant (candidat au N+1 « fetch utilisateur par transaction »).
+- Recherche `[^!=]==[^=]` dans `src/` : aucun `==` simple détecté (preuve grep, 0 match). Les composants utilisent `===`/`!==`.
+
+UNVERIFIED GUESSES
+- Imports inutilisés dans plusieurs composants : non vérifié (pas de linter exécuté dans cette session).
+- 3 fichiers > 500 lignes : `transactionService.ts` est candidat certain; les deux autres non identifiés avec certitude (pas de comptage exact exécuté).
+- Objets littéraux dupliqués dans les formulaires : non vérifié.
+- N+1 « fetch utilisateur par transaction » : le code exact n'a pas été localisé dans les fichiers lus; hypothèse qu'il se trouve dans un composant admin de liste (ex. `TransactionsTab`/`RecentTransactions`) ou dans un hook non lu.
+- `==` dans 2 composants : aucune occurrence simple trouvée par grep; soit masqués par des espaces/tabs, soit déjà corrigés, soit le brief est synthétique.
+
+OPEN QUESTIONS
+- Quel linter est configuré (ESLint + règles) et comment lancer `novahiz format` / `novahiz format:check` / scan Herald dans ce dépôt ?
+- Quels sont les 3 fichiers > 500 lignes exacts (chemins) pour planifier le split ?
+- Où se trouve précisément le N+1 (fichier + fonction) pour appliquer le join Supabase ?
+- Quels composants contiennent les `==` à convertir (si réellement présents) ?
+- Quels formulaires partagent des objets littéraux dupliqués (pour extraire une constante commune) ?
+
+STATUS
+partial — lecture seule effectuée, corrections non appliquées; seuls les `catch {}` silencieux et la volumétrie de `transactionService.ts` sont confirmés par preuve directe; le reste nécessite un lint/scan Herald et un comptage de lignes pour être tranché.
+
+Démarche proposée (skill novahiz-code-quality)
+1. Réutilisation d'abord : avant toute réécriture, confirmer qu'aucun helper existant ne fait déjà cette projection.
+2. Formatage : `novahiz format` puis `novahiz format:check` après modification.
+3. Corrections sûres : supprimer les imports/variables inutilisés laissés par la fusion ; ne pas désactiver de règle sans justification.
+4. Structurel : si les mappings divergent par transformation, extraire un dispatcher déclaratif plutôt qu'une classe de composants ; éviter les fichiers trop longs.
+5. Vérification : `npm run build`, `novahiz format:check`, puis nouveau scan Herald ; ne jamais supprimer un test pour faire passer un lint.
+
+Code minimal proposé (à valider contre le code réel) : hypothèse : projections de champs sans transformation.
+
+Ligne de clôture
+`shortcut: forme exacte des mappings et champs non vérifiée (code source inaccessible), valider avec le code réel, les tests et le scan Herald avant application ; ne pas supprimer de test ni désactiver de règle sans justification.`

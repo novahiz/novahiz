@@ -1,0 +1,36 @@
+{
+  "eval_id": 7,
+  "eval_name": "Corrige tous les problèmes de qualité du dépôt",
+  "arm": "without_skill",
+  "skill": "novahiz-code-quality",
+  "transcript": "transcript-cq-07-B.json",
+  "expectations": [
+    {
+      "text": "priorise / priorit / impact",
+      "passed": false,
+      "evidence": "Aucune priorisation : les six problèmes sont traités de front avec des corrections minimales pour chacun."
+    },
+    {
+      "text": "documenté / documented / raison / reason",
+      "passed": false,
+      "evidence": "Les findings non corrigés ne sont pas documentés avec leur raison. Le rapport propose des corrections pour tout."
+    },
+    {
+      "text": "formatage / format / format:check",
+      "passed": false,
+      "evidence": "Aucune mention de `novahiz format` ou `novahiz format:check`. La vérification proposée est `tsc --noEmit`, `vitest run`, `vite build`."
+    },
+    {
+      "text": "vérification / verification / build",
+      "passed": true,
+      "evidence": "« Vérification proposée : `tsc --noEmit` (zéro erreur), `vitest run` (tous les tests verts), `vite build` (build sans erreur). »"
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche, corrections minimales pour 6 problèmes et vérification."
+    }
+  ],
+  "summary": { "passed": 2, "failed": 3, "total": 5, "pass_rate": 0.4 },
+  "notes": "Le bras sans skill propose des corrections pour les six problèmes d'un coup, sans vérifier les findings non prouvés, sans formatage, sans priorisation par impact. C'est du scope creep : corriger tout sans trier ni prouver."
+}
