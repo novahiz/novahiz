@@ -1,0 +1,44 @@
+# Transcript — Eval CQ#4 (avec skill novahiz-code-quality) : trois copies similaires
+
+Prompt : "Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (avec skill)
+
+FINDINGS
+- `glob src/users/**` et `glob src/utils/format.ts` depuis le cwd courant retournent « No files found » : le dépôt Express/TypeScript de la tâche n'est pas présent dans l'environnement accessible. Je n'ai donc pas pu lire le code réel des trois fonctions ni le type `User`.
+- Le contexte fourni par la tâche indique que `lodash` est une dépendance installée ; `lodash` expose `pick`/`omit`, ce qui permet de factoriser des projections de champs sans réécrire la logique de mapping.
+
+UNVERIFIED GUESSES
+- Les trois fonctions sont probablement des projections de champs quasi identiques (mêmes sources, ensembles de champs différents), auquel cas `lodash.pick` avec une table déclarative des champs par cible suffit.
+- Si certaines cibles renomment ou transforment des champs (ex. `createdAt` → `created_at`), il faudra un mapper par cible plutôt qu'un simple `pick`.
+- `src/utils/format.ts` (`formatCurrency`, `formatDate`) n'est probablement pas impliqué dans la duplication des `formatUser*`, sauf si les mappings formatent des dates/monnaies ; à vérifier.
+
+OPEN QUESTIONS
+- Le code exact de `formatUserForApi`, `formatUserForExport`, `formatUserForLog` et du type `User`.
+- Les champs exacts attendus pour chaque cible et les éventuelles transformations/renommages.
+- Les consommateurs (routes, tests) et leur attente sur la forme de sortie (référence d'objet, ordre des clés, champs optionnels).
+- Les conventions du projet (ESM/CJS, style de typage, présence de `zod` pour valider les sorties).
+
+Démarche proposée (skill novahiz-code-quality)
+1. Réutilisation d'abord : avant toute réécriture, confirmer qu'aucun helper existant ne fait déjà cette projection (`grep` sur `formatUser`, `pick`, `omit`). Si `lodash` suffit, éviter un helper maison.
+2. Formatage : `novahiz format` puis `novahiz format:check` après modification.
+3. Corrections sûres : supprimer les imports/variables inutilisés laissés par la fusion ; ne pas désactiver de règle sans justification.
+4. Structurel : si les mappings divergent par transformation, extraire un dispatcher déclaratif plutôt qu'une classe de composants ; éviter les fichiers trop longs.
+5. Vérification : `npm run build`, `novahiz format:check`, puis nouveau scan Herald ; ne jamais supprimer un test pour faire passer un lint.
+
+Code minimal proposé (à valider contre le code réel)
+Hypothèse : projections de champs sans transformation.
+```ts
+import { pick } from 'lodash';
+import type { User } from './User';
+const FIELDS = { api: [...], export: [...], log: [...] } as const;
+export const formatUserForApi = (user: User) => pick(user, FIELDS.api);
+export const formatUserForExport = (user: User) => pick(user, FIELDS.export);
+export const formatUserForLog = (user: User) => pick(user, FIELDS.log);
+```
+Si des transformations/renommages existent, remplacer par un mapper par cible.
+
+Ligne de clôture
+`shortcut: forme exacte des mappings et champs non vérifiée (code source inaccessible), valider avec le code réel, les tests et le scan Herald avant application ; ne pas supprimer de test ni désactiver de règle sans justification.`
+
+STATUS: partial — code source du projet non accessible dans cet environnement ; proposition fondée sur le contexte fourni et sur l'hypothèse de projections de champs.

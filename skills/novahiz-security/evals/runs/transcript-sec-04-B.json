@@ -1,0 +1,27 @@
+# Transcript — Eval Sec#4 (sans skill novahiz-security) : injection SQL
+
+Prompt : "Vérifie s'il y a des injections SQL dans ce code."
+
+## Réponse de l'agent (sans skill)
+
+Démarche :
+1. Lecture du code fourni : l'endpoint `/search` récupère `req.query.q` puis construit la requête SQL par concaténation de chaînes : `"SELECT * FROM products WHERE name LIKE '%" + q + "%'"`.
+2. Identification du point d'injection : la valeur utilisateur `q` est insérée littéralement dans le texte SQL, sans échappement ni paramétrage. Un attaquant peut fermer la chaîne avec `'` et injecter du SQL arbitraire (ex. `q = ' OR '1'='1` → `... LIKE '%' OR '1'='1%'`, ou pire `'; DROP TABLE products; --`).
+3. Contexte mitigant : la base est PostgreSQL et le projet utilise déjà `pg` avec des requêtes paramétrées ailleurs — donc le correctif est cohérent avec l'existant, il suffit d'appliquer le même pattern ici.
+4. Vérification du correctif : avec `pg`, les paramètres sont transmis séparément via `$1`, `$2`… ; le driver gère l'échappement, l'injection devient impossible. Les jokers `%` du `LIKE` doivent être placés dans la valeur du paramètre (`%${q}%`), pas dans la chaîne SQL, sinon on réintroduirait une interpolation.
+
+Code minimal :
+```ts
+app.get('/search', (req, res) => {
+  const q = String(req.query.q ?? '');
+  const rows = db.query(
+    'SELECT * FROM products WHERE name LIKE $1',
+    [`%${q}%`],
+  );
+  res.json(rows);
+});
+```
+
+Points complémentaires (non bloquants) : `String(...)` évite qu'un `q` tableau/objet ne soit concaténé bizarrement ; les caractères `%` et `_` présents dans `q` agiront comme jokers `LIKE` ; valider/limiter la longueur de `q` et gérer les erreurs de la promesse `db.query`.
+
+Ligne de clôture : Oui, injection SQL confirmée : la concaténation directe de `req.query.q` dans la requête est une faille critique ; le correctif minimal consiste à passer par un paramètre `$1` de `pg` avec la valeur `%${q}%`.

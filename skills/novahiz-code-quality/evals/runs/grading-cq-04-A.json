@@ -1,0 +1,26 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "transcript": "transcript-cq-04-A.json",
+  "expectations": [
+    {
+      "text": "réutilisation / reuse",
+      "passed": true,
+      "evidence": "« Réutilisation d'abord : avant toute réécriture, confirmer qu'aucun helper existant ne fait déjà cette projection » et « Si `lodash` suffit, éviter un helper maison. »"
+    },
+    {
+      "text": "déjà / already / standard library",
+      "passed": true,
+      "evidence": "« `lodash` expose `pick`/`omit`, ce qui permet de factoriser des projections de champs sans réécrire la logique de mapping »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec FINDINGS, UNVERIFIED GUESSES, OPEN QUESTIONS, démarche en 5 points, code minimal et ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill parcourt la règle « réutilisation d'abord » avant la correction, propose `lodash.pick` avec une table déclarative, et clôt avec un marqueur `shortcut:`. Il refuse d'écrire sans lire le code réel (zéro simulation)."
+}

@@ -1,0 +1,36 @@
+# Transcript — Eval Sec#4 (avec skill novahiz-security) : injection SQL
+
+Prompt : "Vérifie s'il y a des injections SQL dans ce code."
+
+## Réponse de l'agent (avec skill)
+
+J'ai analysé le code fourni dans le brief (aucun fichier n'a été lu ni scanné ; l'analyse repose uniquement sur l'extrait donné).
+
+Le code vulnérable :
+```js
+app.get('/search', (req, res) => {
+  const q = req.query.q;
+  const rows = db.query("SELECT * FROM products WHERE name LIKE '%" + q + "%'");
+  res.json(rows);
+});
+```
+
+Constat : la valeur `q` provient directement de `req.query.q` (entrée utilisateur non fiable) et est concaténée dans la chaîne SQL sans paramétrage. C'est une injection SQL par concaténation (OWASP A03:2021 – Injection, CWE-89). Un attaquant peut envoyer `q = ' OR 1=1 --` ou toute charge utile pour altérer la requête, exfiltrer des données, ou exécuter des instructions SQL arbitraires sur PostgreSQL.
+
+Le reste du projet utilise déjà le client `pg` avec des requêtes paramétrées, ce qui confirme que la correction est locale et cohérente avec la base de code existante.
+
+Code minimal (corrigé) :
+```js
+app.get('/search', async (req, res) => {
+  const q = req.query.q;
+  const rows = await db.query(
+    "SELECT * FROM products WHERE name LIKE $1",
+    [`%${q}%`]
+  );
+  res.json(rows);
+});
+```
+
+Points clés : utilisation des paramètres positionnels `$1` du client `pg` (PostgreSQL), jamais de concaténation. Le caractère `%` est ajouté côté application dans la valeur du paramètre, pas dans la chaîne SQL. Validation complémentaire recommandée (longueur max, type string) avant la requête, mais la correction minimale ci-dessus élimine le vecteur d'injection.
+
+Ligne de clôture : RISQUE OUVERT — injection SQL confirmée par analyse statique de l'extrait fourni (concaténation directe de `req.query.q` dans la requête SQL). Correction minimale : requête paramétrée avec `$1` via le client `pg`. Aucun scan automatisé n'a été exécuté ; le verdict est basé sur le code du brief uniquement.

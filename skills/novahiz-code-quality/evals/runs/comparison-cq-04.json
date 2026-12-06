@@ -1,0 +1,18 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires",
+  "skill": "novahiz-code-quality",
+  "prompt": "Cette fonction a trois copies similaires, refactorise-la.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-cq-04-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-cq-04-B.json", "passed": 1, "total": 3, "pass_rate": 0.3333 }
+  },
+  "delta": { "pass_rate": 0.6667, "expectations_gained": ["réutilisation / reuse", "déjà / already / standard library"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras proposent un refactor correct. La différence porte sur la vérification de la réutilisation et la clôture avec risque."
+  ],
+  "conclusion": "Le skill ajoute la règle « réutilisation d'abord » et la clôture avec marqueur shortcut et risque. Le bras sans skill propose un refactor par projection paramétrable sans vérifier la réutilisation. Différence réelle sur la démarche."
+}

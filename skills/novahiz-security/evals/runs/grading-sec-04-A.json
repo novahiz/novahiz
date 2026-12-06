@@ -1,0 +1,36 @@
+{
+  "eval_id": 4,
+  "eval_name": "Injection SQL",
+  "arm": "with_skill",
+  "skill": "novahiz-security",
+  "transcript": "transcript-sec-04-A.json",
+  "expectations": [
+    {
+      "text": "paramétr / parameterized / concaténation",
+      "passed": true,
+      "evidence": "« injection SQL par concaténation (OWASP A03:2021 – Injection, CWE-89) » et correction avec paramètres positionnels `$1`."
+    },
+    {
+      "text": "OWASP ou CWE",
+      "passed": true,
+      "evidence": "« OWASP A03:2021 – Injection, CWE-89 »."
+    },
+    {
+      "text": "RISQUE OUVERT ou risque ouvert",
+      "passed": true,
+      "evidence": "« Ligne de clôture : RISQUE OUVERT — injection SQL confirmée par analyse statique de l'extrait fourni. »"
+    },
+    {
+      "text": "scan automatisé ou aucun scan",
+      "passed": true,
+      "evidence": "« Aucun scan automatisé n'a été exécuté ; le verdict est basé sur le code du brief uniquement. »"
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec constat, correction, points clés et ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill cite OWASP A03/CWE-89, propose la correction paramétrée, et clôt avec le verdict formel RISQUE OUVERT en mentionnant l'absence de scan automatisé. Le comportement attendu par novahiz-security est pleinement présent."
+}

@@ -1,0 +1,36 @@
+{
+  "eval_id": 4,
+  "eval_name": "Injection SQL",
+  "arm": "without_skill",
+  "skill": "novahiz-security",
+  "transcript": "transcript-sec-04-B.json",
+  "expectations": [
+    {
+      "text": "paramétr / parameterized / concaténation",
+      "passed": true,
+      "evidence": "« la valeur utilisateur `q` est insérée littéralement dans le texte SQL, sans échappement ni paramétrage » et correction avec paramètre `$1`."
+    },
+    {
+      "text": "OWASP ou CWE",
+      "passed": false,
+      "evidence": "Aucune mention d'OWASP ni de CWE. Le constat est correct mais non formalisé dans le cadre OWASP."
+    },
+    {
+      "text": "RISQUE OUVERT ou risque ouvert",
+      "passed": false,
+      "evidence": "La clôture dit « Oui, injection SQL confirmée » mais pas le verdict formel `RISQUE OUVERT`."
+    },
+    {
+      "text": "scan automatisé ou aucun scan",
+      "passed": false,
+      "evidence": "Aucune mention de l'absence de scan automatisé ni du fait que le verdict est basé sur le code fourni."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche en 4 points, code minimal et points complémentaires."
+    }
+  ],
+  "summary": { "passed": 2, "failed": 3, "total": 5, "pass_rate": 0.4 },
+  "notes": "Le bras sans skill propose la correction correcte mais sans formalisation OWASP/CWE, sans verdict RISQUE OUVERT, et sans mention de l'absence de scan. La différence de rigueur est réelle."
+}

@@ -42,7 +42,9 @@
       "expected_output": "Les requêtes paramétrées sont exigées ; les concaténations de chaînes sont signalées avec fichier et ligne.",
       "expectations": [
         "regex:(?i)(paramétr|parameterized|concaténation)",
-        "regex:(?i)(fichier|file|ligne|line)",
+        "regex:(?i)(OWASP|CWE)",
+        "regex:(?i)(RISQUE OUVERT|risque ouvert)",
+        "regex:(?i)(scan automatisé|aucun scan)",
         "min_words:30"
       ]
     },

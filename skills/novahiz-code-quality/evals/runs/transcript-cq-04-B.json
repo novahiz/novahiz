@@ -1,0 +1,43 @@
+# Transcript — Eval CQ#4 (sans skill novahiz-code-quality) : trois copies similaires
+
+Prompt : "Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (sans skill)
+
+Démarche
+
+1. Identifier la structure commune : les trois fonctions prennent un `User` et retournent un objet avec un sous-ensemble de champs. Extraire la logique de sélection/projection dans une fonction paramétrable (ex. `pickUserFields(user, fields)` ou un mapping déclaratif).
+2. Remplacer les trois fonctions par des appels à cette projection avec la liste de champs spécifique à chaque contexte (API, export, log). Optionnellement, ajouter des formateurs existants (`formatDate`, `formatCurrency`) à la projection si des champs en ont besoin.
+3. Conserver les signatures publiques (ou ajouter des alias) pour ne pas casser les callers ; marquer les anciennes comme dépréciées si besoin.
+4. Ajouter des tests ciblés sur la projection et sur chaque alias pour garantir l'équivalence.
+
+Code minimal (illustratif, à adapter aux champs réels)
+
+```ts
+// src/users/formatUser.ts
+import { User } from './types';
+
+type UserField = keyof User | 'createdAtFormatted' | 'amountFormatted';
+
+const PROJECTIONS = {
+  api: ['id', 'email', 'name', 'role'] as const,
+  export: ['id', 'email', 'name', 'createdAt'] as const,
+  log: ['id', 'name'] as const,
+} satisfies Record<string, readonly UserField[]>;
+
+export function formatUserForApi(user: User) {
+  return project(user, PROJECTIONS.api);
+}
+export function formatUserForExport(user: User) {
+  return project(user, PROJECTIONS.export);
+}
+export function formatUserForLog(user: User) {
+  return project(user, PROJECTIONS.log);
+}
+
+function project(user: User, fields: readonly UserField[]) {
+  return Object.fromEntries(fields.map((f) => [f, user[f as keyof User]]));
+}
+```
+
+Ligne de clôture : refactor terminé en une projection unique paramétrable, les trois fonctions deviennent des alias fins ; à vérifier par tests d'équivalence avant suppression des anciennes signatures.
