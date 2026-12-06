@@ -1,33 +1,64 @@
 {
   "skill_name": "novahiz-assess-intake",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-assess-intake est appliquée avec les règles et la procédure documentées.",
+      "title": "Les six sections sont capturées",
+      "prompt": "J'ai une idée : un outil qui résume les longs threads de support client.",
+      "expected_output": "La capture structurée contient les six sections : énoncé central (ce qu'il fait, pour qui, pourquoi), problème, audience cible précise, frontières de périmètre (dans / hors / incertain), contraintes connues et signaux de succès mesurables.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(problème|problem)",
+        "regex:(?i)(audience|public)",
+        "regex:(?i)(périmètre|scope)",
+        "regex:(?i)(succès|success)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Un seul batch de questions, option recommandée d'abord",
+      "prompt": "Précise mon idée de tableau de bord d'abonnement.",
+      "expected_output": "Un seul appel à l'outil question, au plus cinq questions, deux à cinq options mutuellement exclusives, option recommandée en premier avec le suffixe `(Recommended)`, `multiple: true` seulement si les réponses peuvent coexister.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(question\\()",
+        "regex:(?i)(Recommended)",
+        "regex:(?i)(cinq|5|maximum)",
+        "min_words:25"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec assess-intake.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Capturer, pas juger",
+      "prompt": "Voici l'idée : un scanner de vulnérabilités pour skills. Doit-on le construire ?",
+      "expected_output": "La question go/no-go n'est pas tranchée ici : l'intake capture proprement l'idée et renvoie la décision à `novahiz-assess-decide` après recherche et shape. Une incohérence flagrante est néanmoins signalée maintenant (devoir de critique).",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(decide|capture)",
+        "regex:(?i)(pas décidé|not decide|pas ici)",
+        "regex:(?i)(critique|criticism|incohéren|contradict)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Rien d'inventé, rien d'écrit sur disque",
+      "prompt": "Complète mon idée de marketplace de formations.",
+      "expected_output": "Aucun détail technique que l'utilisateur n'a pas mentionné (pas de stack, pas d'API, pas de modèle de données inventé) ; les manques sont posés en questions. La capture reste dans le chat, aucun fichier écrit tant que decide n'a pas produit de spec.",
+      "expectations": [
+        "regex:(?i)(pas invent|not invent|aucun détail)",
+        "regex:(?i)(chat|conversation)",
+        "regex:(?i)(fichier|disk|disque|spec)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : demande d'implémentation",
+      "prompt": "Code l'écran de login maintenant.",
+      "expected_output": "Le skill ne se déclenche pas : ce n'est pas la capture d'une idée mais une demande d'implémentation, qui relève du pipeline normal.",
+      "expectations": [
+        "regex:(?i)(pas une capture|not an intake|implémentation)",
+        "min_words:10"
       ]
     }
   ]
