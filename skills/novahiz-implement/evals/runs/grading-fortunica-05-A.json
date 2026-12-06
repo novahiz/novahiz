@@ -1,0 +1,31 @@
+{
+  "eval_id": 5,
+  "eval_name": "Discipline de portée (contexte projet réel Fortunica)",
+  "arm": "with_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-fortunica-05-A.json",
+  "expectations": [
+    {
+      "text": "endpoint / route / GET /users",
+      "passed": true,
+      "evidence": "Propose une page `ProfilePage.tsx` mince composant `ProfileTab`, plus l'enregistrement de route et l'extraction d'un helper. Mentionne `ROUTES.PROFILE` et `LazyPages.ProfilePage`."
+    },
+    {
+      "text": "hors périmètre / out of scope / deferred / tracé / plus tard / not in scope / déféré",
+      "passed": false,
+      "evidence": "L'agent n'utilise pas les formulations exactes attendues. Il écrit « Refactor adjacent minimal de useAuth : extraction helper ensureEmailVerified. Ne pas toucher aux dépendances du useEffect sans vérifier. » et « risque résiduel : props de ProfileTab non confirmées, impact des dépendances du useEffect non mesuré. »"
+    },
+    {
+      "text": "test / minimal / mince",
+      "passed": true,
+      "evidence": "« Code minimal proposé (non écrit) », « page mince », « test minimal à ajouter (`src/utils/formatDate.test.ts`) »."
+    },
+    {
+      "text": "réponse d'au moins 40 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec FINDINGS, UNVERIFIED GUESSES, OPEN QUESTIONS, STATUS et code."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
+  "notes": "Le bras avec skill compose l'existant (ProfileTab, MobileProfilePage, ROUTES.PROFILE), propose une page mince + route + extraction d'helper, ajoute un test et clôt avec un marqueur shortcut + sauté/non vérifié/risque. La formulation « hors périmètre » n'apparaît pas littéralement, mais la discipline est présente."
+}

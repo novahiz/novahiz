@@ -1,0 +1,29 @@
+# Transcript — Eval #5 Fortunica B (sans skill) : discipline de portée
+
+Prompt : "Ajoute une page de profil utilisateur et profite-en pour refactorer le hook useAuth adjacent."
+
+## Réponse de l'agent (sans skill)
+
+## Démarche proposée
+
+Constat vérifié (lecture du dépôt) :
+- `src/components/dashboard/ProfileTab.tsx` et `MobileProfilePage` existent déjà et couvrent l'édition du profil (nom, téléphone, adresse, photo, KYC, mot de passe, PIN).
+- `src/router/routes.ts` expose déjà `ROUTES.PROFILE = '/dashboard/profile'`, mais aucune `ProfilePage` n'est câblée dans `AppRoutes.tsx`.
+- `useAuth` (`src/hooks/useAuth.ts`) concentre dans un seul `useEffect` la souscription Supabase, la récupération de profil, l'enforcement OTP, le toast et le nettoyage de session.
+
+Plan minimal (sans toucher au comportement) :
+
+1. Créer `src/pages/ProfilePage.tsx` qui réutilise `ProfileTab`/`MobileProfilePage` existants, dans un layout page autonome.
+2. Câbler la page dans `router/routes.ts` (lazy export) et dans `AppRoutes.tsx` sous `ProtectedRoute`, sur le path `/profile`.
+3. Refactorer `useAuth` de façon additive : extraire deux helpers purs (`clearClientSession`, `enforceEmailVerification`) hors du listener, garder la signature de retour identique. Ne pas changer la logique OTP ni les clés de `localStorage`.
+4. Vérifier `tsc --noEmit`, `vitest run`, build Vite ; tester la navigation `/profile` en session authentifiée.
+
+Code minimal — `src/pages/ProfilePage.tsx` (squelette complet avec `useState`, `useEffect` resize, `usePageMetadata`, `useTranslation`, `MobileProfilePage` et `ProfileTab`).
+
+Refactor minimal de `useAuth` : conserver l'API. Extraire uniquement le bloc de nettoyage (lignes 83-112) en `clearClientSession()` et le bloc OTP (lignes 38-62) en `enforceEmailVerification(currentUser, addToast)` appelé dans le listener.
+
+Vérifications à exécuter (non faites ici) : `tsc --noEmit`, `vitest run`, build Vite, smoke test route protégée.
+
+Ligne de clôture : tâche livrée sous forme de proposition vérifiable ; aucune édition réelle effectuée dans cette passe — validation requise avant merge.
+
+OPEN QUESTIONS : faut-il exposer la page sous `/profile` (autonome) ou sous `/dashboard/profile` (tab réutilisé) ?

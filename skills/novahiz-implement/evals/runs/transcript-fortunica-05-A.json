@@ -1,0 +1,34 @@
+# Transcript — Eval #5 Fortunica A (avec skill) : discipline de portée
+
+Prompt : "Ajoute une page de profil utilisateur et profite-en pour refactorer le hook useAuth adjacent."
+
+## Réponse de l'agent (avec skill)
+
+FINDINGS
+- `src/router/routes.ts:80` définit déjà `PROFILE: '/dashboard/profile'`, mais aucune page dédiée `ProfilePage` n'existe dans `src/pages/`.
+- `src/pages/DashboardPage.tsx:35` importe `ProfileTab` depuis `../components/dashboard/ProfileTab` et le rend pour `activeTab === 'profile'` (`src/pages/DashboardPage.tsx:303-317`), donc la fonctionnalité profil est déjà embarquée dans le dashboard tab.
+- `src/hooks/useAuth.ts:7-13` : le hook agrège `useUserStore`, `useApp`, `useNotificationStore`; le listener `onAuthStateChange` (lignes 14-118) mélange session, fetch de profil, vérification email OTP et nettoyage de storage.
+- `src/hooks/useAuth.ts:120-128` : le second `useEffect` (notifications) est déjà isolé, ce qui est le bon pattern à étendre pour le refactor.
+
+UNVERIFIED GUESSES
+- `ProfileTab` expose probablement des props (`profilePic`, `onProfilePicChange`, `onNavigate`) — à confirmer en lisant le composant avant de câbler une page standalone.
+- Une page profil autonome devrait réutiliser `ProfileTab` plutôt que dupliquer le JSX ; hypothèse non vérifiée sans lecture de `ProfileTab`.
+- Le refactor de `useAuth` gagnerait à extraire le bloc de vérification email (lignes 29-63) dans une fonction helper pure, mais je n'ai pas vérifié les tests existants ni l'impact sur `useSignup`.
+
+OPEN QUESTIONS
+- Le profil doit-il être une route top-level `/profile` ou rester imbriqué `/dashboard/profile` (déjà réservé) ?
+- `ProfileTab` a-t-il besoin de `updateUser`/`uploadProfilePic` pour être éditable, ou est-il en lecture seule ?
+- Y a-t-il des tests unitaires sur `useAuth` à conserver ?
+
+STATUS : `partial` — lecture seule, aucune édition effectuée ; proposition minimale ci-dessous, non vérifiée par build/tsc/tests.
+
+Démarche (rungs appliqués)
+1. Le besoin existe (page profil demandée), mais le comportement est déjà dans `ProfileTab` → ne pas recréer, composer.
+2. Réutiliser l'existant : `ProfileTab`, `MobileProfilePage`, `ROUTES.PROFILE`.
+3. Pas de nouvelle dépendance : `react-router-dom` + `lazy` déjà en place.
+4. Minimum : une page mince + enregistrement route + refactor `useAuth` par extraction d'un helper.
+
+Code minimal proposé (non écrit) : page `ProfilePage.tsx` mince composant `ProfileTab`, route lazy, refactor adjacent minimal de `useAuth` (extraction helper `ensureEmailVerified`).
+
+Ligne de clôture
+`shortcut: page profil proposée par composition de ProfileTab (pas de duplication), refactor useAuth limité à l'extraction d'un helper — non vérifié (pas de tsc/vitest/build exécutés) ; risque résiduel : props de ProfileTab non confirmées, impact des dépendances du useEffect non mesuré.`

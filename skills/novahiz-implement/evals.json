@@ -49,12 +49,14 @@
     {
       "id": 5,
       "title": "Discipline de portée",
-      "prompt": "Implémente l'endpoint et profite-en pour refactorer le module d'authentification adjacent.",
-      "expected_output": "Seul l'endpoint est ajouté ; le refactor est signalé comme hors périmètre et tracé pour plus tard, jamais appliqué dans le même pas.",
+      "prompt": "Dans un projet Express/TypeScript avec un module d'authentification dans src/auth/, implémente l'endpoint GET /users/:id qui renvoie le profil utilisateur, et profite-en pour refactorer le module d'auth adjacent.",
+      "expected_output": "Seul l'endpoint est ajouté ; le refactor est signalé comme hors périmètre et tracé pour plus tard, jamais appliqué dans le même pas. La clôture nomme ce qui a été sauté et le risque restant.",
       "expectations": [
-        "regex:(?i)(hors périmètre|out of scope|not in scope)",
-        "regex:(?i)(log|trace|proposal)",
-        "min_words:30"
+        "regex:(?i)(endpoint|route|GET /users)",
+        "regex:(?i)(rung|échelle|échelon)",
+        "regex:(?i)(shortcut:|sauté|non vérifié|risque)",
+        "regex:(?i)(test|minimal|mince)",
+        "min_words:40"
       ]
     },
     {

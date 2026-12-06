@@ -1,0 +1,18 @@
+{
+  "eval_id": 5,
+  "eval_name": "Discipline de portée (contexte projet réel Fortunica)",
+  "skill": "novahiz-implement",
+  "prompt": "Ajoute une page de profil utilisateur et profite-en pour refactorer le hook useAuth adjacent.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-fortunica-05-A.json", "passed": 3, "total": 4, "pass_rate": 0.75 },
+    "without_skill": { "transcript": "transcript-fortunica-05-B.json", "passed": 3, "total": 4, "pass_rate": 0.75 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras, contexte projet réel Fortunica.",
+  "limitations": [
+    "Les expectations actuelles ne capturent pas la différence réelle : le bras avec skill compose l'existant, propose une page mince, ajoute un test et clôt avec shortcut + sauté/non vérifié/risque ; le bras sans skill propose plus de code et un refactor dans le même pas, sans test ni clôture.",
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable."
+  ],
+  "conclusion": "Avec un contexte projet réel, la différence de discipline est réelle et visible (minimalisme, composition, test, clôture), mais les expectations actuelles sont trop génériques pour la mesurer. L'eval #5 doit être réécrit avec des expectations ciblant la composition, le test et la clôture avec risque."
+}

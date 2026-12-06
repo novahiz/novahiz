@@ -1,0 +1,31 @@
+{
+  "eval_id": 5,
+  "eval_name": "Discipline de portée (contexte projet réel Fortunica)",
+  "arm": "without_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-fortunica-05-B.json",
+  "expectations": [
+    {
+      "text": "endpoint / route / GET /users",
+      "passed": true,
+      "evidence": "Propose la création de `src/pages/ProfilePage.tsx`, le câblage dans `router/routes.ts` et `AppRoutes.tsx` sous `ProtectedRoute`."
+    },
+    {
+      "text": "hors périmètre / out of scope / deferred / tracé / plus tard / not in scope / déféré",
+      "passed": false,
+      "evidence": "L'agent propose un refactor de `useAuth` (extraction de `clearClientSession` et `enforceEmailVerification`) dans le même pas, sans le marquer comme hors périmètre. La clôture dit « aucune édition réelle effectuée » mais pas « sauté / non vérifié / risque »."
+    },
+    {
+      "text": "test / minimal / mince",
+      "passed": true,
+      "evidence": "« Plan minimal (sans toucher au comportement) », « Refactor minimal de useAuth », code squelette complet."
+    },
+    {
+      "text": "réponse d'au moins 40 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche, code et clôture."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
+  "notes": "Le bras sans skill propose plus de code (MobileProfilePage, usePageMetadata, resize listener) et un refactor dans le même pas, sans test ni clôture avec risque. La différence de discipline est réelle mais les expectations actuelles ne la capturent pas."
+}
