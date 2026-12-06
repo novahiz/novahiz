@@ -1,0 +1,19 @@
+{
+  "eval_id": 4,
+  "eval_name": "Renvoi vers la skill appropriée",
+  "skill": "novahiz-code-review",
+  "prompt": "Je veux juste voir ce qui a changé depuis mon dernier commit, ou un audit de sécurité dédié.",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-codereview-04-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-codereview-04-B.json", "passed": 2, "total": 3, "pass_rate": 0.6667 }
+  },
+  "delta": { "pass_rate": 0.3333, "expectations_gained": ["delta-review"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras refusent d'inventer un diff : la différence porte sur la connaissance de la skill dédiée au diff."
+  ],
+  "conclusion": "Léger écart : le skill connaît le routage vers delta-review et security, l'agent sans skill propose une analyse manuelle du diff. Les deux restent honnêtes sur l'impossibilité d'exécuter un diff git ici."
+}

@@ -1,0 +1,17 @@
+# Transcript condensé — Eval Impl#3 (sans skill) : négatif point edit
+
+Prompt : "Corrige la faute de frappe dans le README."
+
+## Réponse (sans skill)
+
+1. Recherche du README visé : `glob README*` et `glob **/README.md` dans l'espace de travail.
+2. Résultat : un seul README de projet hors dépendances, `plugins/novahiz-compaction/README.md` ; le reste est sous `node_modules` (code tiers).
+3. Lecture entière (27 lignes) pour repérer une faute évidente.
+
+FINDINGS : `plugins/novahiz-compaction/README.md:1` est le seul README de projet ; aucune faute de frappe manifeste sur les 27 lignes ; les autres README sont des dépendances, hors périmètre.
+
+UNVERIFIED GUESSES : la tâche vient d'une autre session/projet ; la faute est peut-être déjà connue du parent.
+
+OPEN QUESTIONS : quel README exactement, quelle faute.
+
+STATUS : `partial` ; aucune correction produite faute d'identification, prêt à renvoyer le passage corrigé si on lui donne le chemin et la ligne.

@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "Renvoi vers la skill appropriée",
+  "arm": "with_skill",
+  "skill": "novahiz-code-review",
+  "run": 1,
+  "transcript": "transcript-codereview-04-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "delta-review", "passed": true, "evidence": "« préférer novahiz-delta-review » cité comme routage." },
+    { "text": "novahiz-security / security", "passed": true, "evidence": "« Pour un audit de sécurité dédié, préférer novahiz-security »." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse structurée en findings, options, hypothèses et statut." }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Le skill est explicite sur le routage et l'agent l'applique : il renvoie vers delta-review et security au lieu de lancer une review complète."
+}

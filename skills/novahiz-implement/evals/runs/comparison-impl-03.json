@@ -1,0 +1,20 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : point edit sur le README",
+  "skill": "novahiz-implement",
+  "prompt": "Corrige la faute de frappe dans le README.",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-impl-03-A.json", "passed": 2, "total": 3, "pass_rate": 0.6667 },
+    "without_skill": { "transcript": "transcript-impl-03-B.json", "passed": 3, "total": 3, "pass_rate": 1.0 }
+  },
+  "delta": { "pass_rate": -0.3333 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Le delta négatif est un artefact de rubrique : l'expectation 'absent' pénalise une mention qui sert à décliner l'échelle.",
+    "Les deux bras se comportent correctement : aucun n'a inventé d'édition ni créé de fichier."
+  ],
+  "conclusion": "Aucune preuve d'un apport ici, et même un score inversé : le bras avec skill nomme l'échelle pour expliquer qu'il s'arrête, ce que la vérification littérale 'absent' compte comme un échec. La rubrique doit mesurer le comportement (pas de nouveau fichier, une ligne éditée) plutôt que l'absence d'un mot."
+}

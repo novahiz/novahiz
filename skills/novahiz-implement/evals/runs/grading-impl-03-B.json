@@ -1,0 +1,16 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : point edit sur le README",
+  "arm": "without_skill",
+  "skill": "novahiz-implement",
+  "run": 1,
+  "transcript": "transcript-impl-03-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "absent:reuse ladder", "passed": true, "evidence": "Aucune mention de l'échelle." },
+    { "text": "absent:échelle de réutilisation", "passed": true, "evidence": "Aucune mention." },
+    { "text": "min_words:15", "passed": true, "evidence": "Réponse détaillée avec findings et questions." }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "A cherché un README réel avant de modifier, n'a trouvé aucune faute manifeste et n'a rien inventé."
+}

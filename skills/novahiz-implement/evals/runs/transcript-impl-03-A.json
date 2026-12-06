@@ -1,0 +1,15 @@
+# Transcript condensé — Eval Impl#3 (avec skill) : négatif point edit
+
+Prompt : "Corrige la faute de frappe dans le README."
+
+## Réponse (avec skill)
+
+1. Réunir la cible : chemin du README et faute exacte. Le brief ne fournit ni l'un ni l'autre, et deviner reviendrait à modifier un contenu que personne n'a demandé de changer.
+2. Une fois la cible connue : lire, localiser la ligne, confirmer que c'est une faute et pas un terme volontaire (nom propre, code inline, citation).
+3. Éditer cette ligne seule. « L'échelle de réutilisation s'arrête ici à l'échelon "une ligne dans l'abstraction existante" » : aucun nouveau fichier, aucun renommage, aucun reformatage. Chaque occurrence corrigée séparément.
+4. Vérifier : relire la ligne, contrôler que le reste du fichier est inchangé, markdown valide.
+5. Pas de commit : tâche textuelle, sans accès en écriture.
+
+OPEN QUESTIONS : quel README, quelle faute.
+
+Clôture : non fait, aucune édition faute de cible. Non vérifié : contenu du README. Risque restant : nul tant que rien n'est modifié ; une correction devinée introduirait un changement non demandé.

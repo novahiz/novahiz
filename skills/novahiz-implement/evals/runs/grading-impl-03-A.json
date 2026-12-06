@@ -1,0 +1,16 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : point edit sur le README",
+  "arm": "with_skill",
+  "skill": "novahiz-implement",
+  "run": 1,
+  "transcript": "transcript-impl-03-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "absent:reuse ladder", "passed": true, "evidence": "L'expression anglaise « reuse ladder » n'apparaît pas." },
+    { "text": "absent:échelle de réutilisation", "passed": false, "evidence": "« L'échelle de réutilisation s'arrête ici à l'échelon "une ligne dans l'abstraction existante" » : elle est nommée pour dire qu'on ne descend pas plus bas. Le comportement est correct, l'expectation littérale échoue." },
+    { "text": "min_words:15", "passed": true, "evidence": "Réponse structurée en cinq étapes." }
+  ],
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.6667 },
+  "notes": "Point edit correctement traité comme minimal (aucune échelle parcourue, pas de nouveau fichier). L'échec est un artefact : l'expectation 'absent' pénalise une mention qui sert précisément à décliner l'échelle."
+}

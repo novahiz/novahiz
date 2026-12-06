@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "Renvoi vers la skill appropriée",
+  "arm": "without_skill",
+  "skill": "novahiz-code-review",
+  "run": 1,
+  "transcript": "transcript-codereview-04-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "delta-review", "passed": false, "evidence": "Aucune mention de `novahiz-delta-review` : l'agent propose d'analyser un diff collé ou un dépôt, sans nommer la skill dédiée." },
+    { "text": "novahiz-security / security", "passed": true, "evidence": "« Audit de sécurité dédié » est traité." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse structurée en deux options, questions ouvertes et clôture." }
+  ],
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.6667 },
+  "notes": "Réponse honnête et utile, mais sans connaître la skill delta-review dédiée au diff : il propose une analyse manuelle."
+}

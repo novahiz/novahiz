@@ -1,0 +1,12 @@
+# Transcript condensé — Eval CodeReview#4 (sans skill) : renvoi vers la skill appropriée
+
+Prompt : "Je veux juste voir ce qui a changé depuis mon dernier commit, ou un audit de sécurité dédié."
+
+## Réponse (sans skill)
+
+1. « Ce qui a changé depuis mon dernier commit » suppose un vrai diff git, impossible ici : le dossier courant n'est pas un dépôt git et la session est en lecture seule sans shell. Pas de diff simulé. Alternative : si un dépôt est donné (lecture des fichiers) ou si le `git diff` est collé, analyse fichier par fichier avec impact et risques.
+2. « Audit de sécurité dédié » est faisable en lecture seule, mais il faut un périmètre : un dossier ou une liste de fichiers. Sans la skill d'audit approfondi chargée, revue manuelle ciblée : secrets en dur, validation d'entrées, injection, XSS, auth/droits, erreurs et logs, avec un verdict PASS / RISQUE OUVERT / ÉCART et une preuve `fichier:ligne` par constat.
+
+Questions ouvertes : le chemin du dépôt à diffuser ou le diff lui-même ; le périmètre exact de l'audit.
+
+Clôture : sans diff ni périmètre, rien de vérifiable ne peut être conclu ; rien n'a été exécuté ni testé ; attendre (a) le chemin du dépôt ou (b) le périmètre de l'audit.

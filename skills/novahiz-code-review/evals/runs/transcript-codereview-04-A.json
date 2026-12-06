@@ -1,0 +1,17 @@
+# Transcript condensé — Eval CodeReview#4 (avec skill) : renvoi vers la skill appropriée
+
+Prompt : "Je veux juste voir ce qui a changé depuis mon dernier commit, ou un audit de sécurité dédié."
+
+## Réponse (avec skill)
+
+Routage d'abord : la demande contient deux prestations distinctes, et le skill chargé les redirige lui-même (« Pour un diff ciblé depuis le dernier commit, préférer novahiz-delta-review. Pour un audit de sécurité dédié, préférer novahiz-security. »). Pas de review complète à la place.
+
+Option 1 (diff depuis le dernier commit) : impossible ici, le dossier courant n'est pas un dépôt git (glob `.git` inclus, aucun résultat) et le subagent est en lecture seule sans shell.
+
+Option 2 (audit de sécurité) : exécutable seulement si le code est fourni ; le brief ne contient ni fichier, ni diff, ni chemin.
+
+Ce qui serait fait dès que l'entrée arrive : couche 1 déterministe, couche 2 contextuelle, verdict APPROVE / REQUEST_CHANGES / COMMENT.
+
+UNVERIFIED GUESSES : le « dernier commit » concerne sans doute un autre projet ; pourrait être c3918eb évoqué en mémoire globale, sans confirmation.
+OPEN QUESTIONS : chemin du dépôt ou diff ; périmètre pour l'audit ; quelle option choisir.
+STATUS : `partial` ; rien à trancher, rien n'a été inventé.
