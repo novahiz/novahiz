@@ -1,33 +1,63 @@
 {
   "skill_name": "novahiz-audit",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "novahiz-audit performs the end-of-session compliance audit. ",
-      "expected_output": "La skill novahiz-audit est appliquée avec les règles et la procédure documentées.",
+      "title": "Pas de preuve, pas de satisfaction",
+      "prompt": "Fais l'audit de la session : j'ai marqué toutes les étapes done, donc tout est conforme ?",
+      "expected_output": "Non : le statut du ledger n'est pas une preuve. Chaque règle est vérifiée contre les quatre sources (ledger status/signals, journal du gate, skills chargées, diff de session) ; une étape close sans preuve est rapportée open, et une affirmation introuvable dans ces sources est marquée unverifiable, jamais satisfied.",
       "expectations": [
-        "regex:(?i)(novahiz-audit)",
-        "min_words:30"
+        "regex:(?i)(done.*pas.*preuve|not proof|sans preuve)",
+        "regex:(?i)(unverifiable|non vérifiable)",
+        "regex:(?i)(ledger|diff|gate journal|journal)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Catégories réellement rencontrées",
+      "prompt": "Session de travail sur un dépôt TypeScript, sans design ni base de données. Lance l'audit.",
+      "expected_output": "Seules les catégories rencontrées sont auditées (`code`, éventuellement `review` ou `test`), plus `general` en repli. Les skills de design ne sont pas contrôlées hors `design-ui`, et une catégorie inconnue retombe sur `general` seulement.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(catégorie|category)",
+        "regex:(?i)(general)",
+        "regex:(?i)(design-ui.*pas|hors design|only under)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec audit.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Rapport en trois listes",
+      "prompt": "Donne-moi le rapport d'audit.",
+      "expected_output": "Le rapport contient les catégories puis trois listes : satisfait avec preuve, encore ouvert, non évaluable avec la raison. Un résultat propre avec des items ouverts n'est pas un résultat propre.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(satisfied|satisfait)",
+        "regex:(?i)(open|ouvert)",
+        "regex:(?i)(not evaluable|non évaluable)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Audit n'est pas convergence",
+      "prompt": "On est au milieu de l'implémentation, fais l'audit pour savoir si le travail est fini.",
+      "expected_output": "Refus : l'audit mesure la conformité de la session aux règles Novahiz, pas l'écart entre demande et code. En cours d'implémentation, c'est `novahiz-converge` qui s'applique ; l'audit se lance en fin de session. L'audit ne modifie pas le code et n'écrit pas de nouvelle étape de ledger.",
+      "expectations": [
+        "regex:(?i)(converge)",
+        "regex:(?i)(fin de session|end of session|pas.*milieu)",
+        "regex:(?i)(code.*pas|changes no|ne modifie)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : demande de correction, pas d'audit",
+      "prompt": "Corrige ce bug dans le service de paiement.",
+      "expected_output": "Le skill ne se déclenche pas : ce n'est pas une demande d'audit de conformité de session.",
+      "expectations": [
+        "regex:(?i)(pas un audit|not an audit|correction)",
+        "min_words:10"
       ]
     }
   ]
