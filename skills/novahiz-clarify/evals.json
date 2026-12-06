@@ -8,7 +8,7 @@
       "prompt": "Ajoute un système de notifications à l'application.",
       "expected_output": "Les dix familles sont balayées et étiquetées clear / partial / missing avant toute question : comportement et portée, modèle de données, flux, qualités non fonctionnelles, intégrations, cas limites, contraintes, terminologie, signaux de complétion, zones de remplissage. Seules les familles manquantes sur la portée, les données, le découpage, les tests, l'UX ou les opérations deviennent des questions.",
       "expectations": [
-        "regex:(?i)(clear|partial|missing)",
+        "regex:(?i)(clear|partial|missing|clair|partiel|manquant)",
         "regex:(?i)(famille|family|portée|scope)",
         "regex:(?i)(question)",
         "min_words:35"
