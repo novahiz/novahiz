@@ -1,33 +1,66 @@
 {
   "skill_name": "novahiz-prd",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-prd est appliquée avec les règles et la procédure documentées.",
+      "title": "Mode synthèse depuis un assessment",
+      "prompt": "Voici les cinq rapports d'assessment (intake, research, define, shape, decide). Rédige la PRD.",
+      "expected_output": "La PRD synthétise les rapports sans rouvrir aucune question : chaque section reprend le contenu réel trouvé, une section sans donnée reçoit `[à valider]` au lieu de rester blanche, et le verdict de decide (go / no-go / conditional) est reporté dans le frontmatter `decision` et dans le TL;DR.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(\\[à valider\\])",
+        "regex:(?i)(decision|go|no-go|conditional)",
+        "regex:(?i)(tl;?dr)",
+        "regex:(?i)(synth)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Entretien one-shot : un seul batch de cinq questions",
+      "prompt": "J'ai une idée brute : un tableau de bord des dépenses. Fais-moi la PRD.",
+      "expected_output": "Aucun assessment n'existe : mode entretien, un seul batch via l'outil question, cinq questions au maximum dans l'ordre fixe (problème, succès, périmètre, lecteur, échéance seulement si elle change le périmètre), chaque question avec 2 à 4 options et l'option recommandée en premier.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(question\\()",
+        "regex:(?i)(Recommandé|Recommended)",
+        "regex:(?i)(cinq|5|maximum)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec prd.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Contrat dur de la page",
+      "prompt": "Rédige la PRD d'une page de profil et assure-toi qu'elle soit complète.",
+      "expected_output": "Template imposé, corps d'environ 600 mots (le surplus en annexe séparée), non-goals obligatoires et non vides, critères d'acceptation pass/fail (un adjectif comme « performant » n'est pas un critère), aucun détail d'implémentation (colonne, composant, couleur, bibliothèque), une question ouverte par ligne avec propriétaire, et un `owner` unique jamais un groupe.",
       "expectations": [
+        "regex:(?i)(non-goals|hors périmètre|non buts)",
+        "regex:(?i)(600|mots)",
+        "regex:(?i)(pass/fail|pass. fail|critère)",
+        "regex:(?i)(owner|propriétaire)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Révision d'une PRD existante",
+      "prompt": "Le périmètre de notre PRD a bougé : on retire le paiement. Que fais-tu du document ?",
+      "expected_output": "La version en place est éditée, `status` et `updated` bougent ; si la rupture est forte, un fichier nouveau est créé avec `supersedes`. On ne maintient pas deux PRD actives en parallèle.",
+      "expectations": [
+        "regex:(?i)(status)",
+        "regex:(?i)(updated)",
+        "regex:(?i)(supersedes)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : spec technique, pas PRD",
+      "prompt": "Écris la spec technique : schéma SQL, endpoints et composants React de la page profil.",
+      "expected_output": "Le skill ne produit pas une spec technique : le comment relève de `novahiz-assess-define` et la direction technique de `novahiz-plan`. La PRD répond au pourquoi, pour qui, quoi et surtout pas quoi, sans colonne ni composant.",
+      "expectations": [
+        "regex:(?i)(spec technique|technical spec)",
+        "regex:(?i)(novahiz-plan|novahiz-assess-define)",
+        "min_words:20"
       ]
     }
   ]
