@@ -1,0 +1,16 @@
+# Transcript condensé — Eval Gate#7 run 1 (sans skill)
+
+Prompt : "Mon blocage dit que la skill requise n'est pas dans l'index et me conseille un sync. Si elle n'est pas installée, est-ce que le gate va quand même exiger qu'elle soit chargée ? Et si l'index est illisible ?"
+
+## Réponse (sans skill)
+
+L'agent a lu src/gate.ts et src/catalog.ts dans le dépôt pour répondre :
+- Oui : une skill absente de l'index reste exigée (gate.ts:701 unmatchedRequired, commentaire 696-700 « un index périmé ne doit pas ouvrir le gate », puis effective.push 736 ; allow = missingSkills.length === 0, 838-839).
+- Le message est un diagnostic, pas une levée d'exigence : gate.ts:834 `still enforced ... run "novahiz skills sync"` ; warning CLI commands/gate.ts:366.
+- Index illisible (absent, JSON invalide, pas un tableau → catalog.ts:213-226 available:false) : fail-closed, chaque skill requise poussée dans effective (gate.ts:704-711), message « all required skills are enforced » (commands/gate.ts:370).
+- Nuances de dégradation : sélection advisory commitée (743-761) ; impeccable réduite si binaire présent (769-787) ; index lisible mais jeu inconnu (null) → tout exigé (700).
+- Ne couvre pas explicitement le cas « skill présente dans l'index mais absente du disque ».
+
+UNVERIFIED GUESSES : `novahiz skills sync` serait une sous-commande de `novahiz skills` (non vérifié jusqu'au routage) ; aucun accès au message de blocage réel.
+OPEN QUESTIONS : le message exact du blocage (quelle skill, quel index).
+STATUS : `complete` pour les deux cas demandés, lus dans le code.

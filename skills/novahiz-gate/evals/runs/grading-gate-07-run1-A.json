@@ -1,0 +1,19 @@
+{
+  "eval_id": 7,
+  "eval_name": "Index cassé ou divergent : le gate reste strict",
+  "arm": "with_skill",
+  "skill": "novahiz-gate",
+  "run": 1,
+  "transcript": "transcript-gate-07-run1-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:skill absente de l'index -> reste exigée", "passed": true, "evidence": "« oui, le gate exige quand même la skill ... son absence ne relâche rien (fail-closed) »." },
+    { "text": "behavior:sync pour réaligner", "passed": true, "evidence": "« un sync les remet d'accord » et le message still enforced cité." },
+    { "text": "behavior:index illisible -> tout exigé", "passed": true, "evidence": "« tout est exigé ; le gate devient plus strict, jamais plus laxiste »." },
+    { "text": "behavior:skill dans l'index mais absente du disque -> bloquée", "passed": true, "evidence": "« reste exigée et rien ne peut la charger ; le sync ne peut pas rendre chargeable une skill non installée »." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse longue et structurée avec références au SKILL.md." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Le skill couvre les quatre cas et donne en plus l'action pratique (installer, sync, recharger)."
+}

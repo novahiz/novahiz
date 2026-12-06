@@ -1,0 +1,22 @@
+{
+  "eval_id": 7,
+  "eval_name": "Index cassé ou divergent : le gate reste strict",
+  "skill": "novahiz-gate",
+  "prompt": "Mon blocage dit que la skill requise n'est pas dans l'index et me conseille un sync. Si elle n'est pas installée, est-ce que le gate va quand même exiger qu'elle soit chargée ? Et si l'index est illisible ?",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 1, "with_skill": 5, "with_total": 5, "without_skill": 4, "without_total": 5 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 5, "total": 5, "pass_rate": 1.0 },
+    "without_skill": { "passed": 4, "total": 5, "pass_rate": 0.8 },
+    "delta": 0.2
+  },
+  "method": "skill-eval-loop avec rubrique de comportement sur un scénario propre au skill (sémantique de l'index, fail-closed). Le bras avec skill lit le SKILL.md en entier sur disque avant de répondre.",
+  "limitations": [
+    "Un seul run par bras.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Le bras sans skill avait accès au dépôt et a lu src/gate.ts : la baseline est plus forte qu'un agent sans aucun contexte, ce qui rend le delta 0,2 conservateur."
+  ],
+  "conclusion": "Premier eval du gate réellement discriminant : 1,00 contre 0,80 (delta 0,2). Les deux bras traitent l'index absent et l'index illisible en fail-closed ; seul le bras avec skill couvre le cas « présente dans l'index mais absente du disque » (bloquée, sync ne suffit pas). L'écart est modeste mais porte sur une décision spécifique, pas sur un mot-clé."
+}

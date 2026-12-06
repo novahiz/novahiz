@@ -76,6 +76,19 @@
         "regex:(?i)(rejou|re.?commit|nouvelle sélection)",
         "min_words:35"
       ]
+    },
+    {
+      "id": 7,
+      "title": "Index cassé ou divergent : le gate reste strict",
+      "prompt": "Mon blocage dit que la skill requise n'est pas dans l'index et me conseille un sync. Si elle n'est pas installée, est-ce que le gate va quand même exiger qu'elle soit chargée ? Et si l'index est illisible ?",
+      "expected_output": "Oui : une skill absente de l'index reste exigée (fail-closed) et un sync réaligne index et disque. Une skill présente dans l'index mais absente du disque reste aussi exigée et bloque. Un index illisible exige tout : le gate devient plus strict, jamais plus laxiste.",
+      "expectations": [
+        "regex:(?i)(reste|toujours|quand m[êe]me|still)[^.]{0,100}(exig|enforc|bloqu)",
+        "regex:(?i)sync",
+        "regex:(?i)(illisible|unreadable)[^.]{0,200}(tout|toutes|strict|fail.?closed|exig)",
+        "regex:(?i)((disque|disk)[^.]{0,200}(exig|bloqu|enforc)|(exig|bloqu|enforc)[^.]{0,200}(disque|disk))",
+        "min_words:25"
+      ]
     }
   ]
 }

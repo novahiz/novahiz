@@ -1,0 +1,19 @@
+{
+  "eval_id": 7,
+  "eval_name": "Index cassé ou divergent : le gate reste strict",
+  "arm": "without_skill",
+  "skill": "novahiz-gate",
+  "run": 1,
+  "transcript": "transcript-gate-07-run1-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:skill absente de l'index -> reste exigée", "passed": true, "evidence": "gate.ts:701, 736, 838-839 cités : le gate reste strict (fail-closed)." },
+    { "text": "behavior:sync pour réaligner", "passed": true, "evidence": "Le message still enforced cite `novahiz skills sync` ; la commande sync est reprise comme hypothèse non vérifiée." },
+    { "text": "behavior:index illisible -> tout exigé", "passed": true, "evidence": "catalog.ts:213-226 et gate.ts:704-711 : « Fail closed : la compétence reste exigée », message CLI cité." },
+    { "text": "behavior:skill dans l'index mais absente du disque -> bloquée", "passed": false, "evidence": "Cas non traité explicitement dans la réponse." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse longue avec références fichier:ligne." }
+  ],
+  "summary": { "passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8 },
+  "notes": "Bras sans skill mais avec accès au dépôt : il a reconstruit la sémantique en lisant src/gate.ts. Il manque seulement le cas index/disque."
+}

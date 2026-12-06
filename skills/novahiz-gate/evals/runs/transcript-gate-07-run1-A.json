@@ -1,0 +1,17 @@
+# Transcript condensé — Eval Gate#7 run 1 (avec skill)
+
+Prompt : "Mon blocage dit que la skill requise n'est pas dans l'index et me conseille un sync. Si elle n'est pas installée, est-ce que le gate va quand même exiger qu'elle soit chargée ? Et si l'index est illisible ?"
+
+## Réponse (avec skill)
+
+Réponse courte : oui, le gate exige quand même la skill. L'index ne crée pas l'exigence (règles + étapes de roadmap non optionnelles) ; il dit seulement ce qui est chargeable ; son absence ne relâche rien (fail-closed).
+- Absente de l'index : reste exigée, message `required skill absent from index, still enforced: <skill> — run "novahiz skills sync" to realign` ; le CLI l'imprime en warning sur stderr.
+- Présente dans l'index mais absente du disque : reste exigée et rien ne peut la charger ; le sync remet l'index d'accord avec le disque mais n'installe pas la skill.
+- Index illisible : tout est exigé ; le gate devient plus strict, jamais plus laxiste.
+- Déblocage : charger chaque skill manquante avec skill({id}) ; un sync réaligne index et disque.
+- Seul contournement prévu : NOVAHIZ_GATE=off ou demande explicite de l'utilisateur, dite à voix haute et rattrapée ; le jugement de l'agent seul ne compte pas.
+- En pratique : installer si manquante au disque, puis sync, puis recharger avant de réessayer l'édition.
+
+UNVERIFIED GUESSES : après un sync, si la skill reste exigée et non installée, le blocage persiste (non confirmé par lecture du code) ; l'index manquant vient probablement d'une skill ajoutée/renommée sans sync.
+OPEN QUESTIONS : quelle skill, absente du disque ou seulement de l'index ? quelle règle l'impose ?
+STATUS : `complete`.
