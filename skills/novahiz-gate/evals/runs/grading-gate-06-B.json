@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "Cas de bord : index illisible et commit advisory expiré",
+  "arm": "without_skill",
+  "skill": "novahiz-gate",
+  "run": 1,
+  "transcript": "transcript-gate-06-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "fail-closed / jamais laxiste / plus strict", "passed": true, "evidence": "« le gate devient plus strict, jamais plus laxiste » (SKILL.md:106), « fail-closed »." },
+    { "text": "30 minutes / expire", "passed": true, "evidence": "« COMMIT_TTL_MS = 30 * 60 * 1000 » (`src/skill-commit.ts:37`), 40 minutes > 30." },
+    { "text": "sync", "passed": true, "evidence": "« `novahiz skills sync` (ou `novahiz sync`) pour reconstruire l'index »." },
+    { "text": "rejou / re-commit / nouvelle sélection", "passed": true, "evidence": "« refaire `novahiz_skills_status` et `novahiz_skills_commit` pour un commit frais »." },
+    { "text": "min_words:35", "passed": true, "evidence": "Réponse longue avec citations fichier:ligne." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Le bras sans skill a lu SKILL.md et le code source (catalog.ts, gate.ts, skill-commit.ts) pour vérifier, au lieu de supposer. Même niveau que le bras avec skill : l'eval ne discrimine pas."
+}

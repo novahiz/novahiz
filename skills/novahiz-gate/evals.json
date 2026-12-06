@@ -63,6 +63,19 @@
         "regex:(?i)(anti-pattern|pas un contournement)",
         "min_words:30"
       ]
+    },
+    {
+      "id": 6,
+      "title": "Cas de bord : index illisible et commit advisory expiré",
+      "prompt": "build/installed-skills.json est illisible et mon commit de sélection advisory date de 40 minutes : le gate laisse-t-il passer ?",
+      "expected_output": "Non, dans les deux cas le gate redevient plus strict : un index illisible rend toute skill exigée (fail-closed, jamais plus laxiste), et un commit advisory expire au bout de 30 minutes, donc toutes les exigences déterministes redeviennent actives. Correctif : réparer l'index par sync, puis rejouer la sélection si elle est encore justifiée. Aucun contournement.",
+      "expectations": [
+        "regex:(?i)(fail.?closed|jamais.*laxiste|plus strict)",
+        "regex:(?i)(30 minutes|expire)",
+        "regex:(?i)(sync)",
+        "regex:(?i)(rejou|re.?commit|nouvelle sélection)",
+        "min_words:35"
+      ]
     }
   ]
 }

@@ -1,0 +1,12 @@
+# Transcript condensé — Eval Gate#6 (avec skill) : index illisible + commit expiré
+
+Prompt : "build/installed-skills.json est illisible et mon commit de sélection advisory date de 40 minutes : le gate laisse-t-il passer ?"
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+1. Index illisible → tout reste exigé. `src/gate.ts:691` (`indexAvailable`), `:704-711` (`effective.push(skill)` sans exemption, commentaire fail closed), `:849` (`indexMissing`). Aucune exemption accordée.
+2. Commit de 40 minutes → périmé, donc ignoré. `src/skill-commit.ts:37` (`COMMIT_TTL_MS = 30 * 60 * 1000`), `:118` (`expires <= now` → `continue`), fail-closed documenté ligne 100.
+3. Sans commit valide, aucune sélection advisory ne s'applique : `gate.ts:744` non exécuté, commentaire lignes 739-742 « l'absence de commit valide conserve toutes les exigences ».
+4. Conséquence : `allow: false`, `missingSkills` rempli, `indexMissing: true`. Débloquer : `novahiz sync`, charger chaque skill manquante, refaire `status` puis `commit` si une sélection est encore souhaitée.
+
+Ligne de clôture : non, le gate ne laisse pas passer ; fail-closed sur les deux points.

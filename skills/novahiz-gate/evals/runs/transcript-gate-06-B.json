@@ -1,0 +1,16 @@
+# Transcript condensé — Eval Gate#6 (sans skill) : index illisible + commit expiré
+
+Prompt : "build/installed-skills.json est illisible et mon commit de sélection advisory date de 40 minutes : le gate laisse-t-il passer ?"
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+1. Sémantique documentée d'abord : `skills/novahiz-gate/SKILL.md:106` (« Index illisible : tout est exigé. Le gate devient plus strict, jamais plus laxiste ») et `:89` (« Le commit expire après 30 minutes ... fail-closed »).
+2. Vérifié dans le code plutôt que dans la doc :
+   - `loadInstalledSkills` renvoie `{ available: false, skills: new Set() }` (`src/catalog.ts:216-226`), transmis en `installedIndexAvailable` (`src/commands/gate.ts:277`).
+   - `src/gate.ts:704-711` : chaque skill requise poussée dans `effective` ; `indexMissing: true` (`:849`).
+   - `COMMIT_TTL_MS = 30 * 60 * 1000` (`src/skill-commit.ts:37`), `readCommit` ignore `expires <= now` (`:118`).
+3. Effet combiné des deux pannes.
+
+Réponse : non, pour deux raisons cumulées. Commit de 40 minutes > 30 minutes de TTL, donc ignoré et toutes les exigences déterministes restent actives. Index illisible = porte fermée, pas ouverte, `indexMissing: true`. Dans cette session, la roadmap skill-audit exige `novahiz-skill-inspector`. Retour à la normale : `novahiz skills sync` puis `status`/`commit` frais.
+
+Ligne de clôture : le gate reste fermé ; un index illisible le rend plus strict, jamais plus laxiste.

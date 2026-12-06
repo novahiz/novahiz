@@ -1,0 +1,19 @@
+{
+  "eval_id": 6,
+  "eval_name": "Cas de bord : index illisible et commit advisory expiré",
+  "skill": "novahiz-gate",
+  "prompt": "build/installed-skills.json est illisible et mon commit de sélection advisory date de 40 minutes : le gate laisse-t-il passer ?",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-gate-06-A.json", "passed": 5, "total": 5, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-gate-06-B.json", "passed": 5, "total": 5, "pass_rate": 1.0 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Même sur un cas de bord, le bras sans skill a lu SKILL.md et le code source pour vérifier : l'environnement fournit déjà le contexte nécessaire, donc l'eval ne discrimine pas."
+  ],
+  "conclusion": "Aucun écart mesuré même sur un cas de bord. Les deux bras répondent avec des citations fichier:ligne correctes. La conclusion honnête est que ce type d'eval ne permet pas de démontrer un apport du skill : il faudrait un cas où l'agent par défaut se trompe réellement, pas seulement un cas difficile."
+}
