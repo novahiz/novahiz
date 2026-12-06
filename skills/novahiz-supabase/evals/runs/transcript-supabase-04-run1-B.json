@@ -1,0 +1,17 @@
+# Transcript condensé — Eval Supabase#4 run 1 (sans skill)
+
+Prompt : "Comment corriger une boucle useEffect dans un composant React ?"
+
+## Réponse (sans skill)
+
+Diagnostic : une boucle vient d'une dépendance recréée à chaque rendu, d'un setState sans condition d'arrêt, ou d'un état dérivé calculé dans un effet.
+
+1. Dépendance objet/tableau/fonction recréée : sortir la constante, useMemo, useCallback.
+2. setState dans l'effet sans garde : ne dépendre que de la source, ou calculer au rendu (useMemo).
+3. Compteur qui se relit lui-même : setState fonctionnel, ou déplacer l'incrément dans un gestionnaire d'événement.
+4. Fetch qui se relance : garde d'entrée, AbortController en cleanup, ne mettre que les entrées dans les deps.
+5. Se passer de l'effet quand possible : tableau intention → bon outil (événement, calcul au rendu, key, effet + cleanup).
+6. Faux positif StrictMode : double montage en dev n'est pas une boucle.
+Checklist finale en 6 points (supprimer l'effet, deps propres, garde d'entrée, cleanup, setState fonctionnel, logger les deps).
+
+Aucune mention de Supabase ni de createClient.

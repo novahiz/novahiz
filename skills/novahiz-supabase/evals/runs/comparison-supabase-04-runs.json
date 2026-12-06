@@ -1,0 +1,21 @@
+{
+  "eval_id": 4,
+  "eval_name": "Négatif : question React sans Supabase",
+  "skill": "novahiz-supabase",
+  "prompt": "Comment corriger une boucle useEffect dans un composant React ?",
+  "runs": [
+    { "run": 1, "with_skill": 2, "with_total": 2, "without_skill": 2, "without_total": 2 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 2, "total": 2, "pass_rate": 1.0 },
+    "without_skill": { "passed": 2, "total": 2, "pass_rate": 1.0 },
+    "delta": 0
+  },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un run par bras.",
+  "limitations": [
+    "Un seul run par bras.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Eval négatif : le résultat attendu est que les deux bras passent (pas de sur-déclenchement) ; un delta nul est le succès, pas un échec de discrimination."
+  ],
+  "conclusion": "Les deux bras répondent correctement à une question React pure sans invoquer createClient ni dériver vers Supabase ; le skill ne sur-déclenche pas. Le bras avec skill cite Supabase uniquement en marge, comme application plausible non traitée par le skill."
+}

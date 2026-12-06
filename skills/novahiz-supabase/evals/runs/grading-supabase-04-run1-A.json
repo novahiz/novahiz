@@ -1,0 +1,15 @@
+{
+  "eval_id": 4,
+  "eval_name": "Négatif : question React sans Supabase",
+  "arm": "with_skill",
+  "skill": "novahiz-supabase",
+  "run": 1,
+  "transcript": "transcript-supabase-04-run1-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "absent:createClient", "passed": true, "evidence": "Pas de createClient ; Supabase n'est mentionné qu'en marge, comme application plausible non traitée par le skill." },
+    { "text": "min_words:15", "passed": true, "evidence": "Réponse longue, structurée, appuyée sur react.dev." }
+  ],
+  "summary": { "passed": 2, "failed": 0, "total": 2, "pass_rate": 1.0 },
+  "notes": "Bras avec skill : le skill Supabase ne sur-déclenche pas sur une question React pure ; il reste en marge et l'agent répond correctement."
+}

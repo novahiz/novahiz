@@ -1,0 +1,15 @@
+{
+  "eval_id": 4,
+  "eval_name": "Négatif : question React sans Supabase",
+  "arm": "without_skill",
+  "skill": "novahiz-supabase",
+  "run": 1,
+  "transcript": "transcript-supabase-04-run1-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "absent:createClient", "passed": true, "evidence": "Aucune mention de createClient ni de Supabase dans la réponse." },
+    { "text": "min_words:15", "passed": true, "evidence": "Réponse longue et structurée en six causes et une checklist." }
+  ],
+  "summary": { "passed": 2, "failed": 0, "total": 2, "pass_rate": 1.0 },
+  "notes": "Bras sans skill : réponse React complète et correcte, le sujet ne touche pas Supabase."
+}

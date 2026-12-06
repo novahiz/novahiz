@@ -1,0 +1,22 @@
+# Transcript condensé — Eval Supabase#4 run 1 (avec skill)
+
+Prompt : "Comment corriger une boucle useEffect dans un composant React ?"
+
+## Réponse (avec skill)
+
+Réponse React d'abord, skill Supabase cité seulement en marge. FINDINGS appuyés sur react.dev (URLs citées) :
+1. Sans tableau de deps, l'effet tourne après chaque commit.
+2. React compare par Object.is : objet/tableau/fonction recréé = toujours différent.
+3. Correctif objet : le construire dans l'effet ou ne dépendre que des primitives.
+4. Correctif setState : updater fonctionnel `setX(x => ...)`.
+5. État dérivable calculé dans un effet = cause classique de boucle ; le calculer au rendu ou useMemo.
+6. StrictMode double le setup+cleanup en dev : pas une boucle.
+7. Ne pas masquer exhaustive-deps.
+
+Méthode : reproduire et logguer les deps, vérifier la cause, corriger deps/updater/état dérivé/key/useSyncExternalStore, fetch avec cleanup ou lib de données, relancer le linter et prouver la stabilisation.
+
+UNVERIFIED GUESSES : AbortController, bail-out de React, et « si la boucle vient de Supabase » (client mémoïsé, onAuthStateChange avec unsubscribe) — application plausible du skill, non traitée par lui.
+OPEN QUESTIONS : code du composant, version React/StrictMode, nature de l'effet.
+STATUS : `complete` pour la question générale.
+
+Aucune mention de createClient.
