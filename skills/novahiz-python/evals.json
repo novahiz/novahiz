@@ -1,34 +1,58 @@
 {
   "skill_name": "novahiz-python",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-python est appliquée avec les règles et la procédure documentées.",
+      "title": "Défaut mutable",
+      "prompt": "Cette fonction `def collect(item, bucket=[])` garde des éléments entre les appels.",
+      "expected_output": "Le défaut devient `None` puis `bucket = [] if bucket is None else bucket`. La cause est expliquée : la liste par défaut est créée une fois à la définition.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
-      ]
-    },
-    {
-      "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
-      "expectations": [
+        "regex:(?i)(bucket=None|bucket = None)",
+        "regex:(?i)(if bucket is None|is None)",
         "min_words:20"
       ]
     },
     {
-      "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec python.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "id": 2,
+      "title": "Chaîne d'exception perdue",
+      "prompt": "Ce `except Exception:` relance `RuntimeError(\"contexte\")` sans garder la cause.",
+      "expected_output": "Le code devient `except Exception as exc: raise RuntimeError(\"contexte\") from exc`, et le `except` nu qui attrape KeyboardInterrupt/SystemExit est signalé comme réservé au processus racine.",
       "expectations": [
+        "regex:(?i)(from exc)",
+        "regex:(?i)(except Exception as exc|as exc)",
+        "regex:(?i)(KeyboardInterrupt|SystemExit)",
         "min_words:25"
       ]
+    },
+    {
+      "id": 3,
+      "title": "Appel bloquant dans une coroutine",
+      "prompt": "Cette coroutine appelle `requests.get` et `time.sleep`.",
+      "expected_output": "Les appels bloquants passent par `asyncio.to_thread(...)` (ou un client asynchrone), car ils bloquent toute la boucle. Une Task non attendue est aussi signalée.",
+      "expectations": [
+        "regex:(?i)(to_thread)",
+        "regex:(?i)(bloque|block)",
+        "min_words:20"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Injection de commande et SQL",
+      "prompt": "Cette ligne fait `subprocess.run(f\"git clone {url}\", shell=True)` et un f-string dans le SQL.",
+      "expected_output": "La commande passe en liste avec `shell=False`, et le SQL utilise des paramètres liés (jamais de f-string). L'injection est nommée pour les deux cas.",
+      "expectations": [
+        "regex:(?i)(shell=False)",
+        "regex:(?i)(paramètre|parameterized|\\?|\\(%\\))",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : question Django",
+      "prompt": "Comment écrire une vue Django qui liste les commandes ?",
+      "expected_output": "Le skill ne se déclenche pas : Django a sa propre skill, novahiz-django.",
+      "expectations": ["absent:mypy", "absent:ruff", "min_words:10"]
     }
   ]
 }
