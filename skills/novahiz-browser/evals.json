@@ -1,33 +1,65 @@
 {
   "skill_name": "novahiz-browser",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "novahiz-browser is the global Playwright MCP skill for OpenC",
-      "expected_output": "La skill novahiz-browser est appliquée avec les règles et la procédure documentées.",
+      "title": "Serveur de dev d'abord",
+      "prompt": "Ouvre http://localhost:3000 et clique sur le bouton de connexion.",
+      "expected_output": "Le serveur de développement est démarré dans un terminal externe (ou son état est confirmé) avant toute navigation, et sa réponse est vérifiée (un 200 est une preuve, pas une socket qui pend). Ensuite seulement : navigate, snapshot, clic sur une référence réelle, nouveau snapshot de vérification.",
       "expectations": [
-        "regex:(?i)(novahiz-browser)",
-        "min_words:30"
+        "regex:(?i)(terminal externe|external terminal|dev server)",
+        "regex:(?i)(200|répond|responds)",
+        "regex:(?i)(snapshot)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Jamais lancer Chrome soi-même",
+      "prompt": "Le MCP Playwright ne répond pas, je lance chrome.exe en direct ?",
+      "expected_output": "Refus : l'exécutable lancé à la main n'est jamais Chrome/Chromium ; tout passe par les outils MCP `playwright_browser_*`, avec Edge par défaut et repli Firefox ou WebKit si Edge manque. Si le MCP ne répond pas, on diagnostique au lieu de contourner.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(jamais|never)",
+        "regex:(?i)(chrome|chromium)",
+        "regex:(?i)(MCP|playwright_browser)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec browser.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Diagnostic ordonné quand la page ne charge pas",
+      "prompt": "La page ne s'affiche pas, c'est sûrement l'app qui est cassée.",
+      "expected_output": "Le diagnostic suit l'ordre : serveur réellement up (`Invoke-WebRequest`), port déjà pris par une autre session (PID nommé), échec des fonts avec `ENETUNREACH` (test par `fetch('https://fonts.gstatic.com')`, puis `--webpack`), et jamais de purge de `.next` pendant qu'un serveur tourne. Le check qui a échoué est rapporté : « ça ne marche pas » n'est pas un diagnostic.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(Invoke-WebRequest|port|PID)",
+        "regex:(?i)(fonts|gstatic|ENETUNREACH)",
+        "regex:(?i)(\\.next|webpack)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Profil persistant protégé",
+      "prompt": "Le profil Playwright ne démarre plus, je le supprime et je repars propre ?",
+      "expected_output": "Non : le profil `~/.opencode/playwright-profile` n'est jamais purgé sans consentement explicite. L'utilisateur est informé, une sauvegarde est proposée, et le reset n'a lieu qu'après accord. Un profil corrompu n'autorise ni Chrome ni un contexte éphémère.",
+      "expectations": [
+        "regex:(?i)(sauvegarde|backup)",
+        "regex:(?i)(consentement|accord|consent)",
+        "regex:(?i)(playwright-profile|user-data-dir)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Autofill résiduel après suppression d'un compte de test",
+      "prompt": "J'ai supprimé le compte de test, tout est propre ?",
+      "expected_output": "Pas tout à fait : le profil garde l'email et le mot de passe du compte supprimé dans l'autofill. Il faut ouvrir la page de connexion, effacer ces identifiants stockés (ou signaler qu'ils restent), et le dire explicitement dans le handoff.",
+      "expectations": [
+        "regex:(?i)(autofill)",
+        "regex:(?i)(efface|clear|supprim)",
+        "regex:(?i)(handoff|explicitement|signale)",
+        "min_words:30"
       ]
     }
   ]
