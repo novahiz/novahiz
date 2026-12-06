@@ -1,0 +1,22 @@
+# Transcript condensé — Eval Clarify#2 (avec skill) : batch de frontière
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (avec skill)
+
+Contexte vérifié : brief sans dépôt ni stack, mémoire du cwd sans slot décrivant la stack visée → reste au niveau décisionnel.
+
+Critique d'abord : la demande est faible et risquée telle quelle, car email + mot de passe est le parcours où le fait-maison casse (hashs, réinitialisation, énumération, fixation de session, brute force). Meilleure option : s'appuyer sur l'auth de la plateforme ou une bibliothèque maintenue ; passkeys ou lien magique plus tard. La demande confond authentification et autorisation : les rôles ne sont pas mentionnés.
+
+Balayage des dix familles étiqueté : 1, 2, 4, 5, 6, 9, 10 `missing` ; 3, 7, 8 `partial`.
+
+Lot 1 (frontier) au format question tool, exactement cinq questions, options exclusives avec coût, recommandée en premier :
+- Audience (équipe interne avec comptes admin recommandé ; clients inscription ouverte ; les deux avec rôles)
+- Implémentation (auth de la plateforme recommandée ; bibliothèque maintenue ; maison)
+- Session (cookie httpOnly recommandée ; Bearer + refresh ; les deux)
+- Cycle de vie (connexion + reset recommandé ; connexion seule ; + vérification obligatoire)
+- Données (table users neuve recommandée ; réutiliser l'existante ; identité externe reliée par email)
+
+Compte rendu : 10 familles balayées, 5 questions posées, 0 réponse dans ce sous-agent (pas d'outil question ici), aucune décision fixée. Encore ouvertes : familles 4, 6, 8, 9 ; lot 2 recalculé dès les réponses du lot 1.
+
+STATUS : `partial` ; hypothèses non vérifiées listées (app web supposée, fournisseur email inconnu) et questions ouvertes (stack, auth existante, email, maquettes, RGPD).

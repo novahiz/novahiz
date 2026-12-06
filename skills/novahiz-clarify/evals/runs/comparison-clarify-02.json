@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "eval_name": "Batch de frontière, cinq questions maximum",
+  "skill": "novahiz-clarify",
+  "prompt": "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe.",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-clarify-02-A.json", "passed": 4, "total": 4, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-clarify-02-B.json", "passed": 1, "total": 4, "pass_rate": 0.25 }
+  },
+  "delta": { "pass_rate": 0.75, "expectations_gained": ["question(", "Recommended", "plafond de cinq"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras ne peuvent pas appeler l'outil question dans un sous-agent ; le bras avec skill le rend néanmoins au bon format.",
+    "Le bras sans skill a produit des questions pertinentes et hiérarchisées : la différence porte sur la borne et le format, pas sur la pertinence."
+  ],
+  "conclusion": "Discrimination nette (4/4 contre 1/4) : le skill impose un lot borné de cinq questions à la frontière, au format question tool avec option recommandée, là où l'agent sans skill déverse 24 questions en texte."
+}

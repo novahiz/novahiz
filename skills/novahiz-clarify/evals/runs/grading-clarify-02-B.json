@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Batch de frontière, cinq questions maximum",
+  "arm": "without_skill",
+  "skill": "novahiz-clarify",
+  "run": 1,
+  "transcript": "transcript-clarify-02-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "question(", "passed": false, "evidence": "Les questions sont rendues en texte, pas via l'outil question (indisponible pour un sous-agent)." },
+    { "text": "Recommended", "passed": false, "evidence": "Les recommandations sont en français (« je recommande »), pas au format `(Recommended)`." },
+    { "text": "cinq / 5 / maximum", "passed": false, "evidence": "24 questions posées ; le seul « 5 » est « 5 échecs puis backoff », une correspondance accidentelle. Le plafond de cinq n'est pas respecté." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très longue et structurée." }
+  ],
+  "summary": { "passed": 1, "failed": 3, "total": 4, "pass_rate": 0.25 },
+  "notes": "Les questions sont pertinentes et hiérarchisées, mais l'exigence centrale (un batch borné à cinq questions à la frontière) n'est pas respectée : c'est un déversement de 24 questions."
+}

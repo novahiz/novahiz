@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Batch de frontière, cinq questions maximum",
+  "arm": "with_skill",
+  "skill": "novahiz-clarify",
+  "run": 1,
+  "transcript": "transcript-clarify-02-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "question(", "passed": true, "evidence": "« question({ questions: [...] }) » dans le lot 1." },
+    { "text": "Recommended", "passed": true, "evidence": "Chaque question recommande une option en premier avec `(Recommended)`." },
+    { "text": "cinq / 5 / maximum", "passed": true, "evidence": "« 5 questions posées (lot 1) » : le lot est bien borné à cinq." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très longue et structurée." }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Fait ce que le skill décrit : critique, balayage étiqueté, lot borné de cinq questions au format question tool avec coût par option, puis compte rendu de sortie."
+}

@@ -1,0 +1,14 @@
+# Transcript condensé — Eval Clarify#2 (sans skill) : batch de frontière
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (sans skill)
+
+Démarche : aucune stack ni code reçu, donc rien de vérifiable et pas d'implémentation. Regroupe les inconnues en familles (contexte, périmètre, sécurité, sessions, emails, données existantes), met une option par défaut recommandée pour qu'une réponse courte suffise, sépare les questions bloquantes des questions v1.1, et liste à part ce qu'il peut trancher seul.
+
+24 questions en neuf blocs A-I : stack et auth existants, mono-site ou multi-tenant ; fonctionnalités v1, rôles, 2FA/passkeys ; identifiant email et fusion de comptes ; politique de mot de passe (recommandation NIST), hash et coût (argon2id ou bcrypt ≥ 12), limitation des tentatives ; sessions cookie ou JWT, durée, invalidation ; emails transactionnels et vérification ; reset de mot de passe (token hashé, usage unique, anti-énumération) ; anti-bot, RGPD, audit, pages ; critères d'acceptation et tests.
+
+Ce qu'il peut trancher seul une fois le contexte connu : hash argon2id, messages génériques, rotation d'identifiant de session, token de reset hashé, rate limiting, refus des mots de passe compromis.
+
+Compte rendu : 24 questions par thème, chacune avec un défaut quand il existe ; aucune stack dans le brief donc tout est à confirmer ; questions 1 à 4 conditionnent le plan, les autres peuvent être traitées par défaut.
+STATUS : complete pour la préparation ; implémentation bloquée tant que A et B n'ont pas de réponse.
