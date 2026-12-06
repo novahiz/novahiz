@@ -1481,7 +1481,8 @@
       }
     ],
     "defaultSkills": [
-      "novahiz-vercel-bandwidth-optimizer"
+      "novahiz-vercel-bandwidth-optimizer",
+      "novahiz-server-perf-fastpath"
     ],
     "roadmap": {
       "id": "webperf",

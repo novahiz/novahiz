@@ -1,0 +1,52 @@
+{
+  "skill": "novahiz-server-perf-fastpath",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": "self-fetch-diagnosis",
+      "prompt": "La page produit met 20 secondes à charger, le skeleton reste affiché. Vérifie si c'est le skeleton qui ralentit et propose une correction.",
+      "should_trigger": true,
+      "expect": [
+        "mesurer TTFB avant de modifier l'UI",
+        "détecter fetch('/api/db') dans le rendu serveur",
+        "dire que le skeleton n'est pas la cause"
+      ]
+    },
+    {
+      "id": "full-catalog-overfetch",
+      "prompt": "Une fiche produit recharge tous les produits avec detail JSON pour afficher un seul article.",
+      "should_trigger": true,
+      "expect": [
+        "remplacer par une requête ciblée",
+        "ajouter unstable_cache",
+        "supprimer le double appel catalogue"
+      ]
+    },
+    {
+      "id": "pwa-polish",
+      "prompt": "Le service worker met tout en cache-first et sert des pages admin périmées.",
+      "should_trigger": true,
+      "expect": [
+        "network-first pour les navigations",
+        "exclure /api, /admin, /client, /auth",
+        "bump de version du cache"
+      ]
+    },
+    {
+      "id": "pure-design-loader",
+      "prompt": "Crée un loader circulaire bleu pour une page qui charge déjà en 200 ms.",
+      "should_trigger": false,
+      "expect": [
+        "ne pas ouvrir un audit de performance serveur"
+      ]
+    },
+    {
+      "id": "full-webperf-audit",
+      "prompt": "Fais un audit webperf complet en 31 règles avec classement par rentabilité.",
+      "should_trigger": false,
+      "expect": [
+        "laisser la main à novahiz-webperf-audit"
+      ]
+    }
+  ]
+}

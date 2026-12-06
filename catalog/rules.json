@@ -754,5 +754,36 @@
     "require": [
       "novahiz-skill-inspector"
     ]
+  },
+  {
+    "id": "R49-server-perf-fastpath",
+    "description": "Use the server-render performance fastpath for self-fetch, streaming, public cache, skeleton and PWA diagnosis.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "performance"
+      ],
+      "promptKeywords": [
+        "self-fetch",
+        "self fetch",
+        "skeleton loading",
+        "squelette de chargement",
+        "ttfb",
+        "streaming qui ne se termine pas",
+        "cache serveur",
+        "service worker",
+        "pwa"
+      ],
+      "pathGlobs": [
+        "app/**/page.tsx",
+        "app/**/layout.tsx",
+        "public/sw.js",
+        "public/manifest.webmanifest",
+        "public/manifest.json"
+      ]
+    },
+    "require": [
+      "novahiz-server-perf-fastpath"
+    ]
   }
 ]

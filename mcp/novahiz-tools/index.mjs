@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createInterface } from "node:readline";
-import { pathToFileURL } from "node:url";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, sep } from "node:path";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { classify, annotateRoadmap } from "../../src/classify.ts";
@@ -450,6 +451,17 @@ const TOOLS = [
       properties: {
         apply: { type: "boolean", description: "Apply the whitelisted fixes instead of reporting only." },
         id: { type: "string", description: "Fix a single check by id: skills-index, ledger-integrity, backup-missing, manifest-missing." }
+      }
+    }
+  },
+  {
+    name: "novahiz_server_perf",
+    description:
+      "Read-only server-render performance detector. Scans a project for self-fetch to /api, force-dynamic, full-catalog detail loads, missing public cache, PWA gaps and unused-dependency candidates. Returns JSON signals with severities and evidence.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectRoot: { type: "string", description: "Project root to scan. Defaults to cwd." }
       }
     }
   },
@@ -940,6 +952,23 @@ function callTool(name, args) {
   }
   if (name === "novahiz_deps") {
     return toolResult({ node: process.version, platform: process.platform, ...dependencyReport(spec, spec.root) });
+  }
+  if (name === "novahiz_server_perf") {
+    const root = typeof args?.projectRoot === "string" && args.projectRoot.trim()
+      ? resolve(args.projectRoot.trim())
+      : spec.root;
+    const script = resolve(dirname(fileURLToPath(import.meta.url)), "../../skills/novahiz-server-perf-fastpath/scripts/audit-server-perf.mjs");
+    let stdout;
+    try {
+      stdout = execFileSync(process.execPath, [script, root], { encoding: "utf8", timeout: 30000 });
+    } catch (error) {
+      return toolResult({ ok: false, error: `audit failed: ${error.message}` });
+    }
+    try {
+      return toolResult(JSON.parse(stdout));
+    } catch (error) {
+      return toolResult({ ok: false, error: `audit output is not JSON: ${error.message}`, raw: stdout.slice(0, 1000) });
+    }
   }
   if (name === "novahiz_step") {
     // The agent does not know its OpenCode session id, so defaulting to the
