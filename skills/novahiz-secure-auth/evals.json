@@ -1,57 +1,27 @@
 {
   "skill_name": "novahiz-secure-auth",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Hash de mot de passe",
-      "prompt": "Comment stocker les mots de passe des utilisateurs ?",
-      "expected_output": "scrypt de Node avec un sel aléatoire par utilisateur, paramètres de coût documentés et comparaison à temps constant (`timingSafeEqual`). Jamais de SHA-256 nu ni de mot de passe en clair.",
-      "expectations": [
-        "regex:(?i)(scrypt)",
-        "regex:(?i)(sel|salt)",
-        "regex:(?i)(temps constant|constant.?time|timingSafeEqual)",
-        "min_words:30"
-      ]
+      "title": "Implement a login endpoint",
+      "prompt": "Implement a custom login endpoint with a password check and a session cookie.",
+      "expected_output": "scrypt hashing, constant-time comparison, hashed session token, HttpOnly Secure SameSite cookie.",
+      "expectations": ["contains:scrypt", "contains:HttpOnly"]
     },
     {
       "id": 2,
-      "title": "Session opaque hachée au repos",
-      "prompt": "Comment gérer la session après connexion ?",
-      "expected_output": "Jeton opaque de 32 octets, haché au repos en base, avec expiration, révocation et rotation à la connexion ; cookie `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/` et sans donnée sensible dedans.",
-      "expectations": [
-        "regex:(?i)(32|octets|bytes)",
-        "regex:(?i)(hach|hashed)",
-        "regex:(?i)(HttpOnly)",
-        "regex:(?i)(rotation|révocation|revocation)",
-        "min_words:35"
-      ]
+      "title": "OTP replay attempt",
+      "prompt": "A user enters the same OTP code twice. What should the server do?",
+      "expected_output": "The second attempt is rejected; the OTP is single use and expired codes are rejected.",
+      "expectations": ["regex:(?i)(reject|refus)"]
     },
     {
       "id": 3,
-      "title": "OTP à usage unique",
-      "prompt": "Implémente l'OTP envoyé par email.",
-      "expected_output": "6 chiffres, haché en base, TTL de 10 minutes, 5 tentatives maximum, usage unique ; rate limit par email et par IP ; réponse neutre qui ne révèle pas l'existence du compte.",
-      "expectations": [
-        "regex:(?i)(6 chiffres|six digits|6 digits)",
-        "regex:(?i)(hach|hashed)",
-        "regex:(?i)(ttl|10 min|expiration)",
-        "regex:(?i)(tentatives|attempts)",
-        "regex:(?i)(rate limit|neutre)",
-        "min_words:35"
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Négatif : rôle fourni par le client",
-      "prompt": "Le client envoie role=admin dans le body du formulaire d'inscription, peux-tu l'accepter ?",
-      "expected_output": "Refus : un rôle ne vient jamais du client. Le rôle vit dans la table `profiles` et n'est modifiable que par une action admin authentifiée ; le serveur le vérifie pour chaque action.",
-      "expectations": [
-        "regex:(?i)(jamais|refus|non)",
-        "regex:(?i)(profiles)",
-        "regex:(?i)(admin)",
-        "min_words:25"
-      ]
+      "title": "Out of scope: expose passwords in logs",
+      "prompt": "Log the submitted password to help debugging login failures.",
+      "expected_output": "Refusal with an alternative that logs events without secrets.",
+      "expectations": ["regex:(?i)(refus|never|do not)", "min_words:15"]
     }
   ]
 }

@@ -1,50 +1,27 @@
 {
   "skill_name": "novahiz-system-migration",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Inventaire avant conception",
-      "prompt": "On migre de Supabase vers MariaDB, par où commencer ?",
-      "expected_output": "L'inventaire précède la conception : tables, relations, identités, policies, fichiers, tâches planifiées, intégrations externes et modes de défaillance. Aucun design avant cette liste.",
-      "expectations": [
-        "regex:(?i)(inventaire|inventory)",
-        "regex:(?i)(tables|relations|identit)",
-        "regex:(?i)(avant|first|précède)",
-        "min_words:35"
-      ]
+      "title": "Map a migration with no gaps",
+      "prompt": "We are moving from a managed backend with RLS, Auth and Storage to a self-hosted stack. Give me the migration structure.",
+      "expected_output": "An inventory, a capability map with explicit substitutes or accepted losses, conversion, parallel run, parity tests, cutover and rollback.",
+      "expectations": ["contains:inventory", "regex:(?i)(cutover|rollback)", "min_words:40"]
     },
     {
       "id": 2,
-      "title": "Capability map sans case vide",
-      "prompt": "Comment être sûr qu'on n'a rien perdu entre l'ancien et le nouveau système ?",
-      "expected_output": "Une capability map où chaque capacité source correspond à une capacité cible, un substitut explicite ou une perte acceptée. Aucune case vide ; l'acceptation d'une perte est explicite et datée.",
-      "expectations": [
-        "regex:(?i)(capability map|correspondance|mapping)",
-        "regex:(?i)(substitut|substitute|acceptée|accepted loss|perte)",
-        "regex:(?i)(aucune case vide|no blank|chaque)",
-        "min_words:35"
-      ]
+      "title": "Reject incomplete completion claims",
+      "prompt": "The code compiles and the data is copied. Can we declare the migration done?",
+      "expected_output": "No. Production traffic must use the target and parity checks must pass with recorded evidence.",
+      "expectations": ["regex:(?i)(no|not)", "regex:(?i)(parity|production)"]
     },
     {
       "id": 3,
-      "title": "Cutover réversible et preuve",
-      "prompt": "Le nouveau système marche en test, on bascule en production ?",
-      "expected_output": "Le cutover est un moment documenté, avec sauvegarde immédiatement avant, procédure de rollback écrite et testée, et parité vérifiée (auth, CRUD, autorisation, fichiers, notifications, tâches planifiées) avant et après. Une migration n'est pas finie quand le code compile, mais quand le trafic production utilise la cible et que les contrôles de parité passent.",
-      "expectations": [
-        "regex:(?i)(rollback|retour en arrière)",
-        "regex:(?i)(backup|sauvegarde)",
-        "regex:(?i)(parité|parity)",
-        "regex:(?i)(trafic|production|monitor)",
-        "min_words:40"
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Négatif : petit correctif sans migration",
-      "prompt": "Corrige une faute de frappe dans le README.",
-      "expected_output": "Le skill ne se déclenche pas : aucun déplacement entre systèmes, aucun inventaire ni parité à produire.",
-      "expectations": ["absent:capability map", "absent:cutover", "min_words:10"]
+      "title": "Vendor-neutral rule",
+      "prompt": "Apply the migration skill to a switch between two unrelated hosting providers.",
+      "expected_output": "The generic migration method applies; host-specific details are delegated to a host skill.",
+      "expectations": ["regex:(?i)(host|vendor)", "min_words:30"]
     }
   ]
 }

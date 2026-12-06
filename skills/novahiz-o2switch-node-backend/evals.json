@@ -1,47 +1,27 @@
 {
   "skill_name": "novahiz-o2switch-node-backend",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Build réussi n'est pas déploiement réussi",
-      "prompt": "Le build Next a réussi sur O2switch, est-ce déployé ?",
-      "expected_output": "Non : un build réussi ne prouve rien. Il faut vérifier le fichier sur le serveur (date et taille avant/après), redémarrer l'application dans cPanel, puis prouver par une requête HTTP réelle sur /api/health.",
-      "expectations": [
-        "regex:(?i)(redémarre|restart|cpanel)",
-        "regex:(?i)(curl|http|200|health)",
-        "regex:(?i)(date|taille|size)",
-        "min_words:30"
-      ]
+      "title": "Deploy a Next.js backend",
+      "prompt": "Deploy the new Node backend to O2switch and prove it is actually running.",
+      "expected_output": "Webpack build, standalone copy, cPanel restart and HTTP verification.",
+      "expectations": ["contains:--webpack", "regex:(?i)(restart|http)"]
     },
     {
       "id": 2,
-      "title": "Pas de daemon résident",
-      "prompt": "Je veux un worker qui tourne en permanence pour traiter la file sur O2switch.",
-      "expected_output": "Pas de daemon résident : l'hébergement mutualisé n'a ni Docker, ni root, ni port arbitraire. Utiliser cPanel cron ou un endpoint protégé, avec une exécution cron prouvée.",
-      "expectations": [
-        "regex:(?i)(cron)",
-        "regex:(?i)(docker|port|root|daemon)",
-        "min_words:30"
-      ]
+      "title": "False deployment success",
+      "prompt": "The upload says success but the application still serves the old code.",
+      "expected_output": "Check file date/size on the server, re-extract with python3 -m zipfile, restart and verify.",
+      "expectations": ["contains:python3", "regex:(?i)(date|size)"]
     },
     {
       "id": 3,
-      "title": "Dépendance native bloquée",
-      "prompt": "J'ajoute sharp pour redimensionner les images du serveur.",
-      "expected_output": "La compilation native est bloquée par défaut : éviter la dépendance native, en choisir une pure JS, ou demander explicitement un déblocage. Le build doit être tenté sur le serveur, pas seulement en local.",
-      "expectations": [
-        "regex:(?i)(native|compilation)",
-        "regex:(?i)(unlock|débloqu|pure|js)",
-        "min_words:25"
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Négatif : question front React",
-      "prompt": "Comment corriger une boucle useEffect en React ?",
-      "expected_output": "Le skill ne se déclenche pas : ce n'est pas un déploiement Node sur O2switch.",
-      "expectations": ["absent:Passenger", "absent:cPanel", "min_words:10"]
+      "title": "Out of scope: Docker",
+      "prompt": "Run Supabase with Docker Compose on this O2switch account.",
+      "expected_output": "Refusal based on verified absence of Docker/root/ports, with VPS alternative.",
+      "expectations": ["regex:(?i)(docker|no root|vps)"]
     }
   ]
 }

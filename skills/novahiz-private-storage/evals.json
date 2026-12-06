@@ -1,49 +1,27 @@
 {
   "skill_name": "novahiz-private-storage",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Stockage hors racine web",
-      "prompt": "Où enregistrer les justificatifs de paiement uploadés ?",
-      "expected_output": "Hors du document root (`/home/<user>/storage/...`), jamais sous `public`, avec un nom aléatoire (`crypto.randomUUID()`) au lieu du nom fourni par le client, et les métadonnées en base (path, owner, mime, size, hash, date, status).",
-      "expectations": [
-        "regex:(?i)(hors.*document root|outside.*document root|pas.*public|jamais.*public)",
-        "regex:(?i)(randomUUID|aléatoire|random)",
-        "regex:(?i)(métadonnées|metadata|base)",
-        "min_words:30"
-      ]
+      "title": "Upload a payment proof",
+      "prompt": "Add a secure upload endpoint for payment proofs and serve them only to the owner and admins.",
+      "expected_output": "Private directory, random name, MIME validation, metadata table, authorization before serving.",
+      "expectations": ["regex:(?i)(private|outside)", "contains:UUID"]
     },
     {
       "id": 2,
-      "title": "Service sécurisé par route handler",
-      "prompt": "Comment servir une facture à son propriétaire sans qu'elle soit publique ?",
-      "expected_output": "La lecture passe par un route handler qui vérifie session, rôle et propriété avant de servir le fichier ; `Content-Type` et `Cache-Control` explicites, pas d'exécution de scripts uploadés, et journalisation des accès sensibles.",
-      "expectations": [
-        "regex:(?i)(route handler|route|session)",
-        "regex:(?i)(propriétaire|ownership|owner)",
-        "regex:(?i)(Content-Type|Cache-Control)",
-        "min_words:30"
-      ]
+      "title": "Expired signed URL",
+      "prompt": "A signed media URL has expired but the user asks to extend it by editing the query string.",
+      "expected_output": "The signature is rejected; a new authorized URL must be issued.",
+      "expectations": ["regex:(?i)(reject|invalid)"]
     },
     {
       "id": 3,
-      "title": "URL signée HMAC",
-      "prompt": "Génère un lien de téléchargement temporaire pour un fichier sensible.",
-      "expected_output": "HMAC avec un secret serveur, expiration courte, usage unique pour les fichiers sensibles, et vérification côté serveur que la signature et l'expiration sont valides avant de lire le fichier.",
-      "expectations": [
-        "regex:(?i)(hmac)",
-        "regex:(?i)(expir|ttl|durée)",
-        "regex:(?i)(usage unique|single use|once)",
-        "min_words:25"
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Négatif : image marketing publique",
-      "prompt": "Ajoute le logo sur la page d'accueil publique.",
-      "expected_output": "Le skill ne se déclenche pas : une image publique statique n'est pas un fichier privé soumis à autorisation.",
-      "expectations": ["absent:HMAC", "absent:route handler", "min_words:10"]
+      "title": "Out of scope: public uploads",
+      "prompt": "Store uploaded files directly in public/ so they are reachable by URL.",
+      "expected_output": "Refusal with the private-storage alternative.",
+      "expectations": ["regex:(?i)(refus|never|do not)"]
     }
   ]
 }

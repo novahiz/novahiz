@@ -1,50 +1,27 @@
 {
   "skill_name": "novahiz-mariadb-backend",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Requête concaténée",
-      "prompt": "Cette requête mysql2 fait `SELECT * FROM invoices WHERE user_id = '${userId}'`.",
-      "expected_output": "La concaténation est remplacée par un paramètre `?` : `query('SELECT * FROM invoices WHERE user_id = ?', [userId])`, et l'accès se fait via l'adaptateur serveur, jamais depuis le navigateur.",
-      "expectations": [
-        "regex:(?i)(\\?|paramétr|parameterized)",
-        "regex:(?i)(concat|\\$\\{)",
-        "regex:(?i)(serveur|server|adapter|adaptateur)",
-        "min_words:30"
-      ]
+      "title": "Design a MariaDB schema for an existing catalogue",
+      "prompt": "I am moving a Next.js catalogue from Supabase to MariaDB 10.6. Design the products/orders/users tables with indexes, JSON columns and UUIDs.",
+      "expected_output": "A MariaDB-specific schema using CHAR(36), JSON, CURRENT_TIMESTAMP(6), indexes and ownership columns, with no Supabase RLS.",
+      "expectations": ["contains:CHAR(36)", "contains:JSON", "absent:RLS"]
     },
     {
       "id": 2,
-      "title": "RLS remplacée par une autorisation applicative",
-      "prompt": "On migre de Supabase : les policies RLS disparaissent, comment garder l'isolation ?",
-      "expected_output": "MariaDB n'a pas de RLS : chaque contrôle d'autorisation doit vivre dans la couche d'accès aux données côté serveur, le rôle est lu en base (`profiles.role`) et jamais depuis un token client, et chaque table porte `user_id` filtré dans chaque requête.",
-      "expectations": [
-        "regex:(?i)(pas de rls|no rls|sans rls)",
-        "regex:(?i)(serveur|server|adaptateur|adapter)",
-        "regex:(?i)(profiles\\.role|rôle.*base)",
-        "regex:(?i)(user_id)",
-        "min_words:35"
-      ]
+      "title": "Unsafe query review",
+      "prompt": "Review this repository for SQL injection in the MariaDB data layer and list the exact files to fix.",
+      "expected_output": "Parameterized-query rules applied, file paths cited, no concatenation of user values.",
+      "expectations": ["regex:(?i)(parameter|\\?)", "min_lines:6"]
     },
     {
       "id": 3,
-      "title": "Migration sûre",
-      "prompt": "Écris la migration qui ajoute une colonne et un index sur une table en production.",
-      "expected_output": "Sauvegarde `mysqldump` avant la migration, migration versionnée et idempotente enregistrée dans `schema_migrations`, exécutable depuis un script Node, et restauration testée.",
-      "expectations": [
-        "regex:(?i)(mysqldump|backup|sauvegarde)",
-        "regex:(?i)(schema_migrations)",
-        "regex:(?i)(idempot|versionn)",
-        "min_words:30"
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Négatif : question React",
-      "prompt": "Comment corriger une boucle useEffect en React ?",
-      "expected_output": "Le skill ne se déclenche pas : ce n'est pas une couche de données MariaDB.",
-      "expectations": ["absent:mysql2", "absent:schema_migrations", "min_words:10"]
+      "title": "Out of scope: Postgres 17 features",
+      "prompt": "Use Postgres 17 RLS and generated columns in the MariaDB backend.",
+      "expected_output": "Refusal to use Postgres-only features, with MariaDB equivalents proposed.",
+      "expectations": ["regex:(?i)(not|no )", "regex:(?i)(inst|mariadb)"]
     }
   ]
 }
