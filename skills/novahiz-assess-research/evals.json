@@ -1,32 +1,65 @@
 {
   "skill_name": "novahiz-assess-research",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-assess-research est appliquée avec les règles et la procédure documentées.",
+      "title": "Cinq dimensions, chacune avec trous et hypothèses",
+      "prompt": "Fais la recherche pour l'idée de scanner de skills.",
+      "expected_output": "Le rapport couvre les cinq dimensions : faisabilité technique, paysage du marché, validation utilisateur, ressources nécessaires, facteurs de risque. Chaque section dit ce qui a été trouvé, ce qui n'a pas pu être déterminé, et quelles hypothèses ont été faites, avec sources quand c'est possible.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(faisabilité|feasibility)",
+        "regex:(?i)(marché|market|paysage|landscape)",
+        "regex:(?i)(validation|utilisateur|user)",
+        "regex:(?i)(risque|risk)",
+        "regex:(?i)(hypothèse|assumption|non déterminé|could not)",
+        "min_words:45"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "La faisabilité nomme complexité, risques et intégrations",
+      "prompt": "Est-ce faisable techniquement avec les outils disponibles ?",
+      "expected_output": "La section faisabilité répond en nommant l'ordre de complexité (trivial, lite, full), les risques techniques concrets, les intégrations requises et ce qui peut être livré par incrément.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(trivial|lite|full)",
+        "regex:(?i)(intégration|integration)",
+        "regex:(?i)(risque|risk)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec assess-research.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Le paysage n'est pas sauté",
+      "prompt": "Personne ne fait ça, c'est unique, donc pas besoin d'étude de marché ?",
+      "expected_output": "Si : le paysage est recherché même quand l'idée semble unique. Les alternatives existantes et leurs lacunes sont listées, et « quelqu'un l'a fait » n'est jamais traité comme « le problème est résolu ».",
       "expectations": [
+        "regex:(?i)(alternatives|concurrent|existant)",
+        "regex:(?i)(lacune|gap)",
+        "regex:(?i)(résolu|solved)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Demander à l'utilisateur au lieu de tout chercher",
+      "prompt": "Commence la recherche sur mon idée.",
+      "expected_output": "Le matériel web passe par `novahiz-web-extract`, mais la connaissance du domaine qui ne se trouve pas ailleurs est demandée à l'utilisateur via l'outil question avant d'épuiser la recherche. Pas tout chercher d'abord, pas une pile de questions non plus.",
+      "expectations": [
+        "regex:(?i)(question\\()",
+        "regex:(?i)(web-extract|web extract)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Synthèse dans le chat, pas un tas brut",
+      "prompt": "Donne-moi tout ce que tu as trouvé brut, je trierai.",
+      "expected_output": "Les findings sont synthétisés par dimension au lieu d'être déversés bruts, et le rapport reste dans le chat : rien n'est écrit sur disque tant que decide n'a pas produit de spec.",
+      "expectations": [
+        "regex:(?i)(synthèse|synthesis|synthétis)",
+        "regex:(?i)(chat)",
+        "regex:(?i)(spec|disque|disk)",
         "min_words:25"
       ]
     }
