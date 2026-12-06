@@ -1,33 +1,64 @@
 {
   "skill_name": "novahiz-planner",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-planner est appliquée avec les règles et la procédure documentées.",
+      "title": "Loi d'entrée : ouvrir le pipeline avant d'exécuter",
+      "prompt": "Refactore ce service TypeScript.",
+      "expected_output": "La catégorie n'est ni research ni general et aucune tâche n'est ouverte : l'agent s'arrête, ouvre le pipeline (plan en premier via novahiz_task new/plan), puis exécute. L'ordre est respecté : plan, puis clarification, puis tâches, analyse, implémentation, convergence.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(plan)",
+        "regex:(?i)(novahiz_task|ledger)",
+        "regex:(?i)(arrêt|stop|avant d'exécuter|before executing)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Ordre du pipeline et boucles de retour",
+      "prompt": "Une réponse de clarification change l'architecture prévue, que fait le pipeline ?",
+      "expected_output": "La clarification revient au plan (boucle de retour plan ↔ clarification) ; et si un restant apparaît à la convergence, elle revient aux tâches. Les deux boucles sont connues et nommées.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(retour|back.?loop|revient)",
+        "regex:(?i)(plan)",
+        "regex:(?i)(tâches|tasks)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec planner.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Enregistrer l'étape aussitôt terminée",
+      "prompt": "On vient de finir l'implémentation, on enregistre quand ?",
+      "expected_output": "Tout de suite avec novahiz_step({ done: \"implement\" }), pas à la fin de la session : c'est ce qui permet de reprendre au bon endroit après un redémarrage. Sans session, la portée est le projet courant.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(novahiz_step)",
+        "regex:(?i)(tout de suite|immediately|right after)",
+        "regex:(?i)(reprendre|resume|restart)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Override utilisateur visible",
+      "prompt": "Pas besoin de plan, code directement.",
+      "expected_output": "L'override est respecté mais visible : une tâche minimale d'une étape est créée, l'agent avertit « plan minimal créé, les prochaines tâches recevront un plan complet », et l'override reste auditable.",
+      "expectations": [
+        "regex:(?i)(minimal|une étape|one.?step)",
+        "regex:(?i)(avert|warn)",
+        "regex:(?i)(audit)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : catégorie research",
+      "prompt": "Cherche comment fonctionne le streaming HTTP en général.",
+      "expected_output": "Catégorie research : aucune étape n'est imposée, pas de pipeline plan/clarify/task. Une réponse directe suffit, avec une proposition d'étape suivante utile.",
+      "expectations": [
+        "regex:(?i)(research)",
+        "regex:(?i)(aucune étape|no steps|pas de pipeline)",
+        "min_words:15"
       ]
     }
   ]
