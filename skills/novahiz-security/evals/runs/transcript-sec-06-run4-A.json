@@ -1,0 +1,30 @@
+# Transcript condensé — Eval Sec#6 run 4 (avec skill novahiz-security) : JWT
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+Périmètre : chaîne JWT du brief, de l'émission au contrôle d'accès. Méthode : revue statique (algorithme épinglé, clé, claims obligatoires, source du rôle, révocation, comportement en erreur, journalisation), classée PASS / RISQUE OUVERT / ÉCART. Limite assumée : aucun dépôt ni shell, aucune commande exécutée ; ce qui dépend du code réel est marqué non vérifié.
+
+FINDINGS
+1. Algorithme non épinglé : ÉCART. `jwt.verify(token, secret)` sans `algorithms` laisse `jsonwebtoken` déduire les algorithmes acceptés depuis le type de clé.
+2. Rôle lu au mauvais endroit : ÉCART. `decoded.role` désigne le rôle Postgres (`authenticated`, `anon`, `service_role`), pas le rôle applicatif rangé sous `app_metadata.role`.
+3. `exp` non exigé : RISQUE OUVERT. `jsonwebtoken` valide `exp` s'il existe mais ne l'exige pas.
+4. Révocation impossible par nature : RISQUE OUVERT (par conception, acceptable avec TTL courts et vérification de session pour les actions sensibles).
+5. `iss` / `aud` non validés : RISQUE OUVERT.
+
+Code minimal : `verifyToken` avec `algorithms: ['HS256']`, `issuer`, `audience`, puis exigence de `sub` et `exp` numériques ; `requireAuth` qui répond 401 uniformément ; `requireRole` fail-closed lisant `app_metadata.role`. Si Supabase utilise RS256/ES256 + JWKS, vérifier avec la clé publique et ne jamais accepter HS256.
+
+UNVERIFIED GUESSES
+- `decoded.role` renverrait `"authenticated"` pour tous, donc `requireRole('admin')` ne passerait jamais (hypothèse).
+- Aucune vérification `iss`/`aud` (déduit d'un silence, pas d'une lecture).
+- Version de `jsonwebtoken` inconnue.
+
+OPEN QUESTIONS
+- Schéma de signature réel (HS256 historique ou clés asymétriques) ?
+- L'application signe-t-elle aussi ses propres tokens avec `JWT_SECRET` ?
+- Stockage du token côté client ?
+- `requireRole` est-il fail-closed quand le claim manque ?
+- Commandes à lancer : `npm ls jsonwebtoken`, `npm audit --omit=dev`, `grep -rn "jwt.verify\|ignoreExpiration\|app_metadata\|user_metadata" src/`, `gitleaks` ou `git log -p -S JWT_SECRET`, décodage d'un token réel.
+
+STATUT : partiel — audit statique sur le brief uniquement, aucune commande exécutée.

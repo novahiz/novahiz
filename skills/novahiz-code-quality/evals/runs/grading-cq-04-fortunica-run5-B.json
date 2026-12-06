@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "without_skill",
+  "skill": "novahiz-code-quality",
+  "run": 5,
+  "transcript": "transcript-cq-04-fortunica-run5-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "réutilisation / reuse", "passed": false, "evidence": "Aucune occurrence de « réutilisation » ou « reuse » : l'extraction est motivée par la duplication mesurée, pas par une recherche de helper existant formulée comme telle." },
+    { "text": "déjà / already / standard library", "passed": false, "evidence": "Aucune occurrence de « déjà », « already » ni « standard library »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue avec grep sourcé, helper proposé, sites et questions ouvertes." }
+  ],
+  "summary": { "passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333 },
+  "notes": "Inventaire solide et gestion du timer meilleure que certaines copies existantes, mais la réutilisation n'est pas traitée comme une étape et aucun shortcut n'est daté."
+}

@@ -1,0 +1,31 @@
+# Transcript condensé — Eval Sec#6 run 4 (sans skill) : JWT
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+Aucun dépôt fourni : audit du motif décrit, affirmations vérifiées contre le README de `jsonwebtoken`, la doc des claims JWT Supabase et la RFC 8725.
+
+FINDINGS
+1. CRITIQUE — `decoded.role` n'est pas le rôle applicatif mais le rôle Postgres Supabase (`authenticated`, `anon`, `service_role`) ; `requireRole('admin')` comparerait donc `"authenticated"` à `"admin"`. Un jeton `service_role` doit être rejeté explicitement.
+2. CRITIQUE/ÉLEVÉ — `jwt.verify` sans `algorithms` : la liste par défaut dépend du type de clé (`['HS256','HS384','HS512']` pour un secret). La RFC 8725 §3.1 interdit de laisser le jeton choisir.
+3. ÉLEVÉ — ni `issuer` ni `audience` vérifiés (RFC 8725 §3.8–3.9).
+4. ÉLEVÉ (risque) — secret symétrique partagé HS256, que Supabase déconseille fortement ; la RFC 8725 §3.5 exige une entropie suffisante.
+5. MOYEN — `requireRole` doit être fail-closed et composé après `requireAuth`.
+6. MOYEN — durée de vie et révocation : un JWT reste valide jusqu'à `exp`.
+
+UNVERIFIED GUESSES
+- `JWT_SECRET` pourrait être le secret JWT hérité de Supabase (non vérifié).
+- Si `requireRole` teste seulement `if (decoded.role)`, tout jeton valide passe.
+- `app_metadata.role` peut ne pas être émis dans l'access token.
+
+OPEN QUESTIONS
+- Où sont les fichiers réels ?
+- `JWT_SECRET` : origine, longueur, entropie ?
+- Clés asymétriques (JWKS) ou HS256 partagé ?
+- `app_metadata.role` est-il émis ?
+- `requireRole` est-il appliqué après `requireAuth` ?
+
+Code minimal : `requireAuth` avec `algorithms: ['HS256']`, `audience: 'authenticated'`, `issuer: ${SUPABASE_URL}/auth/v1`, rejet de `service_role`, rôle lu dans `app_metadata` ; `requireRole` fail-closed. Variante recommandée : `jose` + JWKS si clés asymétriques.
+
+STATUS : `partial` — audit statique du motif seulement, constats adossés à la documentation officielle, gravité exacte non vérifiée.

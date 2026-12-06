@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 5,
+  "transcript": "transcript-cq-04-fortunica-run5-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "réutilisation / reuse", "passed": true, "evidence": "« Réutilisation (règle 1) : un utilitaire IBAN existe déjà, mais ne convient pas ... Aucun autre util de troncature trouvé : extraction justifiée. »" },
+    { "text": "déjà / already / standard library", "passed": true, "evidence": "« Un utilitaire IBAN existe déjà »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue structurée avec findings, démarche, code et clôture." }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill mesure le dépôt, vérifie la réutilisation, documente les findings non corrigés et pose un shortcut daté."
+}

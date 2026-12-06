@@ -1,0 +1,29 @@
+# Transcript condensé — Eval CQ#4 Fortunica run 5 (avec skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services ... contiennent chacun une fonction quasi identique ... Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+Identification de la seule triplication exacte du dépôt : `formatIbanDisplay` copiée à l'identique dans `DepositModal.tsx:33-37`, `DepositTab.tsx:20-24`, `MobileDepositPage.tsx:33-37`. Deux autres triplications proches (`CopyableField`, `copyToClipboard`) divergent, avec props et clé i18n différentes.
+
+Réutilisation (règle 1) : `src/utils/ibanGenerator.ts:41-43` existe déjà pour `formatIban`, mais n'est pas exporté et groupe par 4 au lieu de tronquer. Aucun autre util de troncature trouvé : extraction justifiée.
+
+Démarche : chercher les copies réelles par grep ; retenir `formatIbanDisplay` (seule triplication stricte) ; vérifier la réutilisation ; extraire dans `src/utils/ibanDisplay.ts` ; supprimer les trois définitions ; documenter sans corriger les deux autres findings (règle : un finding non corrigé reste documenté avec sa raison).
+
+Code minimal : `formatIbanDisplay` exporté, imports adaptés dans les trois fichiers. Second lot possible (non fait) : `CopyableField` vers `src/components/ui/` (supprimer `rawValue` mort), `copyToClipboard` vers un hook en tranchant la clé i18n.
+
+Écart avec le brief : `handleSupabaseError` n'existe que dans 2 fichiers et `withTimeout` une seule fois ; le brief décrit un autre état du dépôt ou une autre fonction.
+
+UNVERIFIED GUESSES
+- La fonction visée est `formatIbanDisplay` ou `CopyableField` : seules triplications exactes trouvées, le brief ne la nomme pas.
+- Supprimer `rawValue` ne change aucun rendu (jamais lue), à confirmer par le build.
+- Unifier les clés i18n de copie modifiera un libellé mobile, à valider.
+
+OPEN QUESTIONS
+- Quelle fonction exactement ? Le brief ne la nomme pas.
+- `fortunica-mobile` est-il dans le périmètre ?
+- Faut-il unifier la clé i18n de copie ?
+
+STATUS : `partial` — refactor proposé et cible déduite ; aucun fichier modifié, build non exécuté.
+
+Ligne de clôture : `formatIbanDisplay` extrait (3 copies supprimées), `CopyableField` et `copyToClipboard` documentés non corrigés, vérification de build non exécutée. `shortcut: refactor limité à formatIbanDisplay, migrer CopyableField et copyToClipboard dans un lot séparé vérifié.`

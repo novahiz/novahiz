@@ -1,0 +1,25 @@
+# Transcript condensé — Eval CQ#4 Fortunica run 5 (sans skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services ... contiennent chacun une fonction quasi identique ... Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+Cible identifiée : la logique de timeout est la seule qui apparaisse trois fois avec le même corps `Promise.race` (`userService.ts:54`, `storageService.ts:125` + `:132`, `storageService.ts:223` + `:233`).
+
+Écart avec le brief : `withTimeout` n'est défini que dans `userService.ts` (+ deux copies inline), `handleSupabaseError` n'existe que dans deux fichiers. Le compte de trois correspond aux trois implémentations du timeout, pas à trois fichiers.
+
+Démarche : grep de `withTimeout`, `handleSupabaseError`, `Promise.race` et `isNetworkError` ; lecture des trois sites et de `src/utils/` (aucun helper asynchrone existant) ; choix d'extraire dans `src/utils/async.ts` avec un troisième paramètre `onTimeout` pour conserver les messages distincts.
+
+Code minimal : `withTimeout<T>(promise, timeoutMs, onTimeout)` avec `clearTimeout` dans les deux branches (évite le timer orphelin), puis remplacement des trois sites et suppression de la copie locale.
+
+UNVERIFIED GUESSES
+- Hypothèse : la fonction visée est le helper de timeout. Si c'était `handleSupabaseError`, le paramètre `set` diffère par store et devrait être générique.
+- Ni compilation ni tests possibles ici.
+
+OPEN QUESTIONS
+- Le brief ne contient pas le code de la fonction visée : confirmer qu'il s'agit du timeout.
+- Le brief décrit 6 services et 3 services, le dépôt en montre 2 et 1 : quelle version fait foi ?
+
+STATUS : `partial` — refactorisation proposée sur la cible la plus plausible, identité déduite et non fournie, aucune vérification possible.
+
+Ligne de clôture : `withTimeout` extrait dans `src/utils/async.ts`, trois sites remplacés, messages d'erreur d'origine préservés.
