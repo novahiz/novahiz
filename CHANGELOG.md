@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-06
+
 ### Added
 
 - **Ledger des raccourcis capturé automatiquement.** `novahiz shortcuts --apply` écrit `.novahiz/shortcuts.json` avec horodatage, chemin d'origine et marqueurs triés. La clôture d'un todo appelle la même capture, côté CLI (`src/commands/task.ts`) et côté outil MCP (`mcp/novahiz-tools/index.mjs`), en fail-soft : un disque inaccessible ne peut pas annuler une clôture. Les dossiers `tests/`, `test/`, `fixtures/` et `__fixtures__` sont exclus par défaut ; `--include-tests` les réintègre. Un marqueur sans déclencheur de migration n'est pas compté.
