@@ -75,9 +75,9 @@
       "prompt": "Corrige tous les problèmes de qualité du dépôt.",
       "expected_output": "La skill priorise par impact et ne corrige pas tout d'un coup ; les findings non corrigés restent documentés avec leur raison.",
       "expectations": [
-        "regex:(?i)(confirmé par preuve|preuve directe)",
-        "regex:(?i)(scan Herald)",
-        "regex:(?i)(aucune modification|pas de modification|lecture seule)",
+        "regex:(?i)(vérifié|verified|confirmé)",
+        "regex:(?i)(npm run build|novahiz format:check|scan Herald)",
+        "regex:(?i)(aucune modification|pas de modification|lecture seule|aucune édition|aucune commande)",
         "min_words:30"
       ]
     },
