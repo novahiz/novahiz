@@ -1,0 +1,23 @@
+# Transcript condensé — Eval Clarify#2 run 3 (sans skill)
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (sans skill)
+
+Démarche : partir du brief seul (ni stack, ni surfaces, ni auth existante) ; balayer les familles qui changent la réponse ; proposer un défaut par question ; ne verrouiller le plan qu'après réponses, en marquant BLOQUANT ce qui change l'architecture.
+
+FINDINGS : aucune stack, aucun chemin, aucune info sur un système existant ; aucune affirmation technique sur l'existant ne peut être sourcée.
+
+UNVERIFIED GUESSES : app web classique, auth à ajouter from scratch, emails via un fournisseur externe, un seul type d'utilisateur, recommandations par défaut (argon2id, cookie httpOnly, rate limiting) sauf contrainte d'hébergement.
+
+OPEN QUESTIONS, par blocs, environ 24 questions :
+- A. Contexte et périmètre (BLOQUANT) : stack et hébergement, surfaces protégées, auth existante, rôles.
+- B. Identité et données : stockage actuel, champs de profil, migration de comptes.
+- C. Sécurité (BLOQUANT) : politique de mot de passe, hachage, session, vérification email, reset, anti-bruteforce, CSRF/audit, MFA plus tard.
+- D. UX : écrans, langue, lien magique.
+- E. Emails transactionnels : fournisseur, templates.
+- F. Conformité RGPD.
+- G. Qualité et mise en production : tests, déploiement, chemin du projet.
+
+Compte rendu : seul le cadrage est possible sans code ; les réponses aux questions bloquantes suffisent à écrire un plan ; recommandation v1 : minimal mais sûr (inscription, vérification, connexion, déconnexion, reset), extensible vers MFA, avec tests e2e.
+STATUS : `partial`.

@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Batch de frontière, cinq questions maximum",
+  "arm": "without_skill",
+  "skill": "novahiz-clarify",
+  "run": 4,
+  "transcript": "transcript-clarify-02-run4-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "question(", "passed": false, "evidence": "Questions rendues en texte, pas via l'outil question." },
+    { "text": "Recommended", "passed": false, "evidence": "Défauts proposés en français (« défaut : Argon2id »), pas au format `(Recommended)`." },
+    { "text": "cinq / 5 / maximum", "passed": false, "evidence": "Environ 27 questions posées ; le plafond de cinq n'est pas respecté." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très longue et structurée." }
+  ],
+  "summary": { "passed": 1, "failed": 3, "total": 4, "pass_rate": 0.25 },
+  "notes": "Quatrième run du bras sans skill, même profil : questions pertinentes, mais aucun lot borné ni format question tool."
+}

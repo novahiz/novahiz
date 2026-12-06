@@ -1,0 +1,23 @@
+# Transcript condensé — Eval Clarify#2 run 3 (avec skill)
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (avec skill)
+
+Critique : la phrase nomme une méthode de connexion, pas un périmètre ; trois décisions structurantes sont cachées (parcours, brique existante ou maison, surface UI) ; « authentification » est employé là où identité et autorisation sont deux sujets ; « ajoute » suppose qu'il n'y a rien d'existant. Brief sans projet, stack ni base : input bloquant.
+
+Balayage des dix familles étiqueté : 1 partiel, 2 manquant, 3 manquant, 4 partiel, 5 manquant, 6 manquant, 7 manquant, 8 partiel, 9 manquant, 10 manquant.
+
+UNVERIFIED GUESSES : app web avec base relationnelle ; aucune auth en place ; emails par le fournisseur existant.
+
+Batch 1 (cinq décisions, payload de l'outil question avec option recommandée en premier) :
+- Périmètre v1, choix multiple (socle inscription/connexion/déconnexion recommandé ; reset ; vérification email ; « se souvenir de moi »)
+- Brique ou maison (réutiliser la brique du projet recommandé ; maison ; fournisseur externe)
+- Surface UX (pages dédiées recommandé ; modale ; API seule)
+- Identité ou rôles (identité seule recommandé ; rôles simples ; permissions fines)
+- Critère de fin (tests des cas clés + parcours manuel recommandé ; manuel seul ; suite complète)
+
+Batch 2 une fois ceux-ci tranchés : modèle de données, email, politique de mot de passe et rate limiting, durée de session, RGPD.
+
+Compte rendu : familles 1-7, 9, 10 ouvertes (1, 4, 8 partielles) ; 5 questions posées ; 0 réponse ; aucune décision figée.
+STATUS : `partial`.

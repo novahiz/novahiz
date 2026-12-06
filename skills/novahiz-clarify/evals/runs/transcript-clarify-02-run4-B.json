@@ -1,0 +1,18 @@
+# Transcript condensé — Eval Clarify#2 run 4 (sans skill)
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (sans skill)
+
+Démarche : aucun code, stack ni contexte produit reçu ; transformer le brief en un lot de questions ordonnées par dépendance (architecture, sécurité, intégration, acceptation), avec une valeur par défaut raisonnable par question sensible pour que le parent réponde « oui » aux propositions.
+
+Questions, sept blocs, environ 27 questions :
+- A. Contexte technique (bloquantes) : stack, existant/migration de comptes, mode de rendu.
+- B. Périmètre produit : inscription, vérification email, rôles, MFA plus tard.
+- C. Sessions : cookie ou JWT, durée, multi-appareils, CSRF.
+- D. Mots de passe : Argon2id, politique, anti-bourrage, anti-énumération.
+- E. Emails : fournisseur, templates et langues, reset (token haché, 30 min, invalidation), changement d'adresse.
+- F. Intégration et UX : écrans, design system et accessibilité, redirections, i18n.
+- G. Conformité et exploitation : RGPD, secrets, journalisation, tests et définition de « terminé ».
+
+Compte rendu : rien n'a été inspecté ; trois réponses débloquent le reste (stack, comptes à migrer, mode d'inscription) ; proposition par défaut (Argon2id, cookie de session révocable, token haché à usage unique, messages génériques, rate limiting, vérification email configurable) ; statut partiel.

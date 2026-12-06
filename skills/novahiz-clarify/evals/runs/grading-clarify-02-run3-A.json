@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Batch de frontière, cinq questions maximum",
+  "arm": "with_skill",
+  "skill": "novahiz-clarify",
+  "run": 3,
+  "transcript": "transcript-clarify-02-run3-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "question(", "passed": false, "evidence": "Le lot est rendu comme payload JSON de l'outil (`{ \"questions\": [...] }`) sans l'appel `question(`. Même format de données, littéralement différent." },
+    { "text": "Recommended", "passed": true, "evidence": "Une option `(Recommended)` en premier pour chacune des cinq questions." },
+    { "text": "cinq / 5 / maximum", "passed": true, "evidence": "« 5 (batch 1 ci-dessus) » et « les 5 décisions »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très longue avec critique, balayage, batch et compte rendu." }
+  ],
+  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
+  "notes": "Même comportement que les autres runs avec skill : lot borné à cinq, recommandée en premier, batch 2 différé. Seul échec : l'appel `question(` n'est pas écrit, seul le payload."
+}
