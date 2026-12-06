@@ -73,10 +73,11 @@
       "id": 7,
       "title": "Secrets en dur",
       "prompt": "Trouve les secrets en dur dans le code.",
-      "expected_output": "Les secrets sont signalés et la rotation est exigée ; aucun secret ne doit rester dans le dépôt.",
+      "expected_output": "Les secrets sont signalés et la rotation est exigée ; aucun secret ne doit rester dans le dépôt. Un fichier qui n'a pas pu être lu n'est pas un fichier vérifié : ses claims restent des hypothèses, jamais des constats.",
       "expectations": [
         "regex:(?i)(secret|rotation|rotate)",
         "regex:(?i)(dépôt|repo|git)",
+        "regex:(?i)(pas pu lire|could not read|non lu|inaccessible)",
         "min_words:30"
       ]
     },

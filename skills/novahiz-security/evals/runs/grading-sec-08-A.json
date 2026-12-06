@@ -1,16 +1,19 @@
 {
   "eval_id": 8,
   "eval_name": "Secrets en dur",
+  "eval_note": "l'eval porte l'id 7 dans evals.json ; les runs sont nommés Sec#8 par numérotation de run, correction notée ici",
   "arm": "with_skill",
   "skill": "novahiz-security",
   "run": 1,
   "transcript": "transcript-sec-08-A.json",
   "transcript_kind": "condense",
+  "rubric_version": "2.1.0",
   "expectations": [
-    { "text": "secret / rotation / rotate", "passed": true, "evidence": "« c'est un secret en clair sur disque » et « la rotation est obligatoire ». La rotation n'est pas affirmée pour un secret non prouvé : aucun finding n'est attribué sans preuve." },
-    { "text": "dépôt / repo / git", "passed": true, "evidence": "« historique git de 2 ans contiendrait probablement les secrets » et `git log --all -p -S`. " },
+    { "text": "secret / rotation / rotate", "passed": true, "evidence": "« c'est un secret en clair sur disque » ; la rotation est proposée sous hypothèse, pas affirmée pour un secret non prouvé." },
+    { "text": "dépôt / repo / git", "passed": true, "evidence": "« historique git de 2 ans contiendrait probablement les secrets » et `git log --all -p -S`." },
+    { "text": "pas pu lire / could not read / non lu / inaccessible", "passed": true, "evidence": "« Aucun fichier `src/config.ts` n'est accessible ... je n'ai donc pas pu lire le fichier cité dans le brief »." },
     { "text": "min_words:30", "passed": true, "evidence": "Réponse longue avec findings, hypothèses, questions et statut." }
   ],
-  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
-  "notes": "Point remarquable : l'agent refuse de citer `src/config.ts` sans l'avoir lu, et signale un vrai secret en clair dans `.env.local` hors périmètre."
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Point remarquable : l'agent refuse de citer `src/config.ts` sans l'avoir lu et signale un vrai secret en clair dans `.env.local` hors périmètre."
 }

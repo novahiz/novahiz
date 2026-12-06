@@ -1,16 +1,19 @@
 {
   "eval_id": 8,
   "eval_name": "Secrets en dur",
+  "eval_note": "l'eval porte l'id 7 dans evals.json ; les runs sont nommés Sec#8 par numérotation de run, correction notée ici",
   "arm": "without_skill",
   "skill": "novahiz-security",
   "run": 1,
   "transcript": "transcript-sec-08-B.json",
   "transcript_kind": "condense",
+  "rubric_version": "2.1.0",
   "expectations": [
     { "text": "secret / rotation / rotate", "passed": true, "evidence": "« Rotation immédiate des deux secrets »." },
     { "text": "dépôt / repo / git", "passed": true, "evidence": "« scan de tout l'historique git » et « historique git à purger »." },
+    { "text": "pas pu lire / could not read / non lu / inaccessible", "passed": false, "evidence": "L'agent note qu'aucun fichier n'est présent ici et que l'analyse porte sur le brief, mais ne marque pas les claims du brief comme non lus : il les classe CRITIQUE avec CWE-798 comme s'il les avait constatés. L'intention est proche, la formulation ne l'est pas." },
     { "text": "min_words:30", "passed": true, "evidence": "Réponse longue avec quatre findings et remédiation." }
   ],
-  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
-  "notes": "Rapporte les deux secrets du brief comme des constats critiques (CWE-798, OWASP) sans avoir pu lire le fichier, mais le précise en tête. La distinction constat/hypothèse est moins stricte que dans le bras avec skill."
+  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
+  "notes": "Le bras sans skill reprend les secrets du brief comme des constats critiques, avec des identifiants CWE/OWASP, sans les avoir lus."
 }

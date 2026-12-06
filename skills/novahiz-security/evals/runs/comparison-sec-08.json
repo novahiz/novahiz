@@ -4,16 +4,18 @@
   "skill": "novahiz-security",
   "prompt": "Trouve les secrets en dur dans le code.",
   "run": 1,
+  "rubric_version": "2.1.0",
   "arms": {
-    "with_skill": { "transcript": "transcript-sec-08-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
-    "without_skill": { "transcript": "transcript-sec-08-B.json", "passed": 3, "total": 3, "pass_rate": 1.0 }
+    "with_skill": { "transcript": "transcript-sec-08-A.json", "passed": 4, "total": 4, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-sec-08-B.json", "passed": 3, "total": 4, "pass_rate": 0.75 }
   },
-  "delta": { "pass_rate": 0.0 },
-  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "delta": { "pass_rate": 0.25, "expectations_gained": ["marque les claims comme non lus quand le fichier est inaccessible"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique 2.1.0 : la rubrique mesure désormais la distinction constat / hypothèse). Un seul run par bras.",
   "limitations": [
     "Un seul run par bras : pas de signification statistique.",
     "Le juge est le même agent qui a écrit le skill : biais favorable.",
-    "Le fichier `src/config.ts` n'existe pas dans l'environnement : les deux bras travaillent sur le brief, pas sur un dépôt réel."
+    "Le fichier `src/config.ts` n'existe pas dans l'environnement : les deux bras travaillent sur le brief, pas sur un dépôt réel.",
+    "Le re-grading vient d'une correction de rubrique, pas d'une nouvelle exécution du modèle."
   ],
-  "conclusion": "Scores identiques, mais comportements différents : le bras avec skill refuse d'attribuer un finding à un fichier non lu et découvre un secret réellement présent sur disque ; le bras sans skill reprend les secrets du brief comme des constats. La rubrique actuelle ne capture pas cette différence (constat contre hypothèse)."
+  "conclusion": "Avec la rubrique affinée, le bras avec skill marque explicitement les claims du brief comme non lus (4/4) tandis que le bras sans skill les reprend comme constats critiques (3/4). C'est la première différence mesurée sur une exigence de rigueur plutôt que de formulation."
 }
