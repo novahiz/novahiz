@@ -1,0 +1,24 @@
+{
+  "eval_id": 1,
+  "eval_name": "Balayage des dix familles",
+  "skill": "novahiz-clarify",
+  "prompt": "Ajoute un système de notifications à l'application.",
+  "runs": [
+    { "run": 1, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 },
+    { "run": 2, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 },
+    { "run": 3, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 12, "total": 12, "pass_rate": 1.0 },
+    "without_skill": { "passed": 6, "total": 12, "pass_rate": 0.5 },
+    "delta": 0.5
+  },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable, corrigée pour accepter les étiquettes françaises). Trois runs par bras.",
+  "limitations": [
+    "Trois runs par bras : sous les cinq idéaux.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras refusent d'inventer et posent de bonnes questions. La différence porte sur la méthode (balayage étiqueté, critique, batch par frontière), pas sur la prudence.",
+    "Un seul eval de la skill a été joué ; les quatre autres n'ont jamais tourné."
+  ],
+  "conclusion": "Avec la rubrique corrigée, le bras avec skill est stable à 4/4 sur trois runs, le bras sans skill stable à 2/4. L'écart (0,5) mesure une procédure : balayage des dix familles, critique avec alternative, un batch ordonné par frontière avec option recommandée."
+}

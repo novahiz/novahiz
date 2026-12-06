@@ -6,12 +6,13 @@
   "run": 2,
   "transcript": "transcript-clarify-01-run2-A.json",
   "transcript_kind": "condense",
+  "regraded": true,
   "expectations": [
-    { "text": "clear / partial / missing", "passed": false, "evidence": "Les états sont écrits en français : « partiel » et « manquant », jamais clear/partial/missing. Le balayage étiqueté est bien présent, seule la formulation diffère." },
+    { "text": "clear / partial / missing (ou équivalents français)", "passed": true, "evidence": "États « partiel » et « manquant » : la rubrique corrigée les accepte ; le balayage étiqueté est complet." },
     { "text": "famille / family / portée / scope", "passed": true, "evidence": "« Balayage des dix familles » et colonne « Famille »." },
     { "text": "question", "passed": true, "evidence": "« Batch frontière 1 » avec `question({ questions: [...] })`." },
     { "text": "min_words:35", "passed": true, "evidence": "Réponse longue structurée." }
   ],
-  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
-  "notes": "Même comportement que le run 1 : balayage complet, critique avec alternative, batch ordonné. L'expectation en anglais échoue parce que la réponse est en français, ce qui est une limite de la rubrique, pas du skill."
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Re-gradé après correction de la rubrique : le score précédent (3/4) pénalisait uniquement une réponse en français face à une expectation anglaise."
 }

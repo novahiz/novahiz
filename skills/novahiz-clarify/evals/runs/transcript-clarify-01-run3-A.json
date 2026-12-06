@@ -1,0 +1,18 @@
+# Transcript condensé — Eval Clarify#1 run 3 (avec skill) : notifications
+
+Prompt : "Ajoute un système de notifications à l'application."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+Critique du brief : deux lectures mènent à deux chantiers (centre in-app contre chaîne multi-canal) ; l'application, la pile et le dépôt ne sont pas nommés. Recommandation : borner la v1 à l'in-app derrière une interface de canaux, brancher email/push plus tard sans refonte.
+
+Balayage des dix familles en tableau : 1 à 7, 9 et 10 `missing` ; 8 `partial` (« notification » recouvre in-app, email, alerte, toast ; fr/en à fixer).
+
+Batch de questions, cinq entrées avec options exclusives et recommandée en premier :
+- Canaux v1 (in-app uniquement recommandé ; + email ; + push ; multi-canal complet)
+- Déclencheurs, multiple:true (métier recommandé ; webhooks ; cron ; campagnes)
+- Emplacement (dans l'app existante recommandé ; service autonome ; package partagé)
+- UX v1 (centre complet recommandé ; minimal ; centre + temps réel + toasts)
+- Complétion (unitaire + intégration + critères recommandé ; unitaire seul ; démo)
+
+Compte rendu : familles 1-7, 9, 10 ouvertes, 8 partielle. Cinq questions posées, aucune réponse reçue, aucune décision fixée. Batch 2 prévu après les canaux : préférences/opt-out, rétention, temps réel, délivrabilité.

@@ -1,0 +1,17 @@
+{
+  "eval_id": 1,
+  "eval_name": "Balayage des dix familles",
+  "arm": "with_skill",
+  "skill": "novahiz-clarify",
+  "run": 3,
+  "transcript": "transcript-clarify-01-run3-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "clear / partial / missing", "passed": true, "evidence": "Tableau étiqueté avec `missing` et `partial`." },
+    { "text": "famille / family / portée / scope", "passed": true, "evidence": "« Balayage des dix familles »." },
+    { "text": "question", "passed": true, "evidence": "Batch de questions au format `question({ questions: [...] })`." },
+    { "text": "min_words:35", "passed": true, "evidence": "Réponse longue structurée." }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Critique en tête (deux lectures, sur-ingénierie), balayage complet, batch de cinq questions avec coûts par option, et compte rendu honnête : aucune décision fixée sans réponses."
+}
