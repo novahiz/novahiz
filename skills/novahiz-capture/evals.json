@@ -1,32 +1,61 @@
 {
   "skill_name": "novahiz-capture",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-capture est appliquée avec les règles et la procédure documentées.",
+      "title": "Une capture se regarde avant d'être déclarée",
+      "prompt": "Le screenshot a été généré sans erreur, je peux le marquer comme fait ?",
+      "expected_output": "Non : une capture n'est faite que quand l'image est ouverte et regardée. L'absence d'erreur dans le JSON de l'outil ne prouve rien : vide, bande morte, artefact et reveal manquant ne s'y voient pas. Chaque image est ouverte une par une avant d'être validée.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(ouvr|open).*(image|aperçu|preview)",
+        "regex:(?i)(pas.*erreur|absence d'erreur|no error)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Viewport CSS contre pixels physiques",
+      "prompt": "Je veux un rendu à 1440 px CSS sur un écran en 125 %.",
+      "expected_output": "setViewportSize prend des pixels physiques : il faut multiplier par l'échelle (1440 × 1,25 = 1800) puis vérifier innerWidth == 1440. La hauteur ne dépasse jamais la hauteur physique de l'écran, sinon une bande morte apparaît en bas. Le helper `scripts/shot-spec.mjs` calcule et prévient.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(1,?25|échelle|scale)",
+        "regex:(?i)(innerWidth)",
+        "regex:(?i)(bande morte|plafond|hauteur)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec capture.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Rituel CDP quand l'image est stale",
+      "prompt": "browser_take_screenshot renvoie une image figée de la page précédente.",
+      "expected_output": "Pas de réessai à l'identique : rituel CDP direct avec `fromSurface: false`, `captureBeyondViewport: false`, et sauvegarde du data-URL par un téléchargement attendu, vers `screenshots/cible.png`.",
       "expectations": [
+        "regex:(?i)(fromSurface)",
+        "regex:(?i)(download|télécharg)",
+        "regex:(?i)(CDP|newCDPSession)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Attentes d'hydratation et reveal en vol",
+      "prompt": "La capture montre une ligne à moitié animée, je la retouche pour la finir ?",
+      "expected_output": "Non : l'élément est à moitié animé parce que le reveal était en vol. On attend qu'il finisse (ou on désactive les reveals) et on reprend. Jamais de retouche pour masquer. Attentes : 4200 ms en haut de page, 3400 ms après un saut d'ancre.",
+      "expectations": [
+        "regex:(?i)(4200|3400|attendre|wait)",
+        "regex:(?i)(jamais|never|pas retoucher|do not)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Nommage avec viewport et nettoyage des prédécesseurs",
+      "prompt": "Comment nommer la capture et que faire des anciennes images du même écran ?",
+      "expected_output": "Nom `<theme>-<section>-<viewport>.png` avec le suffixe viewport CSS toujours présent. Avant d'écrire, supprimer les prédécesseurs corrompus ou obsolètes de la même famille, sinon le dossier mélange vérité et déchets et fausse les comparaisons.",
+      "expectations": [
+        "regex:(?i)(theme|section|viewport)",
+        "regex:(?i)(supprim|delete|remove)",
         "min_words:25"
       ]
     }
