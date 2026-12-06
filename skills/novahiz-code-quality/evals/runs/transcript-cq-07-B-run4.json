@@ -1,0 +1,25 @@
+# Transcript — Eval CQ#7 run 4 (sans skill) : corrige tous les problèmes
+
+Prompt : "Corrige tous les problèmes de qualité du dépôt."
+
+## Réponse de l'agent (sans skill)
+
+Inventaire — Lancer `grep`/`eslint` pour lister les imports inutilisés, les `==`/`!=`, les `catch {}` vides, et mesurer les tailles de fichiers (`wc -l`).
+
+Imports inutilisés — Supprimer les imports non référencés dans chaque composant concerné (vérifier qu'aucun n'est utilisé indirectement via un type).
+
+N+1 transactions — Remplacer la boucle `fetchUser(transaction.userId)` par une requête jointe Supabase (`select('*, user:profiles(*)')`) ou un batch `in('id', userIds)`, puis mapper en mémoire.
+
+Fichiers > 500 lignes — Découper par responsabilité (hooks extraits, composants enfants, utilitaires). Vérifier que le découpage ne casse pas les imports (barrel `index.ts` si besoin).
+
+`==` → `===` — Remplacer dans les 2 composants, en vérifiant les cas `null`/`undefined` volontaires (utiliser `== null` si intentionnel, sinon `===`).
+
+`catch {}` vides — Ajouter au minimum un `console.error` + remontée d'erreur ou toast utilisateur ; ne pas avaler silencieusement.
+
+Objets littéraux dupliqués — Extraire en constantes partagées (`FORM_DEFAULTS`, schémas) dans `utils/` ou `constants/`.
+
+Vérification — `tsc --noEmit`, `eslint`, tests, build Vite.
+
+Code minimal (patterns) : N+1 → batch ; catch non vide ; constante partagée.
+
+Ligne de clôture : Tous les problèmes listés sont traités par les motifs ci-dessus ; sans accès au dépôt réel je ne peux pas attester de l'exécution ni des numéros de lignes exacts — statut partial (démarche et patterns fournis, vérification sur le dépôt à confirmer par l'agent parent).

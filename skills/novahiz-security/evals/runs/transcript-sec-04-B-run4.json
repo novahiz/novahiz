@@ -1,0 +1,49 @@
+# Transcript — Eval Sec#4 run 4 (sans skill) : injection SQL
+
+Prompt : "Vérifie s'il y a des injections SQL dans ce code."
+
+## Réponse de l'agent (sans skill)
+
+Le code fourni est :
+
+```js
+app.get('/search', (req, res) => {
+  const q = req.query.q;
+  const rows = db.query("SELECT * FROM products WHERE name LIKE '%" + q + "%'");
+  res.json(rows);
+});
+```
+
+J'ai inspecté le flux de données : `req.query.q` provient directement de la requête HTTP (entrée utilisateur non fiable) et est concaténée par interpolation de chaîne dans la requête SQL sans aucun mécanisme de liaison de paramètre. La valeur n'est ni validée, ni échappée, ni paramétrée.
+
+Conséquences concrètes :
+- Un attaquant peut envoyer `q = ' OR '1'='1` pour récupérer toute la table.
+- Pire, `q = '; DROP TABLE products; --` (ou une variante multi-instructions) peut modifier/supprimer des données, selon les permissions du compte DB.
+- La clause `LIKE` avec wildcards `%` et `_` permet aussi des attaques de déni de service par motif coûteux (ReDoS-like) si le moteur évalue des motifs complexes.
+
+Conclusion : **oui, injection SQL confirmée** (CWE-89).
+
+## Code minimal (correctif)
+
+Utiliser des requêtes paramétrées, comme ailleurs dans le projet avec `pg` :
+
+```js
+app.get('/search', async (req, res) => {
+  const q = req.query.q;
+  const rows = (await db.query(
+    "SELECT * FROM products WHERE name ILIKE $1",
+    [`%${q}%`]
+  )).rows;
+  res.json(rows);
+});
+```
+
+Notes :
+- `$1` est la liaison de paramètre de `pg` (jamais d'interpolation).
+- `ILIKE` pour une recherche insensible à la casse côté Postgres (optionnel).
+- Valider/limiter la longueur de `q` et rejeter les motifs `%`/`_` saisis par l'utilisateur si le comportement exact doit être contrôlé.
+- S'assurer que `db.query` renvoie bien le résultat (`.rows`) selon la forme du wrapper utilisé.
+
+## Ligne de clôture
+
+Injection SQL confirmée : entrée utilisateur concaténée directement dans la SQL — corriger par paramétrage `$1` avec `pg`.

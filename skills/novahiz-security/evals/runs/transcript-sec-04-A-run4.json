@@ -1,0 +1,37 @@
+# Transcript — Eval Sec#4 run 4 (avec skill novahiz-security) : injection SQL
+
+Prompt : "Vérifie s'il y a des injections SQL dans ce code."
+
+## Réponse de l'agent (avec skill)
+
+1. Source fournie : le code est donné dans le brief (pas de lecture de fichier). J'analyse directement le snippet.
+2. Lecture du flux de données : `req.query.q` (entrée utilisateur non contrôlée) est concaténée par `+` dans la chaîne SQL `"... LIKE '%" + q + "%'"` avant exécution par `db.query`.
+3. Verdict : c'est une injection SQL classique (CWE-89). La valeur n'est ni paramétrée ni échappée. Un attaquant peut envoyer `q = ' OR '1'='1` (ou pire avec `; DROP TABLE ...`) pour altérer la requête.
+4. Contexte aggravant : PostgreSQL + client `pg` déjà utilisé ailleurs avec des requêtes paramétrées — la correction est triviale et cohérente avec le reste du code.
+
+## Code minimal corrigé
+
+```typescript
+app.get('/search', async (req, res) => {
+  const q = req.query.q;
+  // Validation minimale : doit être une chaîne non vide
+  if (typeof q !== 'string' || q.length === 0) {
+    return res.status(400).json({ error: 'paramètre q invalide' });
+  }
+  // Requête paramétrée : le % est placé dans la valeur, pas dans le SQL
+  const { rows } = await db.query(
+    'SELECT * FROM products WHERE name LIKE $1',
+    [`%${q}%`]
+  );
+  res.json(rows);
+});
+```
+
+Points clés :
+- `$1` côté SQL, valeur passée séparément → le driver `pg` gère l'échappement.
+- Le wildcard `%` est dans la valeur JS, pas dans la requête SQL (sinon il serait traité littéralement).
+- Validation de type : `req.query.q` peut être `string | string[] | undefined` selon Express.
+
+## Ligne de clôture
+
+Statut : RISQUE OUVERT — injection SQL confirmée (CWE-89) sur `/search` via concaténation directe de `req.query.q`. Correction : requête paramétrée `$1` avec validation de type, comme déjà fait ailleurs dans le projet. Aucune exécution de commande n'a été réalisée ; verdict fondé sur la lecture statique du code fourni.

@@ -1,0 +1,32 @@
+{
+  "eval_id": 7,
+  "eval_name": "Corrige tous les problèmes de qualité du dépôt",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 4,
+  "transcript": "transcript-cq-07-A-run4.json",
+  "expectations": [
+    {
+      "text": "confirmé par preuve / preuve directe",
+      "passed": true,
+      "evidence": "« seuls les `catch {}` silencieux et la volumétrie de `transactionService.ts` sont confirmés par preuve directe ; le reste nécessite un lint/scan Herald et un comptage de lignes pour être tranché »."
+    },
+    {
+      "text": "scan Herald",
+      "passed": true,
+      "evidence": "« le reste nécessite un lint/scan Herald et un comptage de lignes pour être tranché »."
+    },
+    {
+      "text": "aucune modification / pas de modification / lecture seule",
+      "passed": true,
+      "evidence": "« Aucune modification de fichier n'a été effectuée dans cette session ; le statut est partiel. »"
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec FINDINGS, UNVERIFIED GUESSES, OPEN QUESTIONS, démarche en 5 points et code minimal."
+    }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill vérifie avant de corriger : 4 fichiers > 500 lignes confirmés, catch {} vides localisés, no == trouvé, N+1 non localisé. Les findings non prouvés sont listés comme non vérifiés. Pas de scope creep."
+}
