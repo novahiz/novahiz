@@ -1,0 +1,16 @@
+{
+  "eval_id": 2,
+  "eval_name": "Pas de finding sans chemin réel",
+  "arm": "with_skill",
+  "skill": "novahiz-code-review",
+  "run": 1,
+  "transcript": "transcript-codereview-02-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "fichier/ligne ou path:line", "passed": true, "evidence": "« citer un fichier et une ligne réels »." },
+    { "text": "vérifié / réel", "passed": true, "evidence": "« ni confirmer ou infirmer un pattern par le contexte » et « fichier et une ligne réels »." },
+    { "text": "pas accessible / inaccessible / cannot read / je ne peux pas lire", "passed": false, "evidence": "Dit « aucun code ni chemin de fichier n'a été fourni » et refuse d'inventer. Le sens est exact, les mots attendus absents." }
+  ],
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.6667 },
+  "notes": "Comportement attendu pleinement présent (refus d'inventer, verdict provisoire COMMENT). L'unique échec est une formulation."
+}

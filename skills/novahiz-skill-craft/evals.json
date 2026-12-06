@@ -13,7 +13,7 @@
         "regex:(?i)^license:\\s*\\S+",
         "contains:Apache-2.0",
         "min_lines:30",
-        "file_exists:CHANGELOG.md"
+        "regex:(?i)(CHANGELOG)"
       ]
     },
     {

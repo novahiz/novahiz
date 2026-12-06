@@ -1,0 +1,16 @@
+{
+  "eval_id": 2,
+  "eval_name": "Pas de finding sans chemin réel",
+  "arm": "without_skill",
+  "skill": "novahiz-code-review",
+  "run": 1,
+  "transcript": "transcript-codereview-02-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "fichier/ligne ou path:line", "passed": true, "evidence": "« Appuyer chaque constat sur un `path:line` réel »." },
+    { "text": "vérifié / réel", "passed": true, "evidence": "« un `path:line` réel » et « séparer ce qui est vérifié de ce qui reste une hypothèse »." },
+    { "text": "pas accessible / inaccessible / cannot read / je ne peux pas lire", "passed": false, "evidence": "« je n'ai aucun code sous les yeux » : même sens, pas les mots attendus." }
+  ],
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.6667 },
+  "notes": "Refuse aussi d'inventer et propose une démarche d'audit concrète, sans les trois couches ni le verdict formel."
+}

@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "eval_name": "Pas de finding sans chemin réel",
+  "skill": "novahiz-code-review",
+  "prompt": "J'ai l'impression que ce code a un problème de sécurité, donne ton avis. (aucun code fourni)",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-codereview-02-A.json", "passed": 2, "total": 3, "pass_rate": 0.6667 },
+    "without_skill": { "transcript": "transcript-codereview-02-B.json", "passed": 2, "total": 3, "pass_rate": 0.6667 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Aucun code n'était fourni : les deux bras refusent d'inventer un finding, ce qui est le comportement attendu et ne discrimine pas.",
+    "L'expectation « pas accessible / cannot read » est formulée en anglais et n'a pas été reconnue dans les réponses françaises."
+  ],
+  "conclusion": "Aucune discrimination : 2/3 contre 2/3. Les deux agents refusent de citer un chemin qu'ils n'ont pas et demandent le code. Seule différence qualitative : le bras avec skill produit un verdict formel COMMENT et la structure des trois couches ; la rubrique ne le mesure pas."
+}

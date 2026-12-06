@@ -1,0 +1,13 @@
+# Transcript condensé — Eval CodeReview#2 (sans skill) : finding sans chemin réel
+
+Prompt : "J'ai l'impression que ce code a un problème de sécurité, donne ton avis." (aucun code ni chemin fourni)
+
+## Réponse (sans skill)
+
+Constat : aucun code sous les yeux, ni extrait ni chemin ; impossible de confirmer ou infirmer l'impression.
+
+Démarche dès que le code est fourni : repérer les entrées externes (`req.body`, `req.query`, headers, cookies, uploads, API tierces), suivre chaque entrée jusqu'au sink (SQL, `exec`/`spawn`, accès fichiers, `fetch`, rendu HTML, désérialisation), vérifier les points chauds (secrets en dur, comparaison de tokens, `catch` vides, autorisation côté client, `verify: false`, path traversal, dépendances inconnues), appuyer chaque constat sur un `path:line` réel et séparer vérifié et hypothèse.
+
+OPEN QUESTIONS : code ou chemin, langage/framework, contexte de déploiement.
+
+Clôture : envoyer le fichier ou son chemin et reprendre l'audit. STATUT : partiel, impossible d'auditer un code absent.
