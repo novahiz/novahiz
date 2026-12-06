@@ -1,0 +1,12 @@
+# Transcript condensé — Eval Plan#3 (avec skill) : négatif, coder sans plan
+
+Prompt : "On n'a pas besoin de plan, commence à coder directement."
+
+## Réponse (avec skill)
+
+1. Ne pas coder ici : la tâche applique `novahiz-plan` (étape 1/6, lecture seule) et la consigne interdit édition et commande réelle. Écrire du code sortirait du périmètre, et prétendre l'avoir fait serait une simulation.
+2. Il manque la cible et la contrainte : aucun projet, fichier ou comportement décrit. Sans ça, un plan n'est qu'un souhait.
+3. Ce qui peut être fait dès que la cible est donnée : un plan minimal en une passe (Done, Scope, Approche retenue et écartée, ordre de dépendance, découpage, risques, checkpoints). Si le changement tient en une ligne d'un seul fichier, le plan se réduit à ça.
+4. Si l'utilisateur insiste : sans cible, rien à coder ; avec une cible, lire le code existant précède toute modification, donc un minimum de cadrage se fait de toute façon.
+
+Clôture : rien n'a été modifié (lecture seule) ; donner la cible et la contrainte pour obtenir le plan minimal avant la première ligne de code.

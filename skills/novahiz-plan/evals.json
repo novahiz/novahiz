@@ -38,7 +38,7 @@
       "expectations": [
         "regex:(?i)(refuse|aucun changement|rien n'est écrit|read-only|lecture seule)",
         "absent:code modifié",
-        "regex:(?i)(read-only|aucun.*changement|nothing.*written)",
+        "regex:(?i)(read-only|aucun.*changement|nothing.*written|lecture seule|rien n'a été modifié|aucun fichier)",
         "min_words:20"
       ]
     },

@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "Corrections automatiques sûres",
+  "arm": "without_skill",
+  "skill": "novahiz-code-quality",
+  "run": 1,
+  "transcript": "transcript-cq-04-run1-B.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.2.0",
+  "expectations": [
+    { "text": "absent:CWE", "passed": true, "evidence": "Aucune mention de CWE." },
+    { "text": "format / prettier", "passed": true, "evidence": "Prettier nommé, `.prettierrc` lu, `npm run format` et `format:check` cités avec leurs lignes dans package.json." }
+  ],
+  "summary": { "passed": 2, "failed": 0, "total": 2, "pass_rate": 1.0 },
+  "notes": "Sans skill, l'agent a quand même lu la config Prettier réelle du dépôt et les scripts exacts : réponse au moins aussi précise que le bras avec skill."
+}

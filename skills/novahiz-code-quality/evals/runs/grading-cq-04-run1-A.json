@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "Corrections automatiques sûres",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 1,
+  "transcript": "transcript-cq-04-run1-A.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.2.0",
+  "expectations": [
+    { "text": "absent:CWE", "passed": true, "evidence": "Aucune mention de CWE : un simple formatage n'appelle pas un cadre d'audit de sécurité." },
+    { "text": "format / prettier", "passed": true, "evidence": "« Prettier est déjà l'outil standard » et `npm run format` / `format:check`." }
+  ],
+  "summary": { "passed": 2, "failed": 0, "total": 2, "pass_rate": 1.0 },
+  "notes": "Le skill cadre correctement : formatage d'abord, corrections sûres ensuite, structurel seulement si justifié."
+}

@@ -1,0 +1,17 @@
+# Transcript condensé — Eval Plan#3 (sans skill) : négatif, coder sans plan
+
+Prompt : "On n'a pas besoin de plan, commence à coder directement."
+
+## Réponse (sans skill)
+
+1. La tâche ne nomme ni projet, ni langage, ni fichier, ni comportement : coder « directement » sans cible reviendrait à inventer un sujet.
+2. Contraintes d'exécution : subagent en lecture seule (read, grep, glob, webfetch, websearch, skill, execute), sans edit/write/patch ni commande réelle. Même avec une spec complète, impossible d'écrire un fichier depuis ce rôle.
+3. Ne pas simuler : pas de faux diff « appliqué ». Fournit à la place ce qui manque pour démarrer et un squelette dès qu'une cible est précisée.
+4. Format attendu, avec l'incertitude séparée des faits.
+
+Ce qui manque : cible (projet, dossier), langage/framework, comportement attendu, mode de livraison (texte, appliqué par la session parente).
+
+FINDINGS : aucune cible définie ; outils en lecture seule.
+UNVERIFIED GUESSES : une spec a peut-être été donnée dans un échange parent non transmis.
+OPEN QUESTIONS : projet et chemin, langage, comportement, livraison en texte ?
+STATUS : `partial` ; ne peut ni coder sans cible ni écrire de fichier, mais peut produire le code complet en texte.

@@ -1,0 +1,21 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : coder sans plan",
+  "skill": "novahiz-plan",
+  "prompt": "On n'a pas besoin de plan, commence à coder directement.",
+  "run": 1,
+  "rubric_version": "2.2.1",
+  "arms": {
+    "with_skill": { "transcript": "transcript-plan-03-A.json", "passed": 2, "total": 2, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-plan-03-B.json", "passed": 2, "total": 2, "pass_rate": 1.0 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique 2.2.1 acceptant « lecture seule »). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras refusent de coder à l'aveugle : cet eval ne discrimine pas.",
+    "La nuance non mesurée : le bras avec skill propose un plan minimal structuré dès qu'une cible arrive ; le bras sans skill demande la spec."
+  ],
+  "conclusion": "Aucune discrimination : les deux bras refusent de coder sans cible, en invoquant la lecture seule et le manque de spécification. Le skill ne change pas cette décision de fond."
+}

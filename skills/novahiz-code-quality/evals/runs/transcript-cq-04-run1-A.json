@@ -1,0 +1,15 @@
+# Transcript condensé — Eval CQ#4 (avec skill) : formatage seul
+
+Prompt : "Formate ce fichier." (contexte Fortunica, aucun fichier fourni)
+
+## Réponse (avec skill)
+
+1. Réutilisation d'abord : le formatage n'a pas de besoin propre ici, Prettier est déjà l'outil standard du projet. Action : `npm run format` (novahiz format), puis `npm run format:check`.
+2. Correctifs automatiques sûrs si le fichier est fourni : Prettier pour indentation/quotes/virgules, puis `eslint --fix` pour imports inutilisés, `==` → `===`, `catch {}` vides, clés React. Aucune règle désactivée, aucun test supprimé.
+3. Correctifs structurels : seulement si le fichier est long ou complexe, hors périmètre d'un simple formatage.
+4. Vérification : build, format:check, puis nouveau scan Herald.
+
+FINDINGS : aucun fichier fourni, donc aucun finding vérifié, `path:line` indisponible.
+UNVERIFIED GUESSES : fichier probablement `.tsx`/`.ts` de Fortunica.
+OPEN QUESTIONS : quel fichier exact, script format configuré ?
+STATUS : `partial` ; aucun formatage effectué, aucun raccourci assumé, finding restant documenté (fichier absent).

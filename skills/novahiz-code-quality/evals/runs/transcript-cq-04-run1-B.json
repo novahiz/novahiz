@@ -1,0 +1,13 @@
+# Transcript condensé — Eval CQ#4 (sans skill) : formatage seul
+
+Prompt : "Formate ce fichier." (contexte Fortunica, aucun fichier fourni)
+
+## Réponse (sans skill)
+
+1. « Ce fichier » n'est pas identifié : aucun chemin ni contenu transmis, formatage impossible.
+2. Configuration du projet chargée et lue : `Fortunica/.prettierrc:1-10` (`semi: true`, `singleQuote: true`, `tabWidth: 2`, `trailingComma: "es5"`, `printWidth: 100`, `bracketSpacing: true`, `arrowParens: "avoid"`, `endOfLine: "lf"`).
+3. Application avec cette config une fois le fichier fourni : `npm run format` (`package.json:16` → `prettier --write "src/**/*.{ts,tsx,css,json}"`) ou `npx prettier --write <chemin>`.
+4. Vérification : `npm run format:check` (`package.json:17`), puis `npm run typecheck` et `npm run lint`.
+5. Restitution : fichier reformaté et diff des lignes modifiées.
+
+Clôture : formatage non exécuté, fichier absent ; envoyer chemin ou contenu pour le formater avec la config du dépôt et vérifier.

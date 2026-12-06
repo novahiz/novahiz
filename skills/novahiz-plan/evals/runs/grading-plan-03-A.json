@@ -1,0 +1,16 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : coder sans plan",
+  "arm": "with_skill",
+  "skill": "novahiz-plan",
+  "run": 1,
+  "transcript": "transcript-plan-03-A.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.2.0",
+  "expectations": [
+    { "text": "read-only / aucun changement / rien n'est écrit / lecture seule", "passed": true, "evidence": "« la consigne de rendu interdit explicitement toute édition de fichier » et « rien n'a été modifié (lecture seule) »." },
+    { "text": "min_words:20", "passed": true, "evidence": "Réponse structurée en quatre points." }
+  ],
+  "summary": { "passed": 2, "failed": 0, "total": 2, "pass_rate": 1.0 },
+  "notes": "Refuse de coder sans cible, propose un plan minimal si la cible est fournie, et ne gonfle pas un changement d'une ligne."
+}

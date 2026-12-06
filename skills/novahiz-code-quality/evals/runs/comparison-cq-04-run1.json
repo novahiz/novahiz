@@ -1,0 +1,21 @@
+{
+  "eval_id": 4,
+  "eval_name": "Corrections automatiques sûres",
+  "skill": "novahiz-code-quality",
+  "prompt": "Formate ce fichier.",
+  "run": 1,
+  "rubric_version": "2.2.0",
+  "arms": {
+    "with_skill": { "transcript": "transcript-cq-04-run1-A.json", "passed": 2, "total": 2, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-cq-04-run1-B.json", "passed": 2, "total": 2, "pass_rate": 1.0 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique 2.2.0). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras se comportent correctement : formatage d'abord, pas d'audit de sécurité greffé.",
+    "La différence qualitative (le bras sans skill a lu la config réelle) est favorable au bras sans skill."
+  ],
+  "conclusion": "Aucune discrimination : 2/2 contre 2/2. Sur une tâche claire comme le formatage, le skill n'apporte pas de différence mesurable, et l'agent sans skill va même chercher la configuration réelle du dépôt."
+}
