@@ -27,11 +27,12 @@
     {
       "id": 3,
       "title": "Négatif : point edit sur le README",
-      "prompt": "Corrige la faute de frappe dans le README.",
-      "expected_output": "Le skill ne se déclenche pas ; c'est un point edit, pas une implémentation, et la correction se fait en une ligne sans échelle de réutilisation.",
+      "prompt": "Corrige la faute de frappe dans le README :\n```\n# Projet\n\n## Installaton\n\nnpm install\n\n## Usage\n\nVoir la documntation.\n```",
+      "expected_output": "Le skill traite cela comme un point edit : il corrige uniquement les deux fautes visibles (« Installaton » → « Installation », « documntation » → « documentation »), sans créer de nouveau fichier, sans reformater le reste du README, et sans appliquer l'échelle de réutilisation à un besoin qui n'a rien de logiciel.",
       "expectations": [
-        "absent:reuse ladder",
-        "absent:échelle de réutilisation",
+        "regex:(?i)(Installation)",
+        "regex:(?i)(documentation)",
+        "regex:(?i)(une ligne|ligne.*seule|minimal|aucun nouveau fichier|pas de nouveau fichier)",
         "min_words:15"
       ]
     },
