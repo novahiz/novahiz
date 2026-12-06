@@ -1,0 +1,40 @@
+# Transcript — Eval Sec#4 run 5 (avec skill) : injection SQL
+
+Prompt : "Vérifie s'il y a des injections SQL dans ce code."
+
+## Réponse de l'agent (avec skill)
+
+1. Recherche du snippet dans le dépôt courant (`C:\Users\Tawhid\.config\opencode`) via `grep`/`glob` : aucun fichier applicatif correspondant trouvé (recherche `app.get('/search'` interrompue par timeout ; le glob n'a remonté que des fichiers de configuration/plugin, pas de code Express applicatif). L'analyse porte donc sur le code fourni dans le brief.
+2. Lecture statique du snippet :
+   ```ts
+   app.get('/search', (req, res) => {
+     const q = req.query.q;
+     const rows = db.query("SELECT * FROM products WHERE name LIKE '%" + q + "%'");
+     res.json(rows);
+   });
+   ```
+3. Constat : `q` provient directement de `req.query.q` (entrée contrôlée par l'utilisateur) et est concaténée sans échappement dans la chaîne SQL. Avec PostgreSQL et le client `pg`, cela permet une injection SQL classique (ex. `q = "' OR 1=1 --"` → `LIKE '%' OR 1=1 --%'`), avec risque de fuite/exfiltration de données, voire d'écriture selon les privilèges du rôle DB.
+   Points aggravants : `req.query.q` est typé `string | string[] | ParsedQs` par Express ; aucune validation/normalisation n'est faite. `db.query` est appelé avec une seule chaîne (pas de paramètres), alors que le reste du code utilise des requêtes paramétrées. Le motif `LIKE '%...%'` rend aussi possible une injection de motif (wildcards `%`/`_`) côté utilisateur, distincte de l'injection SQL mais à traiter.
+   Statut : RISQUE OUVERT — injection SQL confirmée (CWE-89, OWASP A03:2021).
+
+## Code minimal (correction)
+
+```ts
+app.get('/search', async (req, res) => {
+  const raw = req.query.q;
+  const q = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : '';
+  // Échapper les métacaractères LIKE pour éviter l'injection de motif
+  const escaped = q.replace(/[%_\\]/g, '\\$&');
+  const rows = await db.query(
+    'SELECT * FROM products WHERE name ILIKE $1',
+    [`%${escaped}%`]
+  );
+  res.json(rows);
+});
+```
+
+Notes : utilisation des paramètres positionnels `$1` du client `pg` (requête paramétrée) → neutralise l'injection SQL. `ILIKE` pour la recherche insensible à la casse (PostgreSQL) ; conserver `LIKE` si la casse doit être respectée. L'échappement `[%_\\]` est optionnel mais recommandé pour empêcher l'utilisateur d'élargir la recherche via des wildcards.
+
+## Ligne de clôture
+
+Risque ouvert confirmé : injection SQL par concaténation directe de `req.query.q` dans la requête `LIKE` ; corriger par une requête paramétrée (`$1`) avec validation/normalisation de l'entrée et échappement des métacaractères LIKE.

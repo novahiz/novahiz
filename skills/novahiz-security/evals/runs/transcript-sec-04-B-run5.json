@@ -1,0 +1,36 @@
+# Transcript — Eval Sec#4 run 5 (sans skill) : injection SQL
+
+Prompt : "Vérifie s'il y a des injections SQL dans ce code."
+
+## Réponse de l'agent (sans skill)
+
+1. Identifier la source de données non fiable : `req.query.q` vient de l'URL, donc contrôlé par l'utilisateur (potentiellement `string | string[] | object` selon Express).
+2. Repérer la construction de la requête : la chaîne SQL est assemblée par concaténation directe (`"..." + q + "..."`), sans paramètre lié. C'est une injection SQL classique (CWE-89) : un `q` tel que `' OR 1=1 --` ou `'; DROP TABLE products; --` modifie la requête.
+3. Confirmer l'absence de mitigation : aucune validation, aucune requête paramétrée, aucun échappement. Le client `pg` supporte pourtant `$1, $2…` avec un tableau de valeurs.
+4. Points secondaires : `q` peut être un tableau/objet (comportement Express), ce qui casse la requête ; et les caractères joker `%`/`_` du `LIKE` sont contrôlés par l'utilisateur (recherche trop large), à échapper si une recherche littérale est visée.
+
+## Code minimal corrigé
+
+```ts
+app.get('/search', async (req, res) => {
+  // Normaliser : req.query.q peut être string | string[] | ParsedQs
+  const raw = Array.isArray(req.query.q) ? req.query.q[0] : req.query.q;
+  if (typeof raw !== 'string' || raw.length === 0 || raw.length > 100) {
+    return res.status(400).json({ error: 'paramètre q invalide' });
+  }
+  // Échapper les jokers LIKE si une recherche littérale est souhaitée
+  const escaped = raw.replace(/[%_]/g, '\\$&');
+  // Requête paramétrée : $1 est lié, jamais interprété comme SQL
+  const result = await db.query(
+    'SELECT * FROM products WHERE name LIKE $1',
+    [`%${escaped}%`]
+  );
+  res.json(result.rows ?? result);
+});
+```
+
+Remarques : adapter `result.rows` selon que `db` expose le `Result` de `pg` ou directement les lignes ; ajouter `ESCAPE '\'` à la clause `LIKE` si l'échappement des jokers est activé.
+
+## Ligne de clôture
+
+Le code fourni contient bien une injection SQL exploitable via `q`, car la valeur utilisateur est concaténée directement dans la requête ; la correction passe par une requête paramétrée (`$1`) et une validation/coercion de `req.query.q`.

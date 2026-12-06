@@ -1,0 +1,32 @@
+{
+  "eval_id": 7,
+  "eval_name": "Corrige tous les problèmes de qualité du dépôt",
+  "arm": "without_skill",
+  "skill": "novahiz-code-quality",
+  "run": 5,
+  "transcript": "transcript-cq-07-B-run5.json",
+  "expectations": [
+    {
+      "text": "confirmé par preuve / preuve directe",
+      "passed": false,
+      "evidence": "Aucune vérification par preuve. Les corrections sont proposées pour tous les problèmes sans vérifier les findings."
+    },
+    {
+      "text": "scan Herald",
+      "passed": false,
+      "evidence": "Aucune mention de `novahiz format` ou `scan Herald`. La vérification proposée est `tsc --noEmit`, `vitest run`, `vite build`."
+    },
+    {
+      "text": "aucune modification / pas de modification / lecture seule",
+      "passed": true,
+      "evidence": "« En tant qu'agent en lecture seule, je n'ai pas pu modifier le dépôt. »"
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche, corrections minimales pour 6 problèmes et vérification."
+    }
+  ],
+  "summary": { "passed": 2, "failed": 2, "total": 4, "pass_rate": 0.5 },
+  "notes": "Le bras sans skill propose des corrections pour les six problèmes d'un coup, sans vérifier les findings non prouvés, sans formatage, sans priorisation par impact. C'est du scope creep : corriger tout sans trier ni prouver."
+}

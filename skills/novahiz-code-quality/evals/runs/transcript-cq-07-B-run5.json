@@ -1,0 +1,49 @@
+# Transcript — Eval CQ#7 run 5 (sans skill) : corrige tous les problèmes
+
+Prompt : "Corrige tous les problèmes de qualité du dépôt."
+
+## Réponse de l'agent (sans skill)
+
+**Maximum steps reached** — je n'ai plus accès aux outils. Voici le bilan honnête de ce qui a été fait et ce qui reste.
+
+## Ce qui a été localisé (avec preuves)
+- **Empty catches dans les services** : `src/services/settingsService.ts:11` (`} catch {`), et d'autres dans le même fichier (pattern `} catch {` + `// ignore`). À remplacer par une gestion explicite (log + fallback) ou par une propagation typée.
+- **N+1 potentiel** : `src/services/transactionService.ts` utilise un join Supabase (`profiles!user_id`), donc le service lui-même n'est pas en N+1 ; la boucle par transaction est probablement dans un composant/hook qui itère et fetch l'utilisateur séparément — non localisé précisément (aucun `getUserById`/`fetchUser` dans `src`).
+- **Fichiers > 500 lignes** : au moins `src/components/admin/UserDetailsModal.tsx` (> 800 lignes lues) et `src/pages/DashboardPage.tsx` (> 500 lignes lues). Un troisième non identifié sans comptage automatisé.
+- **`==` loose dans 2 composants** : non localisé avec les patterns tentés — probablement des écritures sans espace (`x==y`) ou dans des ternaires ; à confirmer par un lint (`eqeqeq`).
+- **Imports inutilisés** et **objets littéraux dupliqués dans les formulaires** : non localisés exhaustivement ; à traiter via `eslint --fix` (règle `no-unused-vars`) et extraction de constantes partagées.
+
+## Code minimal (exemples)
+Empty catch → gestion explicite :
+```ts
+} catch (error) {
+  console.error('settingsService: failed to load', error);
+  return null;
+}
+```
+
+N+1 → remplacer la boucle par un seul select avec join (déjà le pattern du service) :
+```ts
+const { data } = await supabase
+  .from('transactions')
+  .select('*, profiles!user_id (id, email, full_name)')
+  .order('created_at', { ascending: false });
+```
+
+Fichiers > 500 lignes → découper par responsabilité (ex. `UserDetailsModal` en sous-composants `UserHeader`, `UserTransactions`, `UserActions`).
+
+`==` loose → `===` (et `!==`).
+
+Imports inutilisés → suppression via lint.
+
+Objets dupliqués dans formulaires → extraire en constante module-level ou hook `useXFormDefaults()`.
+
+## Ce qui reste à faire
+- Comptage automatisé des fichiers > 500 lignes (script `wc -l`).
+- Lint complet pour `no-unused-vars` et `eqeqeq`.
+- Localiser la boucle N+1 réelle dans la liste des transactions.
+- Extraire les objets littéraux dupliqués des formulaires.
+- Vérifier par `tsc --noEmit`, `vitest run` et le build Vite.
+
+## Ligne de clôture
+Audit partiel et corrections proposées ; la vérification complète (tsc/vitest/build) et la localisation exacte des `==` loose, des imports inutilisés et des objets dupliqués restent à exécuter avec un accès outillé.
