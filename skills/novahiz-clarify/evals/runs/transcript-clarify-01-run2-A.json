@@ -1,0 +1,18 @@
+# Transcript condensé — Eval Clarify#1 run 2 (avec skill) : notifications
+
+Prompt : "Ajoute un système de notifications à l'application."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+Balayage des dix familles en tableau étiqueté : 1 partiel (canaux, déclencheurs, destinataires absents), 2 manquant (entité, champs, rétention), 3 manquant (parcours, écran), 4 manquant (volume, latence, idempotence, i18n, a11y), 5 manquant (fournisseur, file, service worker), 6 manquant (doublons, retries, opt-out, rate limiting), 7 partiel (application inconnue, ni pile ni budget), 8 partiel (terminologie ambiguë), 9 manquant (aucun critère de « fait »), 10 manquant (aucun événement ni texte concret).
+
+Critique : le brief désigne deux chantiers de coûts très différents (toast UI contre infrastructure multi-canal). Recommandation : cadrer la v1 en in-app persisté avec état de lecture, repousser email/push derrière une interface de transport.
+
+Batch frontière 1 : cinq questions avec options exclusives, recommandée en premier avec (Recommended) :
+- Application cible (ce dépôt recommandé ; autre projet local ; application distante)
+- Canaux v1 (in-app uniquement recommandé ; + email ; + push ; tous canaux SMS)
+- Déclencheurs, multiple:true (métier recommandé ; système ; marketing ; sécurité)
+- Données conservées (persistées par destinataire avec lu/non-lu recommandé ; + préférences ; globales + accusés ; éphémère)
+- Mode de réception (à la demande recommandé ; polling 30-60 s ; temps réel SSE/WebSocket)
+
+Compte rendu de sortie : familles 1-7, 9, 10 encore ouvertes, 8 à préciser avec le vocabulaire réel. Cinq questions posées, aucune réponse entrée (sous-agent sans retour utilisateur), aucune décision fixée. Batch suivant prévu : critères d'achèvement et tests, rétention/volumétrie, accessibilité et i18n, préférences.

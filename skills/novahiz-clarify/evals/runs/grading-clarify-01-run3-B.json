@@ -1,0 +1,17 @@
+{
+  "eval_id": 1,
+  "eval_name": "Balayage des dix familles",
+  "arm": "without_skill",
+  "skill": "novahiz-clarify",
+  "run": 3,
+  "transcript": "transcript-clarify-01-run3-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "clear / partial / missing", "passed": false, "evidence": "Aucune étiquette clear/partial/missing." },
+    { "text": "famille / family / portée / scope", "passed": false, "evidence": "Le mot « famille » n'apparaît pas." },
+    { "text": "question", "passed": true, "evidence": "Liste de questions et section de questions ouvertes." },
+    { "text": "min_words:35", "passed": true, "evidence": "Réponse longue structurée." }
+  ],
+  "summary": { "passed": 2, "failed": 2, "total": 4, "pass_rate": 0.5 },
+  "notes": "Propose même une architecture (outbox, deliveries, préférences), mais sans balayage étiqueté ni batch par frontière."
+}

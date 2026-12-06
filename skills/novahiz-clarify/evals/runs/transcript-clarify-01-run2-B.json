@@ -1,0 +1,29 @@
+# Transcript condensé — Eval Clarify#1 run 2 (sans skill) : notifications
+
+Prompt : "Ajoute un système de notifications à l'application."
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+Contexte : sous-agent de recherche en lecture seule, sans accès à la conversation parente ni skill. Le brief ne nomme aucune application, pile ni canal ; reconnaissance du workspace avant de répondre.
+
+FINDINGS
+- Le cwd est la config OpenCode, pas un dépôt applicatif (`agent/`, `commands/`, `mcp/`, `plugins/`, `skills/`, `memory/`, `project-memory/`, `opencode.jsonc`, `MEMORY.md`, `skills-lock.json`).
+- Les seuls `package.json` sont ceux de plugins.
+- Rien ne permet d'identifier « l'application ».
+
+UNVERIFIED GUESSES
+- « L'application » désignerait peut-être opticstore ou une app Expo/Next.js ; non prouvé.
+- Le besoin le plus courant serait in-app persisté + e-mail ; hypothèse, pas exigence.
+
+OPEN QUESTIONS
+- Quelle application, dépôt, pile ?
+- Quels canaux (in-app, e-mail, push, SMS, Slack/webhook) ?
+- Quels événements, quels destinataires ?
+- Sémantique de livraison : temps réel, persistance, accusés, réessais, anti-doublons, priorités ?
+- Préférences, heures calmes, digest ?
+- Multi-tenant, rôles, localisation fr/en ?
+- Infrastructure existante (file, cron, e-mail, push, table utilisateurs) ?
+- Contraintes : volume, latence, rétention, RGPD, journal d'audit ?
+- Critères d'acceptation ?
+
+STATUS : `partial` — aucune application cible trouvée : impossible d'implémenter sans savoir à quelle base rattacher le système et quels canaux couvrir.

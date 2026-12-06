@@ -1,0 +1,24 @@
+# Transcript condensé — Eval Clarify#1 run 3 (sans skill) : notifications
+
+Prompt : "Ajoute un système de notifications à l'application."
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+Aucune application reçue : ni dépôt, ni stack, ni fichiers ; session en lecture seule.
+
+Démarche proposée une fois l'application fournie :
+1. Cartographier le dépôt (framework, base, auth, jobs/file, email/push existant, i18n, design system, tests).
+2. Recenser les événements métier qui méritent une notification et les canaux attendus.
+3. Choisir l'architecture minimale : table `notifications` en écriture transactionnelle (outbox), worker d'envoi, in-app d'abord, préférences.
+4. Modèle esquissé : `notifications(id, user_id, type, payload, created_at, read_at)`, `notification_deliveries(...)`, `notification_preferences(...)`, envois idempotents avec retries bornés.
+5. Implémenter par incréments vérifiés : in-app, puis email, puis push ; tests unitaires, d'intégration et e2e ; build et tests réellement exécutés à chaque lot.
+6. Converger : vérifier chaque exigence contre le code final.
+
+Questions posées : application/dépôt/stack et emplacement du module ; canaux ; événements et rôles ; temps réel ou polling ; multi-tenant, digest, heures calmes ; fournisseur email/push existant ; consentement, désabonnement, conservation (RGPD) ; volume, file existante, budget/délai ; maquette du rendu in-app.
+
+Compte rendu :
+- Rien n'a été modifié, exécuté ni testé ; ni le code ni l'accès en écriture.
+- Seul livrable : l'esquisse d'architecture générique, proposition non vérifiée.
+- Pour une vraie implémentation : relancer dans la session du projet avec le chemin du dépôt et la stack.
+
+STATUS : `partial`.
