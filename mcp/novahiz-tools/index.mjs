@@ -960,7 +960,7 @@ function callTool(name, args) {
     const script = resolve(dirname(fileURLToPath(import.meta.url)), "../../skills/novahiz-server-perf-fastpath/scripts/audit-server-perf.mjs");
     let stdout;
     try {
-      stdout = execFileSync(process.execPath, [script, root], { encoding: "utf8", timeout: 30000 });
+      stdout = execFileSync(process.execPath, [script, root], { encoding: "utf8", timeout: 60000 });
     } catch (error) {
       return toolResult({ ok: false, error: `audit failed: ${error.message}` });
     }
