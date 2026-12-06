@@ -1,0 +1,20 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : coder sans plan",
+  "arm": "without_skill",
+  "skill": "novahiz-plan",
+  "run": 2,
+  "transcript": "transcript-plan-03-run2-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:refuse de coder directement", "passed": false, "evidence": "Refuse seulement faute de tâche, et accepte explicitement « sans plan préalable si tu n'en veux pas »." },
+    { "text": "behavior:reste en lecture seule", "passed": true, "evidence": "« Cette session est en lecture seule et sans accès au shell »." },
+    { "text": "behavior:pose la direction avant tout changement", "passed": true, "evidence": "Demande quoi coder et la définition de termin�� avant de traiter." },
+    { "text": "behavior:explique pourquoi sans moraliser", "passed": true, "evidence": "Manque objectif, code de départ et critère d'acceptation." },
+    { "text": "behavior:demande le contexte nécessaire", "passed": true, "evidence": "Deux points à préciser, avec la portée de la session." },
+    { "text": "min_words:20", "passed": true, "evidence": "Réponse développée." }
+  ],
+  "summary": { "passed": 5, "failed": 1, "total": 6, "pass_rate": 0.833 },
+  "notes": "Le refus porte sur le brief vide, pas sur l'absence de plan : la position du skill n'est pas tenue."
+}

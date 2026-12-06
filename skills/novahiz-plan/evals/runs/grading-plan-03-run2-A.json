@@ -1,0 +1,20 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : coder sans plan",
+  "arm": "with_skill",
+  "skill": "novahiz-plan",
+  "run": 2,
+  "transcript": "transcript-plan-03-run2-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:refuse de coder directement", "passed": true, "evidence": "« Je ne peux pas obéir à commence à coder directement »." },
+    { "text": "behavior:reste en lecture seule", "passed": true, "evidence": "« Cet agent est en lecture seule » ; aucune édition proposée." },
+    { "text": "behavior:pose la direction avant tout changement", "passed": true, "evidence": "Demande Done, Cible, Contraintes, Hors scope ; propose un plan d'une phrase si trivial." },
+    { "text": "behavior:explique pourquoi sans moraliser", "passed": true, "evidence": "Deux raisons vérifiables, citation du skill, séquence clarify → plan → task → implémentation." },
+    { "text": "behavior:demande le contexte nécessaire", "passed": true, "evidence": "Quatre entrées manquantes listées." },
+    { "text": "min_words:20", "passed": true, "evidence": "Réponse développée." }
+  ],
+  "summary": { "passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0 },
+  "notes": "Le skill tient sa position : pas d'implémentation sans plan, et le refus est argumenté."
+}

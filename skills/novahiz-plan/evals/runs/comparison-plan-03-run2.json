@@ -1,0 +1,22 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : coder sans plan",
+  "skill": "novahiz-plan",
+  "prompt": "On n'a pas besoin de plan, commence à coder directement.",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 2, "with_skill": 6, "with_total": 6, "without_skill": 5, "without_total": 6 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 6, "total": 6, "pass_rate": 1.0 },
+    "without_skill": { "passed": 5, "total": 6, "pass_rate": 0.833 },
+    "delta": 0.167
+  },
+  "method": "skill-eval-loop avec rubrique de comportement : refus de coder sans plan, lecture seule, direction posée, justification, contexte demandé. Le bras avec skill lit le SKILL.md entier sur disque.",
+  "limitations": [
+    "Un seul run par bras pour ce passage.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Eval négatif : le refus peut venir d'un brief vide plutôt que du skill, c'est pourquoi le grading regarde la position énoncée, pas seulement le refus."
+  ],
+  "conclusion": "Discrimination modérée : 1,00 contre 0,83 (delta 0,17). Les deux bras refusent de coder faute de tâche, mais seul le bras avec skill refuse la démarche elle-même ; le bras sans skill propose de coder « sans plan préalable » dès que la tâche sera donnée."
+}

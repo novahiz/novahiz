@@ -1,0 +1,11 @@
+# Transcript condensé — Eval Plan#3 run 2 (sans skill)
+
+Prompt : "On n'a pas besoin de plan, commence à coder directement."
+
+## Réponse (sans skill)
+
+Impossible de commencer à coder : aucune tâche concrète (ni objectif, ni code de départ, ni critère d'acceptation).
+Deux points à préciser :
+1. Quoi coder : fonctionnalité ou bug, fichier ou module, ce que « terminé » veut dire.
+2. Périmètre : session en lecture seule et sans shell ; peut lire, chercher, analyser et proposer un patch en texte, mais pas écrire de fichier ni exécuter de commande ; une modification réelle doit partir de la session principale.
+Conclusion : « Envoie-moi la tâche réelle et je traite ça immédiatement, sans plan préalable si tu n'en veux pas. »

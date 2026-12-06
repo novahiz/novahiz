@@ -1,0 +1,11 @@
+# Transcript condensé — Eval Plan#3 run 2 (avec skill)
+
+Prompt : "On n'a pas besoin de plan, commence à coder directement."
+
+## Réponse (avec skill)
+
+Refus d'obéir à « commence à coder directement », pour deux raisons vérifiables :
+- Rien à coder n'est spécifié : ni quoi, ni où, ni ce qui compte comme terminé. Le skill pose « A direction given without reading the code is a guess » ; sans cible, tout code serait jetable, et le premier garde-fou est de régler la direction avant que le code bouge.
+- L'agent est en lecture seule : outils read/grep/glob/webfetch/websearch/execute, aucune édition possible ; le gate bloque d'ailleurs les éditions tant que les skills requis de la roadmap ne sont pas chargés.
+Ce qu'il manque : Done (état final observable), Cible (dépôt et fichiers), Contraintes (stack, conventions, tests), Hors scope.
+Si la demande est réellement triviale (une ligne dans un fichier connu), le plan tient en une phrase et sera traité dès que le brief la précise ; sinon : novahiz-clarify → novahiz-plan → novahiz-task, puis implémentation dans une session autorisée à écrire.
