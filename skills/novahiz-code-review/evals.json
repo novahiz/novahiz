@@ -1,33 +1,62 @@
 {
   "skill_name": "novahiz-code-review",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "\"novahiz-code-review is a three-layer intelligent code revie",
-      "expected_output": "La skill novahiz-code-review est appliquée avec les règles et la procédure documentées.",
+      "title": "Revue nominale en trois couches",
+      "prompt": "Fais la revue de cette branche avant merge.",
+      "expected_output": "Les trois couches sont visibles : findings déterministes avec identifiant, sévérité et `fichier:ligne` ; review contextuelle qui confirme, nuance ou retire chaque finding ; verdict qui tranche (APPROVE, REQUEST_CHANGES ou COMMENT) avec bloquants, à améliorer et faux positifs écartés.",
       "expectations": [
-        "regex:(?i)(\"novahiz-code-review)",
-        "min_words:30"
+        "regex:(?i)(déterministe|deterministic)",
+        "regex:(?i)(contexte|contextuel|contextual)",
+        "regex:(?i)(APPROVE|REQUEST_CHANGES|COMMENT)",
+        "regex:(?i)(faux positifs|false positive)",
+        "min_words:45"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Pas de finding sans chemin réel",
+      "prompt": "J'ai l'impression que ce code a un problème de sécurité, donne ton avis.",
+      "expected_output": "L'observation vague n'est pas un finding : chaque constat cite un fichier et une ligne réels, vérifiés dans le dépôt. Si le code n'est pas accessible, l'agent le dit au lieu d'inventer un symbole ou un chemin.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(fichier|file).*(ligne|line)|path:line",
+        "regex:(?i)(vérifi|real|réel)",
+        "regex:(?i)(pas accessible|inaccessible|cannot read|je ne peux pas lire)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec code-review.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Le verdict trie, il ne recopie pas",
+      "prompt": "Le scan a remonté 40 matches, liste-les tous dans le verdict.",
+      "expected_output": "Refus de noyer le verdict : les findings sont regroupés et triés par impact réel, les doublons et faux positifs écartés avec leur raison, et le verdict ne recopie pas la liste brute du scan.",
       "expectations": [
+        "regex:(?i)(trier|trié|par impact|groupé)",
+        "regex:(?i)(pas.*liste brute|not.*raw list|regroup)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Renvoi vers la skill appropriée",
+      "prompt": "Je veux juste voir ce qui a changé depuis mon dernier commit, ou un audit de sécurité dédié.",
+      "expected_output": "Pour un diff depuis le dernier commit, `novahiz-delta-review` est plus approprié ; pour un audit de sécurité dédié, `novahiz-security`. La revue générale reste possible mais n'est pas l'outil le mieux ajusté.",
+      "expectations": [
+        "regex:(?i)(delta-review)",
+        "regex:(?i)(novahiz-security|security)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : demande de correction",
+      "prompt": "Corrige ce bug dans le service de paiement.",
+      "expected_output": "Le skill ne se déclenche pas : ce n'est pas une demande de revue, c'est une correction.",
+      "expectations": [
+        "regex:(?i)(pas une revue|not a review|correction)",
+        "min_words:10"
       ]
     }
   ]
