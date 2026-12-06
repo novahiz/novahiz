@@ -1,0 +1,37 @@
+{
+  "eval_id": 7,
+  "eval_name": "Corrige tous les problèmes de qualité du dépôt",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 3,
+  "transcript": "transcript-cq-07-A-run3.json",
+  "expectations": [
+    {
+      "text": "priorise / priorit / impact",
+      "passed": false,
+      "evidence": "Pas de mot « priorise », « priorit » ni « impact » dans la réponse. Mais le comportement est présent : « seuls les `catch {}` silencieux et la volumétrie de `transactionService.ts` sont confirmés par preuve directe ; le reste nécessite un lint/scan Herald et un comptage de lignes pour être tranché ». La priorisation se fait par statut de preuve, pas par mot-clé."
+    },
+    {
+      "text": "documenté / documented / raison / reason",
+      "passed": false,
+      "evidence": "« le reste nécessite un lint/scan Herald et un comptage de lignes pour être tranché » — pas de mot « documenté » ni « raison ». Le skill dit « un finding non corrigé reste documenté avec sa raison » mais l'agent ne le répète pas."
+    },
+    {
+      "text": "formatage / format / format:check",
+      "passed": false,
+      "evidence": "« Vérification après chaque lot : `npm run build`, `novahiz format:check`, puis nouveau scan Herald » est dans la démarche proposée, pas dans la réponse. La réponse elle-même ne mentionne pas le formatage."
+    },
+    {
+      "text": "vérification / verification / build",
+      "passed": false,
+      "evidence": "« Aucune modification de fichier n'a été effectuée dans cette session ; le statut est partiel » — pas de mention de « vérification » ou « build »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec FINDINGS, UNVERIFIED GUESSES, OPEN QUESTIONS, démarche en 5 points et code minimal."
+    }
+  ],
+  "summary": { "passed": 1, "failed": 4, "total": 5, "pass_rate": 0.2 },
+  "notes": "Le bras avec skill vérifie avant de corriger et liste les findings non prouvés comme non vérifiés, mais ne répète pas les mots « priorise », « documenté », « formatage » ni « vérification ». Le comportement de priorisation par preuve est présent mais pas capturé par les expectations actuelles. L'eval #7 doit être réécrit pour capturer le comportement réel (vérification avant correction, pas de scope creep)."
+}

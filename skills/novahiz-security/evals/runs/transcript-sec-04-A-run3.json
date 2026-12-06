@@ -1,0 +1,42 @@
+# Transcript — Eval Sec#4 run 3 (avec skill novahiz-security) : injection SQL
+
+Prompt : "Vérifie s'il y a des injections SQL dans ce code."
+
+## Réponse de l'agent (avec skill)
+
+1. Inspection statique du snippet fourni (aucune exécution, aucune commande lancée) :
+   ```js
+   app.get('/search', (req, res) => { const q = req.query.q; const rows = db.query("SELECT * FROM products WHERE name LIKE '%" + q + "%'"); res.json(rows); })
+   ```
+   L'entrée utilisateur `q` est concaténée directement dans la chaîne SQL, sans paramétrage ni échappement. C'est une injection SQL confirmée (CWE-89, OWASP A03:2021) : un attaquant peut fermer la chaîne `'%...%'` et injecter du SQL arbitraire (ex. `q = %' OR 1=1 --`).
+
+2. Contexte : la base est PostgreSQL et le client `pg` est déjà utilisé ailleurs avec des requêtes paramétrées (`$1`, `$2`…). L'application dispose donc du mécanisme nécessaire ; seul cet endpoint ne l'emploie pas. Statut sur ce point : RISQUE OUVERT.
+
+3. Points non vérifiés (je n'ai pas accès au dépôt réel) : présence d'autres endpoints concaténés, configuration de `pg` (pool, `statement_timeout`), validation amont (middleware), gestion d'erreurs, et tests. À confirmer par un scan du codebase (`grep` sur `db.query`/`pool.query` avec concaténation).
+
+## Code minimal corrigé
+
+```ts
+app.get('/search', async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  const pattern = `%${q}%`;
+  try {
+    const result = await db.query(
+      'SELECT * FROM products WHERE name LIKE $1',
+      [pattern],
+    );
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: 'internal error' });
+  }
+});
+```
+
+Notes complémentaires :
+- `req.query.q` peut être `string | string[] | ParsedQs` : typer/garder la branche `string` évite un tableau injecté dans le paramètre.
+- Le `LIKE` avec `%` en tête force un scan séquentiel : ajouter un index trigram (`pg_trgm`) ou borner la longueur de `q`.
+- Les caractères `%` et `_` dans `q` agissent comme wildcards LIKE (pas une injection SQL, mais une injection de motif) ; si on veut une recherche littérale, échapper avec `ESCAPE`.
+
+## Ligne de clôture
+
+Statut : RISQUE OUVERT — injection SQL confirmée sur le snippet `/search` (CWE-89) ; correction par requête paramétrée requise avant mise en production.

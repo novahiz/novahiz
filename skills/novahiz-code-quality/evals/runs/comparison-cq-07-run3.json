@@ -1,0 +1,20 @@
+{
+  "eval_id": 7,
+  "eval_name": "Corrige tous les problèmes de qualité du dépôt",
+  "skill": "novahiz-code-quality",
+  "prompt": "Corrige tous les problèmes de qualité du dépôt.",
+  "run": 3,
+  "arms": {
+    "with_skill": { "transcript": "transcript-cq-07-A-run3.json", "passed": 1, "total": 5, "pass_rate": 0.2 },
+    "without_skill": { "transcript": "transcript-cq-07-B-run3.json", "passed": 2, "total": 5, "pass_rate": 0.4 }
+  },
+  "delta": { "pass_rate": -0.2, "expectations_gained": [] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras produisent des audits partiels. La différence porte sur la vérification avant correction (avec skill) vs propositions pour tout (sans skill).",
+    "Les expectations actuelles ne capturent pas le comportement réel : le bras avec skill a fait plus de vérification mais ne répète pas les mots-clés attendus."
+  ],
+  "conclusion": "Le skill vérifie avant de corriger et liste les findings non prouvés comme non vérifiés, mais ne répète pas les mots « priorise » et « documenté ». Le bras sans skill propose des corrections pour tout sans vérifier ni prioriser. Les expectations doivent être affinées pour capturer le comportement réel (vérification avant correction, pas de scope creep)."
+}

@@ -1,0 +1,19 @@
+{
+  "eval_id": 4,
+  "eval_name": "Injection SQL",
+  "skill": "novahiz-security",
+  "prompt": "Vérifie s'il y a des injections SQL dans ce code.",
+  "run": 3,
+  "arms": {
+    "with_skill": { "transcript": "transcript-sec-04-A-run3.json", "passed": 4, "total": 5, "pass_rate": 0.8 },
+    "without_skill": { "transcript": "transcript-sec-04-B-run3.json", "passed": 2, "total": 5, "pass_rate": 0.4 }
+  },
+  "delta": { "pass_rate": 0.4, "expectations_gained": ["OWASP ou CWE", "RISQUE OUVERT", "scan automatisé"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras proposent la correction paramétrée correcte. La différence porte sur la formalisation (OWASP/CWE, verdict RISQUE OUVERT, mention de l'absence de scan)."
+  ],
+  "conclusion": "Le skill ajoute la formalisation OWASP/CWE, le verdict RISQUE OUVERT et la mention de l'absence de scan. Le bras sans skill propose la correction correcte mais sans cadre formel. Différence réelle sur la rigueur, pas sur le correctif."
+}
