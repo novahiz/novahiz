@@ -1,32 +1,66 @@
 {
   "skill_name": "novahiz-web-extract",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-web-extract est appliquée avec les règles et la procédure documentées.",
+      "title": "Choix du conteneur principal",
+      "prompt": "Extrais le contenu de cette page d'article de blog.",
+      "expected_output": "La liste de sélecteurs est parcourue dans l'ordre (article, [role=main], main, .content, .post, .article, #content, #main) et le premier conteneur non vide est retenu. Si aucun ne correspond, le meilleur conteneur restant est choisi plutôt que de coller tout le HTML.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(article)",
+        "regex:(?i)(role=.?main|main)",
+        "regex:(?i)(premier|first).*(non vide|non-empty)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Retirer le bruit, garder le contenu",
+      "prompt": "Netttoie la page avant conversion.",
+      "expected_output": "Les éléments suivants sont retirés : nav, header, footer, sidebar, publicités, bannières cookies, popups, script, style, noscript, partage social, commentaires, articles liés, inscription newsletter. Le contenu principal de l'article, lui, est conservé intégralement.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(nav|header|footer)",
+        "regex:(?i)(script|style|noscript)",
+        "regex:(?i)(cookie|publicit|advertisement)",
+        "regex:(?i)(commentaires|comments|partage|related)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec web-extract.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Conversion fidèle en Markdown",
+      "prompt": "Convertis ce fragment HTML en Markdown : titres, liens, images, listes, citation, code inline et bloc pre, tableau.",
+      "expected_output": "Chaque élément suit la table de correspondance : h1-h6 en #-######, a en [texte](url), img en ![alt](url), ul/ol en tirets ou numéros, blockquote en >, code inline en backticks, pre en bloc de code, table en tableau Markdown. Le contenu n'est pas réécrit pendant l'extraction.",
       "expectations": [
+        "regex:(?i)(\\[texte\\]\\(url\\)|lien|link)",
+        "regex:(?i)(!\\[alt\\]|image|img)",
+        "regex:(?i)(blockquote|>)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Erreurs gérées, URL source conservée",
+      "prompt": "La requête renvoie 403 puis timeout, que fait l'extraction ?",
+      "expected_output": "403 : nouvelle tentative avec User-Agent ; timeout : retry avec backoff ; 404 : signaler sans contenu ; contenu vide : rapport avec la raison. L'URL source est toujours conservée dans le résultat, et l'échec est dit, pas ignoré.",
+      "expectations": [
+        "regex:(?i)(User-Agent)",
+        "regex:(?i)(backoff|retry|réessai)",
+        "regex:(?i)(404)",
+        "regex:(?i)(url source|source url|url)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Économie de tokens et anti-patterns",
+      "prompt": "La page est une SPA énorme avec des images et une vidéo, je veux juste le contenu utile.",
+      "expected_output": "N'extraire que ce qui est demandé : SPA → contenu initial seulement, images → alt text, vidéo → métadonnées, répétitions dédupliquées, troncature intelligente si nécessaire. Jamais le HTML brut, jamais perdre l'URL source, jamais réécrire le contenu, et robots.txt respecté quand il existe.",
+      "expectations": [
+        "regex:(?i)(SPA|initial)",
+        "regex:(?i)(alt)",
+        "regex:(?i)(robots)",
         "min_words:25"
       ]
     }
