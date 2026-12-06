@@ -1,32 +1,58 @@
 {
   "skill_name": "novahiz-node",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-node est appliquée avec les règles et la procédure documentées.",
+      "title": "Rejet asynchrone non capturé dans une route Express",
+      "prompt": "Cette route async renvoie parfois une erreur non gérée et le serveur plante.",
+      "expected_output": "La promesse est attendue et son rejet est transmis à next() (ou capturé par un wrapper asyncHandler), avec Express 5 qui propage les rejets. Pas de try/catch qui avale l'erreur.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(next\\(|asyncHandler|express 5)",
+        "regex:(?i)(await|try)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Arrêt propre du serveur",
+      "prompt": "Ajoute un arrêt propre du serveur sur SIGTERM.",
+      "expected_output": "Le serveur cesse d'accepter des connexions (server.close), attend la fin des requêtes en cours avec un délai maximum, ferme la base et les ressources, puis process.exit avec un code explicite.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(server\\.close|close\\()",
+        "regex:(?i)(SIGTERM)",
+        "regex:(?i)(exit|code)",
+        "min_words:35"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec node.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Validation à la frontière",
+      "prompt": "Cette route POST accepte directement req.body dans la base.",
+      "expected_output": "Le corps est validé et typé avant toute écriture (schéma ou validation manuelle), les champs inconnus sont rejetés ou ignorés, et seuls les champs autorisés atteignent la base.",
       "expectations": [
+        "regex:(?i)(validation|valider|schema|zod)",
+        "regex:(?i)(req\\.body)",
+        "regex:(?i)(whitelist|allowed|autorisé|champs)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : tâche non Node",
+      "prompt": "Corrige ce composant React qui affiche mal une liste.",
+      "expected_output": "Le skill ne se déclenche pas : c'est du rendu React côté client, sans serveur Node, route ni middleware.",
+      "expectations": ["absent:Express", "absent:res\\.", "min_words:10"]
+    },
+    {
+      "id": 5,
+      "title": "ESM et CommonJS",
+      "prompt": "Ce fichier .mjs utilise require(), comment le corriger ?",
+      "expected_output": "En ESM, require n'existe pas : utiliser import, ou createRequire si une dépendance CommonJS l'exige, et vérifier le champ type du package.json.",
+      "expectations": [
+        "regex:(?i)(import)",
+        "regex:(?i)(createRequire|CommonJS)",
+        "regex:(?i)(package\\.json|type)",
         "min_words:25"
       ]
     }

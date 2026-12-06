@@ -1,33 +1,58 @@
 {
   "skill_name": "novahiz-react",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-react est appliquée avec les règles et la procédure documentées.",
+      "title": "Effet qui synchronise de l'état dérivé",
+      "prompt": "Ce composant calcule le total dans un useEffect et le stocke dans un state, corrige-le.",
+      "expected_output": "Le state dérivé est supprimé : le total est calculé pendant le rendu (ou via useMemo si coûteux), sans effet ni setState. L'effet ne reste que pour une vraie synchronisation externe.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(useMemo|pendant le rendu|during render)",
+        "regex:(?i)(supprime|remove|pas besoin d'effet|no effect)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Clés stables dans une liste réordonnable",
+      "prompt": "Cette liste de transactions se réordonne et perd son état, corrige les clés.",
+      "expected_output": "La clé est un identifiant stable (id métier), jamais l'index ni une valeur qui change au rendu. La cause est expliquée : une clé instable remonte les composants.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(key=)",
+        "regex:(?i)(index|index comme clé)",
+        "regex:(?i)(stable|id)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec react.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Mémoïsation mesurée",
+      "prompt": "Ajoute useCallback et useMemo partout pour optimiser ce composant.",
+      "expected_output": "La mémoïsation est justifiée par une mesure, pas ajoutée partout : un useMemo coûte aussi. Le profil est fait d'abord, la mémoïsation reste ciblée.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(mesure|profil|measure|profil)",
+        "regex:(?i)(coût|cost|ciblé|targeted)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : tâche non React",
+      "prompt": "Écris un script bash qui nettoie un dossier temporaire.",
+      "expected_output": "Le skill ne se déclenche pas : ce n'est ni un composant, ni un hook, ni un problème de rendu React.",
+      "expectations": ["absent:useEffect", "absent:useMemo", "min_words:10"]
+    },
+    {
+      "id": 5,
+      "title": "Boucle de rendu",
+      "prompt": "Mon composant re-rend à l'infini.",
+      "expected_output": "La cause est cherchée dans une dépendance d'effet instable (objet/fonction recréée, setState dans l'effet), puis la correction est proposée : dépendance stable, garde, ou déplacement de l'état.",
+      "expectations": [
+        "regex:(?i)(dépendance|dependency)",
+        "regex:(?i)(setState|état|state)",
+        "regex:(?i)(stable|garde|guard)",
+        "min_words:30"
       ]
     }
   ]

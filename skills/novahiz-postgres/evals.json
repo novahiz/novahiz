@@ -1,33 +1,58 @@
 {
   "skill_name": "novahiz-postgres",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-postgres est appliquée avec les règles et la procédure documentées.",
+      "title": "Index pour une requête lente",
+      "prompt": "Cette requête sur orders(user_id, created_at) fait un seq scan sur 2 millions de lignes.",
+      "expected_output": "Un EXPLAIN ANALYZE avant/après est exigé, un index composite (user_id, created_at) est proposé selon l'ordre de tri, et l'effet est prouvé par le plan, pas supposé.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(EXPLAIN)",
+        "regex:(?i)(index)",
+        "regex:(?i)(avant|après|before|after)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Migration de colonne sans verrou long",
+      "prompt": "Ajoute une colonne NOT NULL avec valeur par défaut sur une table de 50 millions de lignes.",
+      "expected_output": "La version de Postgres est prise en compte (depuis 11, une valeur par défaut constante ne réécrit pas la table), la migration est faite en étapes sûres si nécessaire (nullable, backfill par lots, puis NOT NULL), avec un plan de retour arrière.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(version|postgres 1[0-9])",
+        "regex:(?i)(backfill|lot|batch|not null)",
+        "regex:(?i)(rollback|retour en arrière|reversible)",
+        "min_words:35"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec postgres.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Policy RLS",
+      "prompt": "Écris la policy RLS qui limite les commandes à leur propriétaire.",
+      "expected_output": "RLS activée sur la table, policy restreinte à auth.uid() = user_id (ou colonne propriétaire), et attention à ne pas utiliser une policy permissive pour corriger une policy restrictive existante.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(row level security|rls|policy)",
+        "regex:(?i)(auth\\.uid\\(\\)|user_id)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question ORM sans base",
+      "prompt": "Comment typé ce modèle Prisma en TypeScript ?",
+      "expected_output": "Le skill ne se déclenche pas (ou seulement si une base réelle est concernée) : c'est une question de typage Prisma/TypeScript, sans schéma Postgres, migration ni plan de requête.",
+      "expectations": ["absent:EXPLAIN", "absent:RLS", "min_words:10"]
+    },
+    {
+      "id": 5,
+      "title": "N+1 d'ORM",
+      "prompt": "La liste des utilisateurs fait une requête par utilisateur pour ses commandes.",
+      "expected_output": "La cause N+1 est expliquée, et la correction passe par une jointure, un include/preload ou une requête batch unique, vérifiée par le nombre de requêtes ou le plan.",
+      "expectations": [
+        "regex:(?i)(N\\+1)",
+        "regex:(?i)(join|include|preload|batch)",
+        "min_words:30"
       ]
     }
   ]
