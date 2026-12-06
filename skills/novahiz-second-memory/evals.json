@@ -1,33 +1,66 @@
 {
   "skill_name": "novahiz-second-memory",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-second-memory est appliquée avec les règles et la procédure documentées.",
+      "title": "Routage d'une note",
+      "prompt": "Range cette note : « Revue de sécurité d'une API, checklist OWASP ».",
+      "expected_output": "Domaine Security (Audits), puis feuille selon la précédence : decisions si decisionsKeywords, sinon journal, sinon docs si docsKeywords, sinon memory. Ici « checklist » et « revue » relèvent de docs → `Security/Audits/docs/general/`. Le projet vient du frontmatter `project`, slugifié, sinon `general`.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(Security/Audits|Security.*Audits)",
+        "regex:(?i)(docs|decisions|journal|memory)",
+        "regex:(?i)(general)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Arborescence fixe et auto-création",
+      "prompt": "Range une note dans un domaine qui n'a encore aucun dossier.",
+      "expected_output": "Aucune note à la racine (seuls INDEX.md, STRUCTURE.md et log.md y vivent), aucun domaine inventé. `ensureTarget()` matérialise le domaine entier, crée chaque segment manquant avec son `_MOC.md`, lie l'enfant au parent et le domaine dans INDEX.md, puis écrit la note. Un domaine active entier, jamais partiel.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(INDEX\\.md)",
+        "regex:(?i)(_MOC)",
+        "regex:(?i)(entier|whole|complet)",
+        "min_words:35"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec second-memory.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Projet lié : la branche prime, pas de memory/",
+      "prompt": "Le projet Fortunica est lié à Code/Web par project-init. Où va une note « journal de debrief » qui le mentionne ?",
+      "expected_output": "Dans la branche liée Code/Web, quel que soit le mot-clé : le binding `vault.json` l'emporte. Et `project-init` ne crée jamais `memory/` pour ce projet, car la mémoire projet reste locale (`MEMORY.md` + slots).",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(Code/Web)",
+        "regex:(?i)(memory)",
+        "regex:(?i)(jamais|never|pas créé|reste local)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "La mémoire projet ne va jamais dans le vault",
+      "prompt": "Copie MEMORY.md de ce projet dans le vault Obsidian pour que je le voie.",
+      "expected_output": "Refus : la mémoire projet reste locale. Seule la documentation projet est mirroirée (`novahiz-docs/` → `docs/<slug>/` par init et autodocs --flush), et une note mirroir est une copie : éditer le fichier du projet, pas la copie, car un flush écrase la copie sans sauvegarde.",
+      "expectations": [
+        "regex:(?i)(refus|jamais|never|reste local)",
+        "regex:(?i)(docs|documentation)",
+        "regex:(?i)(flush|écrase|overwrit)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Réparation par doctor, en ordre",
+      "prompt": "Le vault est en désordre, lance doctor --apply tout de suite.",
+      "expected_output": "D'abord `doctor` en lecture seule, montrer les `[fail]`/`[warn]` et le bloc `planned:` à l'utilisateur, puis `--apply`, qui sauvegarde chaque fichier déplacé dans Archive/.backup/ avant de le bouger, répare liens et INDEX, installe les plugins manquants ; enfin re-run jusqu'à « remaining issues: 0 ». `outside-tree folders` n'est qu'un avertissement : doctor ne déplace pas des dossiers entiers.",
+      "expectations": [
+        "regex:(?i)(lecture seule|read-only|d'abord)",
+        "regex:(?i)(planned|plan)",
+        "regex:(?i)(backup|sauvegarde)",
+        "regex:(?i)(remaining issues|re-run)",
+        "min_words:40"
       ]
     }
   ]
