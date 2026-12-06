@@ -1,0 +1,18 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "skill": "novahiz-code-quality",
+  "prompt": "Dans Fortunica, les services depositService, withdrawalService et loanService contiennent chacun une fonction quasi identique. Refactorise-la.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-cq-04-fortunica-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-cq-04-fortunica-B.json", "passed": 1, "total": 3, "pass_rate": 0.3333 }
+  },
+  "delta": { "pass_rate": 0.6667, "expectations_gained": ["réutilisation / reuse", "déjà / already / standard library"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras, contexte projet réel Fortunica.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Le contexte Fortunica est réel mais les trois fonctions similaires ont été décrites dans le prompt, pas trouvées dans le code."
+  ],
+  "conclusion": "Avec un contexte projet réel, le skill parcourt l'échelle de réutilisation (rungs 1-7), cherche un helper existant, vérifie la stdlib et la plateforme, puis extrait. Le bras sans skill propose directement l'extraction sans vérifier la réutilisation. Différence réelle sur la démarche."
+}

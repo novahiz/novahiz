@@ -1,0 +1,27 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "without_skill",
+  "skill": "novahiz-code-quality",
+  "run": "fortunica",
+  "transcript": "transcript-cq-04-fortunica-B.json",
+  "expectations": [
+    {
+      "text": "réutilisation / reuse",
+      "passed": false,
+      "evidence": "« Identifier les 3 copies identiques de `formatIbanDisplay`... Centraliser la fonction dans un utilitaire partagé » — pas de mention explicite de « réutilisation » ou « reuse ». La démarche est structurelle, pas orientée réutilisation."
+    },
+    {
+      "text": "déjà / already / standard library",
+      "passed": false,
+      "evidence": "Aucune mention de dépendance déjà installée ni de bibliothèque standard. Le code propose une extraction directe sans vérifier l'existant."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche en 4 points, code minimal et ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333 },
+  "notes": "Le bras sans skill propose une extraction directe sans vérifier la réutilisation. Pas de marqueur `shortcut:`, pas de règle « réutilisation d'abord ». Pas de clôture avec risque."
+}

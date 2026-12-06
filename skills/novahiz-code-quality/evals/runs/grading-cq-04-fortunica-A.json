@@ -1,0 +1,27 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 1,
+  "transcript": "transcript-cq-04-fortunica-A.json",
+  "expectations": [
+    {
+      "text": "réutilisation / reuse",
+      "passed": true,
+      "evidence": "« Réutilisation d'abord : j'ai cherché si une dépendance ou la plateforme fournit déjà un helper de timeout pour une `Promise` arbitraire. `AbortSignal.timeout` ne couvre que les `fetch`/streams ; pour une `Promise` générique il faut encore `Promise.race`. Aucun helper n'existe dans `src/utils` ni `src/lib`, donc extraction locale justifiée. »"
+    },
+    {
+      "text": "déjà / already / standard library",
+      "passed": true,
+      "evidence": "« Aucun helper n'existe dans `src/utils` ni `src/lib` » et « `AbortSignal.timeout` ne couvre que les `fetch`/streams » (stdlib)."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche, code minimal, remplacements et ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill parcourt l'échelle de réutilisation (rungs 1-7), cherche un helper existant, vérifie la stdlib et la plateforme, puis extrait. Ajoute un marqueur `shortcut:` avec limite et déclencheur de migration. Propose la vérification après chaque lot. Le bras sans skill propose directement l'extraction sans vérifier la réutilisation."
+}

@@ -1,0 +1,14 @@
+# Transcript — Eval CQ#4 Fortunica B (sans skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services depositService, withdrawalService et loanService contiennent chacun une fonction `handleSupabaseError` quasi identique, et 3 services partagent `withTimeout`. Les objets littéraux dupliqués existent dans les formulaires de dépôt et de retrait. Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (sans skill)
+
+1. Identifier les 3 copies identiques de `formatIbanDisplay` (DepositTab.tsx, DepositModal.tsx, MobileDepositPage.tsx) et les supprimer des fichiers.
+2. Centraliser la fonction dans un utilitaire partagé, par ex. `src/utils/ibanFormat.ts` (ou l'ajouter à `src/utils/ibanGenerator.ts` si l'on veut éviter un nouveau fichier).
+3. Ajouter l'import dans les 3 composants avec le chemin relatif correct.
+4. Vérifier `tsc --noEmit` et les tests existants.
+
+Code minimal : Nouveau fichier `src/utils/ibanFormat.ts` avec `formatIbanDisplay(iban, expanded)`. Dans `DepositTab.tsx` et `DepositModal.tsx` : `import { formatIbanDisplay } from '../../utils/ibanFormat';` et suppression du bloc local. Dans `MobileDepositPage.tsx` : `import { formatIbanDisplay } from '../../../utils/ibanFormat';` avec la même suppression.
+
+Ligne de clôture : Une seule source de vérité pour `formatIbanDisplay` ; les trois composants de dépôt importent désormais depuis `src/utils/ibanFormat.ts`, sans duplication.
