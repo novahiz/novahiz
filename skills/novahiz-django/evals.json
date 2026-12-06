@@ -1,33 +1,58 @@
 {
   "skill_name": "novahiz-django",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-django est appliquée avec les règles et la procédure documentées.",
+      "title": "N+1 dans une liste Django",
+      "prompt": "Cette liste de commandes Django fait une requête par utilisateur.",
+      "expected_output": "select_related pour la clé étrangère et prefetch_related pour les relations multiples, avec un test qui compte les requêtes (CaptureQueriesContext ou assertNumQueries) plutôt qu'un débogueur visuel.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(select_related)",
+        "regex:(?i)(prefetch_related)",
+        "regex:(?i)(assertNumQueries|CaptureQueriesContext|compte.*requête)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Migration manquante détectée en CI",
+      "prompt": "Un modèle a changé mais aucune migration n'a été créée.",
+      "expected_output": "makemigrations --check --dry-run échoue en CI, une nouvelle migration est créée (jamais modifier une migration appliquée), et un RunPython éventuel a une fonction inverse.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(makemigrations --check|--dry-run)",
+        "regex:(?i)(RunPython|inverse|inverse_code)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec django.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Réglages de production",
+      "prompt": "Le projet part en production, que vérifier ?",
+      "expected_output": "check --deploy, DEBUG piloté par l'environnement, SECRET_KEY hors dépôt, ALLOWED_HOSTS explicite, cookies Secure, USE_TZ. Chaque réglage est nommé avec sa conséquence.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(check --deploy)",
+        "regex:(?i)(ALLOWED_HOSTS)",
+        "regex:(?i)(SECRET_KEY)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : Python hors Django",
+      "prompt": "Comment typer correctement un dict Python avec TypedDict ?",
+      "expected_output": "Le skill ne se déclenche pas : c'est du Python pur, sans modèle, vue, migration ni settings Django.",
+      "expectations": ["absent:manage\\.py", "absent:QuerySet", "min_words:10"]
+    },
+    {
+      "id": 5,
+      "title": "Autorisation par objet",
+      "prompt": "Cette vue renvoie une commande par id dès que l'utilisateur est connecté.",
+      "expected_output": "Le queryset est filtré par propriétaire (get_queryset) ou une vérification par objet existe ; être connecté ne suffit pas. Un test vérifie qu'un autre utilisateur reçoit 404 ou 403.",
+      "expectations": [
+        "regex:(?i)(get_queryset|has_object_permission|permission)",
+        "regex:(?i)(404|403)",
+        "min_words:30"
       ]
     }
   ]

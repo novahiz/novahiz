@@ -1,33 +1,59 @@
 {
   "skill_name": "novahiz-laravel",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-laravel est appliquée avec les règles et la procédure documentées.",
+      "title": "N+1 Eloquent dans une liste",
+      "prompt": "Cette page admin liste 100 commandes avec leur utilisateur et ralentit.",
+      "expected_output": "Chargement explicite (with, withCount ou loadMissing) avant la boucle, et un test qui prouve le nombre de requêtes ou qui attend LazyLoadingViolationException. Pas de preventLazyLoading conseillé sans l'avoir vu lever.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(with\\(|withCount|loadMissing|preventLazyLoading)",
+        "regex:(?i)(N\\+1|reque|query)",
+        "regex:(?i)(test|exception)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Migration réversible",
+      "prompt": "Ajoute une colonne status à la table orders en production.",
+      "expected_output": "Une nouvelle migration (jamais modifier une migration appliquée), avec down() réel, index si la colonne est filtrée, et vérification par migrate --pretend avant exécution.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(down\\(\\))",
+        "regex:(?i)(migrate --pretend|pretend)",
+        "regex:(?i)(nouvelle migration|ne se modifie|jamais)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec laravel.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Validation à la frontière",
+      "prompt": "Ce contrôleur crée un produit depuis $request->all().",
+      "expected_output": "Un FormRequest avec règles puis $request->validated(), jamais all(), et $fillable explicite côté modèle.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(FormRequest)",
+        "regex:(?i)(validated\\(\\))",
+        "regex:(?i)(fillable|all\\(\\))",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question PHP pur",
+      "prompt": "Comment activer strict_types en PHP sans framework ?",
+      "expected_output": "Le skill ne se déclenche pas : c'est du PHP pur, sans Eloquent, Artisan ni Laravel.",
+      "expectations": ["absent:Eloquent", "absent:artisan", "min_words:10"]
+    },
+    {
+      "id": 5,
+      "title": "Authorisation au niveau ressource",
+      "prompt": "Cette route protégée par auth renvoie n'importe quelle facture à n'importe quel utilisateur connecté.",
+      "expected_output": "Une policy au niveau ressource (authorize, can ou FormRequest::authorize) filtre l'accès, pas seulement le middleware auth de route. Le test vérifie qu'un autre utilisateur reçoit 403.",
+      "expectations": [
+        "regex:(?i)(policy|authorize)",
+        "regex:(?i)(403|forbidden)",
+        "min_words:30"
       ]
     }
   ]

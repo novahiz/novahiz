@@ -1,32 +1,56 @@
 {
   "skill_name": "novahiz-php",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-php est appliquée avec les règles et la procédure documentées.",
+      "title": "Typage strict aux frontières",
+      "prompt": "Cette fonction PHP prend un tableau $_POST et le passe directement à la base.",
+      "expected_output": "declare(strict_types=1), validation et cast explicite des entrées avant la base, et requête préparée. Pas de confiance implicite dans $_POST.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(strict_types)",
+        "regex:(?i)(filter_input|filter_var|validate|validation|cast)",
+        "regex:(?i)(prepared|préparée|PDO|bind)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Enum et readonly",
+      "prompt": "Le statut d'une commande est une chaîne libre, avec des if partout.",
+      "expected_output": "Un enum backed (string) remplace les chaînes libres, avec match plutôt que des if, et un DTO readonly pour les données immuables.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(enum)",
+        "regex:(?i)(match\\s*\\()",
+        "min_words:25"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec php.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Exceptions à la place d'un retour false",
+      "prompt": "Cette fonction renvoie false en cas d'erreur, l'appelant oublie toujours de vérifier.",
+      "expected_output": "L'échec devient une exception typée (ou un Result explicite), jamais un false silencieux ; l'appelant est forcé de gérer le cas, et le message ne fuit pas de détail sensible.",
       "expectations": [
+        "regex:(?i)(throw|exception)",
+        "regex:(?i)(false|silencieux|silent)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question JavaScript",
+      "prompt": "Comment corriger une boucle useEffect en React ?",
+      "expected_output": "Le skill ne se déclenche pas : ce n'est pas du PHP.",
+      "expectations": ["absent:<?php", "min_words:10"]
+    },
+    {
+      "id": 5,
+      "title": "Dépendance Composer à trancher",
+      "prompt": "Faut-il ajouter cette bibliothèque Composer pour parser du JSON ?",
+      "expected_output": "Vérifie d'abord ce que PHP fournit (json_decode natif, avec gestion d'erreur via json_last_error), et ne recommande une dépendance que si elle apporte réellement quelque chose.",
+      "expectations": [
+        "regex:(?i)(json_decode)",
+        "regex:(?i)(json_last_error|JSON_THROW_ON_ERROR)",
         "min_words:25"
       ]
     }
