@@ -26,7 +26,7 @@ describe("audit-server-perf", () => {
     const report = JSON.parse(result.stdout);
     assert.equal(Array.isArray(report.signals), true);
     // Un projet vide déclenche au minimum le signal PWA incomplet.
-    assert.ok(report.signals.some((signal) => signal.id === "pwa-incomplete"), "pwa-incomplete manquant");
+    assert.ok(report.signals.some((signal: { id: string }) => signal.id === "pwa-incomplete"), "pwa-incomplete manquant");
     assert.equal(report.pwa.manifest, false);
   });
 
@@ -37,6 +37,6 @@ describe("audit-server-perf", () => {
     const result = spawnSync(process.execPath, [script, dir], { encoding: "utf8", windowsHide: true });
     assert.equal(result.status, 0, result.stderr.slice(0, 400));
     const report = JSON.parse(result.stdout);
-    assert.ok(report.signals.some((signal) => signal.id === "server-self-fetch"), "self-fetch non détecté");
+    assert.ok(report.signals.some((signal: { id: string }) => signal.id === "server-self-fetch"), "self-fetch non détecté");
   });
 });

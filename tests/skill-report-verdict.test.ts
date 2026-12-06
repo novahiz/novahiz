@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const script = join(root, "scripts", "skill-report-verdict.mjs");
 const sandbox = mkdtempSync(join(homedir(), ".novahiz-verdict-test-"));
 
-function run(report, args = []) {
+function run(report: unknown, args: string[] = []) {
   const path = join(sandbox, `report-${Math.random().toString(36).slice(2)}.json`);
   writeFileSync(path, typeof report === "string" ? report : JSON.stringify(report), "utf8");
   const result = spawnSync(process.execPath, [script, path, ...args], { encoding: "utf8", windowsHide: true });

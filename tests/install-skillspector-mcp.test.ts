@@ -17,14 +17,14 @@ const manifestPath = join(root, ".novahiz-install.json");
 const manifestBackup = existsSync(manifestPath) ? readFileSync(manifestPath) : null;
 const sandbox = mkdtempSync(join(homedir(), ".novahiz-mcp-test-"));
 
-function writeConfig(path, body) {
+function writeConfig(path: string, body: string) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, body, "utf8");
   return path;
 }
 
-function runInstaller(configDir, extraEnv = {}) {
-  const env = { ...process.env, OPENCODE_CONFIG_DIR: configDir, ...extraEnv };
+function runInstaller(configDir: string, extraEnv: Record<string, string> = {}) {
+  const env: NodeJS.ProcessEnv = { ...process.env, OPENCODE_CONFIG_DIR: configDir, ...extraEnv };
   delete env.npm_lifecycle_event;
   const result = spawnSync(process.execPath, [installer, "--core"], {
     encoding: "utf8",
@@ -93,7 +93,7 @@ describe("reconcileSkillspectorMcp", () => {
 describe("installateur : config neuve", () => {
   const dir = join(sandbox, "fresh");
   const binary = join(sandbox, "bin", "skillspector-fresh");
-  let result;
+  let result: ReturnType<typeof runInstaller>;
 
   before(() => {
     mkdirSync(dir, { recursive: true });
@@ -115,7 +115,7 @@ describe("installateur : config neuve", () => {
 
 describe("installateur : config existante", () => {
   const dir = join(sandbox, "existing");
-  let result;
+  let result: ReturnType<typeof runInstaller>;
 
   before(() => {
     writeConfig(join(dir, "opencode.jsonc"), '{\n  "mcp": { "games": { "type": "local" } }\n}\n');

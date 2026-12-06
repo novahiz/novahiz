@@ -260,7 +260,8 @@ async function main(argv: string[]): Promise<void> {
     case "dev":
       return commandDev(parsed);
     case "shortcuts":
-      return commandShortcuts(parsed);
+      process.exitCode = commandShortcuts(parsed);
+      return;
     case "secrets":
       return commandSecrets(parsed);
     case "credentials":

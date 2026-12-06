@@ -29,11 +29,11 @@ const manifestBackup = existsSync(manifestPath) ? readFileSync(manifestPath) : n
 // donc vivre sous homedir(), pas dans le tmp systeme.
 const sandbox = mkdtempSync(join(homedir(), ".novahiz-inst-test-"));
 
-function runInstaller(args, options = {}) {
+function runInstaller(args: string[], options: { configDir?: string; cwd?: string } = {}) {
   // Sous `npm test`, npm_lifecycle_event=test fait deferer la phase opencode a
   // la fin du cycle npm : la config ne serait pas ecrite et le test mesurerait
   // autre chose. On simule un lancement direct, qui est le cas reel vise.
-  const env = { ...process.env, OPENCODE_CONFIG_DIR: options.configDir ?? sandbox };
+  const env: NodeJS.ProcessEnv = { ...process.env, OPENCODE_CONFIG_DIR: options.configDir ?? sandbox };
   delete env.npm_lifecycle_event;
   const result = spawnSync(process.execPath, [installer, ...args], {
     encoding: "utf8",
@@ -45,16 +45,16 @@ function runInstaller(args, options = {}) {
   return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
-function readJson(path) {
+function readJson(path: string) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-function isMemoryIndex(entry) {
+function isMemoryIndex(entry: string) {
   // Le chemin est produit par path.join : `\` sous Windows, `/` ailleurs.
   return entry.replace(/\\/g, "/").endsWith("memory/index.md");
 }
 
-function instructionCount(configPath) {
+function instructionCount(configPath: string) {
   const config = readJson(configPath);
   return (config.instructions ?? []).filter(isMemoryIndex).length;
 }
@@ -69,7 +69,7 @@ after(() => {
 
 describe("installateur : memoire globale du harnais", () => {
   const fresh = join(sandbox, "fresh");
-  let firstRun;
+  let firstRun: ReturnType<typeof runInstaller>;
 
   before(() => {
     mkdirSync(fresh, { recursive: true });
@@ -107,7 +107,7 @@ describe("installateur : memoire globale du harnais", () => {
 describe("installateur : idempotence sur config existante", () => {
   const dir = join(sandbox, "rerun");
   const profilePath = join(dir, "memory", "profile.md");
-  let second;
+  let second: ReturnType<typeof runInstaller>;
 
   before(() => {
     mkdirSync(dir, { recursive: true });
@@ -215,7 +215,7 @@ describe("installateur : phase opencode differee (--deferred-opencode)", () => {
   // de configuration qui nous interesse. Le lancer directement evite de faire
   // tourner un enfant detache pendant les tests, tout en couvrant le meme code.
   const dir = join(sandbox, "deferred");
-  let result;
+  let result: ReturnType<typeof runInstaller>;
 
   before(() => {
     mkdirSync(dir, { recursive: true });

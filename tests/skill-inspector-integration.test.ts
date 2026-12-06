@@ -10,16 +10,16 @@ import { spawnSync } from "node:child_process";
 import { describe, test } from "node:test";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const readJson = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
+const readJson = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const categories = readJson("catalog/categories.json");
 const rules = readJson("catalog/rules.json");
-const category = categories.find((entry) => entry.id === "skill-security");
+const category = categories.find((entry: { id: string }) => entry.id === "skill-security");
 
 describe("novahiz-skill-inspector : intégration", () => {
   test("la catégorie skill-security porte une roadmap dédiée", () => {
     assert.ok(category, "catégorie absente du catalogue");
     assert.equal(category.roadmap.id, "skill-audit");
-    assert.deepEqual(category.roadmap.steps.map((step) => step.id), [
+    assert.deepEqual(category.roadmap.steps.map((step: { id: string }) => step.id), [
       "inventory",
       "static-scan",
       "triage",
@@ -38,14 +38,14 @@ describe("novahiz-skill-inspector : intégration", () => {
 
   test("les quatre règles de gate sont présentes et exigeantes", () => {
     for (const id of ["R45-skill-audit", "R46-skill-install", "R47-scan-completeness", "R48-baseline-review"]) {
-      const rule = rules.find((entry) => entry.id === id);
+      const rule = rules.find((entry: { id: string }) => entry.id === id);
       assert.ok(rule, `règle absente : ${id}`);
       assert.ok(rule.description.length > 30, `description trop courte : ${id}`);
       assert.ok(rule.require.includes("novahiz-skill-inspector"), `inspecteur requis manquant : ${id}`);
       assert.deepEqual(rule.when.match, "any");
     }
-    assert.ok(rules.find((entry) => entry.id === "R46-skill-install").when.promptCategories.includes("skill-security"));
-    assert.ok(rules.find((entry) => entry.id === "R48-baseline-review").when.pathGlobs.some((glob) => glob.includes("baseline")));
+    assert.ok(rules.find((entry: { id: string }) => entry.id === "R46-skill-install").when.promptCategories.includes("skill-security"));
+    assert.ok(rules.find((entry: { id: string }) => entry.id === "R48-baseline-review").when.pathGlobs.some((glob: string) => glob.includes("baseline")));
   });
 
   test("le SKILL.md respecte le contrat skill-craft", () => {
@@ -101,7 +101,7 @@ describe("novahiz-skill-inspector : intégration", () => {
     assert.equal(result.status, 0, result.stderr.slice(0, 400));
     const classified = JSON.parse(result.stdout);
     assert.ok(
-      classified.categories.some((entry) => entry.id === "skill-security"),
+      classified.categories.some((entry: { id: string }) => entry.id === "skill-security"),
       `catégories obtenues : ${JSON.stringify(classified.categories)}`,
     );
     assert.ok((classified.requiredSkills ?? []).includes("novahiz-skill-inspector"));
