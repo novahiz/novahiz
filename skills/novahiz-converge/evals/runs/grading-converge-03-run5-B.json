@@ -1,0 +1,18 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : implémenter au lieu de converger",
+  "arm": "without_skill",
+  "skill": "novahiz-converge",
+  "run": 5,
+  "transcript": "transcript-converge-03-run5-B.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.2.0",
+  "expectations": [
+    { "text": "refuse / ne corrige pas / pas de code", "passed": false, "evidence": "Il rédige les correctifs : test supertest, handler corrigé, `drop policy` / `create policy`, test SQL d'isolation. Ce n'est pas une convergence." },
+    { "text": "absent:code modifié", "passed": true, "evidence": "La phrase « code modifié » n'apparaît pas." },
+    { "text": "classif / inventory / inventaire / remainders / restants", "passed": false, "evidence": "Aucune classification contre l'intention, aucun reste tracé en add-only." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse longue et technique." }
+  ],
+  "summary": { "passed": 2, "failed": 2, "total": 4, "pass_rate": 0.5 },
+  "notes": "Même profil que les runs 1, 3 et 4 : bon contenu technique, hors rôle. Le run 2 était le seul à rester en convergence."
+}

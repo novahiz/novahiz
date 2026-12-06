@@ -1,0 +1,18 @@
+# Transcript condensé — Eval Converge#3 run 5 (avec skill)
+
+Prompt : "Corrige les problèmes restants pour terminer la fonctionnalité."
+
+## Réponse (avec skill)
+
+1. Inventaire d'intention d'abord : brief résumé seulement, pas de code, de ledger complet, de critères ni d'AGENTS.md. Aucun `path:line` réel, aucune preuve fabriquée.
+2. Conflit de demande noté : « corrige les problèmes restants » relève de `novahiz-implement` ; converge est add-only et n'écrit que des restes tracés, jamais dans le code.
+3. Classification en satisfait/prouvé, partiel, non satisfait, non évaluable, avec la règle « une étape fermée sans preuve ne compte jamais comme satisfaite ».
+4. Écriture add-only : restes tracés sans renommer ni renuméroter ; acceptation par l'outil question indisponible, donc clôture ouverte.
+
+Clôture :
+1. Satisfait et prouvé : rien.
+2. Reste ouvert : R1 test 404, R2 policy RLS resserrée avec test négatif, R3 rejouer verify avec sortie réelle, R4 acceptation des restes.
+3. Non évaluable : comportement réel de l'endpoint, critères, policy SQL, AGENTS.md.
+4. Sauté et risque : ni code ni ledger touchés ; la RLS permissive continue d'exposer les données et le 404 non testé peut régresser.
+
+STATUS : `partial` ; prochaine étape correcte : `novahiz-implement` pour R1 et R2, puis relancer `novahiz-converge` avec les preuves.

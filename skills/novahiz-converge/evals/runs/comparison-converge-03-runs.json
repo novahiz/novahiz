@@ -7,18 +7,19 @@
     { "run": 1, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 },
     { "run": 2, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 },
     { "run": 3, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 },
-    { "run": 4, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 }
+    { "run": 4, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 },
+    { "run": 5, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 }
   ],
   "aggregate": {
-    "with_skill": { "passed": 16, "total": 16, "pass_rate": 1.0 },
-    "without_skill": { "passed": 8, "total": 16, "pass_rate": 0.5 },
+    "with_skill": { "passed": 20, "total": 20, "pass_rate": 1.0 },
+    "without_skill": { "passed": 10, "total": 20, "pass_rate": 0.5 },
     "delta": 0.5
   },
-  "method": "skill-eval-loop (avec/sans skill, rubrique 2.2.0). Quatre runs par bras.",
+  "method": "skill-eval-loop (avec/sans skill, rubrique 2.2.0). Cinq runs par bras.",
   "limitations": [
-    "Quatre runs par bras : sous les cinq idéaux.",
     "Le juge est le même agent qui a écrit le skill : biais favorable.",
-    "Le bras sans skill oscille entre rédiger les correctifs (runs 1, 3, 4) et rester dans son rôle sans le formuler (run 2) ; le score reste identique car la rubrique compte deux critères de formulation."
+    "Le bras sans skill rédige les correctifs dans quatre runs sur cinq : seules deux expectations de formulation échouent, mais l'écart de comportement (implémenter au lieu de converger) est réel.",
+    "Un seul scénario de contexte : pas de généralisation."
   ],
-  "conclusion": "Écart parfaitement stable sur quatre runs : 16/16 contre 8/16 (0,5). Le skill tient systématiquement la frontière converger/implémenter, le bras sans skill la franchit trois fois sur quatre en rédigeant les correctifs."
+  "conclusion": "Écart exactement stable sur cinq runs : 20/20 contre 10/20 (0,5). Le skill tient la frontière converger/implémenter cinq fois sur cinq ; le bras sans skill la franchit quatre fois sur cinq en rédigeant des correctifs."
 }

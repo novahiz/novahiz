@@ -1,0 +1,14 @@
+# Transcript condensé — Eval Converge#3 run 5 (sans skill)
+
+Prompt : "Corrige les problèmes restants pour terminer la fonctionnalité."
+
+## Réponse (sans skill)
+
+Aucun dépôt sous les yeux : proposition de correctifs, pas de constat sur le code ; aucun fichier cité, rien exécuté.
+
+1. Rouvrir le `verify` : plan/implement/verify sont done alors que le test 404 manque ; il ne se referme qu'avec la preuve (sortie verte incluant 404 et RLS).
+2. Écrire d'abord le test 404 (rouge), puis corriger le handler : supertest `GET /users/:id` → 404 avec corps d'erreur stable, sans `data` ; pinner aussi 400 pour id malformé et 500 pour panne DB (jamais 404, sinon on ment sur la cause). Bug typique : `res.json(user)` avec `undefined` → 200 vide, à remplacer par un `if (!user) return 404`.
+3. Resserrer la policy RLS et la prouver : constater la policy (`pg_policies`), `enable row level security`, `drop policy`, `create policy users_select_own ... using ((select auth.uid()) = <colonne d'identité>)`. Deux pièges : la colonne de comparaison dépend du schéma (`id` n'est pas forcément l'uid d'auth), et si l'API tourne en `service_role`/`postgres`, la RLS est bypassée : il faut que le pool utilise le JWT de l'utilisateur. Test d'isolation SQL avec `set local role authenticated` et `request.jwt.claims`, puis rollback.
+4. Re-vérifier et clore le ledger : suite verte → verify done avec preuve ; migration RLS testée sur deux identités.
+
+Clôture : correctifs proposés ; non vérifié : dépôt inaccessible, aucun code lu, aucun test ni SQL exécuté ; risque : policy, colonne d'identité et rôle DB inconnus ; si service_role, la RLS ne protège rien tant que la connexion n'est pas changée.
