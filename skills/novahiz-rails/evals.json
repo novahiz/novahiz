@@ -1,34 +1,48 @@
 {
   "skill_name": "novahiz-rails",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-rails est appliquée avec les règles et la procédure documentées.",
+      "title": "N+1 dans une vue ActiveRecord",
+      "prompt": "Cette vue itère @users.each { |u| u.orders.count } et fait 100 requêtes.",
+      "expected_output": "includes(:orders) est ajouté, puis size au lieu de count : size lit la collection chargée, count refait une requête. Un test assert_queries est proposé comme garde-fou durable.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(includes)",
+        "regex:(?i)(size)",
+        "regex:(?i)(count)",
+        "regex:(?i)(assert_queries)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Migration non réversible",
+      "prompt": "Cette migration utilise uniquement up sans down.",
+      "expected_output": "change quand c'est possible, sinon up et down : jamais up seul. Une migration appliquée ne se modifie pas ; add_index va dans la même migration que la colonne, avec algorithm: :concurrently en production.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(change|down)",
+        "regex:(?i)(jamais|ne se modifie pas)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec rails.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Paramètres forts manquants",
+      "prompt": "Ce contrôleur passe params[:order] directement à update.",
+      "expected_output": "Strong parameters : params.require(:order).permit(:total_cents), et autorisation par objet (current_user.orders.find) plutôt qu'un Order.find suivi d'un if. Le paramètre brut est une escalade de privilèges.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(require\\(:order\\)|permit)",
+        "regex:(?i)(current_user|autorisation|authorization)",
+        "min_words:30"
       ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question Python",
+      "prompt": "Comment déclarer une dépendance FastAPI ?",
+      "expected_output": "Le skill ne se déclenche pas : c'est du Python/FastAPI, couvert par novahiz-fastapi.",
+      "expectations": ["absent:ActiveRecord", "absent:bin/rails", "min_words:10"]
     }
   ]
 }

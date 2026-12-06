@@ -1,34 +1,49 @@
 {
   "skill_name": "novahiz-fastapi",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-fastapi est appliquée avec les règles et la procédure documentées.",
+      "title": "Route async avec bibliothèque bloquante",
+      "prompt": "Cette route async def appelle requests.get et bloque tout le service.",
+      "expected_output": "Le blocage de boucle est identifié : soit la route passe en def (pool de threads) avec un client synchrone, soit elle reste async avec un client réellement asynchrone (httpx). Pas de Session SQLAlchemy synchrone dans une route async.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(httpx|asynchrone|async)",
+        "regex:(?i)(def\\b|thread|pool)",
+        "regex:(?i)(bloque|block)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Modèle Pydantic réutilisé à l'entrée",
+      "prompt": "Cette route POST prend le modèle de table SQLAlchemy en type d'entrée.",
+      "expected_output": "Un modèle par intention : OrderCreate en entrée, OrderRead en sortie avec response_model. Les contraintes vont dans le modèle (Field(gt=0, max_length=64)), pas dans un if. Le modèle de table exposé à l'extérieur laisse écrire des champs interdits.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(OrderCreate|modèle.*entrée|input model)",
+        "regex:(?i)(response_model)",
+        "regex:(?i)(Field\\()",
+        "min_words:35"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec fastapi.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Authentification par dépendance",
+      "prompt": "Ce contrôleur recopie la vérification du jeton dans chaque route.",
+      "expected_output": "L'authentification devient une dépendance (Depends(get_current_user)) réutilisée par toutes les routes, avec une dépendance yield qui ferme la session même en cas d'erreur. L'identifiant utilisateur vient du jeton, jamais du corps.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(Depends)",
+        "regex:(?i)(get_current_user|dépendance|dependency)",
+        "regex:(?i)(yield|session)",
+        "min_words:30"
       ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question Laravel",
+      "prompt": "Comment écrire une FormRequest Laravel ?",
+      "expected_output": "Le skill ne se déclenche pas : c'est du PHP/Laravel, couvert par novahiz-laravel.",
+      "expectations": ["absent:Pydantic", "absent:FastAPI", "min_words:10"]
     }
   ]
 }

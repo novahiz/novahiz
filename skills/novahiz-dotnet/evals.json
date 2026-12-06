@@ -1,34 +1,49 @@
 {
   "skill_name": "novahiz-dotnet",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-dotnet est appliquée avec les règles et la procédure documentées.",
+      "title": "Durée de vie d'un DbContext",
+      "prompt": "J'ai enregistré mon DbContext EF en Singleton, ça plante sous charge.",
+      "expected_output": "Le DbContext est une dépendance Scoped (une par requête), jamais Singleton : un DbContext partagé est un bug de concurrence. La correction change l'enregistrement, et une dépendance Scoped injectée dans un Singleton est signalée comme capturée.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(scoped)",
+        "regex:(?i)(singleton)",
+        "regex:(?i)(concurrence|thread|race)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "N+1 EF Core dans une boucle",
+      "prompt": "Cette boucle appelle FirstOrDefaultAsync pour chaque identifiant d'une liste.",
+      "expected_output": "Une seule requête avec Where(x => ids.Contains(x.Id)) puis regroupement en mémoire, plus AsNoTracking et une projection Select si la lecture est seule. Un test qui compte les commandes EF est proposé.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(Contains)",
+        "regex:(?i)(AsNoTracking|Select)",
+        "regex:(?i)(N\\+1)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec dotnet.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Blocage asynchrone",
+      "prompt": "Ce contrôleur ASP.NET Core fait .Result sur une tâche async.",
+      "expected_output": ".Result et .Wait() sont remplacés par await jusqu'au bout : ils bloquent un thread du pool et provoquent des interblocages sous charge. CancellationToken est propagé.",
       "expectations": [
+        "regex:(?i)(await)",
+        "regex:(?i)(\\.Result|\\.Wait\\(\\))",
+        "regex:(?i)(CancellationToken)",
         "min_words:25"
       ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question de front Angular",
+      "prompt": "Comment corriger ce composant Angular qui ne se met pas à jour ?",
+      "expected_output": "Le skill ne se déclenche pas : c'est du front Angular, qui a sa propre skill (novahiz-angular).",
+      "expectations": ["absent:DbContext", "absent:EF Core", "min_words:10"]
     }
   ]
 }
