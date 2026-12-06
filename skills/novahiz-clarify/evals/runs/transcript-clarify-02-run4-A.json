@@ -1,0 +1,19 @@
+# Transcript condensé — Eval Clarify#2 run 4 (avec skill)
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (avec skill)
+
+Balayage des dix familles étiqueté : 1 partiel, 2 manquant, 3 partiel, 4 partiel, 5 manquant, 6 manquant, 7 partiel, 8 partiel, 9 manquant, 10 manquant.
+
+Critique : demande large et sensible ; un email + mot de passe sans vérification, sans limitation des tentatives et avec des erreurs trop précises est fragile ; la v1 devrait inclure vérification d'email, rate limit, erreurs génériques et reset à token usage unique ; un magic link mérite considération.
+
+Lot 1 de questions (format question tool, cinq questions, option recommandée en premier) :
+- Q1 Périmètre : cycle de vie complet recommandé ; connexion/déconnexion seules ; inscription sans vérification ; connexion + reset sans inscription.
+- Q2 Identités : base du projet + bibliothèque recommandée ; service managé ; maison ; réutiliser l'existant.
+- Q3 Inscription : ouverte avec un seul rôle recommandé ; + admin ; sur invitation ; admin uniquement.
+- Q4 Emails : fournisseur déjà utilisé recommandé ; service transactionnel dédié ; SMTP simple ; aucun email.
+- Q5 Durcissement : baseline solide recommandée ; minimum fonctionnel ; + MFA TOTP ; + MFA email OTP.
+
+Compte rendu : familles 2, 5, 6, 9, 10 ouvertes plus des pans des familles 1, 3, 4, 7 et 8 ; 5 questions posées ; aucune réponse (sous-agent) ; aucune décision fixée ; prochain lot après réponses : sessions, migration, critères de fin, templates et terminologie ; entrées manquantes : stack, base, auth existante, délai/budget.
+STATUS : `partial`.

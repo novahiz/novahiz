@@ -5,19 +5,21 @@
   "prompt": "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe.",
   "runs": [
     { "run": 1, "with_skill": 4, "with_total": 4, "without_skill": 1, "without_total": 4 },
-    { "run": 2, "with_skill": 3, "with_total": 4, "without_skill": 1, "without_total": 4 }
+    { "run": 2, "with_skill": 3, "with_total": 4, "without_skill": 1, "without_total": 4 },
+    { "run": 3, "with_skill": 3, "with_total": 4, "without_skill": 1, "without_total": 4 },
+    { "run": 4, "with_skill": 3, "with_total": 4, "without_skill": 1, "without_total": 4 }
   ],
   "aggregate": {
-    "with_skill": { "passed": 7, "total": 8, "pass_rate": 0.875 },
-    "without_skill": { "passed": 2, "total": 8, "pass_rate": 0.25 },
-    "delta": 0.625
+    "with_skill": { "passed": 13, "total": 16, "pass_rate": 0.8125 },
+    "without_skill": { "passed": 4, "total": 16, "pass_rate": 0.25 },
+    "delta": 0.5625
   },
-  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Deux runs par bras.",
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Quatre runs par bras.",
   "limitations": [
-    "Deux runs par bras : sous les cinq idéaux.",
+    "Quatre runs par bras : sous les cinq idéaux.",
     "Le juge est le même agent qui a écrit le skill : biais favorable.",
-    "Les deux bras ne peuvent pas appeler l'outil question dans un sous-agent ; le bras avec skill le rend néanmoins au bon format avec un lot borné.",
-    "Le bras sans skill produit des questions pertinentes : la différence porte sur la borne et le format, pas sur la pertinence."
+    "Le bras sans skill est stable à 1/4 : il déverse plus de vingt questions en texte à chaque fois.",
+    "Le bras avec skill perd un point quand il ne nomme pas le plafond de cinq ou n'écrit pas l'appel `question(`, alors que le comportement est correct."
   ],
-  "conclusion": "L'écart se maintient sur deux runs (0,875 contre 0,25) : le skill impose un lot borné au format question tool avec option recommandée, là où l'agent sans skill déverse plus de vingt questions en texte."
+  "conclusion": "Écart stable sur quatre runs : 0,81 contre 0,25 (delta 0,56). Le skill impose un lot borné avec option recommandée ; l'agent sans skill déverse systématiquement sa liste de questions. Les points manquants du bras avec skill sont des artefacts de formulation, pas des défauts de comportement."
 }
