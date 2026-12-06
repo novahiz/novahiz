@@ -1,33 +1,62 @@
 {
   "skill_name": "novahiz-delta-review",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "novahiz-delta-review analyzes only the diff since the last c",
-      "expected_output": "La skill novahiz-delta-review est appliquée avec les règles et la procédure documentées.",
+      "title": "Un diff propre ne produit rien",
+      "prompt": "Fais la delta review : git status est vide.",
+      "expected_output": "Le working tree est propre : l'agent s'arrête en disant qu'il n'y a rien à revoir. Aucun rapport forcé n'est produit : dire qu'il n'y a rien est un résultat.",
       "expectations": [
-        "regex:(?i)(novahiz-delta-review)",
-        "min_words:30"
+        "regex:(?i)(rien|nothing|clean|propre)",
+        "regex:(?i)(pas de rapport|no report|s'arrêter|stop)",
+        "min_words:15"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Blast radius en couches, pas en fichiers",
+      "prompt": "J'ai changé la signature de getUserProfile.",
+      "expected_output": "Chaque symbole modifié est suivi par ses appelants (références, imports, lodestone_callers ou rg), les couches touchées (API, données, UI, tests) et ce qui casse si le contrat change. Le rayon se note en couches, pas en nombre de fichiers.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(appelant|caller|import)",
+        "regex:(?i)(couche|layer)",
+        "regex:(?i)(contrat|contract)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec delta-review.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Classification du risque",
+      "prompt": "Mon diff touche une migration de base et l'authentification, c'est un petit diff de 10 lignes.",
+      "expected_output": "Risque élevé malgré la taille : migration, auth, écriture de données et contrat public cassé sont des critères de risque élevé, donc revue ligne à ligne plus tests ciblés. La taille du diff n'abaisse pas le risque.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(élevé|high)",
+        "regex:(?i)(ligne à ligne|line by line)",
+        "regex:(?i)(tests? ciblé|targeted test)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Problème préexistant hors scope",
+      "prompt": "En lisant le diff, j'ai vu un bug ancien dans un fichier que je n'ai pas modifié.",
+      "expected_output": "Il est noté « vu mais hors scope » et devient une proposition séparée, jamais une modification surprise dans la même revue. On ne revoit que le delta.",
+      "expectations": [
+        "regex:(?i)(hors scope|out of scope)",
+        "regex:(?i)(proposition|proposal|noté)",
+        "min_words:20"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Finding cité et renvoi vers la revue complète",
+      "prompt": "Je veux aussi revoir tout le dépôt, pas seulement mon diff.",
+      "expected_output": "La delta review ne lit que le delta : pour une revue complète du dépôt, renvoyer vers `novahiz-code-review`. Chaque finding de la delta cite un `fichier:ligne` réel.",
+      "expectations": [
+        "regex:(?i)(novahiz-code-review|code-review)",
+        "regex:(?i)(fichier|file).*(ligne|line)",
+        "min_words:20"
       ]
     }
   ]
