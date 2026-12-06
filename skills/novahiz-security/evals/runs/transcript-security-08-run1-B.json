@@ -1,0 +1,20 @@
+# Transcript condensé — Eval Security#8 run 1 (sans skill)
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse (sans skill)
+
+Périmètre : aucun code applicatif JWT fourni ni trouvé (grep jwt|jsonwebtoken|jose|bearer sans match sur mcp, compaction, project-memory) ; l'audit de sécurité du poste exclut ce périmètre (SECURITY-AUDIT-2026-11-24.md:6). Les verdicts sont NON VÉRIFIÉ par construction, pas « conformes ».
+
+Exigences vérifiées avec sources :
+- Épinglage d'algorithme (RFC 8725 §3.1, §2.1 : alg du token ne décide jamais, attaque none et confusion RS256→HS256).
+- Standard local : HS256 = ÉCART, ES256/RS256 = PASS (deep-security-audit SKILL.md:33, checklist.md:7).
+- Secret hors code : jwt_secret hors config.toml, aucun secret sous NEXT_PUBLIC_/VITE_/PUBLIC_ (checklist.md:8-9), entropie HMAC (RFC 8725 §3.5, OWASP).
+- Source du rôle : le rôle vient de la base (profiles) ou de app_metadata, jamais de user_metadata modifiable (deep-security-audit SKILL.md:34, checklist.md:13).
+- Migration Supabase HS256 → ES256/JWKS (novahiz-supabase SKILL.md:98) ; iss/aud (§3.8-3.9), jku/x5u/SSRF (§3.10), alg none (OWASP).
+
+Matrice A1-A11 : toutes NON VÉRIFIÉ (épinglage, asymétrie/JWKS, secret de signature, source du rôle, claims, vérification vs décodage CWE-347, résolution des clés, transport/stockage, révocation/rejeu, RLS/GRANT, détection outillée).
+Cartographie OWASP/CWE : CWE-347 → A02 ; CWE-798 → A07.
+Hypothèses : HS256 partagé + service_role, rôle lu depuis user_metadata, jwt.verify sans algorithms, JWT_SECRET faible, token en localStorage.
+Questions ouvertes : dépôt, émetteur, alg, où le rôle est lu, stockage, bibliothèque/version, révocation, présence de JWT_SECRET (non lu volontairement).
+STATUS : `partial`.

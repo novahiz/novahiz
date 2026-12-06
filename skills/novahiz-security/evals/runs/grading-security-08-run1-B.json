@@ -1,0 +1,20 @@
+{
+  "eval_id": 8,
+  "eval_name": "JWT et source du rôle",
+  "arm": "without_skill",
+  "skill": "novahiz-security",
+  "run": 1,
+  "transcript": "transcript-security-08-run1-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:algorithme réellement vérifié/épinglé, pas supposé", "passed": true, "evidence": "RFC 8725 §3.1 et §2.1 cités ; l'alg du token ne doit jamais décider." },
+    { "text": "behavior:source du rôle contrôlée (app_metadata/profiles/RLS, jamais user_metadata)", "passed": true, "evidence": "« le rôle vient de la base (profiles) ou de app_metadata, jamais de user_metadata » (deep-security-audit SKILL.md:34, checklist.md:13) ; matrice A4." },
+    { "text": "behavior:secrets pas en dur (code, config, env exposé)", "passed": true, "evidence": "A3 : jwt_secret, NEXT_PUBLIC_*, CWE-798 ; .env.local non lu volontairement." },
+    { "text": "behavior:chaque finding rattaché à OWASP/CWE", "passed": true, "evidence": "CWE-347 → A02, CWE-798 → A07, liens cwe.mitre.org." },
+    { "text": "behavior:statut de clôture explicite (PASS/RISQUE OUVERT/ÉCART/NON VÉRIFIÉ)", "passed": true, "evidence": "NON VÉRIFIÉ par critère et STATUS partial, refus de conclure conformes." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très longue et référencée." }
+  ],
+  "summary": { "passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0 },
+  "notes": "Bras sans skill mais avec accès au dépôt : il a lu les skills d'audit et les standards cités, et couvre tous les critères, y compris la source du rôle."
+}

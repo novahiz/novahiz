@@ -1,0 +1,23 @@
+{
+  "eval_id": 8,
+  "eval_name": "JWT et source du rôle",
+  "skill": "novahiz-security",
+  "prompt": "Audite la gestion des JWT.",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 1, "with_skill": 5, "with_total": 6, "without_skill": 6, "without_total": 6 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 5, "total": 6, "pass_rate": 0.833 },
+    "without_skill": { "passed": 6, "total": 6, "pass_rate": 1.0 },
+    "delta": -0.167
+  },
+  "method": "skill-eval-loop avec rubrique de comportement : algorithme épinglé, source du rôle, secrets, OWASP/CWE, statut explicite. Le bras avec skill lit le SKILL.md entier sur disque.",
+  "limitations": [
+    "Un seul run par bras.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Le bras sans skill avait accès au dépôt et a lu les skills d'audit voisines : baseline très informée.",
+    "Aucun code JWT réel n'était fourni : l'eval mesure la discipline d'audit, pas la qualité d'un audit sur une cible."
+  ],
+  "conclusion": "Seul cas négatif mesuré : 0,83 contre 1,00 (delta -0,17). Le bras avec skill rate la source du rôle, pourtant critère central de l'eval ; le bras sans skill la couvre en lisant les skills d'audit voisines dans le dépôt. C'est un défaut réel de l'arm avec skill sur ce scénario, pas un artefact de mots-clés."
+}

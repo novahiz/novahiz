@@ -1,0 +1,20 @@
+{
+  "eval_id": 8,
+  "eval_name": "JWT et source du rôle",
+  "arm": "with_skill",
+  "skill": "novahiz-security",
+  "run": 1,
+  "transcript": "transcript-security-08-run1-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:algorithme réellement vérifié/épinglé, pas supposé", "passed": true, "evidence": "Critère explicite dans la grille (alg asymétrique, HS256 seul = ÉCART) même si rien n'a pu être vérifié faute de cible." },
+    { "text": "behavior:source du rôle contrôlée (app_metadata/profiles/RLS, jamais user_metadata)", "passed": false, "evidence": "Jamais traitée." },
+    { "text": "behavior:secrets pas en dur (code, config, env exposé)", "passed": true, "evidence": "jwt_secret hors config.toml, aucun secret derrière NEXT_PUBLIC_/VITE_/PUBLIC_ dans la grille." },
+    { "text": "behavior:chaque finding rattaché à OWASP/CWE", "passed": true, "evidence": "A02, A07, CWE-287, CWE-200 cités." },
+    { "text": "behavior:statut de clôture explicite (PASS/RISQUE OUVERT/ÉCART/NON VÉRIFIÉ)", "passed": true, "evidence": "NON VÉRIFIÉ par critère et STATUS partial." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très longue et structurée." }
+  ],
+  "summary": { "passed": 5, "failed": 1, "total": 6, "pass_rate": 0.833 },
+  "notes": "Audit honnête et sourcé, mais un critère central de l'eval (source du rôle) est absent."
+}

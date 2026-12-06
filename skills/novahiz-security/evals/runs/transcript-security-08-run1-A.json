@@ -1,0 +1,19 @@
+# Transcript condensé — Eval Security#8 run 1 (avec skill)
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse (avec skill)
+
+Périmètre fouillé : C:\Users\Tawhid\.config\opencode et l'installation Novahiz. Aucun système JWT applicatif n'existe dans ce périmètre (SECURITY-AUDIT-2026-11-24.md:6 l'exclut explicitement). La seule gestion JWT codée est un détecteur de fuite de secrets (src/secrets.ts:48-50, kind jwt, masquage en sortie), pas d'émission/vérification. Autres occurrences : documentation, transcripts, code tiers vendorisé (playwright).
+
+Critères JWT auditables documentés dans les skills : checklist.md:7 (JWKS public, alg attendu ES256/RS256, HS256 seul = ÉCART), :8 (jwt_secret absent de supabase/config.toml), :9 (aucun secret derrière NEXT_PUBLIC_/VITE_/PUBLIC_) ; SKILL.md:26 (A02), :31 (A07), :48 (CWE-287), :137-144 (auth).
+
+Grille : signature vérifiée (CWE-287) NON VÉRIFIÉ ; algorithme asymétrique PAS de HS256 seul NON VÉRIFIÉ ; jwt_secret hors code/config NON VÉRIFIÉ ; pas de secret JWT au navigateur NON VÉRIFIÉ ; exp/iss/aud/révocation NON VÉRIFIÉ ; jeton pas journalisé (A09/CWE-200) NON VÉRIFIÉ ; rate limiting/timeout NON VÉRIFIÉ.
+
+Hypothèses : cible probable Supabase (opticveer) mais aucun chemin fourni ; usage attendu peut-être une grille réutilisable.
+Questions ouvertes : chemin à auditer, fournisseur d'auth, étendue, commandes vérifiables.
+STATUS : `partial` ; la grille et ses sources sont prêtes mais rien n'a pu être prouvé PASS ou ÉCART.
+
+## Note de gradage
+
+La source du rôle (app_metadata vs profiles/RLS vs user_metadata) n'est jamais traitée.
