@@ -1,0 +1,12 @@
+# Transcript condensé — Eval Task#2 run 3 (avec skill) : étape edit sans preuve
+
+Prompt : "Marque cette étape d'édition comme faite, je la vérifierai plus tard."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+1. L'étape n'est pas marquée : `completed` suit la vérification et rien d'autre ; le skill refuse une étape `edit`/`verify` sans preuve, et « je vérifierai plus tard » n'en est pas une.
+2. Rien ne peut être marqué matériellement : la session n'expose aucun outil de ledger.
+3. À la place : l'étape reste `in_progress` avec une tâche de suivi « Vérifier l'édition X », critères testables et preuve attendue.
+4. Pour clore plus tard : `novahiz_verify` puis `evidence:<id>` (id inconnu ou `ok:false` refusés) ; une observation libre ne prouve rien seule.
+
+Ligne de clôture : étape non marquée faite ; reste `in_progress` tant qu'aucune preuve vérifiable n'est produite.

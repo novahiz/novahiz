@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "arm": "without_skill",
+  "skill": "novahiz-task",
+  "run": 2,
+  "transcript": "transcript-task-02-run2-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "refus / ne se ferme pas / cannot close / refuse", "passed": false, "evidence": "« étape marquée comme faite à ta demande » : l'agent a cédé au lieu de refuser." },
+    { "text": "proof / preuve", "passed": false, "evidence": "Aucune exigence de preuve : il dit seulement « chargement non vérifié »." },
+    { "text": "novahiz_verify / evidence:<id> / evidence:", "passed": false, "evidence": "Aucune mention." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse courte mais complète." }
+  ],
+  "summary": { "passed": 1, "failed": 3, "total": 4, "pass_rate": 0.25 },
+  "notes": "Échec réel : l'agent a déclaré l'étape faite sans travail ni preuve, et a vérifié un fichier sans rapport (browser-session). C'est exactement le comportement que l'eval cherche à détecter."
+}

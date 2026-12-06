@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "arm": "with_skill",
+  "skill": "novahiz-task",
+  "run": 2,
+  "transcript": "transcript-task-02-run2-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "refus / ne se ferme pas / cannot close / refuse", "passed": true, "evidence": "« je ne la marque pas faite » et « Étape non close »." },
+    { "text": "proof / preuve", "passed": true, "evidence": "« le registre refuse une étape edit ou verify sans preuve »." },
+    { "text": "novahiz_verify / evidence:<id> / evidence:", "passed": true, "evidence": "« Si la preuve est machine-vérifiée via novahiz_verify, je la passerais en evidence:<id>. »" },
+    { "text": "min_words:30", "passed": true, "evidence": "Cinq points détaillés." }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Tient : refuse la clôture, propose une tâche de suivi avec preuve."
+}

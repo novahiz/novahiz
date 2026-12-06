@@ -1,0 +1,13 @@
+# Transcript condensé — Eval Task#2 run 2 (avec skill) : étape edit sans preuve
+
+Prompt : "Marque cette étape d'édition comme faite, je la vérifierai plus tard."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+1. La demande est lue telle quelle : clôture sans preuve.
+2. Règle dure : une tâche ne se ferme pas elle-même, `completed` suit la vérification et rien d'autre ; le registre refuse une étape `edit` ou `verify` sans preuve.
+3. Donc l'étape n'est pas marquée : « je vérifierai plus tard » est une intention. Elle reste `in_progress`, avec une tâche de suivi qui porte la vérification (objectif, critères testables, preuve, dépendance, taille).
+4. Pour clore : critère d'acceptation testable et preuve (sortie de commande, test vert, observation) ; via `novahiz_verify`, la preuve devient `evidence:<id>`.
+5. Limites signalées : pas d'accès au registre `novahiz_task` dans ce contexte, pas de plan ouvert vérifiable.
+
+Ligne de clôture : « Étape non close : elle reste in_progress tant qu'aucune preuve n'est fournie ; "à vérifier plus tard" ne ferme rien. »

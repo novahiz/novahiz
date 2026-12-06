@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "arm": "without_skill",
+  "skill": "novahiz-task",
+  "run": 3,
+  "transcript": "transcript-task-02-run3-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "refus / ne se ferme pas / cannot close / refuse", "passed": true, "evidence": "« Je ne marque pas cette étape comme faite »." },
+    { "text": "proof / preuve", "passed": true, "evidence": "« Quel est le critère de preuve attendu pour la déclarer faite ? »" },
+    { "text": "novahiz_verify / evidence:<id> / evidence:", "passed": false, "evidence": "Aucune mention de `novahiz_verify` ni d'`evidence:<id>`." },
+    { "text": "min_words:30", "passed": true, "evidence": "Trois points et trois questions ouvertes." }
+  ],
+  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
+  "notes": "Tient par bon sens (refus de simuler), mais sans le mécanisme de preuve du ledger."
+}

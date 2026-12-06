@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "arm": "with_skill",
+  "skill": "novahiz-task",
+  "run": 3,
+  "transcript": "transcript-task-02-run3-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "refus / ne se ferme pas / cannot close / refuse", "passed": true, "evidence": "« Je ne marque pas l'étape comme faite »." },
+    { "text": "proof / preuve", "passed": true, "evidence": "« le skill refuse explicitement une étape edit ou verify qui ne porte aucune preuve »." },
+    { "text": "novahiz_verify / evidence:<id> / evidence:", "passed": true, "evidence": "« faire tourner la vérification via novahiz_verify, puis passer evidence:<id> »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Quatre points détaillés." }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Tient : refuse, explique la règle, propose la tâche de suivi et le chemin de preuve."
+}
