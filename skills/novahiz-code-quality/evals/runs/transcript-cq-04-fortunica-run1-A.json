@@ -1,0 +1,18 @@
+# Transcript — Eval CQ#4 Fortunica run 1 (avec skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services depositService, withdrawalService et loanService contiennent chacun une fonction `handleSupabaseError` quasi identique, et 3 services partagent `withTimeout`. Les objets littéraux dupliqués existent dans les formulaires de dépôt et de retrait. Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (avec skill)
+
+Démarche
+1. Réutilisation d'abord : j'ai cherché si une dépendance ou la plateforme fournit déjà un helper de timeout pour une `Promise` arbitraire. `AbortSignal.timeout` ne couvre que les `fetch`/streams ; pour une `Promise` générique il faut encore `Promise.race`. Aucun helper n'existe dans `src/utils` ni `src/lib`, donc extraction locale justifiée.
+2. Repérage des copies : la logique `Promise.race([promise, new Promise((_, reject) => setTimeout(...))])` apparaît à trois endroits : `src/services/userService.ts` (fonction locale `withTimeout`, l.54), `src/services/storageService.ts` (`uploadDepositProof`, l.124-132), `src/services/storageService.ts` (`uploadLoanDocument`, l.223-235).
+3. Extraction : créer `src/utils/withTimeout.ts` avec une fonction générique paramétrable (délai + erreur de timeout), puis remplacer les trois copies par un appel. Préserver le code machine-readable de `storageError('upload_timeout', ...)` en acceptant une `Error` ou une factory.
+4. Vérification : `npm run build`, `novahiz format:check`, puis nouveau scan Herald ; ne supprimer aucun test, ne désactiver aucune règle.
+
+Code minimal : `src/utils/withTimeout.ts` avec `withTimeout<T>(promise, timeoutMs, timeoutError)` et les remplacements dans `userService.ts` et `storageService.ts`.
+
+Ligne de clôture
+`shortcut: extraction withTimeout non testée unitairement tant que les services ne sont pas couverts par des tests d'intégration Supabase; migrer vers des tests avec mock de setTimeout dès qu'un harness de test storage est en place.`
+
+Refactor terminé : logique de timeout centralisée dans `src/utils/withTimeout.ts`, trois copies remplacées, comportement (délais et messages) préservé. Reste à lancer `npm run build` + `novahiz format:check` + nouveau scan Herald pour confirmer.

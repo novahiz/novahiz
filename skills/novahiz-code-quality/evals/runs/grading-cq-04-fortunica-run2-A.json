@@ -1,0 +1,27 @@
+{
+  "eval_id": 4,
+  "eval_name": "Trois copies similaires (contexte projet réel Fortunica)",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 2,
+  "transcript": "transcript-cq-04-fortunica-run2-A.json",
+  "expectations": [
+    {
+      "text": "réutilisation / reuse",
+      "passed": true,
+      "evidence": "« Réutilisation d'abord : la fonction `formatIbanDisplay(iban, expanded)` est définie à l'identique dans trois composants... Un helper IBAN existe déjà dans `src/utils/ibanGenerator.ts` (qui exporte `formatIban`, `generateIban`, etc.) : c'est le lieu naturel pour y ajouter `formatIbanDisplay` plutôt que de créer un nouveau fichier ou de laisser les copies. »"
+    },
+    {
+      "text": "déjà / already / standard library",
+      "passed": true,
+      "evidence": "« Un helper IBAN existe déjà dans `src/utils/ibanGenerator.ts` » et « c'est le lieu naturel pour y ajouter `formatIbanDisplay` »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche, code minimal, remplacements et ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill a trouvé un helper IBAN existant (`ibanGenerator.ts`) et proposé d'y ajouter `formatIbanDisplay` plutôt que de créer un nouveau fichier. Le bras sans skill a proposé de créer un nouveau fichier `ibanFormat.ts` sans vérifier l'existant. Différence réelle sur la réutilisation."
+}

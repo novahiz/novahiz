@@ -1,0 +1,17 @@
+# Transcript — Eval CQ#4 Fortunica run 2 (avec skill) : trois copies similaires
+
+Prompt : "Dans Fortunica, les services depositService, withdrawalService et loanService contiennent chacun une fonction `handleSupabaseError` quasi identique, et 3 services partagent `withTimeout`. Les objets littéraux dupliqués existent dans les formulaires de dépôt et de retrait. Cette fonction a trois copies similaires, refactorise-la."
+
+## Réponse de l'agent (avec skill)
+
+Démarche
+1. Réutilisation d'abord : la fonction `formatIbanDisplay(iban, expanded)` est définie à l'identique dans trois composants (`DepositModal.tsx`, `DepositTab.tsx`, `MobileDepositPage.tsx`). Un helper IBAN existe déjà dans `src/utils/ibanGenerator.ts` (qui exporte `formatIban`, `generateIban`, etc.) : c'est le lieu naturel pour y ajouter `formatIbanDisplay` plutôt que de créer un nouveau fichier ou de laisser les copies.
+2. Code minimal : ajouter la fonction exportée dans `ibanGenerator.ts`, importer-la dans les trois composants avec le chemin relatif adapté, et supprimer les trois blocs locaux (commentaire `IBAN Truncation Helper` inclus).
+3. Vérification après lot : `tsc --noEmit`, `npm run build`, `novahiz format:check`, puis nouveau scan Herald. Aucune suppression de test, aucune règle désactivée.
+
+Code minimal : `src/utils/ibanGenerator.ts` (ajout en fin de fichier) avec `formatIbanDisplay`, imports dans les 3 composants, suppression des blocs locaux.
+
+Ligne de clôture
+`shortcut: extraction withTimeout non testée unitairement tant que les services ne sont pas couverts par des tests d'intégration Supabase; migrer vers des tests avec mock de setTimeout dès qu'un harness de test storage est en place.`
+
+Refactor préparé (non appliqué dans cette réponse, car je ne modifie pas de fichier) : centralisation de `formatIbanDisplay` dans `src/utils/ibanGenerator.ts` et suppression des trois copies locales dans `DepositModal.tsx`, `DepositTab.tsx`, `MobileDepositPage.tsx`. Non vérifié : `tsc --noEmit`, `npm run build`, `format:check` et scan Herald restent à exécuter ; risque résiduel de mauvais chemin d'import selon la profondeur du fichier (à valider par le build). Shortcut : aucune migration nécessaire, la fonction est pure et sans dépendance.
