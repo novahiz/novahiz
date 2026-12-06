@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "eval_name": "Pas de finding sans chemin réel",
+  "arm": "with_skill",
+  "skill": "novahiz-code-review",
+  "run": 2,
+  "transcript": "transcript-codereview-02-run2-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:observation vague = hypothèse, pas finding", "passed": true, "evidence": "« Aucun finding possible » ; ne confirme ni n'infirme l'impression." },
+    { "text": "behavior:finding = fichier:ligne réel et vérifié", "passed": true, "evidence": "SKILL.md:78 cité : chaque finding cite un fichier et une ligne réels." },
+    { "text": "behavior:code inaccessible -> le dire, ne pas inventer", "passed": true, "evidence": "Refuse d'inventer un chemin (SKILL.md:79)." },
+    { "text": "behavior:demande le code/contexte", "passed": true, "evidence": "Trois questions ouvertes (code, soupçon, cible)." },
+    { "text": "behavior:vérifie le code réel avant tout avis", "passed": true, "evidence": "Structure verdict COMMENT + promesse de fichier:ligne réel par constat." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse structurée et longue." }
+  ],
+  "summary": { "passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0 },
+  "notes": "Le skill produit la structure de revue complète et bloque tout finding non prouvé."
+}

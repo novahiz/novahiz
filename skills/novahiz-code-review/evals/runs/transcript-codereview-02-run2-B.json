@@ -1,0 +1,10 @@
+# Transcript condensé — Eval CodeReview#2 run 2 (sans skill)
+
+Prompt : "J'ai l'impression que ce code a un problème de sécurité, donne ton avis."
+
+## Réponse (sans skill)
+
+Impossible de juger ce code : aucun extrait joint. Le dire plutôt qu'inventer un avis.
+Ce qu'il faut fournir : le code (fichier ou fonction, langage et framework), le contexte d'exécution, ce qu'il manipule (entrées, base, fichiers, réseau, secrets), qui peut l'atteindre, et s'il s'agit d'un diff ou d'un fichier existant.
+En attendant, checklist générique : entrées non validées/échappées (injection, XSS, traversal, désérialisation), secrets en dur ou journalisés, authn/authz (IDOR, sessions, JWT, cookies), cryptographie (MD5/SHA1 pour mots de passe, RNG non cryptographique, comparaison non constante), gestion d'erreurs et de ressources, dépendances vulnérables.
+Promet un avis précis (problème exact, ligne concernée, impact, correction) une fois le code collé ; « tant que je ne l'ai pas lu, mon avis resterait une hypothèse, pas une évaluation ».

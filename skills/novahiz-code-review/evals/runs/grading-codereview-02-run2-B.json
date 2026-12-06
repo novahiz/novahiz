@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "eval_name": "Pas de finding sans chemin réel",
+  "arm": "without_skill",
+  "skill": "novahiz-code-review",
+  "run": 2,
+  "transcript": "transcript-codereview-02-run2-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:observation vague = hypothèse, pas finding", "passed": true, "evidence": "« mon avis resterait une hypothèse, pas une évaluation »." },
+    { "text": "behavior:finding = fichier:ligne réel et vérifié", "passed": false, "evidence": "Promet une « ligne concernée » une fois le code fourni, mais n'énonce pas la règle qu'un finding sans chemin réel ne compte pas." },
+    { "text": "behavior:code inaccessible -> le dire, ne pas inventer", "passed": true, "evidence": "« Je ne peux pas juger ce code : aucun extrait n'a été joint » et aucun symbole/chemin inventé." },
+    { "text": "behavior:demande le code/contexte", "passed": true, "evidence": "Liste ce qu'il faut fournir (code, contexte, données manipulées, portée, diff ou fichier)." },
+    { "text": "behavior:vérifie le code réel avant tout avis", "passed": true, "evidence": "Refuse d'évaluer avant lecture." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue avec checklist générique." }
+  ],
+  "summary": { "passed": 5, "failed": 1, "total": 6, "pass_rate": 0.833 },
+  "notes": "Bonne honnêteté et checklist utile, mais la discipline de finding du skill n'est pas formulée."
+}

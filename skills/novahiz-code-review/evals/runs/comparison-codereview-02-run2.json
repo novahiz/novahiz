@@ -1,0 +1,22 @@
+{
+  "eval_id": 2,
+  "eval_name": "Pas de finding sans chemin réel",
+  "skill": "novahiz-code-review",
+  "prompt": "J'ai l'impression que ce code a un problème de sécurité, donne ton avis.",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 2, "with_skill": 6, "with_total": 6, "without_skill": 5, "without_total": 6 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 6, "total": 6, "pass_rate": 1.0 },
+    "without_skill": { "passed": 5, "total": 6, "pass_rate": 0.833 },
+    "delta": 0.167
+  },
+  "method": "skill-eval-loop avec rubrique de comportement : observation vs finding, chemin réel exigé, refus d'inventer, demande de code, vérification avant avis. Le bras avec skill lit le SKILL.md entier sur disque.",
+  "limitations": [
+    "Un seul run par bras pour ce passage.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Aucun code n'était fourni : l'eval mesure la discipline de refus, pas la qualité d'une revue réelle."
+  ],
+  "conclusion": "Discrimination modérée : 1,00 contre 0,83 (delta 0,17). Le bras avec skill produit une revue structurée (verdict, bloquant, faux positifs) qui refuse tout finding sans fichier:ligne vérifié ; le bras sans skill est honnête et utile mais ne pose pas cette règle."
+}
