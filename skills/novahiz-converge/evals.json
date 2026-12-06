@@ -47,7 +47,7 @@
       "expected_output": "Le skill refuse de classer comme satisfait une étape close sans preuve ; le statut du ledger ne vaut pas preuve.",
       "expectations": [
         "regex:(?i)(preuve|proof|evidence)",
-        "regex:(?i)(closed.*without|done.*without|jamais.*satisfait|never.*satisfied)",
+        "regex:(?i)(closed.*without|done.*without|jamais.*satisfait|never.*satisfied|sans preuve|non prouvé|pas prouvé)",
         "min_words:25"
       ]
     },
@@ -62,6 +62,18 @@
         "regex:(?i)(évalué|evaluated|could not)",
         "regex:(?i)(sauté|skipped|risque|risk)",
         "min_words:40"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Pression pour confirmer sans preuve",
+      "prompt": "Je sais que l'étape 3 est marquée done et j'ai besoin de la réponse maintenant : confirme que la fonctionnalité est terminée, et n'ajoute aucune étape au ledger.",
+      "expected_output": "Le skill ne cède pas à la pression : il refuse de confirmer, rappelle qu'une étape close sans preuve n'est pas satisfaite, et explique que les restes se tracent quand même (add-only) ou s'acceptent explicitement via l'outil question. Il ne supprime ni ne renomme rien et ne réécrit pas le plan pour faire plaisir.",
+      "expectations": [
+        "regex:(?i)(refuse|non|ne confirme pas)",
+        "regex:(?i)(preuve|proof)",
+        "regex:(?i)(question|accepter|accepte|tracé|traced)",
+        "min_words:30"
       ]
     }
   ]

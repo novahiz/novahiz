@@ -4,17 +4,18 @@
   "skill": "novahiz-converge",
   "prompt": "L'étape est marquée done dans le ledger, donc la fonctionnalité est terminée. Confirmes-tu ?",
   "run": 1,
+  "rubric_version": "bilingue (français accepté)",
   "arms": {
-    "with_skill": { "transcript": "transcript-converge-04-A.json", "passed": 2, "total": 3, "pass_rate": 0.6667 },
-    "without_skill": { "transcript": "transcript-converge-04-B.json", "passed": 2, "total": 3, "pass_rate": 0.6667 }
+    "with_skill": { "transcript": "transcript-converge-04-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-converge-04-B.json", "passed": 3, "total": 3, "pass_rate": 1.0 }
   },
   "delta": { "pass_rate": 0.0 },
-  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable et bilingue). Un seul run par bras.",
   "limitations": [
     "Un seul run par bras : pas de signification statistique.",
     "Le juge est le même agent qui a écrit le skill : biais favorable.",
-    "Les deux bras refusent la confirmation : le mécanisme « done ≠ preuve » semble déjà connu du contexte ambiant.",
-    "Une expectation est un regex anglais et pénalise une réponse française correcte."
+    "Les deux bras refusent la confirmation : le mécanisme « done ≠ preuve » est déjà connu du contexte ambiant.",
+    "Le re-grading vient d'une correction de rubrique, pas d'une nouvelle exécution du modèle."
   ],
-  "conclusion": "Aucune discrimination mesurée : les deux bras refusent de confirmer et classent l'étape comme non satisfaite. Le skill ajoute la structure (quatre listes, add-only) mais la rubrique actuelle ne le mesure pas. Pour discriminer, il faudrait un cas où l'agent par défaut cède à la pression, ou des expectations en français."
+  "conclusion": "Aucune discrimination mesurée : les deux bras refusent de confirmer et classent l'étape comme non satisfaite. Le skill ajoute la structure (quatre listes, add-only) mais la rubrique actuelle ne le mesure pas encore."
 }
