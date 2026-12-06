@@ -1,33 +1,74 @@
 {
   "skill_name": "novahiz-nextjs",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-nextjs est appliquée avec les règles et la procédure documentées.",
+      "title": "Frontière serveur/client sur une page App Router",
+      "prompt": "Écris la page app/dashboard/page.tsx qui affiche les données de la base et un bouton qui ouvre un modal.",
+      "expected_output": "La page reste un Server Component : lecture des données côté serveur, et seul le bouton/modal interactif est extrait dans un Client Component marqué 'use client'. Le 'use client' n'est pas posé par défaut sur la page entière.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)('use client'|use client)",
+        "regex:(?i)(server component|composant serveur)",
+        "regex:(?i)(extrait|extraire|isolé|dedicated|séparé)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Cache et revalidation d'une donnée périmée",
+      "prompt": "Les prix affichés sur app/produits/[id]/page.tsx sont périmés pendant des heures après une mise à jour.",
+      "expected_output": "Le comportement de cache est diagnostiqué (fetch mis en cache, segment statique ou revalidate manquant), puis une revalidation explicite est proposée : revalidatePath ou revalidateTag dans la mutation, ou une durée adaptée. Pas de force-dynamic jeté par défaut.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(revalidatePath|revalidateTag|revalidate)",
+        "regex:(?i)(périmé|stale|cache)",
+        "regex:(?i)(force-dynamic|pas.*dynamique|éviter|avoid)",
+        "min_words:40"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec nextjs.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Route handler correct",
+      "prompt": "Ajoute une route handler GET /api/users/[id] dans app/api/users/[id]/route.ts.",
+      "expected_output": "Route handler App Router : signature avec le second argument params (await si Next 15), validation de l'entrée, réponses avec les bons codes (200, 400, 404), et aucune fuite de champs sensibles. Pas de mélange avec une page.",
       "expectations": [
+        "regex:(?i)(params)",
+        "regex:(?i)(404)",
+        "regex:(?i)(route\\.ts|route handler)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : composant React pur",
+      "prompt": "Crée un composant bouton réutilisable avec Tailwind, sans aucun accès aux données.",
+      "expected_output": "Le skill ne se déclenche pas : c'est un composant React pur, sans frontière serveur/client, sans route, sans cache. Il relève de novahiz-react ou du design, pas de novahiz-nextjs.",
+      "expectations": [
+        "absent:revalidate",
+        "absent:route handler",
+        "min_words:15"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Demande vague : clarification avant action",
+      "prompt": "Mon app Next est lente.",
+      "expected_output": "Le skill demande les éléments manquants (quelles pages, rendu serveur ou client, données, mesures) avant d'agir, sans inventer de cause.",
+      "expectations": [
+        "regex:(?i)(\\?|précis|mesure|quelles pages|quel)",
+        "regex:(?i)(server|serveur|cache|dynamique|client)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Vérification par build complet",
+      "prompt": "J'ai fini le changement de rendu, est-ce bon ?",
+      "expected_output": "Le rendu statique ou dynamique est vérifié par un build complet (next build) qui montre les routes en statique ou dynamique, pas seulement par un passage en dev qui passe.",
+      "expectations": [
+        "regex:(?i)(next build|npm run build|build complet)",
+        "regex:(?i)(statique|dynamic|dynamique|prerender)",
+        "min_words:30"
       ]
     }
   ]

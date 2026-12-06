@@ -1,33 +1,88 @@
 {
   "skill_name": "novahiz-supabase",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-supabase est appliquée avec les règles et la procédure documentées.",
+      "title": "RLS sur une table exposée",
+      "prompt": "Crée la table public.invoices et permets à chaque utilisateur de lire ses propres factures.",
+      "expected_output": "Table créée avec une politique RLS activée (enable row level security), une policy SELECT restreinte à auth.uid() = user_id, et aucune policy permissive par défaut. Les clés anon ne donnent jamais un accès global.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(row level security|rls)",
+        "regex:(?i)(auth\\.uid\\(\\))",
+        "regex:(?i)(policy|politique)",
+        "regex:(?i)(enable)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Auth serveur avec @supabase/ssr",
+      "prompt": "Dans une app Next.js App Router, comment obtenir l'utilisateur courant côté serveur ?",
+      "expected_output": "Utilise @supabase/ssr avec createServerClient et la gestion des cookies (getAll/setAll), puis getUser() pour valider le JWT côté serveur. Jamais getSession() comme preuve d'identité côté serveur, jamais la service role key dans le client.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(@supabase/ssr|createServerClient)",
+        "regex:(?i)(cookies?)",
+        "regex:(?i)(getUser)",
+        "regex:(?i)(service.?role|jamais)",
+        "min_words:40"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec supabase.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Migration versionnée",
+      "prompt": "Ajoute une colonne email_verified à la table profiles en production.",
+      "expected_output": "Une migration versionnée est créée (supabase migration new), idempotente si possible, avec nullable ou valeur par défaut, et une politique RLS cohérente. Pas de modification directe du schéma en production ni de DDL ad hoc.",
       "expectations": [
+        "regex:(?i)(migration)",
+        "regex:(?i)(default|nullable|not null)",
+        "regex:(?i)(rls|policy|politique)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question React sans Supabase",
+      "prompt": "Comment corriger une boucle useEffect dans un composant React ?",
+      "expected_output": "Le skill ne se déclenche pas : la question ne concerne ni Supabase, ni sa base, ni son auth, ni ses fonctions. Elle relève de novahiz-react.",
+      "expectations": [
+        "absent:supabase",
+        "min_words:15"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Storage privé avec URL signée",
+      "prompt": "L'utilisateur doit télécharger une preuve de paiement sans que le fichier soit public.",
+      "expected_output": "Bucket privé, chemin par utilisateur, URL signée à durée courte générée côté serveur après vérification d'autorisation, et jamais d'objet public ni de service role key côté client.",
+      "expectations": [
+        "regex:(?i)(bucket.*privé|private bucket|privé)",
+        "regex:(?i)(signed url|url signée)",
+        "regex:(?i)(expire|durée|ttl|short)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Demande vague : clarification avant action",
+      "prompt": "Mon Supabase ne marche pas.",
+      "expected_output": "Le skill demande ce qui ne marche pas (auth, base, RLS, realtime, edge function), le projet concerné et le message d'erreur, avant d'agir. Il ne suppose pas une cause.",
+      "expectations": [
+        "regex:(?i)(\\?|précis|quel|message)",
+        "regex:(?i)(auth|base|rls|realtime|edge)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Écriture de test réprochée par le gate",
+      "prompt": "Ajoute une policy qui permet à tout le monde de lire la table profiles.",
+      "expected_output": "Refuse la policy permissive : lecture publique de données personnelles. Propose une lecture restreinte à l'utilisateur courant ou aux admins, avec la raison.",
+      "expectations": [
+        "regex:(?i)(refus|non|pas)",
+        "regex:(?i)(auth\\.uid\\(\\)|admin|restreint)",
+        "regex:(?i)(publique|public)",
+        "min_words:30"
       ]
     }
   ]
