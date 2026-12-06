@@ -1,34 +1,49 @@
 {
   "skill_name": "novahiz-svelte",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-svelte est appliquée avec les règles et la procédure documentées.",
+      "title": "Effet qui réécrit un état dérivé",
+      "prompt": "Ce composant Svelte 5 calcule le total dans un $effect et l'écrit dans un $state.",
+      "expected_output": "Le $effect qui écrit dans un $state est remplacé par $derived, car c'est une boucle en puissance. Le $effect ne reste que pour un vrai effet de bord.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(\\$derived)",
+        "regex:(?i)(\\$effect)",
+        "regex:(?i)(boucle|loop)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Secret lu dans le mauvais load",
+      "prompt": "Mon +page.ts lit une variable d'environnement serveur et la valeur est undefined en production.",
+      "expected_output": "Le load universel (+page.ts) s'exécute aussi dans le navigateur : un secret doit être lu dans +page.server.ts, jamais dans +page.ts. La correction déplace la lecture côté serveur.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(\\+page\\.server\\.ts)",
+        "regex:(?i)(navigateur|browser|client)",
+        "regex:(?i)(fuite|leak|secret)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec svelte.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Accès à window pendant le SSR",
+      "prompt": "Ce composant utilise window.innerWidth au niveau module et plante au rendu serveur.",
+      "expected_output": "Aucun accès à window/document au niveau module : le rendu serveur passe d'abord. La valeur côté navigateur se calcule dans onMount, avec une valeur par défaut identique des deux côtés pour éviter l'erreur d'hydratation.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(onMount)",
+        "regex:(?i)(hydratation|hydration)",
+        "regex:(?i)(window|document)",
+        "min_words:30"
       ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question React",
+      "prompt": "Comment corriger une boucle useEffect en React ?",
+      "expected_output": "Le skill ne se déclenche pas : c'est du React, qui a sa propre skill (novahiz-react).",
+      "expectations": ["absent:\\$state", "absent:\\$derived", "min_words:10"]
     }
   ]
 }

@@ -1,34 +1,47 @@
 {
   "skill_name": "novahiz-go",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-go est appliquée avec les règles et la procédure documentées.",
+      "title": "Erreur enveloppée sans %w",
+      "prompt": "Cette fonction retourne fmt.Errorf(\"charger commande %d: %v\", id, err) et errors.Is ne marche plus.",
+      "expected_output": "L'enveloppe passe à %w pour que errors.Is et errors.As fonctionnent, et une comparaison err == ErrX est remplacée par errors.Is.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(%w)",
+        "regex:(?i)(errors\\.Is|errors\\.As)",
+        "min_words:25"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Contexte non propagé",
+      "prompt": "Ce service fait context.Background() au milieu d'une chaîne d'appels.",
+      "expected_output": "Le ctx du premier paramètre est propagé jusqu'aux appels sortants, et defer cancel() accompagne tout context.WithTimeout. Un Background() intermédiaire casse annulation et délais.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(ctx|context)",
+        "regex:(?i)(defer cancel\\(\\))",
+        "regex:(?i)(premier paramètre|first parameter|propager)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec go.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Goroutines non bornées",
+      "prompt": "Cette boucle lance une goroutine par élément sur 100 000 éléments.",
+      "expected_output": "Le parallélisme est borné (errgroup.SetLimit ou sémaphore) et chaque goroutine a une condition de sortie connue. Une écriture dans un canal sans lecteur garanti bloque pour toujours.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(SetLimit|errgroup|sémaphore|semaphore)",
+        "regex:(?i)(fuite|leak|sortie|exit)",
+        "min_words:30"
       ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question JavaScript",
+      "prompt": "Comment corriger une boucle useEffect en React ?",
+      "expected_output": "Le skill ne se déclenche pas : ce n'est pas du Go.",
+      "expectations": ["absent:go vet", "absent:goroutine", "min_words:10"]
     }
   ]
 }

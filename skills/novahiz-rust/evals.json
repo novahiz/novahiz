@@ -1,34 +1,47 @@
 {
   "skill_name": "novahiz-rust",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-rust est appliquée avec les règles et la procédure documentées.",
+      "title": "unwrap dans une bibliothèque",
+      "prompt": "Cette fonction de lib utilise unwrap() sur un Result qui vient d'une entrée.",
+      "expected_output": "L'unwrap est remplacé par la propagation (? avec une erreur typée) : dans une bibliothèque, c'est un bug livré. expect n'est acceptable que pour un invariant documenté, avec la raison.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(\\?|propagation|result)",
+        "regex:(?i)(panic|unwrap)",
+        "min_words:25"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Signature qui emprunte au lieu de posséder",
+      "prompt": "Cette fonction prend &String et &Vec<T>, et fait des clones.",
+      "expected_output": "Les paramètres deviennent &str et &[T] : plus large, gratuit, et ça évite les clones chez l'appelant. Le clone qui ne sert qu'à faire taire l'emprunteur est signalé.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(&str)",
+        "regex:(?i)(&\\[T\\]|slice)",
+        "regex:(?i)(clone)",
+        "min_words:25"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec rust.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Blocage dans un contexte async",
+      "prompt": "Ce handler async appelle une bibliothèque bloquante de lecture disque.",
+      "expected_output": "L'appel bloquant passe par tokio::task::spawn_blocking, et le parallélisme est borné. Un verrou tenu à travers un .await est aussi signalé.",
       "expectations": [
+        "regex:(?i)(spawn_blocking)",
+        "regex:(?i)(await|async)",
         "min_words:25"
       ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question TypeScript",
+      "prompt": "Comment typer correctement ce générique TypeScript ?",
+      "expected_output": "Le skill ne se déclenche pas : ce n'est pas du Rust.",
+      "expectations": ["absent:cargo", "absent:clippy", "min_words:10"]
     }
   ]
 }

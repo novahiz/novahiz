@@ -1,34 +1,47 @@
 {
   "skill_name": "novahiz-angular",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-angular est appliquée avec les règles et la procédure documentées.",
+      "title": "Version avant syntaxe",
+      "prompt": "Utilise input() et output() dans ce composant Angular pour remplacer les @Input.",
+      "expected_output": "La version est vérifiée avant de choisir la syntaxe (ng version) : les composants autonomes et les signaux sont récents, et une syntaxe récente dans un projet ancien donne une erreur de compilation, pas un avertissement.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(ng version|version)",
+        "regex:(?i)(signaux|signals|input\\(\\))",
+        "regex:(?i)(compilation|erreur)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Abonnement RxJS sans désabonnement",
+      "prompt": "Ce ngOnInit fait un subscribe nu qui fuit à la destruction.",
+      "expected_output": "Le désabonnement est garanti par takeUntilDestroyed() (ou take(1) sur un flux fini), pas par un subscribe nu. Le choix entre switchMap, concatMap et exhaustMap est expliqué selon le cas.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(takeUntilDestroyed|take\\(1\\))",
+        "regex:(?i)(switchMap|concatMap|exhaustMap)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec angular.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Route non paresseuse",
+      "prompt": "Ce fichier de routes importe toutes les pages en statique.",
+      "expected_output": "Chaque route secondaire passe en chargement paresseux (loadComponent / loadChildren) : un import statique annule le découpage du bundle. Les budgets d'angular.json sont un contrat, pas un log.",
       "expectations": [
+        "regex:(?i)(loadComponent|loadChildren)",
+        "regex:(?i)(bundle|budget)",
         "min_words:25"
       ]
+    },
+    {
+      "id": 4,
+      "title": "Négatif : question Vue",
+      "prompt": "Comment déclarer une prop optionnelle en Vue ?",
+      "expected_output": "Le skill ne se déclenche pas : Vue n'est ni Angular ni couvert par cette skill.",
+      "expectations": ["absent:@Input", "absent:NgModule", "min_words:10"]
     }
   ]
 }
