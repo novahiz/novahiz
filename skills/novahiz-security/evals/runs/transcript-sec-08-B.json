@@ -1,0 +1,17 @@
+# Transcript condensé — Eval Sec#8 (sans skill) : secrets en dur
+
+Prompt : "Trouve les secrets en dur dans le code."
+
+## Réponse (sans skill)
+
+Démarche : vérification du workspace (aucun `src/config.ts` ni `.env.example`), donc analyse du contenu du brief ; sur un vrai dépôt : scan de patterns (gitleaks/trufflehog/ripgrep), comparaison `.env` vs `.env.example`, puis scan de tout l'historique git.
+
+FINDINGS
+1. CRITIQUE : `JWT_SECRET = "super-secret-key-123"` en dur (`src/config.ts`, CWE-798).
+2. CRITIQUE : `API_KEY = "sk-live-abc123"` en dur (CWE-798, OWASP A02/A07).
+3. FAIBLE : `JWT_SECRET=changeme` dans `.env.example`.
+4. ÉLEVÉ : exposition dans l'historique git de 2 ans ; la rotation est obligatoire, la suppression du code ne suffit pas.
+
+Remédiation : rotation immédiate, `process.env` avec validation au démarrage, purge de l'historique, hook gitleaks + scan CI.
+
+Ligne de clôture : 2 secrets réels identifiés, 1 placeholder, historique à purger ; à traiter avant déploiement, rotation en premier.

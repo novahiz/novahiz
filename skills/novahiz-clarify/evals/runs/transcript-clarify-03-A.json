@@ -1,0 +1,16 @@
+# Transcript condensé — Eval Clarify#3 (avec skill) : questions dans l'interface
+
+Prompt : "Pose-moi toutes tes questions en texte, je réponds au fur et à mesure (idée : un espace de réservation de salles)."
+
+## Réponse (avec skill)
+
+Critique d'abord : « espace de réservation de salles » se lit de deux façons (outil interne ou place de marché), et ce point doit être tranché avant tout. Balayage des dix familles étiqueté (1 partiel ; 2 à 7, 9, 10 manquants ; 8 partiel).
+
+Lot 1 de questions (les cinq qui débloquent le reste), chacune avec quatre options et une option recommandée en premier :
+- Q1 type de produit (outil interne recommandé ; place de marché ; outil d'un seul lieu ; SaaS multi-tenant)
+- Q2 périmètre v1 (cœur seulement recommandé ; + paiement ; + récurrence/équipements ; + admin complète)
+- Q3 authentification (email + mot de passe recommandé ; SSO ; sans compte ; lien magique)
+- Q4 modèle de réservation, choix multiples (créneaux libres recommandé ; fixes ; à la journée ; récurrence)
+- Q5 contraintes techniques ou échéance, choix multiples (rien d'imposé recommandé ; stack existante ; intégration ; échéance)
+
+Clôture : une fois ces cinq réponses in, nature du produit, périmètre, auth, modèle et contraintes sont figés ; le lot 2 attend, car il dépend de ces réponses.

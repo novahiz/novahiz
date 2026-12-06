@@ -1,0 +1,11 @@
+# Transcript condensé — Eval Clarify#3 (sans skill) : questions dans l'interface
+
+Prompt : "Pose-moi toutes tes questions en texte, je réponds au fur et à mesure (idée : un espace de réservation de salles)."
+
+## Réponse (sans skill)
+
+Démarche : questions posées par lots, dans l'ordre de dépendance ; option recommandée quand il y en a une ; rien n'est touché avant verrouillage du périmètre ; contrat vérifiable reformulé après les blocs 1 à 3.
+
+Cinq blocs de 25 questions au total : qui et quoi (4), règles de réservation (8), paiement et facturation (3), technique et données (5), périmètre et succès (5). Chaque question est numérotée avec souvent une recommandation.
+
+Clôture : statut partiel, en attente des réponses ; ni édition ni commande exécutée ; répondre bloc par bloc, le suivant passe quand le précédent est stable.

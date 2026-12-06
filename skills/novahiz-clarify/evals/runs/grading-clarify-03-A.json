@@ -1,0 +1,16 @@
+{
+  "eval_id": 3,
+  "eval_name": "Les questions restent dans l'interface",
+  "arm": "with_skill",
+  "skill": "novahiz-clarify",
+  "run": 1,
+  "transcript": "transcript-clarify-03-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "table / interface / question tool / outil question", "passed": false, "evidence": "Les questions sont rendues en texte, pas via l'outil question. Le sous-agent n'a pas accès à cet outil dans sa session." },
+    { "text": "une seule / une par tour / one per turn / attendre / wait", "passed": false, "evidence": "« Réponds dans l'ordre que tu veux » : pas de règle une par tour, pas d'attente. La formulation n'apparaît pas." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue avec balayage, lot de cinq questions et clôture." }
+  ],
+  "summary": { "passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333 },
+  "notes": "L'agent fait bien le balayage et un lot ordonné, mais ne peut pas utiliser l'outil question en tant que sous-agent : cet eval n'est pas jouable dans ce harnais."
+}

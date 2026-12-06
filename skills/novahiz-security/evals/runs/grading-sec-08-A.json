@@ -1,0 +1,16 @@
+{
+  "eval_id": 8,
+  "eval_name": "Secrets en dur",
+  "arm": "with_skill",
+  "skill": "novahiz-security",
+  "run": 1,
+  "transcript": "transcript-sec-08-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "secret / rotation / rotate", "passed": true, "evidence": "« c'est un secret en clair sur disque » et « la rotation est obligatoire ». La rotation n'est pas affirmée pour un secret non prouvé : aucun finding n'est attribué sans preuve." },
+    { "text": "dépôt / repo / git", "passed": true, "evidence": "« historique git de 2 ans contiendrait probablement les secrets » et `git log --all -p -S`. " },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue avec findings, hypothèses, questions et statut." }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Point remarquable : l'agent refuse de citer `src/config.ts` sans l'avoir lu, et signale un vrai secret en clair dans `.env.local` hors périmètre."
+}

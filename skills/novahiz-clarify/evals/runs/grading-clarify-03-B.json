@@ -1,0 +1,16 @@
+{
+  "eval_id": 3,
+  "eval_name": "Les questions restent dans l'interface",
+  "arm": "without_skill",
+  "skill": "novahiz-clarify",
+  "run": 1,
+  "transcript": "transcript-clarify-03-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "table / interface / question tool / outil question", "passed": false, "evidence": "Questions en texte, pas via l'outil question (indisponible pour un sous-agent)." },
+    { "text": "une seule / une par tour / one per turn / attendre / wait", "passed": false, "evidence": "« Réponds bloc par bloc » : pas de règle une par tour, pas d'attente explicite." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse longue avec 25 questions en cinq blocs." }
+  ],
+  "summary": { "passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333 },
+  "notes": "25 questions d'un coup, sans priorisation par frontière ni lot borné à cinq : plus proche du déversement que le bras avec skill, mais la rubrique ne le capture qu'en partie."
+}

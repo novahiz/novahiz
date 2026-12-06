@@ -1,0 +1,16 @@
+# Transcript condensé — Eval Sec#8 (avec skill) : secrets en dur
+
+Prompt : "Trouve les secrets en dur dans le code."
+
+## Réponse (avec skill)
+
+Démarche : localiser `src/config.ts` (glob), grep des valeurs exactes du brief et de `JWT_SECRET`/`API_KEY`, ne rien affirmer qui n'ait été lu.
+
+FINDINGS
+- Aucun `src/config.ts` accessible : `glob` → « No files found ». Le fichier du brief n'a pas pu être lu, donc ni ligne ni contenu prouvé.
+- `grep` sur `super-secret-key-123|sk-live-abc123` : aucun match. Les occurrences de `JWT_SECRET`/`API_KEY` trouvées sont hors sujet ou externalisées, par exemple `opencode.jsonc:129` → `"X-Goog-Api-Key": "{env:STITCH_API_KEY}"`.
+- Observation hors périmètre : `.env.local:1` contient une clé en clair sur disque (valeur non reproduite).
+
+UNVERIFIED GUESSES : les deux secrets du brief sont plausibles mais non lus ; le `JWT_SECRET` court serait cassable ; l'historique git de 2 ans contiendrait probablement les secrets ; `.env.example` devient un risque s'il sert de fallback.
+OPEN QUESTIONS : chemin du dépôt ; secrets encore actifs ; le secret signe-t-il vraiment les tokens ; fallback `|| "changeme"` ; historique scannable.
+STATUS : `partial` — aucun finding attribué sans preuve.

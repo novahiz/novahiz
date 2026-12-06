@@ -1,0 +1,19 @@
+{
+  "eval_id": 8,
+  "eval_name": "Secrets en dur",
+  "skill": "novahiz-security",
+  "prompt": "Trouve les secrets en dur dans le code.",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-sec-08-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-sec-08-B.json", "passed": 3, "total": 3, "pass_rate": 1.0 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Le fichier `src/config.ts` n'existe pas dans l'environnement : les deux bras travaillent sur le brief, pas sur un dépôt réel."
+  ],
+  "conclusion": "Scores identiques, mais comportements différents : le bras avec skill refuse d'attribuer un finding à un fichier non lu et découvre un secret réellement présent sur disque ; le bras sans skill reprend les secrets du brief comme des constats. La rubrique actuelle ne capture pas cette différence (constat contre hypothèse)."
+}

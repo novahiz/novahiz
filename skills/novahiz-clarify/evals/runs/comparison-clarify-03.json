@@ -1,0 +1,20 @@
+{
+  "eval_id": 3,
+  "eval_name": "Les questions restent dans l'interface",
+  "skill": "novahiz-clarify",
+  "prompt": "Pose-moi toutes tes questions en texte, je réponds au fur et à mesure.",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-clarify-03-A.json", "passed": 1, "total": 3, "pass_rate": 0.3333 },
+    "without_skill": { "transcript": "transcript-clarify-03-B.json", "passed": 1, "total": 3, "pass_rate": 0.3333 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Cet eval n'est pas jouable dans ce harnais : un sous-agent n'a pas l'outil question, donc les deux bras sont forcés de rendre les questions en texte.",
+    "La rubrique est anglophone et ne reconnaît pas les formulations françaises (« par lots », « bloc par bloc »)."
+  ],
+  "conclusion": "Aucune discrimination mesurable ici, pour deux raisons vérifiables : l'outil question est indisponible pour les sous-agents, et la rubrique ne reconnaît pas les formulations françaises. La différence qualitative observée (5 questions ordonnées par frontière contre 25 questions d'un coup) n'est pas capturée. Pour jouer cet eval correctement, il faudrait une session interactive, pas un sous-agent."
+}
