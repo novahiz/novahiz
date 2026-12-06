@@ -1,33 +1,63 @@
 {
   "skill_name": "novahiz-stitch-fidelity",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "Prove a screen matches its Stitch reference instead of asser",
-      "expected_output": "La skill novahiz-stitch-fidelity est appliquée avec les règles et la procédure documentées.",
+      "title": "Marqueur de fraîcheur avant tout verdict",
+      "prompt": "Compare l'écran OTP avec sa maquette Stitch.",
+      "expected_output": "Le composite est régénéré avec un nouveau nonce, servi, ouvert dans un nouvel onglet avec `?v=<nonce>`, et le marqueur `STITCH_FRESH_<nonce>` est confirmé visible dans la capture avant tout jugement. Marqueur absent → redémarrer à l'étape 5, jamais juger une image périmée.",
       "expectations": [
-        "regex:(?i)(Prove)",
+        "regex:(?i)(STITCH_FRESH|nonce)",
+        "regex:(?i)(cache|stale|périm)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Pas de référence, pas de verdict",
+      "prompt": "L'écran home n'a pas encore de PNG de référence local.",
+      "expected_output": "La référence est d'abord récupérée via le MCP Stitch (`get_screen`, projet avec `htmlCode` et capture) ou depuis le `*-hi.png` exporté, puis écrite au chemin du config. Sans référence : l'écran est enregistré comme non évaluable, jamais noté.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(get_screen|MCP)",
+        "regex:(?i)(non évaluable|not evaluable)",
+        "regex:(?i)(hi\\.png|export)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec stitch-fidelity.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Chaque écart porte un nombre",
+      "prompt": "J'ai l'impression que le bouton est trop petit et le bas de l'écran mal calé.",
+      "expected_output": "Chaque ligne de la grille reçoit PASS ou DIVERGE avec une mesure en px, dp, hex ou nom de token, tirée des fichiers de bounds : inset bas en px, tailles de cibles tactiles, bornes de texte. Un DIVERGE sans mesure est une devinette et n'est pas recevable.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(PASS|DIVERGE)",
+        "regex:(?i)(px|dp|hex|token)",
+        "regex:(?i)(devinette|guess|sans mesure)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Échelle d'accès et unités",
+      "prompt": "L'écran est derrière un mur d'authentification, et j'ai un tap target en dp.",
+      "expected_output": "L'échelle est suivie dans l'ordre : deep link, route initiale, puis taps réels (uiautomator dump, bounds, input tap). Un écran inatteignable est enregistré comme non évaluable avec la raison, ce qui est un résultat valide, contrairement à un verdict fabriqué. Le dp se convertit en px par `adb.density`, jamais comparé brut au px, et la capture passe par `adb exec-out screencap -p`.",
+      "expectations": [
+        "regex:(?i)(non évaluable|not evaluable)",
+        "regex:(?i)(density)",
+        "regex:(?i)(exec-out|screencap)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : ni design ni accessibilité",
+      "prompt": "Trouve les couleurs trop contrastées et juge si la maquette est belle.",
+      "expected_output": "Le skill ne se déclenche pas pour ces deux demandes : juger la beauté relève de `impeccable` et le contraste de `novahiz-wcag-audit`. La fidélité mesure la correspondance à une référence précise, pas la qualité du design.",
+      "expectations": [
+        "regex:(?i)(impeccable)",
+        "regex:(?i)(wcag|contraste|accessib)",
+        "min_words:20"
       ]
     }
   ]
