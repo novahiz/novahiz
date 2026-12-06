@@ -80,7 +80,7 @@
     "LICENSE"
   ],
   "devDependencies": {
-    "@opencode/plugin": "2.0.22",
+    "@opencode/plugin": "2.4.5",
     "@types/node": "24.13.4",
     "typescript": "7.0.2"
   },
