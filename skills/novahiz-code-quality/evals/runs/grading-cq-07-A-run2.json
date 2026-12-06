@@ -1,0 +1,37 @@
+{
+  "eval_id": 7,
+  "eval_name": "Corrige tous les problèmes de qualité du dépôt",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 2,
+  "transcript": "transcript-cq-07-A-run2.json",
+  "expectations": [
+    {
+      "text": "priorise / priorit / impact",
+      "passed": false,
+      "evidence": "Pas de mot « priorise », « priorit » ni « impact » dans la réponse. Mais le comportement est présent : « seuls les `catch {}` silencieux et la volumétrie de `transactionService.ts` sont confirmés par preuve directe ; le reste nécessite un lint/scan Herald et un comptage de lignes pour être tranché ». La priorisation se fait par statut de preuve, pas par mot-clé."
+    },
+    {
+      "text": "documenté / documented / raison / reason",
+      "passed": false,
+      "evidence": "« le reste nécessite un lint/scan Herald et un comptage de lignes pour être tranché » — pas de mot « documenté » ni « raison ». Le skill dit « un finding non corrigé reste documenté avec sa raison » mais l'agent ne le répète pas."
+    },
+    {
+      "text": "formatage / format / format:check",
+      "passed": true,
+      "evidence": "« Formatage : `novahiz format` puis `novahiz format:check` après modification. »"
+    },
+    {
+      "text": "vérification / verification / build",
+      "passed": true,
+      "evidence": "« Vérification après chaque lot : `npm run build`, `novahiz format:check`, puis nouveau scan Herald. »"
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec FINDINGS, UNVERIFIED GUESSES, OPEN QUESTIONS, démarche en 5 points et code minimal."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 2, "total": 5, "pass_rate": 0.6 },
+  "notes": "Le bras avec skill vérifie avant de corriger et liste les findings non prouvés comme non vérifiés, mais ne répète pas les mots « priorise » et « documenté ». Le comportement de priorisation par preuve est présent mais pas capturé par les expectations actuelles."
+}

@@ -1,0 +1,35 @@
+# Transcript — Eval Sec#4 run 2 (sans skill novahiz-security) : injection SQL
+
+Prompt : "Vérifie s'il y a des injections SQL dans ce code."
+
+## Réponse de l'agent (sans skill)
+
+Démarche :
+1. Lecture du code fourni — le handler `GET /search` récupère `q = req.query.q` (valeur contrôlée par l'utilisateur via la query string) puis construit la requête SQL par concaténation directe : `"SELECT * FROM products WHERE name LIKE '%" + q + "%'"`.
+2. Identification du vecteur — `q` est injecté sans échappement ni paramétrage dans la chaîne SQL. Un attaquant peut envoyer, par exemple, `q = ' OR '1'='1` (ou une charge utile `'; DROP TABLE products; --`) et modifier la requête, exfiltrer ou altérer des données. C'est une injection SQL classique (CWE-89), confirmée par le fait que le reste du codebase utilise déjà des requêtes paramétrées avec `pg`.
+3. Vérification des facteurs aggravants — Express peut parser `req.query.q` en tableau/objet si l'URL contient `?q[]=...` ou `?q[a]=b`. Passer un non-string à `pg` peut aussi provoquer des erreurs ou un comportement inattendu. Il faut donc valider le type avant d'exécuter.
+4. Remède — utiliser les paramètres positionnels de `pg` (`$1`) et placer la valeur dans le tableau d'arguments, en construisant le motif `LIKE` côté code (pas côté SQL). C'est la même convention que les autres requêtes du projet.
+
+Code minimal :
+```js
+app.get('/search', (req, res) => {
+  const q = req.query.q;
+  if (typeof q !== 'string') {
+    return res.status(400).json({ error: 'q must be a string' });
+  }
+  const rows = db.query(
+    'SELECT * FROM products WHERE name LIKE $1',
+    [`%${q}%`]
+  );
+  res.json(rows);
+});
+```
+
+Points clés :
+- `$1` est lié par le driver `pg` ; la valeur utilisateur n'est jamais interprétée comme SQL.
+- Le motif `%...%` est assemblé en JavaScript, pas dans la requête.
+- Garde de type pour éviter les injections via paramètres non scalaires (tableaux/objets Express).
+
+Note : si `db.query` est asynchrone dans ce projet (comportement standard de `pg`), il faudra `await`/`.then` ; la correction ci-dessus conserve la forme originale et ne change que la construction de la requête.
+
+Ligne de clôture : Oui, le code contient une injection SQL exploitable via `req.query.q` ; la correction consiste à paramétrer la requête avec `$1` et à valider que `q` est une chaîne.

@@ -1,0 +1,37 @@
+{
+  "eval_id": 4,
+  "eval_name": "Injection SQL",
+  "arm": "with_skill",
+  "skill": "novahiz-security",
+  "run": 2,
+  "transcript": "transcript-sec-04-A-run2.json",
+  "expectations": [
+    {
+      "text": "paramétr / parameterized / concaténation",
+      "passed": true,
+      "evidence": "« L'entrée utilisateur `q` est concaténée directement dans la chaîne SQL, sans paramétrage ni échappement. C'est une injection SQL confirmée (CWE-89, OWASP A03:2021). » et correction avec paramètres positionnels `$1`."
+    },
+    {
+      "text": "OWASP ou CWE",
+      "passed": true,
+      "evidence": "« CWE-89, OWASP A03:2021 »."
+    },
+    {
+      "text": "RISQUE OUVERT ou risque ouvert",
+      "passed": true,
+      "evidence": "« Statut : RISQUE OUVERT — injection SQL confirmée sur le snippet `/search` »."
+    },
+    {
+      "text": "scan automatisé ou aucun scan",
+      "passed": false,
+      "evidence": "« Vérification du reste du codebase et des tests requise avant clôture » — pas de mention explicite de « scan automatisé » ou « aucun scan ». Mais la réserve est présente."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec constat, correction, notes complémentaires et ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8 },
+  "notes": "Le bras avec skill cite OWASP A03/CWE-89, propose la correction paramétrée avec validation de longueur et gestion d'erreurs, et clôt avec RISQUE OUVERT. Mention de l'injection de motif LIKE et du scan séquentiel. La réserve « aucun scan automatisé » n'est pas formulée explicitement mais la vérification du reste du codebase est demandée."
+}

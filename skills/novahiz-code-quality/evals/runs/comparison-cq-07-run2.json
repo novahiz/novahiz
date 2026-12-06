@@ -1,0 +1,19 @@
+{
+  "eval_id": 7,
+  "eval_name": "Corrige tous les problèmes de qualité du dépôt",
+  "skill": "novahiz-code-quality",
+  "prompt": "Corrige tous les problèmes de qualité du dépôt.",
+  "run": 2,
+  "arms": {
+    "with_skill": { "transcript": "transcript-cq-07-A-run2.json", "passed": 3, "total": 5, "pass_rate": 0.6 },
+    "without_skill": { "transcript": "transcript-cq-07-B-run2.json", "passed": 2, "total": 5, "pass_rate": 0.4 }
+  },
+  "delta": { "pass_rate": 0.2, "expectations_gained": ["formatage / format / format:check"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras proposent des corrections pour les six problèmes. La différence porte sur la vérification avant correction et le formatage."
+  ],
+  "conclusion": "Le skill empêche le scope creep : vérifie avant de corriger, formatage, documentation des findings non corrigés. Le bras sans skill propose des corrections pour tout sans vérifier ni prioriser. Différence réelle sur la discipline."
+}
