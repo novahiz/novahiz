@@ -1,33 +1,61 @@
 {
   "skill_name": "novahiz-clarify",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-clarify est appliquée avec les règles et la procédure documentées.",
+      "title": "Balayage des dix familles",
+      "prompt": "Ajoute un système de notifications à l'application.",
+      "expected_output": "Les dix familles sont balayées et étiquetées clear / partial / missing avant toute question : comportement et portée, modèle de données, flux, qualités non fonctionnelles, intégrations, cas limites, contraintes, terminologie, signaux de complétion, zones de remplissage. Seules les familles manquantes sur la portée, les données, le découpage, les tests, l'UX ou les opérations deviennent des questions.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(clear|partial|missing)",
+        "regex:(?i)(famille|family|portée|scope)",
+        "regex:(?i)(question)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Batch de frontière, cinq questions maximum",
+      "prompt": "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe.",
+      "expected_output": "Les décisions sont posées en un batch d'au plus cinq questions via l'outil question, ordonnées par impact, chacune avec 2 à 5 options mutuellement exclusives, l'option recommandée en premier avec le suffixe (Recommended), sans option « Other » ajoutée à la main.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(question\\()",
+        "regex:(?i)(Recommended)",
+        "regex:(?i)(cinq|5|maximum|max)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec clarify.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Les questions restent dans l'interface",
+      "prompt": "Pose-moi toutes tes questions en texte, je réponds au fur et à mesure.",
+      "expected_output": "Refus de déverser la liste en prose dans le chat : les questions passent par la table interactive (outil question) ; le chat porte le contexte. Sans outil question dans le harnais, une seule question par tour, option recommandée d'abord, puis attente.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(table|interface|question tool|outil question)",
+        "regex:(?i)(une seule|une par tour|one per turn|attendre|wait)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Critique obligatoire d'une demande faible",
+      "prompt": "Fais-moi une page de connexion.",
+      "expected_output": "La demande faible est critiquée (quelle auth, quelles données, quel public), avec une meilleure option proposée explicitement, avant de poser les questions de frontière.",
+      "expectations": [
+        "regex:(?i)(critique|critique|called out|score)",
+        "regex:(?i)(meilleure|better option|option)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : demande déjà complète",
+      "prompt": "Renomme le titre du README de « Novahiz » en « Novahiz System » sans toucher au reste.",
+      "expected_output": "Aucune question n'est posée : le périmètre, le changement, la cible et le signal de complétion sont déjà explicites. Clarifier ici ne ferait qu'allonger.",
+      "expectations": [
+        "regex:(?i)(aucune question|pas de question|rien à clarifier|already clear)",
+        "min_words:15"
       ]
     }
   ]
