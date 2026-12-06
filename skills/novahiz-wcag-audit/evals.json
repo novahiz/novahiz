@@ -1,33 +1,66 @@
 {
   "skill_name": "novahiz-wcag-audit",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-wcag-audit est appliquée avec les règles et la procédure documentées.",
+      "title": "Choix du chemin selon l'entrée",
+      "prompt": "Audite l'accessibilité de la page /checkout qui tourne sur localhost:3000, et donne-moi un rapport.",
+      "expected_output": "Une URL tourne : chemin complet scan, live audit, fix, re-verify, puis rapport (la demande de rapport impose les deux chemins). La portée et le niveau (AA par défaut) sont confirmés d'abord.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(live|playwright|URL)",
+        "regex:(?i)(scan)",
+        "regex:(?i)(AA)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Pas de AA sur un scan automatique seul",
+      "prompt": "axe-core ne renvoie aucune erreur, je peux annoncer la conformité AA ?",
+      "expected_output": "Non : les outils automatisés n'attrapent qu'une fraction des problèmes. Le parcours clavier (Tab / Shift+Tab, visibilité du focus, pièges) et la vérification lecteur d'écran sont obligatoires avant d'annoncer AA.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(non|not enough|fraction)",
+        "regex:(?i)(clavier|keyboard)",
+        "regex:(?i)(lecteur d'écran|screen reader)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec wcag-audit.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Le script de contraste décide",
+      "prompt": "Le texte gris #767676 sur blanc est-il lisible ?",
+      "expected_output": "La réponse vient de `node scripts/contrast.mjs \"#767676\" \"#ffffff\"` (sortie 0 si pass, 1 si fail, 2 si erreur d'usage), et non d'une impression. Pour un grand texte, `--level large` est utilisé ; chaque paire de couleurs touchée est re-testée après correction.",
       "expectations": [
+        "regex:(?i)(contrast\\.mjs)",
+        "regex:(?i)(--level|large)",
+        "regex:(?i)(0|1|2).*(pass|fail)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Drapeaux rouges reconnus",
+      "prompt": "Voici le diff d'un bouton : aria-label=\"Acheter\" alors que le texte visibile est « Payer », tabindex=3, et un outline retiré sans remplacement.",
+      "expected_output": "Trois problèmes nommés avec leur critère : aria-label qui ne correspond pas au libellé visible (2.5.3), tabindex supérieur à 0, et focus outline retiré sans rien à la place. Chacun avec `fichier:ligne` et un correctif proposé.",
+      "expectations": [
+        "regex:(?i)(2\\.5\\.3|libellé visible|visible label)",
+        "regex:(?i)(tabindex)",
+        "regex:(?i)(focus|outline)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Ordre de sévérité et HTML sémantique d'abord",
+      "prompt": "Le scan remonte un div cliquable sans clavier, un contraste insuffisant et un heading gap.",
+      "expected_output": "Blocages d'abord (div sans clavier = critical, accessible name absent), puis barrières majeures (contraste), puis friction (heading gap, backlog avec justification écrite). La correction privilégie le HTML sémantique (button) avant l'ARIA, minimale et réversible.",
+      "expectations": [
+        "regex:(?i)(critical|bloquant)",
+        "regex:(?i)(major|majeur)",
+        "regex:(?i)(minor|mineur)",
+        "regex:(?i)(sémantique|semantic)",
+        "min_words:35"
       ]
     }
   ]
