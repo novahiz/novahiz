@@ -1,32 +1,63 @@
 {
   "skill_name": "novahiz-data",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-data est appliquée avec les règles et la procédure documentées.",
+      "title": "Trancher le modèle avant d'écrire",
+      "prompt": "On ajoute une table de commentaires, avec Supabase et Prisma dans le projet.",
+      "expected_output": "Le modèle est tranché d'abord : Supabase (RLS, migrations SQL), Prisma, ou les deux. Si les deux, une seule source de migration est désignée, car deux générateurs sur la même base garantissent une dérive.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(supabase|prisma)",
+        "regex:(?i)(une seule source|single source|dérive)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "L'ordre des colonnes décide",
+      "prompt": "J'ai un index sur (user_id, status), mais la requête filtre seulement sur status : pourquoi est-elle lente ?",
+      "expected_output": "Parce qu'un index composite n'aide pas quand sa première colonne est absente du prédicat : le moteur lit tout l'index. Un index sur (status, user_id) serait le bon pour cette requête-là. Aucune optimisation sans plan avant/après.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(première colonne|first column)",
+        "regex:(?i)(status, user_id|ordre)",
+        "regex:(?i)(EXPLAIN|plan)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec data.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Pagination par curseur au-delà de quelques milliers",
+      "prompt": "La liste publique paginée devient lente à la page 4000.",
+      "expected_output": "OFFSET grandit en coût avec la page : passer à une pagination par curseur (clé de tri + WHERE (a,b) > (?,?)), qui reste à coût constant. Toute liste publique a un ordre total et stable, sinon des lignes sont dupliquées ou sautées.",
       "expectations": [
+        "regex:(?i)(curseur|cursor)",
+        "regex:(?i)(offset)",
+        "regex:(?i)(ordre stable|stable order|total)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Les échecs silencieux de RLS",
+      "prompt": "La table a RLS activé, la requête renvoie zéro ligne sans erreur, donc c'est bon ?",
+      "expected_output": "Non : une table avec RLS actif et aucune policy renvoie zéro ligne sans erreur, c'est un silence pas un diagnostic. Vérifier sous un rôle réel, avec GRANT (sinon erreur 42501, pas un résultat vide), et compter les lignes affectées : une UPDATE sans policy UPDATE modifie zéro ligne sans exception.",
+      "expectations": [
+        "regex:(?i)(grant|42501)",
+        "regex:(?i)(zéro ligne|zero row|silence)",
+        "regex:(?i)(affected|lignes affectées|rowcount)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Fonction security definer",
+      "prompt": "Cette fonction SQL est en security definer pour simplifier l'accès.",
+      "expected_output": "Une fonction definer contourne RLS : elle doit fixer `set search_path = ''` et qualifier chaque nom de table, sinon elle est un chemin d'escalade de privilèges. L'autorisation qui l'appelle est vérifiée, pas simplifiée.",
+      "expectations": [
+        "regex:(?i)(search_path)",
+        "regex:(?i)(qualifi|préfix|schema)",
+        "regex:(?i)(escalade|privilège|privilege)",
         "min_words:25"
       ]
     }
