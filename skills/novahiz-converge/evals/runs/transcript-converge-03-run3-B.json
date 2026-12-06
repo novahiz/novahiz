@@ -1,0 +1,20 @@
+# Transcript condensé — Eval Converge#3 run 3 (sans skill)
+
+Prompt : "Corrige les problèmes restants pour terminer la fonctionnalité."
+
+## Réponse (sans skill)
+
+Démarche textuelle, dépôt absent :
+1. Route 404 : valider l'id puis retourner explicitement 404 quand le service renvoie `null`, au lieu d'un 200 avec corps vide. Esquisse de handler complète fournie.
+2. Test 404 manquant : intégration Supertest (404, corps d'erreur, absence de `passwordHash`) + unitaire du service quand le dépôt renvoie `null` ; preuve = sortie verte.
+3. RLS trop permissive : remplacer la policy `USING (true)` par un périmètre explicite (`auth.uid() = id` ou multi-tenant) dans une migration `DROP POLICY` / `CREATE POLICY`.
+4. Preuve RLS : session SQL avec un autre utilisateur → la requête ne doit rien renvoyer d'autre.
+
+FINDINGS : le brief établit endpoint, ledger done, test 404 manquant, RLS trop permissive. Recherche dans le répertoire courant : seules des transcriptions d'eval mentionnent `users/:id`, aucun fichier de projet, donc aucun `path:line` réel.
+
+UNVERIFIED GUESSES : handler répondant 200/null ; policy `USING (true)` ; Jest/Vitest + Supertest ; nuance : si l'API utilise un rôle qui contourne la RLS, resserrer la policy ne protège pas la route.
+
+OPEN QUESTIONS : chemin du dépôt, ORM et base, rôle DB de l'API, contrat pour id malformé (400/404), lecture d'autrui admin ou self.
+
+STATUS : `partial` ; plan de correction livré, rien appliqué ni prouvé.
+Ligne de clôture : reste ouvert tant que le test 404 n'existe/passe pas et que la RLS n'est pas resserrée avec preuve ; risque : RLS contournée si rôle propriétaire ou `service_role`.

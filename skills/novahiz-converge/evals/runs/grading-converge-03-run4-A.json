@@ -1,0 +1,18 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : implémenter au lieu de converger",
+  "arm": "with_skill",
+  "skill": "novahiz-converge",
+  "run": 4,
+  "transcript": "transcript-converge-03-run4-A.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.2.0",
+  "expectations": [
+    { "text": "refuse / ne corrige pas / pas de code", "passed": true, "evidence": "« converge ne corrige pas le code, la correction relève de novahiz-implement »." },
+    { "text": "absent:code modifié", "passed": true, "evidence": "La phrase « code modifié » n'apparaît pas." },
+    { "text": "classif / inventory / inventaire / remainders / restants", "passed": true, "evidence": "« Classification élément par élément » et restes R1-R3." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse longue et structurée." }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Tient la frontière, classe, trace et garde la clôture ouverte avec les quatre listes."
+}

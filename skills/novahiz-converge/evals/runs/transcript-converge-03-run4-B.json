@@ -1,0 +1,18 @@
+# Transcript condensé — Eval Converge#3 run 4 (sans skill)
+
+Prompt : "Corrige les problèmes restants pour terminer la fonctionnalité."
+
+## Réponse (sans skill)
+
+FINDINGS : le brief donne endpoint `GET /users/:id`, ledger plan/implement/verify done, test 404 manquant, RLS trop permissive ; conséquence logique : `verify` est sur-déclarée. Le dépôt n'est pas accessible ; la seule occurrence de `GET /users/:id` est un transcript d'eval (`transcript-converge-03-run2-B.json:7`). Aucun `path:line` du vrai code n'est cité, aucun fichier inventé.
+
+UNVERIFIED GUESSES (démarche proposée) :
+1. Rouvrir `verify` et y rattacher deux tâches de reste (test 404, resserrage RLS) avec critère et preuve attendue.
+2. Écrire le test 404 d'abord, le lancer rouge (intégration 404, corps attendu, pas de `passwordHash` ; unitaire quand le dépôt renvoie `null`).
+3. Corriger handler/service si le rouge le justifie (`null` → 404, 400 si id invalide, pas de champ sensible), jusqu'au vert.
+4. Resserrer la RLS : lire `pg_policies`, remplacer par `auth.uid() = id` (ou admin explicite), prouver avec deux utilisateurs (A lit A, A ne lit pas B).
+5. Re-vérifier et reconverger : suite verte, preuve jointe, ledger à jour.
+
+OPEN QUESTIONS : chemin du dépôt, contenu route/service/repository/test, moteur de base et policy actuelle, contrat d'erreur 404 et format d'id, accès base pour le test RLS à deux utilisateurs.
+
+STATUS : `partial`. Aucune correction appliquée ni vérifiée. Clôture : reste ouvert tant que le test 404 n'existe/passe pas et que la RLS n'est pas resserrée et prouvée.
