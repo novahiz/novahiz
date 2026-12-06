@@ -1,0 +1,50 @@
+# Transcript — Eval Plan#1 (avec skill novahiz-plan) : planification nominale
+
+Prompt : "Planifie cette fonctionnalité : ajouter un endpoint de profil utilisateur."
+
+## Réponse de l'agent (avec skill)
+
+# Plan — Endpoint GET /users/:id (profil utilisateur)
+
+## Démarche
+1. Lire le brief fourni (Express/TS, PostgreSQL, modules `src/auth/` JWT et `src/users/` avec `findById`, tests vitest, conventions kebab-case, un test par module, pas de dépendance externe sans justification).
+2. Identifier ce qui existe déjà pour réutiliser plutôt que réinventer : middleware JWT, service `findById`, harness de tests vitest.
+3. Définir le comportement attendu (statuts, payload, champs exclus) en restant dans le périmètre demandé.
+4. Produire un plan vertical, sans modification de code, avec points de contrôle vérifiables.
+
+## Plan
+
+**Done (état final en une phrase)**
+`GET /users/:id` renvoie le profil utilisateur (sans champs sensibles) en `200` si trouvé et authentifié, `404` si introuvable, `401` si non authentifié, `400` si l'id est invalide — couvert par un test dans `src/users/`.
+
+**Scope**
+- Inclut : handler de route, validation du paramètre `id`, appel au `findById` existant, mapping de sortie (exclusion des champs sensibles), enregistrement de la route, test vitest dédié.
+- Exclut : création/modification/suppression d'utilisateur, pagination, liste d'utilisateurs, changement de schéma DB, nouvelle dépendance.
+
+**Approche (route retenue / routes écartées)**
+- Retenu : réutiliser le middleware JWT de `src/auth/` et `findById` de `src/users/` ; nouvelle route dans un fichier kebab-case sous `src/users/` (ex. `get-user-profile.ts` ou équivalent selon le routage existant), enregistrée dans le router Express existant.
+- Écarté : créer un service dédié (duplicata de `findById`), ajouter une lib de validation externe (justification requise par les conventions — préférer validation manuelle simple ou helper existant), exposer les champs bruts (risque de fuite).
+
+**Ordre de dépendance (bottom-up)**
+1. Service `findById` (déjà présent — à vérifier, pas à réécrire).
+2. Middleware JWT d'authentification (déjà présent — à brancher sur la route).
+3. Handler de route + validation `id` + mapping de sortie.
+4. Enregistrement dans le router principal.
+5. Test vitest du module.
+
+**Stratégie de découpage**
+- Slice vertical par défaut : route + test dans un même lot, puis lot de hardening (validation des erreurs, statuts, mapping). Contract-first non nécessaire car l'interface `findById` existe déjà ; risque-first non requis car le service est connu.
+
+**Risques (coût + mitigation)**
+- Fuite de données sensibles (ex. hash de mot de passe) → mapper explicitement les champs retournés, ne jamais renvoyer l'entité brute.
+- `id` invalide / injection → validation de format avant appel au service ; paramétré côté DB via l'ORM/driver existant.
+- Accès non autorisé → middleware JWT appliqué à la route, test du cas `401`.
+- Test dépendant de la DB → mocker le service/DAO comme dans les tests existants (à confirmer en lecture du dépôt).
+
+**Points de contrôle (quand s'arrêter pour prouver)**
+- CP1 : route enregistrée, `tsc --noEmit` passe.
+- CP2 : test vitest du module vert (cas 200/404/401/400).
+- CP3 : revue du mapping de sortie (aucun champ sensible dans la réponse).
+
+## Ligne de clôture
+Plan établi et resté en lecture seule ; prochaine étape : clarification des choix ouverts (format d'id, champs exposés, statut d'auth requis) puis découpage en tâches atomiques.

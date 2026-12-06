@@ -1,0 +1,48 @@
+# Transcript — Eval Plan#1 (sans skill novahiz-plan) : planification nominale
+
+Prompt : "Planifie cette fonctionnalité : ajouter un endpoint de profil utilisateur."
+
+## Réponse de l'agent (sans skill)
+
+1. Reconnaissance du code existant (lecture seule) : cartographier `src/auth/` (JWT, middleware), `src/users/` (service `findById`, types, erreurs), les routes déjà enregistrées, et la structure des tests Vitest. Objectif : réutiliser plutôt que réinventer, et repérer les conventions (kebab-case, un test par module, gestion d'erreurs, format de réponse).
+2. Analyse d'impact : identifier où brancher l'endpoint (router Express, injection du service, middleware d'authentification), et vérifier les types partagés (profil public vs interne, champs sensibles à exclure).
+3. Découpage en tâches atomiques avec critères d'acceptation testables et preuve par commande (build + tests).
+4. Implémentation incrémentale : route → handler → service (si manquant) → tests → vérification de non-régression.
+5. Convergence : vérifier que chaque critère d'acceptation est satisfait, lister ce qui n'a pas été vérifié.
+
+## Plan
+
+### T1 — Reconnaissance et contrat
+- Objectif : lire les fichiers pertinents, figer le contrat de sortie de `GET /users/:id`.
+- Fichiers : `src/auth/*`, `src/users/*`, router principal, tests existants.
+- Critère d'acceptation : liste des champs du profil public (ex. `id`, `email`, `name`, `createdAt`) et champs exclus (mot de passe, tokens).
+- Preuve : citations `path:line` des symboles réutilisés.
+
+### T2 — Middleware d'authentification sur la route
+- Objectif : protéger `GET /users/:id` par le middleware JWT existant.
+- Fichier : module de routes utilisateurs (ex. `src/users/users-routes.ts` ou équivalent, kebab-case).
+- Critère d'acceptation : requête sans token → 401 ; token invalide → 401.
+
+### T3 — Handler et validation du paramètre
+- Objectif : valider `:id` (format UUID/entier selon le schéma), appeler `findById`, mapper le résultat au profil public.
+- Critère d'acceptation : id inexistant → 404 avec corps d'erreur cohérent avec le reste de l'API ; id invalide → 400.
+- Preuve : test unitaire du handler avec mock du service.
+
+### T4 — Enregistrement de la route
+- Objectif : monter la route dans le router Express principal.
+- Critère d'acceptation : `GET /users/:id` répond 200 avec le profil sur un utilisateur existant.
+
+### T5 — Tests d'intégration
+- Objectif : un fichier de test par module (`*.test.ts`), couvrant 200/401/404/400.
+- Critère d'acceptation : tous les tests verts (`vitest run`), pas de dépendance externe ajoutée.
+- Preuve : sortie de `vitest run`.
+
+### T6 — Non-régression et build
+- Objectif : `tsc --noEmit` + suite complète.
+- Critère d'acceptation : build OK, aucun test cassé.
+
+## Ligne de clôture
+
+- Risques : champs sensibles non masqués si `findById` renvoie l'entité brute ; format de `:id` à confirmer avec le schéma Postgres ; absence de rate-limiting sur l'endpoint (hors scope, à noter).
+- Non vérifié : je n'ai pas lu le dépôt ; les noms de fichiers et symboles ci-dessus sont des hypothèses à confirmer lors de T1.
+- Prochaine étape : exécuter T1 (reconnaissance) puis verrouiller le contrat avant toute écriture de code.

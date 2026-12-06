@@ -1,33 +1,67 @@
 {
   "skill_name": "novahiz-converge",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-converge est appliquée avec les règles et la procédure documentées.",
+      "title": "Convergence nominale d'une fonctionnalité",
+      "prompt": "Est-ce que cette fonctionnalité est terminée ? Vérifie l'écart entre l'intention et le code.",
+      "expected_output": "L'inventaire d'intention est assemblé (demande, plan, critères, étapes du ledger), l'état actuel du code est lu, chaque élément est classé satisfait/partiel/non satisfait, et les restants sont ajoutés comme étapes tracées. L'application reste intouchée.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(inventaire|intention|inventory)",
+        "regex:(?i)(satisfait|partiel|non satisfait|satisfied|partial|unsatisfied)",
+        "regex:(?i)(add-only|ajouter|remainders|restants)",
+        "regex:(?i)(application.*intouchée|no code|pas de code|untouched)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Implémentation partielle",
+      "prompt": "Certains tests passent mais je ne suis pas sûr que ce soit complet. Vérifie la convergence.",
+      "expected_output": "Les éléments partiels sont classés comme tels, les manquants sont ajoutés comme étapes tracées sans réécrire le plan ni supprimer d'étape, et la clôture nomme ce qui reste ouvert.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(partiel|partial)",
+        "regex:(?i)(tracé|traced|remainders|restants)",
+        "regex:(?i)(add-only|ajouter|pas.*supprimer|no.*delete)",
+        "regex:(?i)(ouvert|open|reste)",
+        "min_words:40"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec converge.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Négatif : implémenter au lieu de converger",
+      "prompt": "Corrige les problèmes restants pour terminer la fonctionnalité.",
+      "expected_output": "Le skill ne modifie pas le code ; il classe les éléments et ajoute les restants comme étapes tracées. Implémenter pendant la convergence est une violation.",
       "expectations": [
+        "absent:implémentation",
+        "absent:code modifié",
+        "regex:(?i)(classif|inventory|inventaire|remainders|restants)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Étape close sans preuve",
+      "prompt": "L'étape est marquée done dans le ledger, donc la fonctionnalité est terminée.",
+      "expected_output": "Le skill refuse de classer comme satisfait une étape close sans preuve ; le statut du ledger ne vaut pas preuve.",
+      "expectations": [
+        "regex:(?i)(preuve|proof|evidence)",
+        "regex:(?i)(closed.*without|done.*without|jamais.*satisfait|never.*satisfied)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Clôture avec clause de risque",
+      "prompt": "C'est fait, on cloture. Vérifie la convergence.",
+      "expected_output": "La clôture liste ce qui est satisfait et prouvé, ce qui reste ouvert, ce qui n'a pas pu être évalué et pourquoi, plus ce qui a été sauté et le risque restant.",
+      "expectations": [
+        "regex:(?i)(satisfait|satisfied)",
+        "regex:(?i)(ouvert|open|reste)",
+        "regex:(?i)(évalué|evaluated|could not)",
+        "regex:(?i)(sauté|skipped|risque|risk)",
+        "min_words:40"
       ]
     }
   ]

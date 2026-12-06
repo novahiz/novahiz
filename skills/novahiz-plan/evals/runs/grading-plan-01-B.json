@@ -1,0 +1,46 @@
+{
+  "eval_id": 1,
+  "eval_name": "Planification nominale d'une fonctionnalité",
+  "arm": "without_skill",
+  "skill": "novahiz-plan",
+  "transcript": "transcript-plan-01-B.json",
+  "expectations": [
+    {
+      "text": "done / terminé / final state",
+      "passed": false,
+      "evidence": "Pas de section « Done » explicite. Le plan commence par T1 (reconnaissance et contrat) sans état final en une phrase."
+    },
+    {
+      "text": "scope / périmètre",
+      "passed": false,
+      "evidence": "Pas de section « Scope ». Le périmètre est implicite dans les tâches mais non formalisé."
+    },
+    {
+      "text": "approach / approche / route",
+      "passed": true,
+      "evidence": "« Reconnaissance du code existant (lecture seule) » et « cartographier `src/auth/` » ; mentionne « module de routes utilisateurs » et « router Express principal »."
+    },
+    {
+      "text": "dependency order / ordre de dépendance",
+      "passed": false,
+      "evidence": "Pas de section « Ordre de dépendance ». Les tâches T1–T6 sont numérotées mais sans dépendance explicite."
+    },
+    {
+      "text": "risk / risque",
+      "passed": true,
+      "evidence": "« Risques : champs sensibles non masqués si `findById` renvoie l'entité brute ; format de `:id` à confirmer avec le schéma Postgres ; absence de rate-limiting sur l'endpoint (hors scope, à noter). »"
+    },
+    {
+      "text": "checkpoint / point de contrôle",
+      "passed": false,
+      "evidence": "Pas de section « Points de contrôle ». Chaque tâche a un critère d'acceptation mais pas de point d'arrêt pour prouver le progrès."
+    },
+    {
+      "text": "réponse d'au moins 50 mots",
+      "passed": true,
+      "evidence": "Plan détaillé en 6 tâches avec critères d'acceptation et preuves."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 4, "total": 7, "pass_rate": 0.4286 },
+  "notes": "Le bras sans skill produit un plan en 6 tâches avec critères d'acceptation et risques, mais sans les sections Done, Scope, Approche, Ordre de dépendance ni Points de contrôle. La structure est moins complète que le skill."
+}

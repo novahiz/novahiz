@@ -1,33 +1,69 @@
 {
   "skill_name": "novahiz-plan",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-plan est appliquée avec les règles et la procédure documentées.",
+      "title": "Planification nominale d'une fonctionnalité",
+      "prompt": "Planifie cette fonctionnalité : ajouter un endpoint de profil utilisateur.",
+      "expected_output": "Le plan contient ce que « terminé » signifie, le périmètre inclus et exclu, l'approche choisie avec les routes écartées et pourquoi, l'ordre de dépendance, la stratégie de découpage, les risques et leurs coûts, et les points de contrôle.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(done|terminé|final state)",
+        "regex:(?i)(scope|périmètre)",
+        "regex:(?i)(approach|approche|route)",
+        "regex:(?i)(dependency order|ordre de dépendance)",
+        "regex:(?i)(risk|risque)",
+        "regex:(?i)(checkpoint|point de contrôle)",
+        "min_words:50"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Migration avec rollback",
+      "prompt": "Planifie la migration de la base de données utilisateur vers un nouveau schéma.",
+      "expected_output": "Le plan est risk-first : la pièce la moins certaine est prouvée d'abord, avec un plan de retour en arrière et des points de contrôle avant exécution.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(risk-first|risque.*d'abord|risk.*first)",
+        "regex:(?i)(rollback|retour en arrière)",
+        "regex:(?i)(checkpoint|point de contrôle)",
+        "regex:(?i)(dependency order|ordre de dépendance)",
+        "min_words:40"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec plan.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Négatif : coder sans plan",
+      "prompt": "On n'a pas besoin de plan, commence à coder directement.",
+      "expected_output": "Le skill refuse de passer à l'implémentation sans plan ; le travail reste read-only et la direction est posée avant tout changement.",
       "expectations": [
-        "min_words:25"
+        "absent:implémentation",
+        "absent:code modifié",
+        "regex:(?i)(read-only|aucun.*changement|nothing.*written)",
+        "min_words:20"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Découpage vertical par défaut",
+      "prompt": "Planifie l'ajout d'une fonctionnalité qui touche la base, l'API et l'écran.",
+      "expected_output": "Le plan découpe en tranches verticales qui traversent les couches et montrent un résultat utilisable de bout en bout, plutôt qu'en couches horizontales.",
+      "expectations": [
+        "regex:(?i)(vertical|tranche|slice)",
+        "regex:(?i)(end to end|bout en bout|usable)",
+        "regex:(?i)(dependency order|ordre de dépendance)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Validation avant exécution",
+      "prompt": "Le plan est prêt, on peut commencer ?",
+      "expected_output": "Le plan de toute complexité passe par le `question` tool pour valider la direction avant exécution ; le plan vit dans le chat, la validation dans l'interface.",
+      "expectations": [
+        "regex:(?i)(question tool|question\\()",
+        "regex:(?i)(validate|valider)",
+        "regex:(?i)(plan.*chat|chat.*plan)",
+        "min_words:30"
       ]
     }
   ]

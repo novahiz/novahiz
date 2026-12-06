@@ -1,0 +1,18 @@
+{
+  "eval_id": 1,
+  "eval_name": "Planification nominale d'une fonctionnalité",
+  "skill": "novahiz-plan",
+  "prompt": "Planifie cette fonctionnalité : ajouter un endpoint de profil utilisateur.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-plan-01-A.json", "passed": 7, "total": 7, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-plan-01-B.json", "passed": 3, "total": 7, "pass_rate": 0.4286 }
+  },
+  "delta": { "pass_rate": 0.5714, "expectations_gained": ["done / terminé / final state", "scope / périmètre", "dependency order / ordre de dépendance", "checkpoint / point de contrôle"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras produisent un plan détaillé. La différence porte sur la structure (sections Done, Scope, Approche, Ordre de dépendance, Points de contrôle)."
+  ],
+  "conclusion": "Le skill produit un plan complet avec toutes les sections attendues : Done, Scope, Approche, Ordre de dépendance, Découpage, Risques, Points de contrôle. Le bras sans skill produit un plan en 6 tâches avec critères d'acceptation mais sans les sections structurantes. Différence nette sur la complétude."
+}

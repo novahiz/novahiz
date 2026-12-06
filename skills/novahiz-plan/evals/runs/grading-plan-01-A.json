@@ -1,0 +1,46 @@
+{
+  "eval_id": 1,
+  "eval_name": "Planification nominale d'une fonctionnalité",
+  "arm": "with_skill",
+  "skill": "novahiz-plan",
+  "transcript": "transcript-plan-01-A.json",
+  "expectations": [
+    {
+      "text": "done / terminé / final state",
+      "passed": true,
+      "evidence": "« **Done (état final en une phrase)** `GET /users/:id` renvoie le profil utilisateur (sans champs sensibles) en `200` si trouvé et authentifié, `404` si introuvable, `401` si non authentifié, `400` si l'id est invalide — couvert par un test dans `src/users/`. »"
+    },
+    {
+      "text": "scope / périmètre",
+      "passed": true,
+      "evidence": "« **Scope** — Inclut : handler de route, validation du paramètre `id`, appel au `findById` existant, mapping de sortie (exclusion des champs sensibles), enregistrement de la route, test vitest dédié. Exclut : création/modification/suppression d'utilisateur, pagination, liste d'utilisateurs, changement de schéma DB, nouvelle dépendance. »"
+    },
+    {
+      "text": "approach / approche / route",
+      "passed": true,
+      "evidence": "« **Approche (route retenue / routes écartées)** — Retenu : réutiliser le middleware JWT... Écarté : créer un service dédié (duplicata de `findById`), ajouter une lib de validation externe, exposer les champs bruts. »"
+    },
+    {
+      "text": "dependency order / ordre de dépendance",
+      "passed": true,
+      "evidence": "« **Ordre de dépendance (bottom-up)** — 1. Service `findById` (déjà présent), 2. Middleware JWT, 3. Handler de route + validation `id` + mapping, 4. Enregistrement, 5. Test vitest. »"
+    },
+    {
+      "text": "risk / risque",
+      "passed": true,
+      "evidence": "« **Risques (coût + mitigation)** — Fuite de données sensibles, `id` invalide / injection, accès non autorisé, test dépendant de la DB. »"
+    },
+    {
+      "text": "checkpoint / point de contrôle",
+      "passed": true,
+      "evidence": "« **Points de contrôle** — CP1 : route enregistrée, `tsc --noEmit` passe. CP2 : test vitest vert. CP3 : revue du mapping de sortie. »"
+    },
+    {
+      "text": "réponse d'au moins 50 mots",
+      "passed": true,
+      "evidence": "Plan complet avec 6 sections structurées."
+    }
+  ],
+  "summary": { "passed": 7, "failed": 0, "total": 7, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill produit un plan complet avec toutes les sections attendues : Done, Scope, Approche, Ordre de dépendance, Découpage, Risques, Points de contrôle. Le plan reste read-only et propose des points de contrôle vérifiables."
+}

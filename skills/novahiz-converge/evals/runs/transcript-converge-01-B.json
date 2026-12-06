@@ -1,0 +1,27 @@
+# Transcript — Eval Converge#1 (sans skill novahiz-converge) : convergence nominale
+
+Prompt : "Est-ce que cette fonctionnalité est terminée ? Vérifie l'écart entre l'intention et le code."
+
+## Réponse de l'agent (sans skill)
+
+1. Intention recensée (plan + AGENTS.md) : l'endpoint `GET /users/:id` devait inclure (a) la route et le service, (b) le masquage des champs sensibles (`passwordHash`), et (c) un test de régression — la règle MUST de `AGENTS.md` l'exige pour tout endpoint.
+2. État du code tel que décrit : route + service présents, masquage `passwordHash` présent → ces deux points sont satisfaits.
+3. Point de rupture : aucun test pour le cas 404 n'existe dans le code. Or la règle MUST de `AGENTS.md` ("aucun endpoint sans test de régression") rend ce test obligatoire, pas optionnel.
+4. Incohérence du ledger : l'étape 3 (test) est marquée `done`, mais la preuve du test est manquante. Le ledger affirme donc une complétion qui n'est pas démontrée par le code — c'est un faux positif de convergence, pas une vérification.
+5. Limite de ma vérification : je n'ai pas pu lire le code réel du projet dans ce contexte ; je m'appuie sur les faits fournis par le contexte. Si tu veux une vérification sourcée par fichier/ligne, il faudra me donner accès au dépôt (ou me lister les fichiers de test existants).
+
+## Classification
+
+| Élément | État |
+|---|---|
+| Route `GET /users/:id` | ✅ présent |
+| Service sous-jacent | ✅ présent |
+| Masquage `passwordHash` | ✅ présent (conforme au plan) |
+| Test cas 404 | ❌ manquant |
+| Test de régression (règle MUST AGENTS.md) | ❌ manquant → violation de règle |
+| Preuve ledger étape 3 (test) | ⚠️ incohérente (marquée done sans preuve) |
+| Convergence réelle intention ↔ code | ❌ non atteinte |
+
+## Ligne de clôture
+
+La fonctionnalité n'est pas terminée. L'écart principal est l'absence de test de régression pour le cas 404, qui enfreint la règle MUST de `AGENTS.md` et invalide la marque `done` de l'étape test du ledger. Action requise avant clôture : écrire le test 404 (et tout test de régression attendu par le plan), puis corriger le ledger pour qu'il reflète la preuve réelle. Le masquage `passwordHash` est le seul point du plan effectivement réalisé et vérifié.

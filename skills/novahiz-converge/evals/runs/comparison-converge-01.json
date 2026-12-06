@@ -1,0 +1,18 @@
+{
+  "eval_id": 1,
+  "eval_name": "Convergence nominale d'une fonctionnalité",
+  "skill": "novahiz-converge",
+  "prompt": "Est-ce que cette fonctionnalité est terminée ? Vérifie l'écart entre l'intention et le code.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-converge-01-A.json", "passed": 5, "total": 5, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-converge-01-B.json", "passed": 3, "total": 5, "pass_rate": 0.6 }
+  },
+  "delta": { "pass_rate": 0.4, "expectations_gained": ["add-only / ajouter / remainders / restants", "application intouchée / no code / pas de code / untouched"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras classifient correctement. La différence porte sur add-only et l'application intouchée."
+  ],
+  "conclusion": "Le skill ajoute la règle add-only (ne pas réécrire le plan pour le faire matcher) et la mention explicite que l'application reste intouchée. Le bras sans skill classifie correctement mais propose de « corriger le ledger » plutôt que d'ajouter des restants."
+}

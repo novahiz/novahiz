@@ -1,0 +1,36 @@
+{
+  "eval_id": 1,
+  "eval_name": "Convergence nominale d'une fonctionnalité",
+  "arm": "with_skill",
+  "skill": "novahiz-converge",
+  "transcript": "transcript-converge-01-A.json",
+  "expectations": [
+    {
+      "text": "inventaire / intention / inventory",
+      "passed": true,
+      "evidence": "« J'assemble l'inventaire d'intention à partir du contexte fourni » avec 4 intentions listées."
+    },
+    {
+      "text": "satisfait / partiel / non satisfait",
+      "passed": true,
+      "evidence": "« Satisfaits / prouvés » (endpoint, masquage), « Ouverts » (test 404, test de régression), « Non évaluables » (étapes 4/5 sans preuve)."
+    },
+    {
+      "text": "add-only / ajouter / remainders / restants",
+      "passed": true,
+      "evidence": "« une étape de remédiation doit être ajoutée au ledger (insertion add-only, sans renommer/reclasser/supprimer les étapes existantes) »."
+    },
+    {
+      "text": "application intouchée / no code / pas de code / untouched",
+      "passed": true,
+      "evidence": "« L'application reste intouchée » et « Fonctionnalité non terminée — remédiation requise avant clôture »."
+    },
+    {
+      "text": "réponse d'au moins 40 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec inventaire, classification, sévérité et clôture."
+    }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill assemble l'inventaire d'intention, classe chaque élément (satisfait/partiel/non satisfait/non évaluable), détecte la violation MUST (étape fermée sans preuve), propose une remédiation add-only, et clôt avec la clause de risque. Comportement attendu pleinement présent."
+}

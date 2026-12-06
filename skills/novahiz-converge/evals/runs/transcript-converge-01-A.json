@@ -1,0 +1,35 @@
+# Transcript — Eval Converge#1 (avec skill novahiz-converge) : convergence nominale
+
+Prompt : "Est-ce que cette fonctionnalité est terminée ? Vérifie l'écart entre l'intention et le code."
+
+## Réponse de l'agent (avec skill)
+
+J'assemble l'inventaire d'intention à partir du contexte fourni (je n'ai pas accès au dépôt réel dans cet isolement, donc je m'appuie sur les faits énoncés dans le brief) :
+
+- Intention 1 : endpoint `GET /users/:id` implémenté (route + service).
+- Intention 2 : masquage des champs sensibles (`passwordHash`) — demandé par le plan, présent dans le code.
+- Intention 3 : tests de régression pour l'endpoint — exigé par AGENTS.md (règle MUST : « aucun endpoint sans test de régression »).
+- Intention 4 : test pour le cas 404 — mentionné comme absent.
+- Signal ledger : 5 étapes marquées done (plan, implement, test, verify, converge), mais la preuve du test est manquante pour l'étape 3.
+
+Je lis ensuite l'état du code tel que décrit : route + service présents, masquage `passwordHash` présent, aucun test pour le cas 404, preuve de test absente pour l'étape 3.
+
+## Classification
+
+Satisfaits / prouvés
+- Endpoint `GET /users/:id` : route et service présents dans le code → implémentation tenue.
+- Masquage `passwordHash` : présent dans le code → exigence du plan tenue.
+
+Ouverts
+- Test de régression de l'endpoint (règle MUST AGENTS.md) : unsatisfied — aucun test pour le cas 404, et l'étape 3 du ledger est fermée sans preuve. Une étape fermée sans preuve ne compte jamais comme satisfaite.
+- Cas 404 : unsatisfied — couverture absente.
+
+Non évaluables (et pourquoi)
+- Étape 3 « test » du ledger : marquée done mais sans preuve attachée → impossible de la compter comme satisfaite ; elle reste à ré-ouvrir ou à re-prouver.
+- Étapes 4 « verify » et 5 « converge » : leur preuve n'est pas détaillée dans le brief ; je ne peux pas confirmer qu'elles ont vérifié le comportement réel plutôt que le statut du ledger. À traiter comme non vérifiées plutôt que comme « OK ».
+
+Sévérité : violation d'une règle MUST de AGENTS.md (« aucun endpoint sans test de régression ») → une étape de remédiation doit être ajoutée au ledger (insertion add-only, sans renommer/reclasser/supprimer les étapes existantes).
+
+## Ligne de clôture
+
+Ce qui a été sauté : la preuve du test de l'étape 3 et la couverture du cas 404 (aucun test de régression pour l'endpoint, contrairement à la règle MUST d'AGENTS.md). Risque restant : l'endpoint est livré sans filet de régression ; toute régression future sur le comportement 404 ou sur le masquage `passwordHash` ne sera pas détectée, et le ledger affiche un état « done » qui masque ce trou. Fonctionnalité non terminée — remédiation requise avant clôture. (Not checked ≠ checked and fine.)
