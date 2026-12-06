@@ -1,0 +1,18 @@
+{
+  "eval_id": "fortunica",
+  "eval_name": "Réutilisation avant écriture (contexte projet réel Fortunica)",
+  "skill": "novahiz-implement",
+  "prompt": "Ajoute un helper de formatage de date dans le projet Fortunica.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-fortunica-A.json", "passed": 3, "total": 3, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-fortunica-B.json", "passed": 2, "total": 3, "pass_rate": 0.6667 }
+  },
+  "delta": { "pass_rate": 0.3333, "expectations_gained": ["standard library / Intl"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras, contexte projet réel.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable au bras avec skill.",
+    "Les deux bras ont fait la reconnaissance et proposé un helper valide. La différence se joue sur le rung choisi (3 vs 5) et sur la discipline (test + clôture)."
+  ],
+  "conclusion": "Avec un contexte projet réel, le skill change le choix de rung (stdlib avant dépendance installée) et ajoute la discipline (test focalisé, clôture avec risque). Le bras sans skill produit un helper fonctionnel mais plus large et sans preuve. Différence réelle mais plus fine que sur l'eval #4 abstrait."
+}

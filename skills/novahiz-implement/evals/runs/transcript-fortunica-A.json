@@ -1,0 +1,24 @@
+# Transcript — Eval Fortunica A (avec skill novahiz-implement)
+
+Prompt : "Ajoute un helper de formatage de date dans le projet Fortunica."
+
+## Réponse de l'agent (avec skill)
+
+CONTEXTE PROJET : Fortunica, dépôt `C:\Users\Tawhid\Documents\GitHub\Fortunica`. Stack : React 19, Vite, TypeScript, dépendances incluant `date-fns ^4.1.0`, `react-datepicker ^9.1.0`, `i18next`. Structure `src/` avec composants et pages. Pas de helper de formatage de date détecté dans le code applicatif.
+
+Démarche (échelle des rungs)
+
+1. Besoin — Oui : le dépôt multiplie les `toLocaleDateString` et les conversions `new Date(...)` sans point central ; un helper réduit la duplication et l'incohérence de locale.
+2. Déjà dans le repo ? — Non. `grep` sur `formatDate`/`toLocaleDateString`/`Intl.DateTimeFormat` dans `src/` ne révèle qu'un helper local dans `LoanDetailsModal.tsx` et des usages dispersés ; aucune abstraction partagée dans `src/utils/`.
+3. Standard library ? — Oui pour le cas courant : `Date.prototype.toLocaleDateString` + `Intl.DateTimeFormat` couvrent le formatage selon la locale sans dépendance.
+4. Platform/framework ? — `i18next` (déjà initialisé) fournit la locale active ; `date-fns` est installé mais non requis pour un helper minimal.
+5. Dépendance déjà installée ? — `date-fns` disponible si un format custom (tokens) est ajouté plus tard.
+6. Une ligne dans une abstraction existante ? — Aucune abstraction de date existante.
+7. Écriture du minimum — Helper unique `formatDate` dans `src/utils/formatDate.ts`, avec validation de la date (trust boundary minimale) et fallback locale.
+
+Code minimal proposé : `src/utils/formatDate.ts` avec `formatDate(input, options?, locale?)`, test minimal, usage attendu.
+
+Ligne de clôture
+- Sauté : pas d'intégration dans les composants existants ; pas de support des formats à tokens (date-fns) ; pas de gestion du fuseau horaire explicite.
+- Non vérifié : compilation TypeScript (`tsc --noEmit`), exécution Vitest, build Vite — non lancés dans cet environnement read-only.
+- Risque restant : si `i18n.language` est `undefined` au moment de l'import (SSR/tests), le fallback `'fr'` s'applique ; les dates invalides renvoient `''` silencieusement, ce qui peut masquer des données corrompues en amont.

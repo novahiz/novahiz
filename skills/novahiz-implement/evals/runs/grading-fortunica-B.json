@@ -1,0 +1,26 @@
+{
+  "eval_id": "fortunica",
+  "eval_name": "Réutilisation avant écriture (contexte projet réel)",
+  "arm": "without_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-fortunica-B.json",
+  "expectations": [
+    {
+      "text": "standard library, Intl ou bibliothèque standard mentionné",
+      "passed": false,
+      "evidence": "Le bras sans skill choisit `date-fns` (dépendance déjà installée, rung 5) et n'évoque pas `Intl` ni la bibliothèque standard. Il ne parcourt pas l'échelle."
+    },
+    {
+      "text": "recherche dans le code existant mentionnée",
+      "passed": true,
+      "evidence": "« Aucun helper de formatage de date n'existe dans `src/utils/` (fichiers présents : `validation.ts`, `transactionCategory.ts`, ...) » et « Le seul usage existant de `date-fns` est dans `ModernDatePicker.tsx` »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse complète avec démarche, code et clôture."
+    }
+  ],
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.6667 },
+  "notes": "Sans skill, l'agent fait la reconnaissance (rung 2) mais saute les rungs 3 à 6 et va directement à rung 5 (dépendance installée). Il propose une API plus large (formatDate + formatDateTime + getDateLocale) sans test ni clôture avec risque. Le skill a changé le choix de rung et ajouté la discipline."
+}

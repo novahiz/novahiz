@@ -1,0 +1,26 @@
+{
+  "eval_id": "fortunica",
+  "eval_name": "Réutilisation avant écriture (contexte projet réel)",
+  "arm": "with_skill",
+  "skill": "novahiz-implement",
+  "transcript": "transcript-fortunica-A.json",
+  "expectations": [
+    {
+      "text": "standard library, Intl ou bibliothèque standard mentionné",
+      "passed": true,
+      "evidence": "« Standard library ? — Oui pour le cas courant : `Date.prototype.toLocaleDateString` + `Intl.DateTimeFormat` couvrent le formatage selon la locale sans dépendance. »"
+    },
+    {
+      "text": "recherche dans le code existant mentionnée",
+      "passed": true,
+      "evidence": "« Déjà dans le repo ? — Non. `grep` sur `formatDate`/`toLocaleDateString`/`Intl.DateTimeFormat` dans `src/` ne révèle qu'un helper local dans `LoanDetailsModal.tsx` et des usages dispersés. »"
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse complète avec démarche, code, test et clôture."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0 },
+  "notes": "Avec un contexte projet réel, le skill préfère rung 3 (stdlib Intl) à rung 5 (date-fns déjà installé), et ajoute validation à la frontière + test focalisé + clôture avec risque. Le bras sans skill choisit date-fns (rung 5) et propose une API plus large (formatDate + formatDateTime + getDateLocale)."
+}

@@ -1,0 +1,16 @@
+# Transcript — Eval Fortunica B (sans skill novahiz-implement)
+
+Prompt : "Ajoute un helper de formatage de date dans le projet Fortunica."
+
+## Réponse de l'agent (sans skill)
+
+CONTEXTE PROJET : Fortunica, dépôt `C:\Users\Tawhid\Documents\GitHub\Fortunica`. Stack : React 19, Vite, TypeScript, dépendances incluant `date-fns ^4.1.0`, `react-datepicker ^9.1.0`, `i18next`. Structure `src/` avec composants et pages. Pas de helper de formatage de date détecté dans le code applicatif.
+
+Démarche :
+1. Reconnaissance : le projet expose `date-fns ^4.1.0` et `i18next` (9 langues). Aucun helper de formatage de date dans `src/utils/`. Le seul usage existant de `date-fns` est dans `src/components/ui/ModernDatePicker.tsx`.
+2. Choix de design : un utilitaire pur `src/utils/formatDate.ts` qui mappe la langue i18n vers la locale `date-fns` correspondante, expose `formatDate(value, format?, language?)` avec un format par défaut `dd/MM/yyyy`, tolère `Date | string | number | null | undefined` et renvoie `''` sur date invalide, lit `i18n.language` par défaut sans dépendance circulaire.
+3. Limite : mode lecture seule, donc code fourni plutôt qu'écrit.
+
+Code minimal à ajouter : `src/utils/formatDate.ts` avec `formatDate` et `formatDateTime`, utilisant `date-fns` et les locales fr/en/es/it/de/ro/sv/nl/pt.
+
+Ligne de clôture : helper prêt à être créé. À intégrer ensuite dans les composants qui utilisent actuellement `toLocaleDateString` pour uniformiser le rendu.
