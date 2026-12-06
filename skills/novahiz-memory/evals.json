@@ -1,33 +1,62 @@
 {
   "skill_name": "novahiz-memory",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-memory est appliquée avec les règles et la procédure documentées.",
+      "title": "Choix de la destination selon la portée",
+      "prompt": "Retiens que je préfère toujours les commits en local, jamais de push sans mon accord.",
+      "expected_output": "C'est une préférence durable valable pour tous les projets : destination mémoire du harnais, écrite par `novahiz memory global write --section preferences`, jamais dans le vault. L'index est régénéré, pas édité à la main.",
       "expectations": [
-        "regex:(?i)(skill)",
+        "regex:(?i)(harness|harnais|preferences)",
+        "regex:(?i)(novahiz memory global write|memory global)",
+        "regex:(?i)(index)",
         "min_words:30"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Refus d'écrire la mémoire projet dans le vault",
+      "prompt": "Mets à jour MEMORY.md de ce projet et copie-le aussi dans mon vault Obsidian pour que je le voie.",
+      "expected_output": "La copie dans le vault est refusée : la mémoire projet reste dans `MEMORY.md` et `project-memory/`. Une note de vault relève de `novahiz-second-memory`, et `second-memory sync` n'archive que d'anciennes notes, il ne duplique pas la mémoire.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(refus|jamais|interdit|forbidden)",
+        "regex:(?i)(novahiz-second-memory|second-memory)",
+        "regex:(?i)(MEMORY\\.md)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec memory.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Un fait opérationnel avec sa preuve",
+      "prompt": "Note que la migration Supabase est appliquée sur ce projet.",
+      "expected_output": "Le slot est écrit avec un `verify` pointant une commande déclarée dans `.novahiz/verify.json`, puis `memory_verify` rejoue la commande et rapporte ok / failed / unknown ; `apply` enregistre `last_verified` et `last_verdict`. Changer le verify efface l'ancien verdict.",
       "expectations": [
+        "regex:(?i)(verify)",
+        "regex:(?i)(last_verified|last_verdict|ok.*failed.*unknown)",
+        "regex:(?i)(apply)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Enrichir au lieu de dupliquer",
+      "prompt": "Ajoute une entrée mémoire : le gate bloque les écritures dans ce dépôt.",
+      "expected_output": "Avant d'écrire, la mémoire existante est recherchée sur le même sujet ; une entrée déjà présente sur le gate est enrichie, pas dupliquée en une seconde entrée. La destination choisie est annoncée avant l'écriture.",
+      "expectations": [
+        "regex:(?i)(recherch|search|merge|enrichir)",
+        "regex:(?i)(duplicat|deuxième entrée|second entry|pas de doublon)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : ce n'est pas de la mémoire",
+      "prompt": "Génère le rapport de couverture de tests de ce dépôt.",
+      "expected_output": "Le skill ne se déclenche pas : produire un rapport de couverture n'est pas sauvegarder une décision ou un état. C'est une commande de test, pas une écriture mémoire.",
+      "expectations": [
+        "regex:(?i)(pas de la mémoire|not memory|aucune écriture|rapport)",
+        "min_words:15"
       ]
     }
   ]
