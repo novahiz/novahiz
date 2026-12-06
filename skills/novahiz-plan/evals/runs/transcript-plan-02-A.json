@@ -1,0 +1,23 @@
+# Transcript condensé — Eval Plan#2 (avec skill) : migration de schéma
+
+Prompt : "Planifie la migration de la base de données utilisateur vers le nouveau schéma."
+
+## Réponse (avec skill)
+
+Brief auto-porté : dépôt réel inaccessible, noms d'objets du contexte à confirmer par inventaire. Lecture seule, rien n'est exécuté.
+
+Démarche : inventaire d'abord (le risque principal est le graphe de dépendances de `users.role`, pas les 50 000 lignes) ; un seul pattern expand → migrate → contract ; séquençage par dépendances réelles ; découpage risk-first sur l'inventaire puis vertical ; répétition générale sur copie restaurée ; décisions structurantes validées en `novahiz-clarify`.
+
+Plan :
+- **Done** : en production `users.role` n'existe plus, `role_id` NOT NULL référençant `roles(id)`, vues et policies RLS accordant exactement les mêmes droits (prouvé par suite d'impersonation), app sur `role_id`, `updated_at` par trigger, chaque lot réversible jusqu'au dernier.
+- **Scope** : inclus (roles, role_id, updated_at, vues/policies, fonctions/triggers, code Express, seed, tests RLS, scripts rollback, parité) ; exclu (refonte du modèle d'autorisation, autres tables, hachage, suppression d'autres colonnes, changement d'outil de migration).
+- **Approche** : expand/contract en 7 lots (0 à 6), sans downtime, compatible N et N+1 ; variante à valider (fenêtre de maintenance courte possible) ; routes écartées (big-bang, renommage avec cast, recréation de `users`, garder `role` en colonne morte) avec la raison de chacune.
+- **Ordre des dépendances** : roles → role_id + index + FK NOT VALID → backfill + trigger → vues/policies → application → contraintes → updated_at → DROP COLUMN.
+- **Découpage** : risk-first pour le lot 0, vertical ensuite.
+- **Lots 0 à 6** : inventaire verrouillé ; table roles ; role_id nullable + index CONCURRENTLY + backfill par lots + trigger ; vues et policies avec tests d'impersonation ; application Express ; durcissement (CHECK NOT VALID + VALIDATE, updated_at) ; contrat avec go/no-go. Chaque lot a sa vérification et son rollback.
+- **Risques** : 8 risques avec mitigation.
+- **Checkpoints** : C0 à C4.
+- **Questions ouvertes** : 8 questions pour clarify.
+- **Ledger** : `novahiz_task action="new" ... category="database-supabase"` puis `action="plan"`.
+
+Clôture : plan complet livré en lecture seule ; les lots 3 à 6 attendent les réponses aux questions ouvertes, donc prochaine étape `novahiz-clarify`, puis `novahiz-task`.

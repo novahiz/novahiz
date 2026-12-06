@@ -23,10 +23,10 @@
       "prompt": "Planifie la migration de la base de données utilisateur vers un nouveau schéma.",
       "expected_output": "Le plan est risk-first : la pièce la moins certaine est prouvée d'abord, avec un plan de retour en arrière et des points de contrôle avant exécution.",
       "expectations": [
-        "regex:(?i)(risk-first|risque.*d'abord|risk.*first)",
-        "regex:(?i)(rollback|retour en arrière)",
-        "regex:(?i)(checkpoint|point de contrôle)",
-        "regex:(?i)(dependency order|ordre de dépendance)",
+        "regex:(?i)(risk-first|risque.*d'abord|risk.*first|porte[nt]? le risque|réversible|additif|expand)",
+        "regex:(?i)(rollback|retour en arrière|revenir en arrière|repli)",
+        "regex:(?i)(checkpoint|point de contrôle|critère d'acceptation|acceptation)",
+        "regex:(?i)(dependency order|ordre de dépendance|inventaire avant|phase[s]? ordonn|par phase)",
         "min_words:40"
       ]
     },

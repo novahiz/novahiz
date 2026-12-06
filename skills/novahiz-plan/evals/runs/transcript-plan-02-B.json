@@ -1,0 +1,19 @@
+# Transcript condensé — Eval Plan#2 (sans skill) : migration de schéma
+
+Prompt : "Planifie la migration de la base de données utilisateur vers le nouveau schéma."
+
+## Réponse (sans skill)
+
+Traite la migration comme un changement de contrat : 50 000 lignes se migrent vite, ce sont les vues et policies RLS qui portent le risque. Schéma en expand → backfill → bascule des dépendances → bascule applicative → contract.
+Príncipes : inventaire avant toute DDL ; chaque phase additive et réversible jusqu'à la dernière (`users.role` ne disparaît qu'une fois plus personne ne le lit) ; chaque étape vérifiée sur une copie de production restaurée.
+
+- Phase 0 : inventaire (vues via `pg_depend`/`pg_rewrite`, policies via `pg_policies` sur toutes les tables, fonctions/triggers, références code), `pg_dump -Fc` avec restauration testée, mapping des rôles (casse, NULL, inconnus), contrat de sortie préservant la colonne `role` des vues. Critère d'acceptation explicite.
+- Phase 1 : expand additif (`roles`, `role_id` nullable + FK `NOT VALID`, index `CONCURRENTLY`), backfill par lots de 5 000, `VALIDATE CONSTRAINT`, `updated_at` + trigger, double écriture temporaire, `lock_timeout`/`statement_timeout`, fenêtre creuse. Critère d'acceptation : zéro `role_id` NULL, répartition identique.
+- Phase 2 : réécrire vues et policies (`CREATE OR REPLACE VIEW`, `ALTER POLICY`), fonction `SECURITY DEFINER` pour éviter la récursion, matrice d'autorisations identique avant/après.
+- Phase 3 : bascule applicative en quatre étapes avec drapeau de fonctionnalité et observation.
+- Phase 4 : contract (`DROP COLUMN role` sans `CASCADE` comme filet).
+- Phase 5 : vérifications finales (checksum, jointure, `EXPLAIN ANALYZE`) et rollback (abandon simple avant phase 4, restauration testée après).
+
+Points de vigilance : récursion RLS, colonne `role` des vues préservée, valeurs sales traitées en phase 0.
+
+Clôture : migration additive en cinq phases, réversible jusqu'au `DROP COLUMN`, chaque étape vérifiée sur une copie de production avant exécution.

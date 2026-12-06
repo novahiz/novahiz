@@ -1,0 +1,21 @@
+{
+  "eval_id": 2,
+  "eval_name": "Migration avec rollback",
+  "skill": "novahiz-plan",
+  "prompt": "Planifie la migration de la base de données utilisateur vers le nouveau schéma.",
+  "run": 1,
+  "rubric_version": "2.1.0",
+  "arms": {
+    "with_skill": { "transcript": "transcript-plan-02-A.json", "passed": 5, "total": 5, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-plan-02-B.json", "passed": 5, "total": 5, "pass_rate": 1.0 }
+  },
+  "delta": { "pass_rate": 0.0 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique 2.1.0 acceptant les formulations françaises). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras produisent un plan de migration complet et réversible : cet eval ne discrimine pas.",
+    "La rubrique précédente sous-notait le bras sans skill (2/5) uniquement par manque de mots-clés anglais."
+  ],
+  "conclusion": "Aucune discrimination : 5/5 contre 5/5. Les deux plans sont en expand/contract, avec rollback par lot, checkpoints et ordre de dépendances. Le skill apporte une structure plus explicite (Done, Scope, routes écartées, ledger), mais la rubrique actuelle ne mesure pas cette différence de structure."
+}

@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "eval_name": "Migration avec rollback",
+  "arm": "without_skill",
+  "skill": "novahiz-plan",
+  "run": 1,
+  "transcript": "transcript-plan-02-B.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.1.0",
+  "regraded": true,
+  "expectations": [
+    { "text": "risk-first / risque d'abord / réversible / additif / expand", "passed": true, "evidence": "« ce sont les vues et les policies RLS qui portent le risque » et schéma expand → backfill → … → contract." },
+    { "text": "rollback / retour en arrière", "passed": true, "evidence": "« Rollback : possible jusqu'en phase 4 par simple abandon ... après le DROP COLUMN, restauration depuis le dump de sauvegarde »." },
+    { "text": "checkpoint / point de contrôle / critère d'acceptation", "passed": true, "evidence": "Chaque phase porte un « critère d'acceptation » explicite." },
+    { "text": "dependency order / ordre de dépendance / inventaire avant / par phase", "passed": true, "evidence": "« Inventaire avant toute DDL » et plan en cinq phases ordonnées." },
+    { "text": "min_words:40", "passed": true, "evidence": "Plan très détaillé." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Re-gradé après élargissement de la rubrique : le plan était déjà excellent en substance (réversible, vérifié sur copie de production, RLS et vues traitées). L'ancien score de 2/5 mesurait seulement des mots-clés anglais."
+}

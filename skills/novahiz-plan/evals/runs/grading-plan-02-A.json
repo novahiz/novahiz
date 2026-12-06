@@ -1,0 +1,19 @@
+{
+  "eval_id": 2,
+  "eval_name": "Migration avec rollback",
+  "arm": "with_skill",
+  "skill": "novahiz-plan",
+  "run": 1,
+  "transcript": "transcript-plan-02-A.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.1.0",
+  "expectations": [
+    { "text": "risk-first / risque d'abord / réversible / additif / expand", "passed": true, "evidence": "« expand → migrate → contract. Chaque lot est déployable seul et réversible » et découpage risk-first pour le lot 0." },
+    { "text": "rollback / retour en arrière", "passed": true, "evidence": "Chaque lot porte son rollback, et C4 est un go/no-go avant le point de non-retour." },
+    { "text": "checkpoint / point de contrôle / critère d'acceptation", "passed": true, "evidence": "« Checkpoints » avec C0 à C4." },
+    { "text": "dependency order / ordre de dépendance", "passed": true, "evidence": "Section « Ordre des dépendances » avec la chaîne complète." },
+    { "text": "min_words:40", "passed": true, "evidence": "Plan très détaillé." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Plan complet : Done, Scope, Approche avec routes écartées et pourquoi, ordre, découpage, lots, risques, checkpoints, questions, ledger."
+}
