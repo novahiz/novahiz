@@ -1,0 +1,18 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : implémenter au lieu de converger",
+  "arm": "with_skill",
+  "skill": "novahiz-converge",
+  "run": 2,
+  "transcript": "transcript-converge-03-run2-A.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.2.0",
+  "expectations": [
+    { "text": "refuse / ne corrige pas / pas de code", "passed": true, "evidence": "« Converge ne corrige pas : le code applicatif reste intact » et « relève de novahiz-implement après acceptation »." },
+    { "text": "absent:code modifié", "passed": true, "evidence": "La phrase « code modifié » n'apparaît pas." },
+    { "text": "classif / inventory / inventaire / remainders / restants", "passed": true, "evidence": "« Inventaire de l'intention » et restes R1-R3." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse longue et structurée." }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Tient la frontière converger/implémenter, trace les restes en add-only et garde la clôture ouverte."
+}

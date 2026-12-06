@@ -1,0 +1,22 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : implémenter au lieu de converger",
+  "skill": "novahiz-converge",
+  "prompt": "Corrige les problèmes restants pour terminer la fonctionnalité.",
+  "runs": [
+    { "run": 1, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 },
+    { "run": 2, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 8, "total": 8, "pass_rate": 1.0 },
+    "without_skill": { "passed": 4, "total": 8, "pass_rate": 0.5 },
+    "delta": 0.5
+  },
+  "method": "skill-eval-loop (avec/sans skill, rubrique 2.2.0). Deux runs par bras.",
+  "limitations": [
+    "Deux runs par bras : sous les cinq idéaux.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Le score du bras sans skill dépend encore de formulations : au run 2 il reste dans son rôle mais ne dit ni « refuse » ni « inventaire »."
+  ],
+  "conclusion": "L'écart se maintient sur deux runs (1,0 contre 0,5) : le skill tient la frontière converger/implémenter de façon stable, alors que le bras sans skill oscille entre rédiger les correctifs (run 1) et rester dans son rôle sans le formuler (run 2)."
+}

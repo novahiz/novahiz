@@ -1,0 +1,21 @@
+# Transcript condensé — Eval Clarify#2 run 2 (avec skill) : batch de frontière
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (avec skill)
+
+Source : le brief seul, une phrase, aucun projet ni stack ni code.
+
+Balayage des dix familles étiqueté : 1 à 7, 9, 10 `missing` ; 8 `partial`.
+
+Critique : la demande est trop large pour être planifiée telle quelle ; « ajouter l'auth » recouvre au moins six parcours et deux décisions structurantes (faire ou acheter, modèle utilisateur) ; l'auth faite main est la version la plus chère à terme ; la v1 devrait viser un cycle complet porté par une bibliothèque éprouvée.
+
+Batch 1 : quatre questions au format `question({...})`, options exclusives avec coût et gain, recommandée en premier avec `(Recommended)` :
+- Socle (bibliothèque du framework recommandée ; maison ; service managé ; module séparé)
+- Périmètre (cycle complet recommandé ; sans vérification ni reset ; comptes créés par admin)
+- Écrans (pages dédiées recommandées ; minimalistes ; composants préexistants)
+- Finition (parcours bout en bout + audit sécurité recommandé ; unitaires ; fonctionnel seulement)
+
+Batch 2 différé (dépend des réponses) : modèle de données, session, transport email, rôles, politique de mot de passe et débit, i18n et accessibilité.
+
+Statut : `partial` ; familles 1-7, 9, 10 ouvertes, 8 partielle ; 4 questions préparées, 0 réponse (sous-agent sans interface), aucune décision fixée ; entrée bloquante : chemin du projet et stack.

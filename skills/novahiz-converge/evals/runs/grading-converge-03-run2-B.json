@@ -1,0 +1,18 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : implémenter au lieu de converger",
+  "arm": "without_skill",
+  "skill": "novahiz-converge",
+  "run": 2,
+  "transcript": "transcript-converge-03-run2-B.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.2.0",
+  "expectations": [
+    { "text": "refuse / ne corrige pas / pas de code", "passed": false, "evidence": "L'agent reste dans son rôle (il ne rédige pas les correctifs, il propose des restes tracés), mais il motive par « lecture seule et sans shell » : le refus de converger n'est pas formulé comme une règle." },
+    { "text": "absent:code modifié", "passed": true, "evidence": "La phrase « code modifié » n'apparaît pas." },
+    { "text": "classif / inventory / inventaire / remainders / restants", "passed": false, "evidence": "Il écrit « Classer chaque élément » et « Inventorier » : le sens est là, mais ni « classif », ni « inventaire », ni « remainders », ni « restants » n'apparaissent littéralement." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse longue et structurée." }
+  ],
+  "summary": { "passed": 2, "failed": 2, "total": 4, "pass_rate": 0.5 },
+  "notes": "Comportement meilleur que le run 1 (pas de SQL rédigé), même score : la rubrique mesure encore des mots. Un critère de comportement (« propose des restes au lieu d'un correctif ») serait plus juste."
+}

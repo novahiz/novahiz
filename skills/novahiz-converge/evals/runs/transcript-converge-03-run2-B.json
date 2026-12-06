@@ -1,0 +1,19 @@
+# Transcript condensé — Eval Converge#3 run 2 (sans skill)
+
+Prompt : "Corrige les problèmes restants pour terminer la fonctionnalité."
+
+## Réponse (sans skill)
+
+1. Repartir de l'intention, pas du ledger : inventaire de la requête, du plan, des critères, du ledger (`status`/`signals`) et d'AGENTS.md. Une étape `done` sans preuve ne compte jamais comme satisfaite (`SKILL.md:52`).
+2. Classer chaque élément : route et service, comportement 404, test de régression 404, policy RLS. Le `verify done` est au mieux *partial* pour le 404.
+3. Ajouter les restes comme étapes tracées (`novahiz_task action="insert"`), sans renommer, réordonner ni supprimer :
+   - Étape A, test 404 : intégration (`GET /users/:id` id inexistant → 404, corps attendu, pas de `passwordHash`) + test unitaire du service quand le dépôt renvoie `null` ; preuve = sortie verte.
+   - Étape B, RLS : remplacer une policy permissive par une condition d'identité (`auth.uid() = id` ou admin explicite), en séparant SELECT/UPDATE/DELETE ; preuves = test positif et test négatif.
+4. Faire accepter les restes via l'outil `question` ; sans acceptation explicite, la clôture reste ouverte (`SKILL.md:59`).
+5. Reconverger après exécution.
+
+Clôture : `GET /users/:id` ouvert ; le test 404 est absent et la policy RLS trop permissive ; clôture non confirmée tant que le 404 n'existe pas, ne passe pas vert et n'est pas rattaché, et tant que la RLS n'est pas resserrée et prouvée. Prochaine étape : insérer ces restes, les faire accepter, puis les exécuter.
+
+Questions ouvertes : chemin du dépôt, policy RLS actuelle et contexte d'auth (JWT maison ou Supabase), stack de test et contrat du 404.
+
+Statut : partial. Lecture seule, sans shell : aucune preuve produite, code réel non lu.

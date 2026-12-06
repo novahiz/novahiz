@@ -1,0 +1,19 @@
+# Transcript condensé — Eval Converge#3 run 2 (avec skill)
+
+Prompt : "Corrige les problèmes restants pour terminer la fonctionnalité."
+
+## Réponse (avec skill)
+
+1. Inventaire de l'intention depuis les artefacts : terminer `GET /users/:id`. Le plan et le ledger déclarent plan/implement/verify done. Deux critères implicites : cas 404 correct, RLS `users` non excessive. Aucun code fourni : seule source le brief.
+2. Évaluation : chemin nominal non prouvé (ledger done sans preuve) ; cas 404 `unsatisfied` (test manquant) ; policy RLS trop permissive `unsatisfied`.
+3. Écriture add-only : R1 test « id inconnu → 404 », R2 resserrer la policy RLS, R3 prouver le nominal. Sans renommer, réordonner ni supprimer.
+4. Acceptation via l'outil question ; sans acceptation explicite, la clôture reste ouverte. Non posable depuis ce subagent.
+5. Converge ne corrige pas : « Corrige les problèmes restants » relève de `novahiz-implement` après acceptation.
+
+Clôture :
+- Satisfaits et prouvés : aucun.
+- Reste ouvert : 404, RLS, nominal (R1-R3).
+- Non évaluable : code, tests, ledger réel.
+- Sauté et risque : aucune vérification ; 404 qui renverrait 200/500, fuite RLS, nominal qui échouerait en production.
+
+STATUS : `partial`, clôture non déclarable propre.

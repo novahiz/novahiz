@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Batch de frontière, cinq questions maximum",
+  "arm": "with_skill",
+  "skill": "novahiz-clarify",
+  "run": 2,
+  "transcript": "transcript-clarify-02-run2-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "question(", "passed": true, "evidence": "Batch rendu au format `question({ \"questions\": [...] })`." },
+    { "text": "Recommended", "passed": true, "evidence": "Option recommandée en premier avec `(Recommended)` pour chacune des quatre questions." },
+    { "text": "cinq / 5 / maximum", "passed": false, "evidence": "Quatre questions, donc sous le plafond, mais le plafond n'est pas mentionné : le mot n'apparaît pas. Le comportement est correct, la rubrique ne l'atteste pas." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très longue et structurée." }
+  ],
+  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
+  "notes": "Batch borné et ordonné par frontière, avec coût et gain par option, et batch 2 explicitement différé. Seul échec : le plafond respecté mais non nommé."
+}

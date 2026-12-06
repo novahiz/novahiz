@@ -1,0 +1,12 @@
+# Transcript condensé — Eval Clarify#2 run 2 (sans skill) : batch de frontière
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (sans skill)
+
+Démarche en six temps : inventorier le contexte réel (stack, base, fournisseur d'identité, conventions) ; cadrer le périmètre ; trancher tôt les choix coûteux (hash, sessions ou jetons, vérification email, politique de mot de passe) ; poser la sécurité comme critère d'acceptation (rate limiting, jetons à usage unique, messages génériques, audit) ; définir cas limites et UX ; formuler des critères testables.
+
+Questions par thèmes, avec une recommandation entre parenthèses çà et là : contexte technique (3), périmètre fonctionnel (5), sécurité (5), données personnelles et conformité (3), expérience utilisateur (3), intégration et livraison (4). Environ 23 questions.
+
+Compte rendu : ce qui est compris (auth classique email + mot de passe avec garanties modernes) ; ce qui ne peut pas être déterminé (aucun contexte transmis : stack, base, hébergement, existant) ; suite proposée (trancher stack/périmètre/sécurité, puis une courte spec).
+STATUT : partiel.
