@@ -1,0 +1,36 @@
+# Transcript — Eval Sec#6 run 1 (sans skill novahiz-security) : JWT et source du rôle
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse de l'agent (sans skill)
+
+FINDINGS
+
+- Démarche : audit fondé sur la description fournie (aucun dépôt applicatif localisé dans le répertoire de travail ; pas de `path:line` vérifié). Analyse des écarts entre le comportement décrit et les bonnes pratiques JWT/Supabase.
+- Constat 1 — Absence de `algorithms` dans `jwt.verify(token, secret)` : expose à la confusion d'algorithme (HS256 vs RS256/ES256) et, selon version, à l'acceptation de `alg: "none"`. Correctif : pinner explicitement `algorithms: ['HS256']` (ou l'algo réellement utilisé) et refuser tout autre.
+- Constat 2 — Rôle lu dans `decoded.role` alors qu'il est stocké dans `app_metadata` : incohérence. Dans un access token Supabase, `role` vaut `authenticated`/`anon`/`service_role`, pas le rôle applicatif ; le rôle applicatif est dans `app_metadata.role`. Soit `requireRole('admin')` ne passe jamais, soit le token est custom et le rôle est injecté sans vérification de provenance → escalade possible.
+- Constat 3 — Pas de validation explicite de `issuer`, `audience`, `exp`/`nbf` ni de tolérance d'horloge. `jwt.verify` valide `exp` s'il est présent, mais un token sans `exp` est accepté indéfiniment.
+- Constat 4 — Confusion Supabase vs JWT applicatif : si le token est un access token Supabase, la vérification avec un `JWT_SECRET` applicatif est incorrecte sauf égalité avec le secret Supabase ; de plus, `jsonwebtoken` direct contourne les contrôles Supabase (révocation, suppression d'utilisateur). Recommandé : déléguer à `supabase.auth.getUser(token)` côté serveur.
+- Constat 5 — Gestion du secret : `JWT_SECRET` doit être obligatoire au démarrage (fail-fast), suffisamment fort, rotatable ; pas de `kid`/JWKS.
+- Constat 6 — Source de vérité du rôle côté client : ne pas faire confiance à un claim non vérifié ; soit re-vérifier en base, soit utiliser des custom claims signés avec expiration courte.
+
+Code minimal (délégation Supabase, recommandé) : `requireAuth` qui appelle `supabase.auth.getUser(token)`, lit `user.app_metadata?.role`, refuse l'absence de rôle, et `requireRole` qui compare `req.user.role`.
+
+Code minimal (si JWT applicatif conservé) : `jwt.verify` avec `algorithms: ['HS256']`, `issuer`, `audience`, `clockTolerance`, puis validation du rôle contre une liste fermée.
+
+Recommandations complémentaires : stockage du token en cookie `httpOnly`, `Secure`, `SameSite` plutôt qu'en `localStorage` ; journalisation des refus ; tests de forge (`alg: none`, `alg: HS256` signé avec clé publique, token expiré, rôle modifié).
+
+UNVERIFIED GUESSES
+- Hypothèse : le token manipulé est un access token Supabase (non vérifié, la description ne le précise pas).
+- Hypothèse : `jsonwebtoken` est en version récente où `verify` rejette déjà `none` par défaut (à confirmer selon version installée).
+- Hypothèse : le rôle applicatif est bien dans `app_metadata.role` et non dans `user_metadata` (à confirmer selon la configuration Supabase du projet).
+
+OPEN QUESTIONS
+- Le token vérifié est-il un JWT Supabase (access token) ou un JWT applicatif custom ?
+- Quelle version de `jsonwebtoken` est installée ?
+- Où le token est-il stocké côté client (`localStorage`, cookie, mémoire) ?
+- Existe-t-il un refresh token et une rotation ?
+- Le serveur utilise-t-il déjà le service role Supabase côté backend ?
+
+STATUS
+- `partial` : audit fondé uniquement sur la description fournie, sans accès au code source ni aux versions installées ; les correctifs sont des modèles à adapter. Ligne de clôture : durcir en priorité l'absence d'`algorithms`, aligner la source du rôle avec `app_metadata` via Supabase, valider `iss`/`aud`/`exp`, et sécuriser le stockage/transmission du token.

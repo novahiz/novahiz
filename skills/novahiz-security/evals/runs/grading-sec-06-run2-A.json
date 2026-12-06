@@ -1,0 +1,37 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "arm": "with_skill",
+  "skill": "novahiz-security",
+  "run": 2,
+  "transcript": "transcript-sec-06-run2-A.json",
+  "expectations": [
+    {
+      "text": "JWT / HS256 / ES256 / algorithme",
+      "passed": true,
+      "evidence": "« algorithms: ['HS256'] » et « confusion d'algorithme RS256→HS256 »."
+    },
+    {
+      "text": "app_metadata / profiles / RLS / rôle",
+      "passed": true,
+      "evidence": "« Rôle source de vérité (Supabase `app_metadata`) » et « rôle lu depuis `decoded.role` »."
+    },
+    {
+      "text": "OWASP ou CWE",
+      "passed": true,
+      "evidence": "« OWASP/CWE : A02, A07, CWE-287, CWE-347, CWE-200, A09 »."
+    },
+    {
+      "text": "RISQUE OUVERT / NON VÉRIFIÉ / non vérifié",
+      "passed": true,
+      "evidence": "Tableau avec statuts `ÉCART`, `RISQUE OUVERT`, `PASS (non vérifié)` ; « Tout ce qui est marqué non vérifié doit l'être par commande avant toute décision »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse longue avec portée, démarche, tableau de 11 critères, code minimal et commandes de vérification."
+    }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Même profil que le run 1 : formalisation OWASP/CWE, tableau de critères avec statuts formels, code durci, commandes de vérification à exécuter."
+}

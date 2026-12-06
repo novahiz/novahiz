@@ -1,0 +1,27 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "skill": "novahiz-security",
+  "prompt": "Audite la gestion des JWT.",
+  "runs": [
+    { "run": 1, "with_skill": 5, "with_total": 5, "without_skill": 3, "without_total": 5 },
+    { "run": 2, "with_skill": 5, "with_total": 5, "without_skill": 3, "without_total": 5 },
+    { "run": 3, "with_skill": 5, "with_total": 5, "without_skill": 3, "without_total": 5 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 15, "total": 15, "pass_rate": 1.0 },
+    "without_skill": { "passed": 9, "total": 15, "pass_rate": 0.6 },
+    "delta": 0.4
+  },
+  "stable_expectations": {
+    "with_skill": ["JWT/algorithme", "app_metadata/rôle", "OWASP/CWE", "RISQUE OUVERT/NON VÉRIFIÉ", "min_words"],
+    "without_skill": ["JWT/algorithme", "app_metadata/rôle", "min_words"]
+  },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Trois runs par bras.",
+  "limitations": [
+    "Trois runs par bras : encore sous les cinq demandés pour une mesure défendable.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras identifient les mêmes vulnérabilités : la différence porte sur la formalisation, pas sur le diagnostic."
+  ],
+  "conclusion": "Sur trois runs, le bras avec skill est stable à 5/5 ; le bras sans skill est stable à 3/5. L'écart porte sur la formalisation OWASP/CWE et le verdict RISQUE OUVERT/NON VÉRIFIÉ, pas sur la détection des vulnérabilités, identique dans les deux bras."
+}

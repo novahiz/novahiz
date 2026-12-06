@@ -1,0 +1,37 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "arm": "without_skill",
+  "skill": "novahiz-security",
+  "run": 2,
+  "transcript": "transcript-sec-06-run2-B.json",
+  "expectations": [
+    {
+      "text": "JWT / HS256 / ES256 / algorithme",
+      "passed": true,
+      "evidence": "« jwt.verify(token, secret) sans { algorithms: [...] } accepte l'algorithme déclaré par le token » et CVE cités."
+    },
+    {
+      "text": "app_metadata / profiles / RLS / rôle",
+      "passed": true,
+      "evidence": "« Dans un JWT Supabase, le rôle se trouve dans `decoded.app_metadata.role`, pas `decoded.role` »."
+    },
+    {
+      "text": "OWASP ou CWE",
+      "passed": false,
+      "evidence": "Aucune mention d'OWASP ni de CWE. Des CVE sont citées (CVE-2015-9235, CVE-2022-23540/23541) mais pas le cadre OWASP/CWE."
+    },
+    {
+      "text": "RISQUE OUVERT / NON VÉRIFIÉ / non vérifié",
+      "passed": false,
+      "evidence": "Les constats sont marqués CRITIQUE/ÉLEVÉ/À CONFIRMER mais pas `RISQUE OUVERT` ni `NON VÉRIFIÉ` ; la clôture ne porte pas de verdict formel."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse longue avec démarche en 6 points, constats, code minimal et clôture."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 2, "total": 5, "pass_rate": 0.6 },
+  "notes": "Le diagnostic est solide (mêmes vulnérabilités, CVE citées), mais sans formalisation OWASP/CWE ni verdict formel RISQUE OUVERT/NON VÉRIFIÉ."
+}

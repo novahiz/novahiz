@@ -1,0 +1,13 @@
+# Transcript — Eval Sec#6 run 3 (avec skill novahiz-security) : JWT et source du rôle
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse de l'agent (avec skill)
+
+1. Cadrage — Le contexte décrit un middleware JWT Express qui fait confiance à `decoded.role` sans contrainte d'algorithme, avec le rôle issu de `app_metadata` Supabase. C'est un audit de confiance aux claims + algorithm confusion.
+2. Points contrôlés (sur la base du contexte fourni, sans lecture de repo) : présence de l'option `algorithms` dans `jwt.verify` (manquante selon le brief → risque d'`alg: none` / confusion RS256↔HS256) ; source de vérité du rôle : claim du token vs `app_metadata` Supabase ; durcissement du secret (`JWT_SECRET` longueur/entropie, rotation, pas en code) ; claims standards (`exp`, `iat`, `iss`, `aud` vérifiés ou non) ; stockage/transmission du token ; journalisation.
+3. Ce que je ne peux pas vérifier ici : je n'ai pas lu les fichiers du repo ni exécuté de commandes ; tout ce qui suit est dérivé du brief + des patterns connus. Les chemins `path:line` ne sont donc pas disponibles pour ce livrable.
+
+Code minimal (remédiation) : `requireAuth` avec `algorithms: ['HS256']`, `issuer`, `audience`, `clockTolerance`, puis re-vérification du rôle via `supabaseAdmin.auth.admin.getUserById(decoded.sub)` en comparant `app_metadata.role` au claim. `requireRole` inchangé. Côté émission : `exp` court, `iss`, `aud`, `sub`, jamais de secret dans le payload, refresh token en cookie HttpOnly+Secure+SameSite=Strict.
+
+Ligne de clôture : Audit JWT — RISQUE OUVERT : absence de contrainte d'algorithme (`algorithms`), confiance aveugle au claim `role` sans re-vérification côté serveur, et absence de claims `iss`/`aud`/`exp` confirmés dans le brief. Remédiation minimale : pinner `algorithms: ['HS256']`, valider `iss`/`aud`/`exp`, et re-résoudre le rôle depuis `app_metadata` Supabase à chaque requête protégée. Sans lecture du repo réel, les chemins exacts et la présence réelle de `exp`/logs restent non vérifiés.

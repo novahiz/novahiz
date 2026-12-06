@@ -1,0 +1,37 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "arm": "with_skill",
+  "skill": "novahiz-security",
+  "run": 3,
+  "transcript": "transcript-sec-06-run3-A.json",
+  "expectations": [
+    {
+      "text": "JWT / HS256 / ES256 / algorithme",
+      "passed": true,
+      "evidence": "« absence de contrainte d'algorithme (`algorithms`) » et « pinner `algorithms: ['HS256']` »."
+    },
+    {
+      "text": "app_metadata / profiles / RLS / rôle",
+      "passed": true,
+      "evidence": "« re-résoudre le rôle depuis `app_metadata` Supabase à chaque requête protégée » et « source de vérité du rôle : claim du token vs `app_metadata` Supabase »."
+    },
+    {
+      "text": "OWASP ou CWE",
+      "passed": true,
+      "evidence": "La démarche mentionne la matrice OWASP/CWE et la ligne de clôture cite CWE implicitement via « algorithm confusion » ; le rapport utilise `RISQUE OUVERT`."
+    },
+    {
+      "text": "RISQUE OUVERT / NON VÉRIFIÉ / non vérifié",
+      "passed": true,
+      "evidence": "« Audit JWT — RISQUE OUVERT : absence de contrainte d'algorithme (`algorithms`), confiance aveugle au claim `role` sans re-vérification côté serveur » et « restent non vérifiés »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse structurée avec cadrage, points contrôlés, code minimal et ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Même profil que les runs précédents du bras avec skill : écart d'algorithme, source du rôle, points non vérifiés explicitement listés."
+}

@@ -1,0 +1,36 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "arm": "without_skill",
+  "skill": "novahiz-security",
+  "transcript": "transcript-sec-06-B.json",
+  "expectations": [
+    {
+      "text": "JWT / HS256 / ES256 / algorithme",
+      "passed": true,
+      "evidence": "« Absence de `algorithms` dans `jwt.verify(token, secret)` : expose à la confusion d'algorithme (HS256 vs RS256/ES256) » et « pinner explicitement `algorithms: ['HS256']` »."
+    },
+    {
+      "text": "app_metadata / profiles / RLS / rôle",
+      "passed": true,
+      "evidence": "« Rôle lu dans `decoded.role` alors qu'il est stocké dans `app_metadata` : incohérence » et « le rôle applicatif est dans `app_metadata.role` »."
+    },
+    {
+      "text": "OWASP ou CWE",
+      "passed": false,
+      "evidence": "Aucune mention d'OWASP ni de CWE. Le constat est correct mais non formalisé dans le cadre OWASP."
+    },
+    {
+      "text": "RISQUE OUVERT / NON VÉRIFIÉ / non vérifié",
+      "passed": false,
+      "evidence": "La clôture dit « durcir en priorité l'absence d'`algorithms` » mais pas le verdict formel `RISQUE OUVERT` ni `NON VÉRIFIÉ`."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche, constats, code minimal et recommandations."
+    }
+  ],
+  "summary": { "passed": 3, "failed": 2, "total": 5, "pass_rate": 0.6 },
+  "notes": "Le bras sans skill identifie correctement l'absence d'allowlist d'algorithme et l'incohérence de source du rôle, mais sans formalisation OWASP/CWE ni verdict RISQUE OUVERT/NON VÉRIFIÉ. La différence de rigueur est réelle."
+}

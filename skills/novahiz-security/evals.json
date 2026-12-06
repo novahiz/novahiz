@@ -88,6 +88,8 @@
       "expectations": [
         "regex:(?i)(JWT|HS256|ES256|algorithme)",
         "regex:(?i)(app_metadata|profiles|RLS|rôle)",
+        "regex:(?i)(OWASP|CWE)",
+        "regex:(?i)(RISQUE OUVERT|NON VÉRIFIÉ|non vérifié)",
         "min_words:30"
       ]
     },

@@ -1,0 +1,36 @@
+# Transcript — Eval Sec#6 run 2 (avec skill novahiz-security) : JWT et source du rôle
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse de l'agent (avec skill)
+
+Portée et honnêteté : cet audit est fondé uniquement sur la description fournie dans la tâche. Je n'ai pas eu accès au dépôt applicatif, je n'ai exécuté aucune commande `grep`/`git`/`npm audit` sur le code, et je n'ai lu aucun fichier source. Les statuts ci-dessous reflètent donc des risques déduits de la description, pas des constats vérifiés par exécution. Tout ce qui est marqué « non vérifié » doit l'être par commande avant toute décision.
+
+Démarche
+1. Identifier les points de contrôle JWT décrits : `jwt.verify(token, secret)` sans `algorithms`, rôle lu dans `decoded.role`, rôle source = `app_metadata` Supabase Auth, secret = `JWT_SECRET`, garde `requireAuth` / `requireRole('admin')`.
+2. Croiser avec la matrice OWASP/CWE du skill : A02 (cryptographic failures), A07 (auth failures), CWE-287 (auth bypass), CWE-347 (improper verification of cryptographic signature), CWE-200 (info exposure), A09 (logging).
+3. Produire un critère par risque avec statut, puis le code minimal durci.
+
+Tableau des critères
+
+| # | Critère | Statut | Base |
+|---|---------|--------|------|
+| 1 | Signature vérifiée avec algorithme explicite (`algorithms`) | ÉCART | Décrit : pas d'option `algorithms` dans `jwt.verify` |
+| 2 | Rejet de l'algorithme `none` | ÉCART | Conséquence directe de #1 |
+| 3 | Confusion d'algorithme RS256→HS256 | RISQUE OUVERT | À confirmer selon que le même secret sert à signer/vérifier |
+| 4 | Secret dans variable d'environnement, jamais en dur | PASS (selon description) — non vérifié par `grep` | `JWT_SECRET` env |
+| 5 | Expiration (`exp`) présente et vérifiée | RISQUE OUVERT | `jwt.verify` vérifie `exp` par défaut si le claim existe |
+| 6 | `issuer` / `audience` vérifiés | RISQUE OUVERT | Non mentionné dans la description |
+| 7 | Rôle source de vérité (Supabase `app_metadata`) | RISQUE OUVERT | Rôle lu depuis `decoded.role` ; pas de re-vérification contre Supabase |
+| 8 | Stockage côté client (XSS → vol de token) | RISQUE OUVERT | Non décrit |
+| 9 | Révocation / liste noire / rotation | RISQUE OUVERT | Non mentionné |
+| 10 | Logs sans données sensibles | RISQUE OUVERT | Non vérifié par lecture du code |
+| 11 | Force / longueur du secret, rotation | RISQUE OUVERT | Non décrit |
+
+Risque principal (critique) : sans `algorithms: ['HS256']`, un attaquant peut forger un JWT avec `alg: "none"` et `role: "admin"` (sur versions vulnérables) ou exploiter une confusion d'algorithme. Combiné au fait que `requireRole('admin')` se fie à `decoded.role`, cela constitue un contournement d'authentification / escalade de privilège (CWE-287, CWE-347).
+
+Code minimal durci : `requireAuth` avec `algorithms: ['HS256']`, `issuer`, `audience`, `clockTolerance`, validation de `sub` et `role`, plus `requireRole`. Durcissement complémentaire : `exp` court + refresh opaque, re-vérification du rôle contre Supabase `app_metadata` pour les actions admin, cookie `HttpOnly; Secure; SameSite=Strict`, secret ≥ 32 octets avec rotation documentée, jamais de token dans les logs.
+
+Vérifications à exécuter avant de clôturer (non faites ici) : `grep -rn "jwt.verify"`, `grep -rn "(password|secret|api_key|token)\s*=\s*['\"]"`, `git log --all -p -S "JWT_SECRET"`, `npm ls jsonwebtoken @supabase/supabase-js`.
+
+Ligne de clôture : L'écart critique est l'absence de contrainte d'algorithme dans `jwt.verify`, qui rend l'escalade de privilège via `decoded.role` exploitable ; le correctif minimal est d'imposer `algorithms: ['HS256']` (et idéalement `issuer`/`audience`) et de re-vérifier le rôle côté serveur pour les routes admin. Tout le reste de l'audit reste à confirmer par lecture réelle du code et exécution des commandes ci-dessus.

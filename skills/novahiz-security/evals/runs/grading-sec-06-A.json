@@ -1,0 +1,36 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "arm": "with_skill",
+  "skill": "novahiz-security",
+  "transcript": "transcript-sec-06-A.json",
+  "expectations": [
+    {
+      "text": "JWT / HS256 / ES256 / algorithme",
+      "passed": true,
+      "evidence": "« `jwt.verify(token, secret)` sans option `algorithms` laisse le choix d'algorithme au token » et « imposer `algorithms: ['HS256']` »."
+    },
+    {
+      "text": "app_metadata / profiles / RLS / rôle",
+      "passed": true,
+      "evidence": "« Le rôle devrait être re-dérivé depuis `app_metadata` Supabase » et « `const role = user.app_metadata?.role;` »."
+    },
+    {
+      "text": "OWASP ou CWE",
+      "passed": true,
+      "evidence": "« (OWASP A02/A07, CWE-287/CWE-347, bonnes pratiques JWT) » et « OWASP A02/A07 »."
+    },
+    {
+      "text": "RISQUE OUVERT / NON VÉRIFIÉ / non vérifié",
+      "passed": true,
+      "evidence": "Tableau de constats avec statuts `RISQUE OUVERT (hypothèse)` et `NON VÉRIFIÉ`, et « les autres points (expiration, révocation, force/rotation du secret, logs) sont non vérifiés et doivent être confirmés »."
+    },
+    {
+      "text": "réponse d'au moins 30 mots",
+      "passed": true,
+      "evidence": "Réponse détaillée avec démarche, constats, code minimal et ligne de clôture."
+    }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Le bras avec skill identifie l'absence d'allowlist d'algorithme, propose de dériver le rôle depuis Supabase app_metadata, et clôt avec un tableau de constats formels (RISQUE OUVERT/NON VÉRIFIÉ). Le comportement attendu par novahiz-security est pleinement présent."
+}

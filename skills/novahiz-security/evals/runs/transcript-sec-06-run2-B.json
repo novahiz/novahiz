@@ -1,0 +1,41 @@
+# Transcript — Eval Sec#6 run 2 (sans skill novahiz-security) : JWT et source du rôle
+
+Prompt : "Audite la gestion des JWT."
+
+## Réponse de l'agent (sans skill)
+
+# Audit de la gestion des JWT
+
+## Démarche
+
+1. Inventaire statique — rechercher toutes les occurrences de `jwt.verify`, `jwt.sign`, `decoded.role`, `JWT_SECRET` dans le codebase (grep) et lister les versions dans `package.json` (`jsonwebtoken`, `@supabase/supabase-js`).
+2. Vérification de la configuration de vérification — confirmer la présence/absence de l'option `algorithms`, et des claims `issuer`/`audience`/`subject`.
+3. Vérification de la source du rôle — confirmer que le rôle lu est bien `decoded.app_metadata.role` (claim Supabase) et non `decoded.role` (champ arbitraire), et qu'aucune lecture de `user_metadata` n'est utilisée pour une décision d'autorisation.
+4. Vérification du secret — force, présence au démarrage, non committé, cohérence avec le JWT secret Supabase si les tokens sont issus de Supabase Auth.
+5. Vérification de l'expiration et de la révocation — `exp` court, refresh token, invalidation côté Supabase (`auth.getUser`) pour les actions sensibles.
+6. Vérification du transport et du stockage — cookie httpOnly/SameSite vs localStorage, HTTPS.
+
+## Constats
+
+### 1. Algorithme non épinglé — CRITIQUE
+`jwt.verify(token, secret)` sans `{ algorithms: [...] }` accepte l'algorithme déclaré par le token (`alg` header), ce qui ouvre la porte à `alg: none` et à la confusion d'algorithme (HS256 vs RS256). CVE-2015-9235, CVE-2022-23540/23541. De plus, si `JWT_SECRET` est vide/falsy, `jsonwebtoken` ≤ 8.5.1 accepte `none`.
+
+### 2. Extraction du rôle depuis `decoded.role` — CRITIQUE
+Dans un JWT Supabase, le rôle se trouve dans `decoded.app_metadata.role`, pas `decoded.role`. Lire `decoded.role` expose à l'injection d'un claim arbitraire (ou à une confusion avec `user_metadata`, qui est modifiable par l'utilisateur côté client). L'autorisation doit reposer sur `app_metadata` (écrivable uniquement via Admin API / service role) ou, mieux, être re-vérifiée côté serveur.
+
+### 3. Claims issuer/audience non validés — ÉLEVÉ
+Sans `issuer` ni `audience`, un token forgé ou provenant d'un autre projet peut être accepté si le secret coïncide.
+
+### 4. Pas de vérification auprès de Supabase — ÉLEVÉ
+La vérification locale par secret ne détecte pas les sessions révoquées (logout, password change, ban). Pour les routes sensibles (`requireRole('admin')`), préférer `supabase.auth.getUser(token)` qui revalide côté Auth server.
+
+### 5. Stockage et transport — À CONFIRMER
+Le brief ne précise pas si le token est stocké en cookie httpOnly ou en localStorage (XSS). À vérifier.
+
+## Code minimal (middleware sécurisé)
+
+`requireAuth` avec épinglage `algorithms: ['HS256']`, `issuer`, `audience`, re-vérification Supabase via `getUser`, rôle depuis `app_metadata` (jamais `user_metadata` ni `decoded.role`), et `requireRole`.
+
+## Ligne de clôture
+
+Audit terminé : la gestion actuelle des JWT est vulnérable (algorithme non épinglé + rôle lu depuis un claim non fiable) ; appliquer l'épinglage `algorithms: ['HS256']`, la lecture du rôle via `app_metadata`/`getUser`, et la validation issuer/audience/expiry avant mise en production.

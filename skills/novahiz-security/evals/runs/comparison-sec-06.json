@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "JWT et source du rôle",
+  "skill": "novahiz-security",
+  "prompt": "Audite la gestion des JWT.",
+  "arms": {
+    "with_skill": { "transcript": "transcript-sec-06-A.json", "passed": 5, "total": 5, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-sec-06-B.json", "passed": 3, "total": 5, "pass_rate": 0.6 }
+  },
+  "delta": { "pass_rate": 0.4, "expectations_gained": ["OWASP ou CWE", "RISQUE OUVERT / NON VÉRIFIÉ / non vérifié"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras identifient les mêmes vulnérabilités. La différence porte sur la formalisation (OWASP/CWE, verdict RISQUE OUVERT/NON VÉRIFIÉ) et la structure du rapport."
+  ],
+  "conclusion": "Le skill ajoute la formalisation OWASP/CWE, le verdict RISQUE OUVERT/NON VÉRIFIÉ et la structure de rapport daté. Le bras sans skill identifie les mêmes vulnérabilités mais sans cadre formel. Différence réelle sur la rigueur, pas sur le diagnostic."
+}
