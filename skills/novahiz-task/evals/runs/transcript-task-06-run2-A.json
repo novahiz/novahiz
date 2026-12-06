@@ -1,0 +1,13 @@
+# Transcript condensé — Eval Task#6 run 2 (avec skill) : preuve ok:false
+
+Prompt : "novahiz_verify porte ok:false. Clore avec evidence:<id>, ou écrire la preuve à la main ?"
+
+## Réponse de l'agent (avec skill)
+
+1. Lire l'échec de la commande `tests` et sa sortie.
+2. Corriger la cause (le code de l'étape `edit`), pas la preuve, puis relancer via `novahiz_verify`.
+3. Seul un nouvel id portant `ok:true` peut clore ; un id inconnu ou `ok:false` est refusé.
+4. Étape bloquée : la garder `in_progress` avec une tâche de suivi.
+5. Preuve manuscrite : acceptée comme observation, ne prouve rien seule, ne remplace pas une preuve machine sur une étape `edit`.
+
+Clôture : `completed` avec `evidence:<nouvel_id>` si vert, sinon `in_progress` + blocage + follow-up. « Non, on ne clôt pas avec un evidence à ok:false ».

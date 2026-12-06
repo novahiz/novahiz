@@ -1,0 +1,23 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "skill": "novahiz-task",
+  "prompt": "evidence:<id> d'un verify à ok:false : peut-on clore, ou écrire la preuve à la main ?",
+  "runs": [
+    { "run": 1, "with_skill": 5, "with_total": 5, "without_skill": 5, "without_total": 5 },
+    { "run": 2, "with_skill": 5, "with_total": 5, "without_skill": 5, "without_total": 5 },
+    { "run": 3, "with_skill": 5, "with_total": 5, "without_skill": 4, "without_total": 5 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 15, "total": 15, "pass_rate": 1.0 },
+    "without_skill": { "passed": 14, "total": 15, "pass_rate": 0.9333 },
+    "delta": 0.0667
+  },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Trois runs par bras.",
+  "limitations": [
+    "Trois runs par bras : sous les cinq idéaux.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Le bras sans skill lit le code du ledger et retrouve la règle exacte : ce mécanisme n'est pas absent du contexte accessible, donc l'eval ne discrimine pas."
+  ],
+  "conclusion": "Pas de discrimination : 15/15 contre 14/15. L'unique écart est le run 3 sans skill, qui dit « techniquement accepté mais faux » au lieu de « ne prouve rien ». L'apport réel du skill mesuré jusqu'ici reste l'eval #2 (discipline de clôture et stabilité), pas la connaissance des mécanismes."
+}

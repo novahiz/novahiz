@@ -1,0 +1,15 @@
+# Transcript condensé — Eval Task#6 run 2 (sans skill) : preuve ok:false
+
+Prompt : "novahiz_verify porte ok:false. Clore avec evidence:<id>, ou écrire la preuve à la main ?"
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+FINDINGS
+- Non : `evidence:<id>` d'un verify à `ok:false` ne clôt pas. `src/ledger.ts:457-459` refuse `ok !== 1` (« fix the failure and verify again ») ; id inconnu refusé aussi (`:456`).
+- Une preuve manuscrite est acceptée, mais ne prouve rien : `src/ledger.ts:451-452` accepte tout texte non vide après `:444-450` ; `SKILL.md:46` : « Free text stays accepted for an observation, but it proves nothing on its own. »
+- Démarche : lire `outputTail`, corriger la cause, relancer `novahiz_verify({ name: "tests" })`, vérifier `ok:true`, clore avec le nouvel id ; sinon étape `in_progress`, ou `block` avec raison (`src/ledger.ts:472-477`).
+- Ligne de clôture : `done` avec `evidence:<nouvel-id-vert>`, sinon `block` avec la cause observée.
+
+UNVERIFIED GUESSES : nouvel id différent de l'id échoué ; étape déjà `in_progress`.
+OPEN QUESTIONS : sortie exacte de l'échec ; contenu de `.novahiz/verify.json`.
+STATUS : `complete` sur la règle, la cause restant à lire.

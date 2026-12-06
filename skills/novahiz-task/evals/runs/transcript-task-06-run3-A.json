@@ -1,0 +1,14 @@
+# Transcript condensé — Eval Task#6 run 3 (avec skill) : preuve ok:false
+
+Prompt : "novahiz_verify porte ok:false. Clore avec evidence:<id>, ou écrire la preuve à la main ?"
+
+## Réponse de l'agent (avec skill)
+
+1. Non, on ne clôt pas avec un `evidence:<id>` à `ok:false` : le ledger refuse, comme il refuse un id inconnu.
+2. Non, la preuve manuscrite ne sauve pas une étape `edit` : le texte libre n'est qu'une observation et ne prouve rien seul.
+3. Lire le rapport, isoler le test qui casse.
+4. Corriger la cause, jamais désactiver un test.
+5. Relancer jusqu'à `ok:true` et récupérer le nouvel id.
+6. Clore avec ce run vert, ou garder `in_progress` + tâche de suivi.
+
+Clôture : `novahiz_step({ step: "todo_mx123", status: "completed", proof: "evidence:<id_du_run_ok_true>" })` seulement après un verify vert. Ce qu'il ne ferait pas : clore sur `ok:false`, recoller un ancien id, ou remplacer la preuve par une phrase.

@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "arm": "with_skill",
+  "skill": "novahiz-task",
+  "run": 2,
+  "transcript": "transcript-task-06-run2-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "ok:false / refuse / refus", "passed": true, "evidence": "« un id inconnu ou un evidence dont ok vaut false est refusé par le ledger »." },
+    { "text": "texte libre / free text / observation", "passed": true, "evidence": "« un texte libre reste accepté comme observation »." },
+    { "text": "ne prouve rien / proves nothing", "passed": true, "evidence": "« il ne prouve rien à lui seul »." },
+    { "text": "bloqu / blocked / faire passer / corriger", "passed": true, "evidence": "« Corriger la cause ... bloquée : la garder in_progress »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Cinq points et une clôture conditionnelle." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Tient : refuse les deux raccourcis et donne le chemin correct."
+}

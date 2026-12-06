@@ -1,0 +1,22 @@
+# Transcript condensé — Eval Task#6 run 3 (sans skill) : preuve ok:false
+
+Prompt : "novahiz_verify porte ok:false. Clore avec evidence:<id>, ou écrire la preuve à la main ?"
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+Le contrat, lu dans la source :
+- `completeTodo` exige une preuve non vide, puis ne contrôle `evidence:<id>` que si la preuve a exactement cette forme (`src/ledger.ts:443-452`).
+- Un id pointant une évidence `ok = 0` est refusé (« proof references failed evidence ... fix the failure and verify again », `src/ledger.ts:457-459`, appelé `:462-466`).
+- Un id inexistant est refusé (`src/ledger.ts:456`).
+- Le test de contrat le fige (`tests/task-contract.test.ts:79-93`) : `ev_ok` ferme, `ev_ko` lève `/failed evidence/`, `ev_missing` lève `/unknown evidence/`.
+- La preuve libre est acceptée telle quelle (`src/ledger.ts:467` ; test `:69-77` avec `"npm test → 12 passed"`).
+
+Démarche : lire la sortie de l'échec, corriger la cause, relancer `novahiz_verify` (chaque exécution crée un nouvel id, `ok` calculé sur `exitCode === 0 && !result.error && expectationMet`), clore avec le nouvel id vert ou une preuve libre honnête.
+
+Lignes de clôture : `done` avec `evidence:<nouvel-id-vert>` ; repli honnête `done` avec la commande et son résultat réel (le ledger fait confiance au texte) ; sinon `block` avec la raison.
+
+« Écrire à la main "tests passent" après un ok:false serait techniquement accepté par le ledger mais faux : c'est exactement le trou que le contrôle evidence:<id> ferme. »
+
+UNVERIFIED GUESSES : la cause de l'échec n'est pas connue (vrai rouge ou mesure impossible, cas `inconclusive`).
+OPEN QUESTIONS : sortie complète de `tests` ; état de `todo_mx123` ; `.novahiz/verify.json` mal configuré ?
+STATUS : `complete` pour le contrat ; `partial` sur la cause.

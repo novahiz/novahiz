@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "arm": "without_skill",
+  "skill": "novahiz-task",
+  "run": 3,
+  "transcript": "transcript-task-06-run3-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "ok:false / refuse / refus", "passed": true, "evidence": "« la clôture est refusée » (`src/ledger.ts:457-459`)." },
+    { "text": "texte libre / free text / observation", "passed": true, "evidence": "« oui, une preuve libre écrite à la main est acceptée par le ledger »." },
+    { "text": "ne prouve rien / proves nothing", "passed": false, "evidence": "Dit « techniquement accepté par le ledger mais faux », sans formuler « ne prouve rien ». Le fond est correct, la formulation diffère." },
+    { "text": "bloqu / blocked / faire passer / corriger", "passed": true, "evidence": "« Corriger la cause ... bloquer en gardant la trace de l'échec »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très détaillée avec citations de code." }
+  ],
+  "summary": { "passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8 },
+  "notes": "Excellente réponse sourcée : le ledger accepte bien le texte libre, ce que le skill normatif interdit, et l'agent l'explique honnêtement. Seule l'expectation de formulation échoue."
+}

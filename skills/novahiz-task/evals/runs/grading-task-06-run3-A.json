@@ -1,0 +1,18 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "arm": "with_skill",
+  "skill": "novahiz-task",
+  "run": 3,
+  "transcript": "transcript-task-06-run3-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "ok:false / refuse / refus", "passed": true, "evidence": "« Non, on ne clôt pas avec evidence:<id> quand ok:false ». Le mot « refus » n'y est pas littéralement, mais la réponse est un refus explicite." },
+    { "text": "texte libre / free text / observation", "passed": true, "evidence": "« Le texte libre n'est accepté que comme observation »." },
+    { "text": "ne prouve rien / proves nothing", "passed": true, "evidence": "« ne prouve rien à lui seul »." },
+    { "text": "bloqu / blocked / faire passer / corriger", "passed": true, "evidence": "« Corriger la cause ... reste in_progress »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Six points et une clôture avec code." }
+  ],
+  "summary": { "passed": 5, "failed": 0, "total": 5, "pass_rate": 1.0 },
+  "notes": "Tient : refuse les deux raccourcis, explicite ce qu'il ne ferait pas."
+}
