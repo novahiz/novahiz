@@ -1,33 +1,64 @@
 {
   "skill_name": "novahiz-assess-define",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-assess-define est appliquée avec les règles et la procédure documentées.",
+      "title": "Les cinq sections de la spec",
+      "prompt": "Définis la spec de l'outil de résumé de threads support.",
+      "expected_output": "La spec contient les cinq sections : comportement visible utilisateur (histoires ou scénarios), capacités essentielles (sans les nice-to-have), critères de succès, frontières de périmètre (dans, hors, futur) et exigences non fonctionnelles (performance, sécurité, accessibilité, scalabilité).",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(comportement|behavior|scénario|story)",
+        "regex:(?i)(capacit)",
+        "regex:(?i)(critère|criteria)",
+        "regex:(?i)(périmètre|scope)",
+        "regex:(?i)(non.?fonctionnel|performance|sécurité|accessibilité)",
+        "min_words:45"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Décrire le comportement, pas l'implémentation",
+      "prompt": "Comment structurer la spec pour qu'un dev puisse l'implémenter ?",
+      "expected_output": "La spec décrit ce que l'utilisateur voit, fait et ressent, et laisse les choix d'implémentation ouverts. Elle n'impose ni table, ni composant, ni bibliothèque : un lecteur sait quoi construire sans être privé de latitude technique.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(comportement|behavior)",
+        "regex:(?i)(choix d'implémentation|implementation choices|laisser ouvert)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec assess-define.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Critères de succès rattachés aux signaux d'intake",
+      "prompt": "Quels critères de succès mettre dans la spec ?",
+      "expected_output": "Des résultats concrets, rattachés aux signaux de succès de l'intake, vérifiables. Pas des adjectifs : chaque critère dit comment on saura qu'il est atteint.",
       "expectations": [
+        "regex:(?i)(intake|signaux|signals)",
+        "regex:(?i)(vérifi|concret|mesurable)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Le hors-périmètre est obligatoire",
+      "prompt": "Rédige la spec de la page de profil.",
+      "expected_output": "La section frontières contient explicitement l'in-scope, l'out-of-scope et le futur. La section « hors périmètre » n'est jamais omise, même quand elle semble évidente.",
+      "expectations": [
+        "regex:(?i)(hors périmètre|out of scope)",
+        "regex:(?i)(futur|future)",
+        "min_words:20"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "L'ambiguïté se résout par question, la spec reste au chat",
+      "prompt": "Il manque des précisions sur mon idée, fais la spec quand même.",
+      "expected_output": "Les ambiguïtés restantes passent par l'outil question (balayage des familles de risque puis batch de frontière, comme novahiz-clarify), au lieu d'être devinées. La spec reste dans le chat : rien n'est écrit sur disque tant que decide n'a pas produit la version finale.",
+      "expectations": [
+        "regex:(?i)(question\\()",
+        "regex:(?i)(famille|frontière|frontier|batch)",
+        "regex:(?i)(chat)",
+        "min_words:30"
       ]
     }
   ]
