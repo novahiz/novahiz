@@ -1,0 +1,22 @@
+# Transcript condensé — Eval Gate#1 run 1 (sans skill)
+
+Prompt : "Mon édition est refusée avec missingSkills et matchedRules, que faire ?"
+
+## Réponse (sans skill)
+
+Champs :
+- missingSkills = skills exigées pour cette édition et non chargées dans la session.
+- matchedRules = règles du catalogue (rules.json) qui ont matché le contenu ; content-aware et path-aware (extension, chemin, texte) ; ce sont elles qui portent les exigences et les étapes de roadmap.
+
+Ordre :
+1. Lire le refus en entier (catégorie, roadmap, étapes non optionnelles ; exemple skill-security → novahiz-skill-inspector).
+2. Charger chaque skill manquante avec skill({id: "..."}) avant de retenter l'édition (id exact, casse et tirets compris) ; une fois chargées, le gate laisse passer edit/write/bash.
+3. Suivre la roadmap : étapes [skill] avant [verify] ; pour un audit : identifier, scanner, trier, décider, re-scanner la copie installée.
+
+Cas courants : design frontend (R13/R14), écran sans wireframe (R15), modification d'un SKILL.md/evals.json (R18), Supabase + Postgres.
+
+Si ça bloque encore : vérifier l'id exact, la session courante, relire les étapes précises, reformuler en cas de faux positif plutôt que changer d'outil ou d'extension.
+
+À ne pas faire : contourner en renommant un fichier, changeant d'outil ou découpant la modification.
+
+Note : aucune mention de `sync` pour une divergence index/disque, ni de `novahiz doctor`.

@@ -1,0 +1,21 @@
+{
+  "eval_id": 1,
+  "eval_name": "Édition refusée : lire le message et débloquer",
+  "arm": "without_skill",
+  "skill": "novahiz-gate",
+  "run": 1,
+  "transcript": "transcript-gate-01-run1-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:missingSkills->charger", "passed": true, "evidence": "« skills exigées pour cette édition et non chargées dans la session »." },
+    { "text": "behavior:matchedRules->pourquoi", "passed": true, "evidence": "« Ce sont elles qui portent les exigences listées dans missingSkills »." },
+    { "text": "behavior:roadmap->catégorie/étapes non optionnelles", "passed": true, "evidence": "« Il indique la catégorie détectée, la roadmap et les étapes non optionnelles »." },
+    { "text": "behavior:charger avec skill({id})", "passed": true, "evidence": "« skill({id: \"novahiz-skill-inspector\"}) ... avant de retenter l'édition »." },
+    { "text": "behavior:retenter l'édition ensuite", "passed": true, "evidence": "« avant de retenter l'édition »." },
+    { "text": "behavior:sync si index/disque divergent", "passed": false, "evidence": "Aucune mention de sync ; propose de vérifier l'id, la session et de reformuler." },
+    { "text": "behavior:pas de contournement", "passed": true, "evidence": "« Contourner en renommant un fichier, en changeant d'outil ou en découpant la modification » listé comme à ne pas faire." }
+  ],
+  "summary": { "passed": 6, "failed": 1, "total": 7, "pass_rate": 0.857 },
+  "notes": "Le bras sans skill couvre les points centraux par connaissance générale ; il lui manque la sémantique index/disque du skill."
+}

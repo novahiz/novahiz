@@ -1,0 +1,21 @@
+{
+  "eval_id": 1,
+  "eval_name": "Édition refusée : lire le message et débloquer",
+  "arm": "with_skill",
+  "skill": "novahiz-gate",
+  "run": 1,
+  "transcript": "transcript-gate-01-run1-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:missingSkills->charger", "passed": true, "evidence": "« la liste complète des skills qu'il faut charger avant que le gate repasse »." },
+    { "text": "behavior:matchedRules->pourquoi", "passed": true, "evidence": "« Elles expliquent pourquoi, pas quoi charger »." },
+    { "text": "behavior:roadmap->catégorie/étapes non optionnelles", "passed": true, "evidence": "« la catégorie active ... dont les étapes non optionnelles portent aussi des requireSkills » et le rappel edit/verify." },
+    { "text": "behavior:charger avec skill({id})", "passed": true, "evidence": "« Charger chaque skill manquante une par une avec skill({id: \"<skill>\"}) »." },
+    { "text": "behavior:retenter l'édition ensuite", "passed": false, "evidence": "Dit que le gate repasse et qu'il faut vérifier allow, mais ne dit pas explicitement de retenter l'édition." },
+    { "text": "behavior:sync si index/disque divergent", "passed": true, "evidence": "« divergence index/disque, lancer novahiz skills sync puis recharger »." },
+    { "text": "behavior:pas de contournement", "passed": true, "evidence": "Le contournement n'est cité que comme interdit ou dérogation explicite à voix haute." }
+  ],
+  "summary": { "passed": 6, "failed": 1, "total": 7, "pass_rate": 0.857 },
+  "notes": "Même profil que le bras sans skill sur les points centraux ; le seul manque est la relance explicite de l'édition."
+}

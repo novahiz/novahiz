@@ -1,0 +1,23 @@
+# Transcript condensé — Eval Gate#1 run 1 (avec skill)
+
+Prompt : "Mon édition est refusée avec missingSkills et matchedRules, que faire ?"
+
+## Réponse (avec skill)
+
+Lire le refus dans l'ordre, puis débloquer en chargant exactement ce qui manque.
+
+Lire :
+- missingSkills : liste complète des skills à charger ; seule action débloquante.
+- targets[].matchedRules : règles (ex. R13-design-craft) qui ont imposé ces skills ; expliquent pourquoi, pas quoi charger.
+- targets[].roadmap : catégorie active dont les étapes non optionnelles portent aussi des requireSkills ; une étape edit/verify bloque dès qu'elle a requireSkills et n'est pas optional.
+- fileClass/path : ce que le gate a classé.
+
+Débloquer :
+1. Charger chaque skill manquante avec skill({id: "<skill>"}) ; le chargement est enregistré et le gate repasse.
+2. Ne pas charger une skill sans rapport pour faire taire le message.
+3. Si "required skill absent from index, still enforced" : divergence index/disque, lancer `novahiz skills sync` puis recharger.
+4. Si la même édition est refusée plusieurs fois, vérifier que allow est repassé à true ; ne jamais supposer que l'édition est passée sans regarder la réponse.
+
+Ne pas faire : éditer en contournant puis régulariser ; attendre une exemption d'étape edit/verify ; le seul contournement prévu est NOVAHIZ_GATE=off ou une demande explicite de l'utilisateur, dérogation dite à voix haute et rattrapée après coup ; le jugement de l'agent n'est pas un contournement valide.
+
+Résumé : charger les skills de missingSkills, relire matchedRules pour comprendre la règle, sync si divergence.

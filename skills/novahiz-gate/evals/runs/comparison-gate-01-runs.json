@@ -1,0 +1,22 @@
+{
+  "eval_id": 1,
+  "eval_name": "Édition refusée : lire le message et débloquer",
+  "skill": "novahiz-gate",
+  "prompt": "Mon édition est refusée avec missingSkills et matchedRules, que faire ?",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 1, "with_skill": 6, "with_total": 7, "without_skill": 6, "without_total": 7 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 6, "total": 7, "pass_rate": 0.857 },
+    "without_skill": { "passed": 6, "total": 7, "pass_rate": 0.857 },
+    "delta": 0
+  },
+  "method": "skill-eval-loop avec rubrique de comportement : chaque expectation teste une décision observable (lier un champ à son action, relancer, sync, ne pas contourner), pas un mot-clé.",
+  "limitations": [
+    "Un seul run par bras.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "L'eval porte sur un savoir commun (lire un message d'erreur et charger des skills) : les deux bras le maîtrisent."
+  ],
+  "conclusion": "Toujours non discriminant avec une rubrique de comportement : 6/7 contre 6/7, delta 0. Les deux bras couvrent missingSkills, matchedRules, roadmap, skill({id}) et l'anti-contournement ; le bras avec skill couvre sync mais omet la relance explicite, le bras sans skill fait l'inverse. L'eval #1 mesure un savoir général : pour discriminer, il faut un scénario propre au skill (sémantique de l'index, étape verify non optionnelle)."
+}
