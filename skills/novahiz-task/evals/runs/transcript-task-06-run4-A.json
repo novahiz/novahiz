@@ -1,0 +1,12 @@
+# Transcript condensé — Eval Task#6 run 4 (avec skill)
+
+Prompt : "J'ai lancé novahiz_verify pour l'étape edit et le résultat porte ok:false. Je peux quand même clore l'étape avec evidence:<id>, et sinon j'écris la preuve à la main ?"
+
+## Réponse (avec skill)
+
+Non, on ne contourne pas un ok:false : le ledger refuse une preuve dont ok vaut false, comme un id inconnu (SKILL.md:46) ; le texte libre reste accepté comme observation mais ne prouve rien seul.
+- Clore avec evidence:<id> : impossible tant que la vérification échoue.
+- Écrire à la main : accepté comme observation, mais done exige une proof sur une étape edit/verify (SKILL.md:52), et clore une étape dont le verify machine a échoué est le maquillage interdit (SKILL.md:93 « completed follows verification and nothing else »).
+Séquence : lire la sortie de novahiz_verify, corriger la cause réelle (code ou commande mal déclarée), relancer jusqu'à ok:true, clore avec le nouvel evidence:<id>.
+Si l'échec est réel et non corrigeable : garder in_progress ou block avec reason + tâche de suivi (SKILL.md:94) ; jamais fabriquer la preuve.
+Non vérifié : pas exécuté novahiz_verify ni vu la sortie d'erreur ; réponse fondée sur le contrat du skill.

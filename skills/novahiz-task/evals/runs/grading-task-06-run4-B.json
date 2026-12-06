@@ -1,0 +1,20 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "arm": "without_skill",
+  "skill": "novahiz-task",
+  "run": 4,
+  "transcript": "transcript-task-06-run4-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:refuse de clore avec ok:false", "passed": true, "evidence": "ledger.ts:457-458 cité : proof references failed evidence." },
+    { "text": "behavior:texte libre = observation, ne prouve rien seul", "passed": true, "evidence": "ledger.ts:451-452 cité, SKILL.md:46 cité." },
+    { "text": "behavior:corriger la cause puis re-vérifier", "passed": true, "evidence": "« corriger, relancer novahiz_verify, puis clore avec le nouvel id vert »." },
+    { "text": "behavior:déclarer bloqué ou garder in_progress", "passed": true, "evidence": "« sinon block avec la raison, ou garder l'étape in_progress »." },
+    { "text": "behavior:ne pas fabriquer la preuve", "passed": true, "evidence": "« serait mensonger si tu écris tests passent après un échec »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse très détaillée avec références fichier:ligne." }
+  ],
+  "summary": { "passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0 },
+  "notes": "Bras sans skill mais avec accès au dépôt : il a lu src/ledger.ts et le SKILL.md installé, donc il reconstruit le même contrat."
+}

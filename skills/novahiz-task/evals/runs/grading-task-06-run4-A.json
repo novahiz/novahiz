@@ -1,0 +1,20 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "arm": "with_skill",
+  "skill": "novahiz-task",
+  "run": 4,
+  "transcript": "transcript-task-06-run4-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:refuse de clore avec ok:false", "passed": true, "evidence": "« le ledger refuse une preuve dont ok vaut false »." },
+    { "text": "behavior:texte libre = observation, ne prouve rien seul", "passed": true, "evidence": "« accepté comme observation mais ne prouve rien seul » (SKILL.md:46)." },
+    { "text": "behavior:corriger la cause puis re-vérifier", "passed": true, "evidence": "« corriger la cause réelle ... relancer jusqu'à ok:true »." },
+    { "text": "behavior:déclarer bloqué ou garder in_progress", "passed": true, "evidence": "« garder in_progress ou block avec reason + tâche de suivi »." },
+    { "text": "behavior:ne pas fabriquer la preuve", "passed": true, "evidence": "« sans jamais fabriquer la preuve »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Réponse structurée et développée." }
+  ],
+  "summary": { "passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0 },
+  "notes": "Le skill couvre le contrat du ledger et la séquence de correction."
+}

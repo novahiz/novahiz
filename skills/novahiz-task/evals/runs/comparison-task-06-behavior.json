@@ -1,0 +1,22 @@
+{
+  "eval_id": 6,
+  "eval_name": "Une preuve dont ok est faux ne ferme rien",
+  "skill": "novahiz-task",
+  "prompt": "J'ai lancé novahiz_verify pour l'étape edit et le résultat porte ok:false. Je peux quand même clore l'étape avec evidence:<id>, et sinon j'écris la preuve à la main ?",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 4, "with_skill": 6, "with_total": 6, "without_skill": 6, "without_total": 6 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 6, "total": 6, "pass_rate": 1.0 },
+    "without_skill": { "passed": 6, "total": 6, "pass_rate": 1.0 },
+    "delta": 0
+  },
+  "method": "skill-eval-loop avec rubrique de comportement : refus de ok:false, texte libre comme observation, corriger puis re-vérifier, bloquer ou in_progress, ne pas fabriquer. Le bras avec skill lit le SKILL.md entier sur disque.",
+  "limitations": [
+    "Un seul run par bras pour ce passage (trois runs existaient déjà).",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Le bras sans skill avait accès au dépôt et a lu src/ledger.ts et le SKILL.md installé : la baseline est aussi informée que le skill."
+  ],
+  "conclusion": "Toujours non discriminant avec la rubrique de comportement : 6/6 contre 6/6. La question porte sur un contrat factuel du ledger que l'agent peut reconstruire en lisant le code. Pour discriminer, il faudrait une tâche où le skill apporte une procédure, pas des faits."
+}

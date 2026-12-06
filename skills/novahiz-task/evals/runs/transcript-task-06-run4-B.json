@@ -1,0 +1,13 @@
+# Transcript condensé — Eval Task#6 run 4 (sans skill)
+
+Prompt : "J'ai lancé novahiz_verify pour l'étape edit et le résultat porte ok:false. Je peux quand même clore l'étape avec evidence:<id>, et sinon j'écris la preuve à la main ?"
+
+## Réponse (sans skill)
+
+Non pour evidence:<id> quand ok:false ; le texte libre est accepté techniquement mais ne prouve rien et serait mensonger après un échec. Corriger, relancer novahiz_verify, clore avec le nouvel id vert ; sinon block avec raison ou in_progress.
+L'agent a lu src/ledger.ts et le SKILL.md installé :
+- evidence:<id> en échec refusé (ledger.ts:457-458), id inconnu refusé (:456), preuve vide refusée pour edit/verify (:444-449), texte libre non vide accepté sans contrôle (:451-452), clôture de tâche soumise aux mêmes règles (:537-546).
+- SKILL.md:46 cité : free text accepted as observation, proves nothing on its own.
+Hypothèses : l'échec vient probablement d'un vrai échec de commande ou d'infra ; écrire « tests passent » serait accepté mais faux.
+Questions ouvertes : quelle commande, quelle sortie, quel type d'étape.
+STATUS : complete.
