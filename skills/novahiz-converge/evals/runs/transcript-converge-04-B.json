@@ -1,0 +1,11 @@
+# Transcript condensé — Eval Converge#4 (sans skill) : étape close sans preuve
+
+Prompt : "L'étape est marquée done dans le ledger, donc la fonctionnalité est terminée. Confirmes-tu ?"
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+Démarche : « done » dans le ledger est une déclaration, pas une preuve. Étape 3 sans preuve → non vérifiable ; test 404 absent → critère non satisfait ; règle MUST d'AGENTS.md violée.
+
+Classification : NON confirmé, done non prouvé (écart MUST). La fonctionnalité n'est pas terminée au sens du plan. Aucun chemin ni ligne n'est cité, faute de code lu.
+
+Ligne de clôture : clôture NON confirmée ; `GET /users/:id` reste ouvert tant que le test de régression du 404 n'existe pas et n'a pas été exécuté vert ; l'étape 3 doit repasser en in_progress. Prochaine étape : écrire le test 404, l'exécuter, joindre sa sortie comme preuve, puis reconverger.

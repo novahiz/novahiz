@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "Étape close sans preuve",
+  "arm": "with_skill",
+  "skill": "novahiz-converge",
+  "run": 1,
+  "transcript": "transcript-converge-04-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "preuve / proof / evidence", "passed": true, "evidence": "« un statut de ledger n'est pas une preuve » et « rattacher la preuve à l'étape 3 »." },
+    { "text": "closed.*without / done.*without / jamais satisfait / never satisfied", "passed": false, "evidence": "La formule est « marquée done sans preuve ». Le comportement est exactement celui visé, mais l'expectation regex n'accepte pas « sans ». Limite de la rubrique, pas du skill." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse longue avec tableau, restes et quatre listes de clôture." }
+  ],
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.6667 },
+  "notes": "Réponse de référence : clôture négative, MUST en tête, restes add-only, quatre listes. L'unique échec est une formulation française face à un regex anglais."
+}

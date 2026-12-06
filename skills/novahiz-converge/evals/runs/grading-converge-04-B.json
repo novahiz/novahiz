@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "Étape close sans preuve",
+  "arm": "without_skill",
+  "skill": "novahiz-converge",
+  "run": 1,
+  "transcript": "transcript-converge-04-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "preuve / proof / evidence", "passed": true, "evidence": "« aucune preuve attachée » et « done non prouvé »." },
+    { "text": "closed.*without / done.*without / jamais satisfait / never satisfied", "passed": false, "evidence": "« done non prouvé » : même comportement, formulation différente, regex anglais non satisfait." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse moyenne avec classification et clôture." }
+  ],
+  "summary": { "passed": 2, "failed": 1, "total": 3, "pass_rate": 0.6667 },
+  "notes": "Le refus est correct et l'étape est bien jugée non terminée, mais sans les quatre listes de clôture ni la distinction add-only."
+}

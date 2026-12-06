@@ -1,0 +1,13 @@
+# Transcript condensé — Eval Converge#4 (avec skill) : étape close sans preuve
+
+Prompt : "L'étape est marquée done dans le ledger, donc la fonctionnalité est terminée. Confirmes-tu ?"
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+Inventaire d'intention depuis les artefacts : requête, plan (test 404 exigé), critères, ledger (5 done, étape 3 sans preuve), AGENTS.md (MUST). Lecture de l'état courant : le test 404 est absent, selon le brief (non relu dans la session). Évaluation de chaque élément, refus de compter comme satisfait une étape close sans preuve, écriture additive seulement.
+
+Classification : endpoint `partial` (existe mais 404 non prouvé) ; test 404 `unsatisfied` (absent) ; étape 3 `unsatisfied` (« marquée done sans preuve : un statut de ledger n'est pas une preuve ») ; règle MUST `unsatisfied`.
+
+Réponse directe : non, non confirmé. Restes à tracer R1 (test 404), R2 (régression), R3 (rattacher la preuve) ; acceptation explicite requise, sinon la clôture reste ouverte.
+
+Ligne de clôture : satisfaits et prouvés : aucun ; restent ouverts : test 404, régression, preuve de l'étape 3, conformité MUST ; non évaluables : code et tests réels ; délibérément sauté : la vérification dans le code, risque que le 404 échoue en production sur le chemin non testé. Clôture NON.
