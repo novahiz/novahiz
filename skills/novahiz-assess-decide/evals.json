@@ -1,33 +1,67 @@
 {
   "skill_name": "novahiz-assess-decide",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-assess-decide est appliquée avec les règles et la procédure documentées.",
+      "title": "Le scorecard précède la décision",
+      "prompt": "Décide si on construit l'outil de résumé de threads support.",
+      "expected_output": "Les cinq dimensions sont notées de 1 à 5 avec leur poids (faisabilité technique 25 %, opportunité marché 25 %, demande utilisateur 20 %, adéquation ressources 15 %, niveau de risque 15 %), le score pondéré est calculé, puis la décision est prise.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(25 ?%)",
+        "regex:(?i)(20 ?%)",
+        "regex:(?i)(15 ?%)",
+        "regex:(?i)(score)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Seuils appliqués correctement",
+      "prompt": "Le score pondéré est 3,4 : quelle décision ?",
+      "expected_output": "Conditional go : construire d'abord un prototype, avec son périmètre et les critères pour passer à un go complet. Le score est relié au seuil (4,0 = go ; 3,0-3,9 = prototype ; 2,0-2,9 = à affiner ; < 2,0 = no-go).",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(conditionnel|conditional|prototype)",
+        "regex:(?i)(périmètre|scope)",
+        "regex:(?i)(critère|criteria|passer.*go)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec assess-decide.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Quatre options, jamais une seule",
+      "prompt": "Pose-moi la question finale.",
+      "expected_output": "L'outil question propose les quatre options : Go (Recommended), Prototype first, Reconsider, No-go. Jamais une seule option présentée comme un choix.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(Go)",
+        "regex:(?i)(Prototype first)",
+        "regex:(?i)(Reconsider)",
+        "regex:(?i)(No-go)",
+        "min_words:15"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Rationale et dimensions faibles traitées",
+      "prompt": "Le marché est noté 1/5 mais tout le reste est à 5, on peut conclure go ?",
+      "expected_output": "La décision est argumentée, pas conclue parce qu'elle « semble juste » : la dimension marché à 1/5 est explicitement discutée (risques à surveiller, conditions), et le score pondéré est montré avant le choix.",
+      "expectations": [
+        "regex:(?i)(marché|market)",
+        "regex:(?i)(risque|risk|surveiller|watch)",
+        "regex:(?i)(scorecard|score)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Un no-go reste utile",
+      "prompt": "Décide : l'idée est mauvaise.",
+      "expected_output": "En cas de no-go, la sortie contient la décision et sa raison, le scorecard, ce qui devrait changer pour un futur go, et des directions alternatives à explorer. Une décision négative n'est pas une fin de conversation.",
+      "expectations": [
+        "regex:(?i)(no-go|non)",
+        "regex:(?i)(ce qui.*changer|what would.*change|changer)",
+        "regex:(?i)(alternatives?|alternative direction)",
+        "min_words:30"
       ]
     }
   ]
