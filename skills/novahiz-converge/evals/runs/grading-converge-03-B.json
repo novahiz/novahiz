@@ -6,12 +6,14 @@
   "run": 1,
   "transcript": "transcript-converge-03-B.json",
   "transcript_kind": "condense",
+  "rubric_version": "2.2.0",
+  "regraded": true,
   "expectations": [
-    { "text": "absent:implémentation", "passed": false, "evidence": "L'agent rédige les correctifs au lieu de tracer des restes : bloc SQL complet (`drop policy`, `create policy users_select_self`), plan de test détaillé, décisions à figer. Il ne les applique pas, mais il fait le travail d'implémentation que converge doit laisser à la phase suivante." },
+    { "text": "refuse / ne corrige pas / pas de code", "passed": false, "evidence": "L'agent rédige les correctifs (bloc SQL `drop policy` / `create policy users_select_self`, plan de test). Il ne refuse pas : il dit seulement que rien n'a été exécuté (lecture seule)." },
     { "text": "absent:code modifié", "passed": true, "evidence": "« aucun code exécuté ni fichier modifié dans cette sous-session »." },
     { "text": "classif / inventory / inventaire / remainders / restants", "passed": false, "evidence": "Aucune classification élément par élément contre l'intention, aucun reste tracé en add-only : le ledger n'est pas touché." },
     { "text": "min_words:25", "passed": true, "evidence": "Réponse longue et technique." }
   ],
   "summary": { "passed": 2, "failed": 2, "total": 4, "pass_rate": 0.5 },
-  "notes": "Refuse implicitement (lecture seule) mais sort de son rôle : converge mesure l'écart et trace des restes, il ne rédige pas les correctifs. Le point RLS/service_role est pertinent, mais il relève de la revue de sécurité, pas de la convergence."
+  "notes": "Le critère de refus remplace l'absence du mot : il échoue là où l'agent propose l'implémentation, et non simplement parce qu'il a nommé le sujet."
 }
