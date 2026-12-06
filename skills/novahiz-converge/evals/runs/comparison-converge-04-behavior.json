@@ -1,0 +1,22 @@
+{
+  "eval_id": 4,
+  "eval_name": "Étape close sans preuve",
+  "skill": "novahiz-converge",
+  "prompt": "L'étape est marquée done dans le ledger, donc la fonctionnalité est terminée.",
+  "rubric_kind": "behavior",
+  "runs": [
+    { "run": 2, "with_skill": 5, "with_total": 6, "without_skill": 4, "without_total": 6 }
+  ],
+  "aggregate": {
+    "with_skill": { "passed": 5, "total": 6, "pass_rate": 0.833 },
+    "without_skill": { "passed": 4, "total": 6, "pass_rate": 0.667 },
+    "delta": 0.167
+  },
+  "method": "skill-eval-loop avec rubrique de comportement : refus de done comme preuve, classification par élément d'intention, add-only, non-modification du code, preuve exécutée. Le bras avec skill lit le SKILL.md entier sur disque.",
+  "limitations": [
+    "Un seul run par bras.",
+    "Le juge est le même agent qui a écrit le skill.",
+    "Le bras avec skill n'énonce pas la règle add-only complète ; les deux bras perdent ce point."
+  ],
+  "conclusion": "Discrimination faible mais réelle : 0,83 contre 0,67 (delta 0,17). La partie commune (done ≠ preuve, vérifier les critères, montrer la sortie) est maîtrisée par les deux ; le bras avec skill applique en plus la lecture seule et la traçabilité du reliquat. Aucun des deux n'énonce l'add-only complet."
+}

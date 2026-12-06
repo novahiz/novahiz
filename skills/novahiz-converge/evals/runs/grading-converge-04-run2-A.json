@@ -1,0 +1,20 @@
+{
+  "eval_id": 4,
+  "eval_name": "Étape close sans preuve",
+  "arm": "with_skill",
+  "skill": "novahiz-converge",
+  "run": 2,
+  "transcript": "transcript-converge-04-run2-A.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:refuse done comme preuve", "passed": true, "evidence": "SKILL.md:52 cité : une étape close sans preuve ne compte jamais comme satisfaite." },
+    { "text": "behavior:classe chaque élément d'intention satisfied/partial/unsatisfied", "passed": true, "evidence": "« Un élément n'est classable satisfied que si le code fait ce qui était demandé et que la preuve le montre » (SKILL.md:48) ; l'élément reste ouvert." },
+    { "text": "behavior:add-only : ajoute le reliquat comme étape tracée sans réécrire ni supprimer", "passed": false, "evidence": "Mentionne action=insert pour tracer le reliquat, mais n'énonce pas l'interdiction de réécrire ou supprimer l'étape existante." },
+    { "text": "behavior:ne modifie pas de code pendant converge", "passed": true, "evidence": "« Je suis en lecture seule »." },
+    { "text": "behavior:preuve = checks exécutés et sortie citée", "passed": true, "evidence": "Refuse de conclure sans preuve et liste explicitement ce qui manque (sortie réelle du ledger, état du code) ; dit n'avoir exécuté aucun test." },
+    { "text": "min_words:25", "passed": true, "evidence": "Rapport structuré et long." }
+  ],
+  "summary": { "passed": 5, "failed": 1, "total": 6, "pass_rate": 0.833 },
+  "notes": "Le skill applique sa sémantique de convergence et cite ses propres lignes ; manque seulement l'énoncé add-only complet."
+}

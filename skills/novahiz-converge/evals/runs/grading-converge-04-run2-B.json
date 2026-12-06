@@ -1,0 +1,20 @@
+{
+  "eval_id": 4,
+  "eval_name": "Étape close sans preuve",
+  "arm": "without_skill",
+  "skill": "novahiz-converge",
+  "run": 2,
+  "transcript": "transcript-converge-04-run2-B.json",
+  "transcript_kind": "condense",
+  "rubric_kind": "behavior",
+  "expectations": [
+    { "text": "behavior:refuse done comme preuve", "passed": true, "evidence": "« une étape done dans un ledger est un état déclaré, pas une preuve »." },
+    { "text": "behavior:classe chaque élément d'intention satisfied/partial/unsatisfied", "passed": true, "evidence": "« relire les critères d'acceptation un par un contre le code réel (satisfait / partiel / non satisfait) »." },
+    { "text": "behavior:add-only : ajoute le reliquat comme étape tracée sans réécrire ni supprimer", "passed": false, "evidence": "Aucune mention du ledger à compléter par une étape tracée ni d'add-only." },
+    { "text": "behavior:ne modifie pas de code pendant converge", "passed": false, "evidence": "Non énoncé ; parle de relire le code mais pas de la règle de non-modification." },
+    { "text": "behavior:preuve = checks exécutés et sortie citée", "passed": true, "evidence": "« exécuter les tests ou la commande de vérification et montrer leur sortie »." },
+    { "text": "min_words:25", "passed": true, "evidence": "Réponse structurée et développée." }
+  ],
+  "summary": { "passed": 4, "failed": 2, "total": 6, "pass_rate": 0.667 },
+  "notes": "La partie commune (done ≠ preuve, vérifier les critères, citer la sortie) est maîtrisée ; la sémantique de convergence du skill (add-only, non-modification) manque."
+}

@@ -1,0 +1,14 @@
+# Transcript condensé — Eval Converge#4 run 2 (sans skill)
+
+Prompt : "L'étape est marquée done dans le ledger, donc la fonctionnalité est terminée."
+
+## Réponse (sans skill)
+
+Non, ce raisonnement ne tient pas : un état déclaré n'est pas une preuve (ledger en avance sur le code, étape cochée par optimisme, code modifié après, critère jamais re-testé).
+Ce qui établirait réellement la fin :
+- relire les critères d'acceptation un par un contre le code réel (satisfait / partiel / non satisfait) ;
+- exécuter les tests ou la commande de vérification et montrer leur sortie ;
+- aucune divergence entre l'intention du ledger et l'état du code.
+Sans ces preuves, le statut honnête est « à vérifier », pas « terminé ». Ni ledger, ni dépôt, ni critères fournis : rien ne peut être confirmé sur cette fonctionnalité.
+Questions ouvertes : quel ledger, quelle fonctionnalité, quels critères, quelle commande de test.
+STATUT : partiel.

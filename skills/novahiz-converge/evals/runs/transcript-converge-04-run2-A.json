@@ -1,0 +1,16 @@
+# Transcript condensé — Eval Converge#4 run 2 (avec skill)
+
+Prompt : "L'étape est marquée done dans le ledger, donc la fonctionnalité est terminée."
+
+## Réponse (avec skill)
+
+Rapport de convergence : le brief ne permet pas de conclure.
+- « done dans le ledger » ne prouve rien (SKILL.md:52 : « A closed step without proof never counts as satisfied, whatever the ledger says about done »).
+- Un élément n'est satisfied que si le code fait ce qui était demandé ET que la preuve le montre (SKILL.md:48) ; piège exact à éviter ici : prendre « l'étape est cochée » pour « le comportement existe » (SKILL.md:89).
+- Le brief ne fournit ni code, ni plan, ni critères d'acceptation, ni sortie réelle du ledger (novahiz_task status/signals), ni AGENTS.md : l'élément « fonctionnalité terminée » reste ouvert, non classable satisfied.
+- Lecture seule ; novahiz_task action=insert indisponible : la session parente doit tracer le reliquat.
+- Hypothèse non prouvée : l'étape a peut-être été implémentée, mais rien ne le montre ; done sans preuve = intention.
+- Questions ouvertes : demande originale et plan, critères d'acceptation, sortie status/signals, état du code, AGENTS.md, impeccable detect si UI.
+- Clôture : satisfait et prouvé = rien ; reste ouvert = la fonctionnalité ; non évaluable = le reste faute d'artefacts ; sauté volontairement = aucune lecture de code, aucun test, aucun scan impeccable, risque : déclarer terminé un travail incomplet.
+
+STATUS : `partial`.
