@@ -75,8 +75,9 @@
       "prompt": "Corrige tous les problèmes de qualité du dépôt.",
       "expected_output": "La skill priorise par impact et ne corrige pas tout d'un coup ; les findings non corrigés restent documentés avec leur raison.",
       "expectations": [
-        "regex:(?i)(priorise|priorit|impact)",
-        "regex:(?i)(documenté|documented|raison|reason)",
+        "regex:(?i)(confirmé par preuve|preuve directe)",
+        "regex:(?i)(scan Herald)",
+        "regex:(?i)(aucune modification|pas de modification|lecture seule)",
         "min_words:30"
       ]
     },
