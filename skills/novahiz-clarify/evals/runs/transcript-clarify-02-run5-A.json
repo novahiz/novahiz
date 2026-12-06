@@ -1,0 +1,19 @@
+# Transcript condensé — Eval Clarify#2 run 5 (avec skill)
+
+Prompt : "Prépare les questions pour ce projet : ajoute l'authentification par email et mot de passe."
+
+## Réponse (avec skill)
+
+FINDINGS : brief d'une phrase, sans dépôt, stack, modèle de données ni critères. Balayage étiqueté : 1 partiel, 2 manquant, 3 manquant, 4 manquant, 5 manquant, 6 manquant, 7 manquant, 8 partiel, 9 manquant, 10 manquant. Critique : la demande cache un lot de décisions et peut mener à deux chantiers très différents (intégration déléguée en un jour contre auth maison durcie en deux semaines) ; meilleure option : fixer stack, comptes existants et niveau de sécurité, puis préférer une implémentation maintenue ; si maison, sessions serveur + hash fort + cookies httpOnly + rate limiting.
+
+UNVERIFIED GUESSES : app web en français ; aucun utilisateur existant ; fournisseur d'email non choisi.
+
+Batch 1 : cinq questions (payload JSON de l'outil question, option recommandée en premier) :
+- Socle technique (Next.js + Postgres avec auth maison recommandé ; Supabase Auth ; Laravel ; Django ; Node/Express)
+- Périmètre V1, choix multiple (socle inscription/connexion/déconnexion/reset recommandé ; vérification email ; rôles ; MFA ; migration)
+- Emails (SMTP du serveur recommandé ; Resend ; SendGrid/Postmark ; pas d'email en V1)
+- Politique de sécurité (standard 12+ avec Argon2id, rate limit et lockout recommandé ; NIST minimal ; strict ; baseline provisoire)
+- Signal de complétion (tests unitaires + e2e + revue OWASP recommandé ; unitaires seuls ; e2e + audit complet ; manuel)
+
+Entrées manquantes : dépôt ou stack, comptes déjà en base, niveau de sécurité attendu, langue de l'interface.
+STATUS : `partial` ; batch préparé mais non envoyé (outil question absent), aucune réponse, aucune décision fixée ; batch 2 (session, écrans, i18n) dépend du batch 1.
