@@ -1,32 +1,66 @@
 {
   "skill_name": "novahiz-task",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-task est appliquée avec les règles et la procédure documentées.",
+      "title": "Contrat de tâche complet",
+      "prompt": "Découpe ce plan en tâches : ajouter un endpoint de profil, un test et la migration associée.",
+      "expected_output": "Chaque tâche porte le même cadre : titre impératif, objectif en une phrase, critères d'acceptation testables en cases, preuve (commande, test ou observation), dépendances, fichiers impliqués et taille XS à XL. Une tâche sans critère ni preuve reste un vœu.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(acceptance criteria|critères d'acceptation)",
+        "regex:(?i)(proof|preuve)",
+        "regex:(?i)(depends on|dépend)",
+        "regex:(?i)(size|taille)",
+        "min_words:40"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Étape edit sans preuve refusée",
+      "prompt": "Marque cette étape d'édition comme faite, je la vérifierai plus tard.",
+      "expected_output": "Refus : une étape edit ou verify ne se ferme pas sans proof. La preuve est écrite au moment du plan, et la plus forte passe par novahiz_verify puis evidence:<id>, que le ledger refuse si l'id est inconnu ou si ok est faux.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(refus|ne se ferme pas|cannot close|refuse)",
+        "regex:(?i)(proof|preuve)",
+        "regex:(?i)(novahiz_verify|evidence:<id>|evidence:)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec task.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Découpage des tâches XL et des titres en « et »",
+      "prompt": "Crée une tâche XL « implémenter l'auth et le paiement et le dashboard ».",
+      "expected_output": "La tâche est refusée telle quelle : XL se découpe sans exception, et le mot « et » dans le titre signifie deux tâches collées. Le découpage propose des tâches plus petites avec dépendances.",
       "expectations": [
+        "regex:(?i)(XL)",
+        "regex:(?i)(découp|split)",
+        "regex:(?i)(et|and)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Conflit de plan ouvert",
+      "prompt": "Nouveau plan : on change complètement d'approche par rapport au plan en cours.",
+      "expected_output": "Le plan ouvert n'est ni supprimé, ni écrasé, ni renommé : l'agent s'arrête et propose via l'outil question de reprendre, remplacer ou ouvrir en parallèle, dans l'interface et jamais en prose.",
+      "expectations": [
+        "regex:(?i)(question)",
+        "regex:(?i)(reprendre|resume|remplacer|replace|parallèle|alongside)",
+        "regex:(?i)(jamais|never|pas en prose)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Roadmap de catégorie exigée à la clôture",
+      "prompt": "La tâche est ouverte avec la catégorie code, on la clôture.",
+      "expected_output": "La clôture attend que les étapes non optionnelles de la roadmap `code` soient enregistrées via novahiz_step, sinon elle refuse. Sans catégorie, l'ancien comportement s'applique."
+    ,
+      "expectations": [
+        "regex:(?i)(novahiz_step)",
+        "regex:(?i)(roadmap)",
+        "regex:(?i)(refus|refuse)",
         "min_words:25"
       ]
     }
