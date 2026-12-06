@@ -1,33 +1,63 @@
 {
   "skill_name": "novahiz-docs",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-docs est appliquée avec les règles et la procédure documentées.",
+      "title": "Init : quatre fichiers, faits observés seulement",
+      "prompt": "Initialise la documentation Novahiz de ce projet.",
+      "expected_output": "Crée novahiz-docs/ avec ARCHITECTURE.md, CONVENTIONS.md, DECISIONS.md et STANDARDS.md ; scanne manifestes, arborescence, configs et docs existantes ; remplit chaque template avec des faits observés uniquement, puis montre le résultat pour confirmation avant d'écrire.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(ARCHITECTURE|CONVENTIONS|DECISIONS|STANDARDS)",
+        "regex:(?i)(faits observés|observed facts|manifest)",
+        "regex:(?i)(confirmation|confirmer|avant d'écrire)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Update : différentiel puis confirmation",
+      "prompt": "Le code a changé, mets à jour novahiz-docs.",
+      "expected_output": "Lit les docs actuelles, scanne l'état réel, diffe (changé / nouveau / périmé), propose les éditions via l'outil question, et n'applique que ce que l'utilisateur accepte.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(question)",
+        "regex:(?i)(changé|new|stale|périmé|diff)",
+        "regex:(?i)(accepte|accepté|accepted)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec docs.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Dérive détectée par converge",
+      "prompt": "Fais la convergence du projet, novahiz-docs existe.",
+      "expected_output": "La dérive architecturale est cherchée (nouveaux modules, dépendances, patterns), les sections périmées signalées, et des propositions ajoutées au rapport de convergence sans rien écrire sans confirmation. Si le dossier est absent, le contrôle est ignoré.",
       "expectations": [
+        "regex:(?i)(dérive|drift)",
+        "regex:(?i)(converge|convergence)",
+        "regex:(?i)(confirmation|sans confirmation)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "DECISIONS vide à la création",
+      "prompt": "À quoi sert DECISIONS.md juste après l'init ?",
+      "expected_output": "Il est vide à la création et grandit quand de vraies décisions arrivent : un bloc ADR par décision avec date, statut, contexte, décision et conséquences. Il ne se remplit pas d'historique inventé.",
+      "expectations": [
+        "regex:(?i)(vide|empty)",
+        "regex:(?i)(ADR)",
+        "regex:(?i)(contexte|context).*(conséquences|consequences)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : rédaction de prose",
+      "prompt": "Rédige l'article de blog de lancement du produit.",
+      "expected_output": "Le skill ne se déclenche pas : c'est de la rédaction de prose (docs-writing), pas la documentation de projet qui évolue avec le code.",
+      "expectations": [
+        "regex:(?i)(pas la documentation|not project documentation|rédaction|prose)",
+        "min_words:10"
       ]
     }
   ]
