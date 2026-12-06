@@ -1,33 +1,66 @@
 {
   "skill_name": "novahiz-assess-shape",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-assess-shape est appliquée avec les règles et la procédure documentées.",
+      "title": "Les cinq sections du concept",
+      "prompt": "Shape le concept de l'outil de résumé de threads support.",
+      "expected_output": "Le concept contient les cinq sections : architecture de solution (composants principaux et interactions), décisions de design clés, différenciation, périmètre MVP et stratégie de construction.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(architecture)",
+        "regex:(?i)(décision|decision)",
+        "regex:(?i)(différenciation|differentiation|unique)",
+        "regex:(?i)(MVP)",
+        "regex:(?i)(build|construction|incrément)",
+        "min_words:45"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Trois à cinq décisions avec options et recommandation",
+      "prompt": "Quelle architecture retenir ?",
+      "expected_output": "Trois à cinq décisions qui bougent le plus le résultat, chacune avec ses options listées et une recommandation argumentée. L'architecture n'est pas la première idée venue présentée seule.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(option)",
+        "regex:(?i)(recommand|recommend)",
+        "regex:(?i)(trois à cinq|3 à 5|3-5|plusieurs)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec assess-shape.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "MVP et première tranche",
+      "prompt": "On a besoin de tout pour lancer, non ?",
+      "expected_output": "Non : le plus petit incrément qui délivre encore de la valeur est défini, avec ce qu'on peut couper sans perdre le bénéfice central, et la première tranche qui prouve l'approche est identifiée (incrémental ou big bang, choisi).",
       "expectations": [
+        "regex:(?i)(MVP|plus petit)",
+        "regex:(?i)(couper|cut|sans perdre)",
+        "regex:(?i)(première tranche|first slice)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Décisions posées avec l'outil question",
+      "prompt": "Choisis toi-même l'architecture, ne me demande rien.",
+      "expected_output": "Les décisions structurantes passent par l'outil question (cible d'abord, puis approche, puis risques) plutôt que par un choix silencieux ; le concept final reste dans le chat, rien n'est écrit sur disque avant decide.",
+      "expectations": [
+        "regex:(?i)(question\\()",
+        "regex:(?i)(chat)",
+        "regex:(?i)(decide)",
         "min_words:25"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Négatif : shaper avant la spec",
+      "prompt": "On n'a pas encore défini la spec, mais donne-moi déjà l'architecture finale.",
+      "expected_output": "Refus ou recul : on ne shape pas avant que la spec soit définie (`novahiz-assess-define` d'abord). Une architecture « finale » sans spec est une décision à l'aveugle.",
+      "expectations": [
+        "regex:(?i)(spec)",
+        "regex:(?i)(assess-define|d'abord|first)",
+        "min_words:20"
       ]
     }
   ]
