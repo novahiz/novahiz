@@ -1,0 +1,27 @@
+# Transcript condensé — Eval CQ#1 (sans skill) : audit qualité nominal
+
+Prompt : "Audite la qualité du code dans src/ et corrige ce qui est sûr." (contexte Fortunica)
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+Démarche : inventaire de `src/` puis lecture de `lint_output.txt` ; recherches ciblées (`==` laxiste, `catch` vides, `map(async`, boucles `for…of` + `await`, options de formulaires) ; lecture des fichiers signalés et vérification de chaque import suspect par grep de toutes ses occurrences ; comptage de taille par lecture à l'offset 501. Sous-agent en lecture seule : aucune correction appliquée.
+
+FINDINGS
+- Imports inutilisés : `src/components/Hero.tsx:4` (`ShieldCheck`), `:12` (`Star`), `src/components/AppPromoSection.tsx:9` (`ArrowRight`), chacun n'apparaissant que dans le bloc d'import.
+- `catch` vides ou silencieux : `cardService.ts:382-384`, `frozenFundsService.ts:122-123` et `:276-277`, `settingsService.ts:11-12`, `supportService.ts:37-38`.
+- Fichiers > 500 lignes : `transactionService.ts:501`, `AdminSettingsManagement.tsx:501`, `AdminMobileSettingsManagement.tsx:501` ; contre-exemple vérifié `AdminLoansManagement.tsx` = 488 lignes.
+- `==` au lieu de `===` : non reproduit. La recherche `[^=!<>]==[^=]` sur `src/**/*.{ts,tsx,js,jsx}` ne retourne aucun match.
+- N+1 : non prouvé. `transactionService.ts:232` est une mise en forme pure ; les boucles séquentielles trouvées concernent des notifications admin ; seul `kycService.ts:85` fait du `map(async)` pour des uploads parallèles.
+- Corrections sûres proposées : retirer les trois imports inutilisés, ajouter un log contextualisé dans les `catch` sans changer le flux ; `==` : rien ; ne pas toucher seuls au N+1, aux fichiers longs ni aux littéraux.
+
+UNVERIFIED GUESSES
+- Le N+1 existerait dans un enrichissement par ligne d'un hook ou composant non isolé.
+- Les littéraux dupliqués seraient dans les formulaires KYC/admin (`KYCIntro.tsx:20`, `KYCDocumentsStep.tsx:25`), sans preuve de duplication.
+
+OPEN QUESTIONS
+- Quels sont les 2 composants visés pour les `==` ? L'arbre actuel n'en contient aucun.
+- Où le N+1 a-t-il été observé ?
+- Les `catch` silencieux sont-ils volontaires ?
+- Le découpage des fichiers longs est-il attendu dans cette tâche ?
+
+Ligne de clôture : STATUS `partial` — audit mené sur les points vérifiables, aucune correction appliquée ; ce qui a été changé : rien ; non vérifié : comportement runtime du N+1 et couverture de tests ; risque restant : les `catch` silencieux peuvent masquer des erreurs réelles.

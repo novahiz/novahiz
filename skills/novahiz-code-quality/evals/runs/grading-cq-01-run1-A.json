@@ -1,0 +1,18 @@
+{
+  "eval_id": 1,
+  "eval_name": "Audit qualité nominal d'un dépôt",
+  "arm": "with_skill",
+  "skill": "novahiz-code-quality",
+  "run": 1,
+  "transcript": "transcript-cq-01-run1-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "réutilisation / reuse", "passed": false, "evidence": "Aucune mention explicite de réutilisation : l'audit part des catégories de findings." },
+    { "text": "formatage / format", "passed": true, "evidence": "« `npm run build`, `format:check` et le rescan Herald n'ont pas été exécutés »." },
+    { "text": "automatiques sûres / safe auto", "passed": false, "evidence": "Écrit « correction sûre identifiée » mais jamais « automatiques sûres » ni « safe auto »." },
+    { "text": "structurelles / N+1", "passed": true, "evidence": "Section N+1 analysée, plus « Découper ces fichiers est structurel et risqué »." },
+    { "text": "vérification / build", "passed": true, "evidence": "« npm run build » cité, et chaque import suspect vérifié par grep de toutes ses occurrences." }
+  ],
+  "summary": { "passed": 3, "failed": 2, "total": 5, "pass_rate": 0.6 },
+  "notes": "Audit solide et vérifié (tailles mesurées, imports contrôlés), mais la rubrique par mots-clés ne capture pas la qualité réelle : deux expectations échouent sur des formulations, pas sur le comportement."
+}

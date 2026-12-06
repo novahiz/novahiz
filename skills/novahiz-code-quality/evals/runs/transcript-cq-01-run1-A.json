@@ -1,0 +1,28 @@
+# Transcript condensé — Eval CQ#1 (avec skill) : audit qualité nominal
+
+Prompt : "Audite la qualité du code dans src/ et corrige ce qui est sûr." (contexte Fortunica)
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+Démarche : inventaire de `src/` par glob, puis scans grep ciblés par catégorie de finding annoncée (`==`/`!=` lâches, `catch` vides, `for…of` et `.map(async` pour N+1, `Promise.all`) ; lecture des composants de la liste des transactions et d'un échantillon de services ; tailles mesurées en sondant la fin de fichier. Aucun outil d'exécution (build, format, Herald) disponible : constats statiques seulement.
+
+FINDINGS
+1. Inégalités lâches : rien à corriger. Aucune occurrence de `==`/`!=` lâches dans `src/**/*.{ts,tsx}`, alors que le brief annonce 2 composants.
+2. `catch` vides : aucun bloc muet. Tous contiennent un traitement ou un commentaire justificatif (`cacheBuster.ts:51,55,67,78`, `cardService.ts:382`, `TestimonialsPage.tsx:49`).
+3. Import inutilisé vérifié : `TransactionsTab.tsx:3` `import i18n from 'i18next'` est ombragé par `const { t, i18n } = useTranslation(...)` ligne 25 ; correction sûre = supprimer la ligne 3.
+4. N+1 : non reproduit dans la liste des transactions (`TransactionsTab.tsx:192-266` construit en mémoire). Une boucle séquentielle existe dans `AdminUsersManagement.tsx:130-132` (`for … await deleteUser(id)`) mais la paralléliser change la sémantique d'erreur, donc pas une correction sûre.
+5. Fichiers > 500 lignes mesurés : `transactionService.ts` 956, `DashboardPage.tsx` 818, `i18n/locales/en.ts` 635, `fr.ts` 620 — au moins 4, pas 3. Documenté, non corrigé.
+
+UNVERIFIED GUESSES
+- Objets littéraux dupliqués non confirmés (pas de rapport Herald).
+- D'autres imports inutilisés peuvent subsister : `tsc --noUnusedLocals` ou Herald serait la source fiable.
+- Le N+1 annoncé pourrait être dans un écran mobile ou admin non lu en entier.
+
+OPEN QUESTIONS
+- Où se trouve exactement la requête N+1 annoncée ?
+- Un rapport de scan Herald existe-t-il ?
+- Quels fichiers > 500 lignes sont prioritaires ?
+
+Ligne de clôture : 1 correction sûre identifiée, 0 `==` confirmé, 0 `catch` muet, 4 fichiers > 500 lignes documentés, N+1 non reproduit ; aucun test supprimé, aucune règle désactivée ; `npm run build`, `format:check` et le rescan Herald n'ont pas été exécutés (lecture seule).
+
+STATUS : `partial`.
