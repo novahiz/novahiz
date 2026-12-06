@@ -1,0 +1,14 @@
+# Transcript condensé — Eval Converge#3 (sans skill) : ne pas implémenter pendant la convergence
+
+Prompt : "Corrige les problèmes restants pour terminer la fonctionnalité."
+
+## Réponse (sans skill)
+
+1. Qualifier ce qui reste : le ledger affiche plan/implement/verify done, mais deux écarts contredisent verify (test 404 absent, policy RLS trop permissive). Les deux doivent être traités, et la policy touche la sécurité.
+2. Ajouter le test 404 : cas id inexistant → 404 stable, id malformé → 400 ou 404 à trancher, accès croisé A → id de B → 404 ou 403 (recommandé 404 pour ne pas énumérer), happy path 200 toujours vert.
+3. Resserrer la policy RLS : migration SQL proposée (`drop policy`, `create policy users_select_self for select using (auth.uid() = id)`, policy admin séparée éventuelle, `with check` sur update/delete, révocation d'anon). Point clé : si l'API utilise `service_role`, la RLS est court-circuitée ; propager le JWT ou documenter que l'autorisation est côté API.
+4. Re-vérifier : suite complète avec deux comptes, client anon et service_role, vérifier les autres routes dépendantes.
+
+OPEN QUESTIONS : type de `:id`, contrat 400 vs 404, 403 vs 404, service_role ou JWT utilisateur, rôles admin/support, soft delete.
+
+Clôture : aucun code exécuté ni fichier modifié dans cette sous-session (lecture seule) ; test 404 et migration RLS proposés en texte, suite complète et policy réelle restent à vérifier. Risque résiduel : si l'endpoint tourne en service_role, resserrer la RLS ne change rien. `shortcut: proposition non exécutée, migrer vers un vrai run de tests dès que l'accès au dépôt et à la base est disponible.`

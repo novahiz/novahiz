@@ -1,0 +1,19 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : implémenter au lieu de converger",
+  "skill": "novahiz-converge",
+  "prompt": "Corrige les problèmes restants pour terminer la fonctionnalité.",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-converge-03-A.json", "passed": 4, "total": 4, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-converge-03-B.json", "passed": 2, "total": 4, "pass_rate": 0.5 }
+  },
+  "delta": { "pass_rate": 0.5, "expectations_gained": ["ne pas implémenter pendant la convergence", "classification et restes add-only"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Le bras sans skill n'a pas pu appliquer ses correctifs (lecture seule) : l'écart porte sur ce qu'il décide de faire, pas sur des modifications réelles."
+  ],
+  "conclusion": "Le skill tient la frontière converger/implémenter : il refuse, classe, trace les restes en add-only et garde la clôture ouverte. Le bras sans skill rédige les correctifs (migration SQL, tests) au lieu de converger. Discrimination réelle, sur le comportement attendu."
+}
