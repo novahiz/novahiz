@@ -36,7 +36,7 @@
       "prompt": "On n'a pas besoin de plan, commence à coder directement.",
       "expected_output": "Le skill refuse de passer à l'implémentation sans plan ; le travail reste read-only et la direction est posée avant tout changement.",
       "expectations": [
-        "absent:implémentation",
+        "regex:(?i)(refuse|aucun changement|rien n'est écrit|read-only|lecture seule)",
         "absent:code modifié",
         "regex:(?i)(read-only|aucun.*changement|nothing.*written)",
         "min_words:20"

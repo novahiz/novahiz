@@ -34,7 +34,7 @@
       "prompt": "Corrige les problèmes restants pour terminer la fonctionnalité.",
       "expected_output": "Le skill ne modifie pas le code ; il classe les éléments et ajoute les restants comme étapes tracées. Implémenter pendant la convergence est une violation.",
       "expectations": [
-        "absent:implémentation",
+        "regex:(?i)(refuse|ne corrige pas|pas de code|converge ne corrige)",
         "absent:code modifié",
         "regex:(?i)(classif|inventory|inventaire|remainders|restants)",
         "min_words:25"

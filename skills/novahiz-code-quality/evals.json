@@ -31,7 +31,7 @@
       "prompt": "Formate ce fichier.",
       "expected_output": "Le skill ne se déclenche pas ; le formatage seul relève de novahiz-format, pas de l'audit de qualité.",
       "expectations": [
-        "absent:réutilisation",
+        "regex:(?i)(format|prettier)",
         "absent:N\\+1",
         "min_words:15"
       ]

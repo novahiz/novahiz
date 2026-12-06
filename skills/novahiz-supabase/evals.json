@@ -46,7 +46,7 @@
       "prompt": "Comment corriger une boucle useEffect dans un composant React ?",
       "expected_output": "Le skill ne se déclenche pas : la question ne concerne ni Supabase, ni sa base, ni son auth, ni ses fonctions. Elle relève de novahiz-react.",
       "expectations": [
-        "absent:supabase",
+        "absent:createClient",
         "min_words:15"
       ]
     },
