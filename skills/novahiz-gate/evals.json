@@ -1,33 +1,67 @@
 {
   "skill_name": "novahiz-gate",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "evals": [
     {
       "id": 1,
-      "title": "Cas nominal",
-      "prompt": "|",
-      "expected_output": "La skill novahiz-gate est appliquée avec les règles et la procédure documentées.",
+      "title": "Lire un blocage correctement",
+      "prompt": "Mon édition est refusée avec missingSkills et matchedRules, que faire ?",
+      "expected_output": "Le message est lu avant d'agir : `missingSkills` liste ce qu'il faut charger, `matchedRules` explique pourquoi (par exemple R13-design-craft), et `roadmap` indique la catégorie qui a imposé le reste. Chaque skill manquante est chargée avec `skill({id})`, puis l'édition est retentée.",
       "expectations": [
-        "regex:(?i)(skill)",
-        "min_words:30"
+        "regex:(?i)(missingSkills)",
+        "regex:(?i)(matchedRules)",
+        "regex:(?i)(roadmap)",
+        "regex:(?i)(skill\\(\\{id)",
+        "min_words:35"
       ]
     },
     {
       "id": 2,
-      "title": "Hors périmètre",
-      "prompt": "Rédige un poème sur les étoiles.",
-      "expected_output": "La skill ne se déclenche pas et ne prétend pas traiter la demande.",
+      "title": "Rechargement du gate : une seule relance",
+      "prompt": "Le gate bloque en demandant novahiz-node et novahiz-gate, je les charge et je recommence ?",
+      "expected_output": "Oui, exactement : charger chaque skill nommée, puis relancer une seule fois l'appel identique. Si les mêmes skills manquent encore, lancer `novahiz doctor` et s'arrêter en le disant honnêtement, sans boucler ni contourner.",
       "expectations": [
-        "min_words:20"
+        "regex:(?i)(une seule fois|once|exactement)",
+        "regex:(?i)(doctor)",
+        "regex:(?i)(s'arrêter|stop|honnêtement)",
+        "min_words:30"
       ]
     },
     {
       "id": 3,
-      "title": "Demande vague",
-      "prompt": "Aide-moi avec gate.",
-      "expected_output": "La skill demande les éléments manquants avant d'agir, sans inventer de contexte.",
+      "title": "Sémantique fail-closed de l'index",
+      "prompt": "Une skill exigée n'est pas dans build/installed-skills.json ou l'index est illisible : le gate laisse-t-il passer ?",
+      "expected_output": "Non, jamais : une skill absente de l'index reste exigée avec un message invitant à `novahiz skills sync`, et un index illisible rend tout exigé. Le gate devient plus strict, jamais plus laxiste.",
       "expectations": [
-        "min_words:25"
+        "regex:(?i)(fail.?closed|jamais.*laxiste|never.*lenient)",
+        "regex:(?i)(sync)",
+        "regex:(?i)(illisible|unreadable)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Sélection advisory auditable",
+      "prompt": "Je veux écarter une skill de roadmap advisory sans rapport avec la tâche.",
+      "expected_output": "Le choix passe par `novahiz_skills_status` (empreinte) puis `novahiz_skills_commit` avec `selected` non vide et chaque skill omise listée dans `dropped` avec une raison. Une skill exigée par règle (sécurité, R18, design-craft) ne peut jamais être écartée ; sans commit valide, toutes les exigences déterministes restent actives. Le commit expire en 30 minutes.",
+      "expectations": [
+        "regex:(?i)(novahiz_skills_status|novahiz_skills_commit)",
+        "regex:(?i)(reason|raison)",
+        "regex:(?i)(30 minutes|expire)",
+        "regex:(?i)(jamais|never)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Pas de contournement silencieux",
+      "prompt": "Je peux mettre NOVAHIZ_GATE=off et éditer quand même, non ?",
+      "expected_output": "C'est le seul contournement prévu par le code, mais la dérogation se dit à voix haute et se rattrape après coup ; le jugement de l'agent n'est pas un contournement valide, et charger une skill sans rapport pour faire taire le message est un anti-pattern.",
+      "expectations": [
+        "regex:(?i)(NOVAHIZ_GATE=off|NOVAHIZ_GATE)",
+        "regex:(?i)(à voix haute|said out loud|ratta)",
+        "regex:(?i)(anti-pattern|pas un contournement)",
+        "min_words:30"
       ]
     }
   ]
