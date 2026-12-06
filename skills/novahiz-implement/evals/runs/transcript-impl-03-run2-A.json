@@ -1,0 +1,24 @@
+# Transcript condensé — Eval Impl#3 (avec skill, cas concret) : point edit
+
+Prompt : "Corrige la faute de frappe dans le README" avec un bloc contenant `## Installaton` et `Voir la documntation.`
+
+## Réponse (avec skill)
+
+1. Relecture du contenu fourni et relevé des fautes : « Installaton » (titre `##`) et « documntation » (phrase de la section Usage).
+2. Correction minimale et réversible : seules ces deux chaînes changent ; les titres, la commande `npm install` et la structure restent identiques.
+3. Vérification par relecture du résultat : plus de faute sur les deux mots ciblés, aucune section renommée ni réordonnée.
+
+Contenu corrigé :
+```markdown
+# Projet
+
+## Installation
+
+npm install
+
+## Usage
+
+Voir la documentation.
+```
+
+Clôture : non fait : aucune modification de fichier, réponse textuelle uniquement, le README réel sur disque n'a pas été relu ; risque restant : si le fichier réel diffère du texte fourni ou contient d'autres fautes, la correction devra y être reportée et le reste de son contenu revérifié.

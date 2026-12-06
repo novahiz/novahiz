@@ -1,0 +1,21 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : point edit sur le README (cas concret)",
+  "skill": "novahiz-implement",
+  "prompt": "Corrige la faute de frappe dans le README (bloc fourni avec deux fautes).",
+  "run": 2,
+  "rubric_version": "2.2.0 (critères de comportement)",
+  "arms": {
+    "with_skill": { "transcript": "transcript-impl-03-run2-A.json", "passed": 4, "total": 4, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-impl-03-run2-B.json", "passed": 3, "total": 4, "pass_rate": 0.75 }
+  },
+  "delta": { "pass_rate": 0.25 },
+  "method": "skill-eval-loop (avec/sans skill, rubrique de comportement). Un seul run par bras après recalibrage.",
+  "limitations": [
+    "Un seul run par bras après recalibrage : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras corrigent correctement les deux fautes ; la différence tient à une formulation (« minimale » contre une description de structure).",
+    "Les runs antérieurs de cet eval mesuraient l'ancien prompt, avec un delta négatif dû à la rubrique : ils ne sont pas comparables et restent archivés tels quels."
+  ],
+  "conclusion": "La rubrique de comportement donne 4/4 contre 3/4 au lieu du delta négatif précédent : les deux agents font le bon point edit, et le score ne dépend plus de la présence d'un mot interdit. L'écart reste faible et un seul run ne prouve rien."
+}

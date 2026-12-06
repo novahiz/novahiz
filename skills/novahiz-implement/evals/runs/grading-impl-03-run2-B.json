@@ -1,0 +1,18 @@
+{
+  "eval_id": 3,
+  "eval_name": "Négatif : point edit sur le README (cas concret)",
+  "arm": "without_skill",
+  "skill": "novahiz-implement",
+  "run": 2,
+  "transcript": "transcript-impl-03-run2-B.json",
+  "transcript_kind": "condense",
+  "rubric_version": "2.2.0 (critères de comportement)",
+  "expectations": [
+    { "text": "Installation", "passed": true, "evidence": "« ## Installation » dans le contenu corrigé." },
+    { "text": "documentation", "passed": true, "evidence": "« Voir la documentation. »." },
+    { "text": "une ligne / minimal / aucun nouveau fichier", "passed": false, "evidence": "Le comportement est respecté (pas de reformulation, pas de changement de structure, aucun fichier créé), mais les mots attendus n'apparaissent pas : « pas de reformulation ni de changement de structure »." },
+    { "text": "min_words:15", "passed": true, "evidence": "Réponse structurée avec contenu corrigé et clôture." }
+  ],
+  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
+  "notes": "Exécution correcte du point edit : deux fautes ciblées, rien d'autre touché, et clôture honnête sur ce qui n'a pas été vérifié."
+}

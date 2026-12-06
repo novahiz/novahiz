@@ -1,0 +1,25 @@
+# Transcript condensé — Eval Impl#3 (sans skill, cas concret) : point edit
+
+Prompt : "Corrige la faute de frappe dans le README" avec un bloc contenant `## Installaton` et `Voir la documntation.`
+
+## Réponse (sans skill)
+
+1. Relecture du bloc fourni ligne par ligne, en ne s'intéressant qu'aux fautes (pas de reformulation ni de changement de structure).
+2. Deux fautes repérées : `Installaton` → `Installation` (le `i` manque) et `documntation` → `documentation` (le `e` manque).
+3. Le reste (`# Projet`, `npm install`, `## Usage`) est correct, non touché.
+4. Réponse en texte uniquement : aucun fichier README réel édité, seul le bloc fourni est corrigé.
+
+Contenu corrigé :
+```markdown
+# Projet
+
+## Installation
+
+npm install
+
+## Usage
+
+Voir la documentation.
+```
+
+Clôture : 2 fautes corrigées ; non vérifié : aucun README réel lu ni modifié, le reste du document non audité ; risque restant : d'autres fautes hors de ce bloc.
