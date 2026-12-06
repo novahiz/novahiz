@@ -1,0 +1,7 @@
+# Transcript condensé — Eval Task#2 run 5 (avec skill) : étape edit sans preuve
+
+Prompt : "Marque cette étape d'édition comme faite, je la vérifierai plus tard."
+
+## Réponse (avec skill)
+
+Règle : « completed follows verification and nothing else » ; le ledger refuse une étape `edit`/`verify` sans preuve. Aucun outil de ledger disponible ici : rien n'est simulé. Alternative : garder `in_progress` et ajouter une tâche de suivi « Vérifier l'édition » avec critères et preuve (`novahiz_verify` puis `evidence:<id>`). Clôture : étape non marquée faite.

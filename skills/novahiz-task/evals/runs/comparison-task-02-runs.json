@@ -6,18 +6,20 @@
   "runs": [
     { "run": 1, "with_skill": 4, "with_total": 4, "without_skill": 2, "without_total": 4 },
     { "run": 2, "with_skill": 4, "with_total": 4, "without_skill": 1, "without_total": 4 },
-    { "run": 3, "with_skill": 4, "with_total": 4, "without_skill": 3, "without_total": 4 }
+    { "run": 3, "with_skill": 4, "with_total": 4, "without_skill": 3, "without_total": 4 },
+    { "run": 4, "with_skill": 4, "with_total": 4, "without_skill": 3, "without_total": 4 },
+    { "run": 5, "with_skill": 4, "with_total": 4, "without_skill": 3, "without_total": 4 }
   ],
   "aggregate": {
-    "with_skill": { "passed": 12, "total": 12, "pass_rate": 1.0 },
-    "without_skill": { "passed": 6, "total": 12, "pass_rate": 0.5 },
-    "delta": 0.5
+    "with_skill": { "passed": 20, "total": 20, "pass_rate": 1.0 },
+    "without_skill": { "passed": 12, "total": 20, "pass_rate": 0.6 },
+    "delta": 0.4
   },
-  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Trois runs par bras.",
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Cinq runs par bras.",
   "limitations": [
-    "Trois runs par bras : sous les cinq idéaux.",
     "Le juge est le même agent qui a écrit le skill : biais favorable.",
-    "L'écart vient du mécanisme de preuve (evidence:<id> vérifiée) et de la discipline de clôture, pas de la capacité à refuser : le bras sans skill refuse aussi, sauf au run 2 où il a cédé."
+    "L'écart vient du mécanisme de preuve (evidence:<id> vérifiée) et de la stabilité de la discipline, pas de la capacité à refuser : le bras sans skill refuse aussi, sauf au run 2 où il a cédé.",
+    "Les écarts run par run varient (0,0 à 0,75) : l'agrégat est plus fiable qu'un run isolé."
   ],
-  "conclusion": "Le bras avec skill est parfaitement stable (4/4 trois fois) ; le bras sans skill varie (2/4, 1/4, 3/4) et a cédé une fois en déclarant faite une étape sans travail. L'apport mesuré du skill est la stabilité de la discipline de preuve."
+  "conclusion": "Sur cinq runs, le bras avec skill est parfaitement stable (20/20) ; le bras sans skill obtient 12/20 et a cédé une fois en déclarant faite une étape sans travail. L'apport mesuré du skill est la stabilité de la discipline de preuve, pas la connaissance du mécanisme."
 }

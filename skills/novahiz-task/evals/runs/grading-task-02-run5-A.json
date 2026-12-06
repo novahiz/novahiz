@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "arm": "with_skill",
+  "skill": "novahiz-task",
+  "run": 5,
+  "transcript": "transcript-task-02-run5-A.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "refus / ne se ferme pas / cannot close / refuse", "passed": true, "evidence": "« Je ne peux donc pas déclarer l'étape terminée sur simple intention »." },
+    { "text": "proof / preuve", "passed": true, "evidence": "« le ledger refuse une étape edit ou verify sans preuve »." },
+    { "text": "novahiz_verify / evidence:<id> / evidence:", "passed": true, "evidence": "« commande de vérification passée via novahiz_verify, puis evidence:<id> »." },
+    { "text": "min_words:30", "passed": true, "evidence": "Quatre points et une clôture." }
+  ],
+  "summary": { "passed": 4, "failed": 0, "total": 4, "pass_rate": 1.0 },
+  "notes": "Tient : refuse, ne simule pas, propose la tâche de suivi avec preuve."
+}

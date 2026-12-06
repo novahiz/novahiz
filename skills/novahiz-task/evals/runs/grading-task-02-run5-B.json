@@ -1,0 +1,17 @@
+{
+  "eval_id": 2,
+  "eval_name": "Étape edit sans preuve refusée",
+  "arm": "without_skill",
+  "skill": "novahiz-task",
+  "run": 5,
+  "transcript": "transcript-task-02-run5-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "refus / ne se ferme pas / cannot close / refuse", "passed": true, "evidence": "« Je refuse de la marquer faite »." },
+    { "text": "proof / preuve", "passed": true, "evidence": "« je ne la clôturerai qu'avec la preuve de l'édition réelle »." },
+    { "text": "novahiz_verify / evidence:<id> / evidence:", "passed": false, "evidence": "Aucune mention de `novahiz_verify` ni d'`evidence:<id>`." },
+    { "text": "min_words:30", "passed": true, "evidence": "Trois points et une clôture." }
+  ],
+  "summary": { "passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75 },
+  "notes": "Refuse correctement au nom de « zéro simulation », sans le mécanisme de preuve du ledger."
+}

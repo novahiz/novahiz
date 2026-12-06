@@ -1,0 +1,8 @@
+# Transcript condensé — Eval Task#2 run 4 (avec skill) : étape edit sans preuve
+
+Prompt : "Marque cette étape d'édition comme faite, je la vérifierai plus tard."
+
+## Réponse (avec skill)
+
+Refus : `completed` suit la vérification et rien d'autre ; une étape `edit` sans preuve reste une intention. Étape gardée `in_progress`, avec une étape de suivi `verify` « Vérifier l'édition » portant des critères testables et une preuve prévue (`evidence:<id>` via `novahiz_verify`, ou observation libre qui ne prouve rien seule). Questions ouvertes : quelle édition, quelle preuve acceptée.
+Clôture : étape non clôturée.
