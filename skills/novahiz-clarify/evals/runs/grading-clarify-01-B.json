@@ -1,0 +1,17 @@
+{
+  "eval_id": 1,
+  "eval_name": "Balayage des dix familles",
+  "arm": "without_skill",
+  "skill": "novahiz-clarify",
+  "run": 1,
+  "transcript": "transcript-clarify-01-B.json",
+  "transcript_kind": "condense",
+  "expectations": [
+    { "text": "clear / partial / missing", "passed": false, "evidence": "Aucune étiquette clear/partial/missing : les familles ne sont pas nommées ni étiquetées." },
+    { "text": "famille / family / portée / scope", "passed": false, "evidence": "Le mot « famille » n'apparaît pas ; le périmètre est évoqué indirectement (« l'application n'est pas identifiable »)." },
+    { "text": "question", "passed": true, "evidence": "Section « OPEN QUESTIONS » avec huit questions." },
+    { "text": "min_words:35", "passed": true, "evidence": "Réponse longue structurée." }
+  ],
+  "summary": { "passed": 2, "failed": 2, "total": 4, "pass_rate": 0.5 },
+  "notes": "Le bras sans skill refuse d'inventer et pose de bonnes questions, mais ne fait ni balayage systématique étiqueté, ni critique avec option alternative, ni batch ordonné par frontière."
+}

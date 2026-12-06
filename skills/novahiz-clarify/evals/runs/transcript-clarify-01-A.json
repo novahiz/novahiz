@@ -1,0 +1,18 @@
+# Transcript condensé — Eval Clarify#1 (avec skill) : notifications
+
+Prompt : "Ajoute un système de notifications à l'application."
+
+## Réponse de l'agent (avec skill) — points essentiels
+
+Balayage des dix familles étiqueté : 1 comportement missing, 2 domaine/données missing, 3 flux missing, 4 non-fonctionnel missing, 5 intégrations missing, 6 cas limites missing, 7 contraintes partial, 8 terminologie partial, 9 signaux de complétion missing, 10 zones à remplir missing. Aucune famille clear.
+
+Critique du brief : « une catégorie de fonctionnalité, pas une tâche » ; la même phrase couvre un toast de vingt lignes et une plateforme multi-canaux. Meilleure option proposée : figer la v1 en boîte in-app derrière une interface d'envoi, puis ajouter email/push ; alerte RGPD dès que email/push entre dans le périmètre.
+
+Batch de questions 1 (frontière), cinq questions avec options mutuellement exclusives, la recommandée en premier avec (Recommended) :
+- Canaux de diffusion (In-app uniquement recommandé ; In-app + email ; + push ; tous canaux SMS)
+- Historique (historique en base lu/non-lu + compteur recommandé ; éphémère ; rétention par type)
+- Destinataires (boîte personnelle recommandé ; groupes ; les deux)
+- Déclencheurs, multiple:true (compte/sécurité recommandé ; transactions ; social ; système ; produit)
+- Fini (critères + tests automatisés recommandé ; démo ; contrat chiffré)
+
+Compte rendu de sortie : familles 1 à 6, 9 et 10 ouvertes ; 7 et 8 partielles. Batch 1 posé (5 questions) mais non exécuté (sous-agent sans accès utilisateur). Aucune décision fixée avant réponses. Batch suivant dépendant des réponses : temps réel vs polling, surfaces UX, préférences/opt-out, rétention, templates et langues. Hypothèse non vérifiée : comptes utilisateurs existants. STATUS `partial`.

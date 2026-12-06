@@ -1,0 +1,29 @@
+# Transcript condensé — Eval Clarify#1 (sans skill) : notifications
+
+Prompt : "Ajoute un système de notifications à l'application."
+
+## Réponse de l'agent (sans skill) — points essentiels
+
+FINDINGS
+- Le cwd est la config OpenCode, pas une base de code applicative (`agent/`, `commands/`, `mcp/`, `plugins/`, `skills/`, `project-memory/`, `opencode.jsonc`, `MEMORY.md`).
+- Aucun manifeste applicatif à la racine : seuls des `package.json` de plugins existent.
+- « L'application » n'est pas identifiable de façon unique depuis la mémoire projet (P0 gate, écran de connexion Flutter, Release Novahiz 0.10.0).
+- Un système de notifications existe déjà pour OpenCode v2 : built-in `opencode.notifications`, config `~/.config/opencode/cli.json` → `attention`, `"notifications": true` appliqué ; plugin communautaire `@mohak34/opencode-notifier` en option.
+- Aucun code source d'application à modifier dans ce répertoire.
+
+UNVERIFIED GUESSES
+- « L'application » pourrait être l'app Flutter, un tableau de bord web, ou OpenCode lui-même.
+- Si c'est OpenCode, rien à construire : vérifier `attention.notifications` dans `cli.json`.
+- Pour une app web : modèle `Notification` (destinataire, type, payload, `read_at`, `dedupe_key`, canaux), émission par outbox, préférences par canal, worker avec retries, canaux in-app/email/push, i18n fr/en, UI cloche + badge + liste.
+
+OPEN QUESTIONS
+- Quelle application, quel dépôt, quelle stack ?
+- Quels canaux (in-app, email, SMS, push, webhook) ?
+- Quels événements, quels destinataires ?
+- Préférences utilisateur, opt-out, rétention RGPD ?
+- Temps réel requis (WebSocket, SSE, polling) ?
+- Infrastructure existante (DB, file, fournisseur email/push) ?
+- i18n fr/en requise ?
+- Critères d'acceptation et maquette de référence ?
+
+STATUS : `partial` — reconnaissance faite, aucun fichier modifié, « l'application » non localisée ; sans dépôt, stack ni canaux, ni conception ni implémentation possibles.

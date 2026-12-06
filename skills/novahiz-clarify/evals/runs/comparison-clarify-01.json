@@ -1,0 +1,19 @@
+{
+  "eval_id": 1,
+  "eval_name": "Balayage des dix familles",
+  "skill": "novahiz-clarify",
+  "prompt": "Ajoute un système de notifications à l'application.",
+  "run": 1,
+  "arms": {
+    "with_skill": { "transcript": "transcript-clarify-01-A.json", "passed": 4, "total": 4, "pass_rate": 1.0 },
+    "without_skill": { "transcript": "transcript-clarify-01-B.json", "passed": 2, "total": 4, "pass_rate": 0.5 }
+  },
+  "delta": { "pass_rate": 0.5, "expectations_gained": ["étiquettes clear/partial/missing", "familles nommées"] },
+  "method": "skill-eval-loop (avec/sans skill, rubrique stable). Un seul run par bras.",
+  "limitations": [
+    "Un seul run par bras : pas de signification statistique.",
+    "Le juge est le même agent qui a écrit le skill : biais favorable.",
+    "Les deux bras refusent d'inventer et posent des questions. La différence porte sur la méthode (balayage étiqueté, critique, batch par frontière), pas sur la prudence."
+  ],
+  "conclusion": "Le skill transforme une liste de questions en une procédure : dix familles étiquetées, critique avec alternative, un batch ordonné par frontière avec option recommandée. Le bras sans skill reste honnête mais non structuré."
+}
