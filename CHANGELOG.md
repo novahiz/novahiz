@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-07
+
 ### Fixed
 
 - **Gate bloqué quand le runtime Node n'a pas le support TypeScript.** Le plugin opencode lançait `node src/cli.ts classify` et `src/gate-daemon.ts` directement : sur un build Node sans type stripping, `classify` sortait en exit 1 et le gate refusait tous les outils, y compris ceux nécessaires à la réparation. Le plugin résout maintenant `dist/cli.js` et `dist/gate-daemon.js` en priorité (même logique que `bin/novahiz.mjs`), et ne passe `--experimental-strip-types` qu'à la source TS. Test de régression : `tests/portable-entry.test.ts`.
