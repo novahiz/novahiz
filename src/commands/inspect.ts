@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { existsSync } from "node:fs";
 import { asString, dbPathFor, flagOn, numberFlag, print, readStdin, safeJsonArray, splitList, type Parsed } from "./context.ts";
 import { loadSpec, NovahizHome } from "../spec.ts";
 import { getMeta, openDb, setMeta } from "../db.ts";
@@ -6,7 +7,7 @@ import { loadCatalog, loadInstalledSkills, persistCatalog, scanSkills, writeCata
 import { rankSkills } from "../relevance.ts";
 import { buildMcpEntries, enabledProviders, installCommands, pendingInstallCommands, updateCommands } from "../providers.ts";
 import { spawnSync } from "node:child_process";
-import { installAllTools, toolInstallPlan } from "../autoinstall.ts";
+import { installAllTools, installSkillspector, SKILLSPECTOR_PYTHON, SKILLSPECTOR_VERSION, skillspectorShim, toolInstallPlan } from "../autoinstall.ts";
 import { bootstrapFor, dependencyReport, missingPrerequisites, reloadPathFromRegistry, toolchainStatus } from "../deps.ts";
 import { classify, annotateRoadmap } from "../classify.ts";
 import { isContinuation, isValidSessionId, readSessionClassification, writeSessionClassification } from "../session.ts";
@@ -555,6 +556,17 @@ export function commandDeps(parsed: Parsed): void {
       automatic: true
     }));
   const npmPlan = report.npm.ok ? [] : [{ step: "npm", missing: report.npm.missing, note: report.npm.note }];
+  // skillspector est un extra (réseau) : il n'apparaît pas en mode core.
+  const skillspectorMissing = !existsSync(skillspectorShim());
+  const pythonPlan =
+    coreOnly || (!skillspectorMissing && !flagOn(parsed, "update"))
+      ? []
+      : [{
+          id: "skillspector",
+          version: SKILLSPECTOR_VERSION,
+          command: `uv python install ${SKILLSPECTOR_PYTHON} && uv tool install --python ${SKILLSPECTOR_PYTHON} skillspector[mcp]==${SKILLSPECTOR_VERSION}`,
+          automatic: true
+        }];
   const bootstrapPlan = missingPrerequisites(spec).map((entry) => ({
     provider: entry.provider.id,
     step: "bootstrap",
@@ -580,7 +592,7 @@ export function commandDeps(parsed: Parsed): void {
   if (!flagOn(parsed, "yes")) {
     // Dry run by default: show what would run without touching the machine;
     // --yes opts into execution explicitly.
-    print({ core: corePlan, npm: npmPlan, bootstrap: bootstrapPlan, install: installPlan, note: "dry run: pass --yes to execute" });
+    print({ core: corePlan, npm: npmPlan, python: pythonPlan, bootstrap: bootstrapPlan, install: installPlan, note: "dry run: pass --yes to execute" });
     return;
   }
 
@@ -625,6 +637,16 @@ export function commandDeps(parsed: Parsed): void {
     process.stdout.write(`${ok ? "ok  " : "fail"} npm install (${report.npm.missing.length} missing)\n`);
     if (!ok && result.stderr) process.stderr.write(result.stderr);
     results.push({ step: "npm", ok, missing: report.npm.missing, note: report.npm.note });
+  }
+
+  // 2b. Skill Inspector (skillspector) : outil Python isolé installé par uv.
+  // C'est un extra : il vient après le retour core-only, comme les packs.
+  {
+    const result = installSkillspector(process.platform, process.env, updating);
+    const status = result.skipped ? "already" : result.ok ? "ok  " : "fail";
+    process.stdout.write(`${status} tool skillspector${result.skipped ? "" : ` (${result.path ?? "not installed"})`}\n`);
+    if (!result.ok && result.error) process.stderr.write(`skillspector: ${result.error}\n`);
+    results.push({ step: "tool", tool: "skillspector", ok: result.ok, skipped: result.skipped, path: result.path ?? null, error: result.error ?? null });
   }
 
   // 3. Provider prerequisites were provisioned by the automatic tool step.

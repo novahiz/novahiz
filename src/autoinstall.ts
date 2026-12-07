@@ -90,11 +90,12 @@ export function toolInstallPlan(
   ];
 }
 
-function run(bin: string, args: string[], options: { stdio?: "pipe" | "inherit" } = {}): { status: number; stdout: string; stderr: string } {
+function run(bin: string, args: string[], options: { stdio?: "pipe" | "inherit"; timeoutMs?: number } = {}): { status: number; stdout: string; stderr: string } {
   const result = spawnSync(bin, args, {
     encoding: "utf8",
     windowsHide: true,
     shell: process.platform === "win32",
+    ...(options.timeoutMs ? { timeout: options.timeoutMs } : {}),
     stdio: options.stdio ?? "pipe"
   });
   return {
@@ -201,4 +202,62 @@ export function installAllTools(
 /** Small helper used by tests to verify a launcher was placed correctly. */
 export function installedLauncher(tool: AutoTool): string {
   return join(tool.linkDir, tool.bin);
+}
+
+// ── Outils Python installés par uv ─────────────────────────────────────────
+// skillspector n'est pas une archive à dézipper : c'est un outil Python avec
+// des extensions natives (yara-python, ormsgpack) dont les wheels dépendent de
+// la plateforme et de la version de Python. uv choisit les bonnes wheels et
+// installe l'outil dans un environnement isolé du dossier utilisateur, comme
+// pour les autres outils : aucun sudo, aucun paquet système touché.
+
+/** Version épinglée : une mise à jour passe par ce constant, jamais par un latest flottant. */
+export const SKILLSPECTOR_VERSION = "2.13.8";
+
+/** Python retenu : yara-python ne publie des wheels que pour 3.12 et 3.13. */
+export const SKILLSPECTOR_PYTHON = "3.13";
+
+/** Emplacement des shims posés par `uv tool install` (même liste que install/lib.mjs). */
+export function skillspectorShim(platform: string = process.platform): string {
+  return join(homedir(), ".local", "bin", platform === "win32" ? "skillspector.exe" : "skillspector");
+}
+
+/** Argv exacts de l'installation, dans l'ordre. Pur : testable sans réseau. */
+export function skillspectorInstallArgs(uvBin: string, updating = false): string[][] {
+  return [
+    [uvBin, "python", "install", SKILLSPECTOR_PYTHON],
+    [
+      uvBin,
+      "tool",
+      "install",
+      "--python",
+      SKILLSPECTOR_PYTHON,
+      ...(updating ? ["--force"] : []),
+      `skillspector[mcp]==${SKILLSPECTOR_VERSION}`
+    ]
+  ];
+}
+
+/** Installe (ou met à jour) skillspector via uv. Idempotent hors mode update. */
+export function installSkillspector(
+  platform: string = process.platform,
+  env: NodeJS.ProcessEnv = process.env,
+  updating = false
+): AutoResult {
+  const shim = skillspectorShim(platform);
+  if (!updating && existsSync(shim)) return { id: "skillspector", ok: true, skipped: true, path: shim };
+  const { linkDir } = directories(platform, "uv", env);
+  const localUv = join(linkDir, platform === "win32" ? "uv.exe" : "uv");
+  const uvBin = existsSync(localUv) ? localUv : commandExists("uv", env, platform) ? "uv" : null;
+  if (!uvBin) {
+    return { id: "skillspector", ok: false, skipped: false, error: "uv absent: lance `novahiz deps --install` ou relance l'installation" };
+  }
+  for (const argv of skillspectorInstallArgs(uvBin, updating)) {
+    const result = run(argv[0], argv.slice(1), { timeoutMs: 600_000 });
+    if (result.status !== 0) {
+      const detail = (result.stderr || result.stdout).trim().split(/\r?\n/).slice(-6).join(" ");
+      return { id: "skillspector", ok: false, skipped: false, error: `${argv.slice(1, 3).join(" ")} a échoué: ${detail.slice(0, 600)}` };
+    }
+  }
+  return { id: "skillspector", ok: true, skipped: false, path: shim };
 }

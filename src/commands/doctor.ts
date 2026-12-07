@@ -17,6 +17,7 @@ import {
   verifierPolitiqueAgentDesktop
 } from "../agent-desktop-policy.ts";
 import { homeDir as clepsydreHome, loadTasks } from "../clepsydre-read.ts";
+import { skillspectorShim } from "../autoinstall.ts";
 import {
   DEFAULT_LIMIT_CHARS,
   DEFAULT_LIMIT_LINES,
@@ -884,6 +885,33 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
       : "mcp/novahiz-gate/index.mjs missing or novahiz_gate not registered",
     blocking: false
   });
+
+  // Skill Inspector : le binaire (installe par uv) et son entree MCP. Advisory :
+  // sans lui, le scan d'une skill tierce reste manuel, le reste de Novahiz tient.
+  {
+    const shim = skillspectorShim();
+    const binPresent = existsSync(shim);
+    let version = "";
+    if (binPresent) {
+      const probe = spawnSync(shim, ["--version"], { encoding: "utf8", timeout: 15_000, windowsHide: true });
+      version = (probe.stdout || probe.stderr || "").trim().split(/\r?\n/)[0] ?? "";
+    }
+    const skillspectorConfigPath = join(opencodeDir, "opencode.jsonc");
+    const mcpRegistered = existsSync(skillspectorConfigPath)
+      ? (parseJsonc(readFileSync(skillspectorConfigPath, "utf8")) as { mcp?: Record<string, unknown> }).mcp?.skillspector !== undefined
+      : false;
+    checks.push({
+      id: "skillspector",
+      label: "Skill inspector",
+      ok: binPresent && mcpRegistered,
+      detail: !binPresent
+        ? "skillspector absent: novahiz deps --install l'installe"
+        : !mcpRegistered
+          ? `${version || shim} present, mcp.skillspector absent de opencode.jsonc: relance l'installateur`
+          : `${version || shim}, serveur MCP enregistre`,
+      blocking: false
+    });
+  }
 
   const agentSource = join(root, "adapters", "opencode", "agent", "novahiz.md");
   const agentInstalled = join(opencodeDir, "agent", "novahiz.md");

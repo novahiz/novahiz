@@ -9,7 +9,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, describe, test } from "node:test";
 
-import { installTool, toolInstallPlan } from "../src/autoinstall.ts";
+import { installSkillspector, installTool, SKILLSPECTOR_PYTHON, SKILLSPECTOR_VERSION, skillspectorInstallArgs, skillspectorShim, toolInstallPlan } from "../src/autoinstall.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const made: string[] = [];
@@ -52,6 +52,36 @@ describe("autoinstall: plan identique sur les trois plateformes", () => {
     const result = installTool(tool, process.platform, env);
     assert.equal(result.skipped, true);
     assert.equal(result.ok, true);
+  });
+});
+
+describe("autoinstall: Skill Inspector via uv", () => {
+  test("l'argv epingle la version, Python 3.13 et l'extra mcp", () => {
+    const [python, tool] = skillspectorInstallArgs("uv");
+    assert.deepEqual(python, ["uv", "python", "install", SKILLSPECTOR_PYTHON]);
+    assert.deepEqual(tool, [
+      "uv", "tool", "install", "--python", SKILLSPECTOR_PYTHON, `skillspector[mcp]==${SKILLSPECTOR_VERSION}`
+    ]);
+  });
+
+  test("le mode update force la reinstallation, le mode normal non", () => {
+    const normal = skillspectorInstallArgs("uv")[1];
+    const update = skillspectorInstallArgs("uv", true)[1];
+    assert.equal(normal.includes("--force"), false);
+    assert.equal(update.includes("--force"), true);
+  });
+
+  test("un shim deja present n'est pas reinstalle", () => {
+    // Le shim est resolu dans le vrai home ; on ne peut pas y ecrire dans un
+    // test, donc on verifie le contrat de resolution et le court-circuit.
+    const shim = skillspectorShim("linux");
+    assert.match(shim.replace(/\\/g, "/"), /\/\.local\/bin\/skillspector$/);
+    assert.equal(skillspectorShim("win32").endsWith("skillspector.exe"), true);
+    if (existsSync(shim)) {
+      const result = installSkillspector("linux");
+      assert.equal(result.skipped, true);
+      assert.equal(result.ok, true);
+    }
   });
 });
 
