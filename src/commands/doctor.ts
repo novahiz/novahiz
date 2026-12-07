@@ -18,6 +18,7 @@ import {
 } from "../agent-desktop-policy.ts";
 import { homeDir as clepsydreHome, loadTasks } from "../clepsydre-read.ts";
 import { skillspectorShim } from "../autoinstall.ts";
+import { toolchainStatus } from "../deps.ts";
 import {
   DEFAULT_LIMIT_CHARS,
   DEFAULT_LIMIT_LINES,
@@ -909,6 +910,23 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
         : !mcpRegistered
           ? `${version || shim} present, mcp.skillspector absent de opencode.jsonc: relance l'installateur`
           : `${version || shim}, serveur MCP enregistre`,
+      blocking: false
+    });
+  }
+
+  // Outils media du studio video : detection seulement. L'installation est faite
+  // par `novahiz deps --install` (winget/brew automatiques, sudo affiche).
+  {
+    const media = toolchainStatus().filter((tool) => tool.id === "ffmpeg" || tool.id === "yt-dlp");
+    const missing = media.filter((tool) => !tool.ok).map((tool) => tool.id);
+    checks.push({
+      id: "media-tools",
+      label: "Media tools",
+      ok: missing.length === 0,
+      detail:
+        missing.length === 0
+          ? media.map((tool) => `${tool.id} ${tool.detail}`.trim()).join(", ")
+          : `${missing.join(", ")} absent: novahiz deps --install (ou relance l'installateur)`,
       blocking: false
     });
   }

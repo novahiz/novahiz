@@ -323,5 +323,81 @@
       "marketing"
     ],
     "purpose": "Local stdio SEO measurement server (zero npm dependency): crawl a page or a site, parse robots.txt (including AI crawlers), inspect sitemaps, and verify links. It gives the SEO/GEO skills observed facts instead of assumptions; every call is bounded (2 MB per page, 15 s timeout, 50 pages, 40 links) and read-only."
+  },
+  {
+    "id": "media-tools",
+    "label": "Media tools (ffmpeg)",
+    "kind": "commands",
+    "requires": [
+      "ffmpeg"
+    ],
+    "bootstrap": {
+      "win32": [
+        "winget",
+        "install",
+        "--id",
+        "Gyan.FFmpeg",
+        "-e",
+        "--accept-package-agreements",
+        "--accept-source-agreements"
+      ],
+      "darwin": [
+        "brew",
+        "install",
+        "ffmpeg"
+      ],
+      "linux-debian": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "ffmpeg"
+      ],
+      "linux-rpm": [
+        "sudo",
+        "dnf",
+        "install",
+        "-y",
+        "ffmpeg"
+      ],
+      "linux-arch": [
+        "sudo",
+        "pacman",
+        "-S",
+        "--noconfirm",
+        "ffmpeg"
+      ],
+      "linux-alpine": [
+        "sudo",
+        "apk",
+        "add",
+        "ffmpeg"
+      ],
+      "linux": [
+        "install",
+        "ffmpeg",
+        "with",
+        "your",
+        "package",
+        "manager"
+      ],
+      "default": [
+        "install",
+        "ffmpeg",
+        "and",
+        "put",
+        "it",
+        "on",
+        "PATH"
+      ]
+    },
+    "source": "https://ffmpeg.org",
+    "license": "LGPL-2.1-or-later (GPL builds exist)",
+    "categories": [
+      "content",
+      "marketing",
+      "seo-geo"
+    ],
+    "purpose": "Media processing for the video and motion studio: ffmpeg/ffprobe for cutting, joining, captions, reframing and platform exports. The installer provisions it automatically when missing (winget on Windows, brew on macOS) and prints the exact command where sudo is required (Linux). yt-dlp is installed separately through uv."
   }
 ]

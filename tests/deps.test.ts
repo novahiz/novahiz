@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, test } from "node:test";
 
-import { commandExists, coreBootstrap, entrypointStatus, npmHealth, toolchainStatus } from "../src/deps.ts";
+import { commandExists, coreBootstrap, entrypointStatus, manualCoreBootstrap, npmHealth, toolchainStatus } from "../src/deps.ts";
 import { pendingInstallCommands } from "../src/providers.ts";
 import type { Spec } from "../src/spec.ts";
 
@@ -33,9 +33,9 @@ describe("deps: commandExists / toolchain", () => {
     assert.equal(commandExists("novahiz-binary-that-does-not-exist-42"), false);
   });
 
-  test("toolchainStatus couvre les cinq entrees attendues", () => {
+  test("toolchainStatus couvre les entrees attendues, media inclus", () => {
     const status = toolchainStatus();
-    assert.deepEqual(status.map((entry) => entry.id), ["node", "npm", "npx", "uv", "python"]);
+    assert.deepEqual(status.map((entry) => entry.id), ["node", "npm", "npx", "uv", "ffmpeg", "yt-dlp", "python"]);
     assert.equal(status[0].ok, true);
     assert.ok(status[0].detail.length > 0, "node porte sa version");
   });
@@ -116,15 +116,25 @@ describe("deps: npmHealth", () => {
 });
 
 describe("deps: coreBootstrap", () => {
-  test("chaque plateforme expose uv et python avec un argv spawnable", () => {
+  test("chaque plateforme expose uv, python, ffmpeg et yt-dlp avec un argv spawnable", () => {
     for (const platform of ["win32", "darwin", "linux"]) {
       const entries = coreBootstrap(platform);
-      assert.deepEqual(entries.map((entry) => entry.id).sort(), ["python", "uv"]);
+      assert.deepEqual(entries.map((entry) => entry.id).sort(), ["ffmpeg", "python", "uv", "yt-dlp"]);
       for (const entry of entries) {
         assert.ok(entry.argv.length > 1, `${platform}/${entry.id} argv`);
         assert.notEqual(entry.argv[0], "");
       }
     }
+  });
+
+  test("les commandes qui exigent sudo sont identifiables comme manuelles", () => {
+    const linux = coreBootstrap("linux");
+    const ffmpeg = linux.find((entry) => entry.id === "ffmpeg");
+    assert.ok(ffmpeg);
+    assert.equal(manualCoreBootstrap(ffmpeg.argv), true);
+    const win = coreBootstrap("win32").find((entry) => entry.id === "ffmpeg");
+    assert.ok(win);
+    assert.equal(manualCoreBootstrap(win.argv), false);
   });
 });
 

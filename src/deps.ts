@@ -170,6 +170,22 @@ function pythonStatus(): ToolchainEntry {
   }
 }
 
+// Outils media du studio video : ffmpeg pour le montage et la conversion,
+// yt-dlp pour recuperer une source. Sonde reelle (une version imprimee), pas
+// un where qui mentirait sur un shim casse.
+function mediaStatus(id: "ffmpeg" | "yt-dlp"): ToolchainEntry {
+  const args = id === "ffmpeg" ? ["-version"] : ["--version"];
+  try {
+    const result = spawnSync(id, args, { encoding: "utf8", shell: false, windowsHide: true, timeout: 15_000 });
+    const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trim();
+    const ok = result.status === 0 && output.length > 0;
+    const firstLine = output.split(/\r?\n/)[0] ?? "";
+    return { id, ok, detail: ok ? firstLine.slice(0, 90) : "absent" };
+  } catch (error) {
+    return { id, ok: false, detail: String(error) };
+  }
+}
+
 export function toolchainStatus(): ToolchainEntry[] {
   const probe = (): ToolchainEntry[] => {
     const entries: ToolchainEntry[] = ["node", "npm", "npx", "uv"].map((id) => ({
@@ -177,6 +193,7 @@ export function toolchainStatus(): ToolchainEntry[] {
       ok: commandExists(id),
       detail: id === "node" ? process.version : ""
     }));
+    entries.push(mediaStatus("ffmpeg"), mediaStatus("yt-dlp"));
     entries.push(pythonStatus());
     return entries;
   };
@@ -279,17 +296,29 @@ export function coreBootstrap(platform: string = process.platform): { id: string
           "winget", "install", "--id", "Python.Python.3.13", "-e", "--scope", "user",
           "--accept-package-agreements", "--accept-source-agreements"
         ]
-      }
+      },
+      {
+        id: "ffmpeg",
+        argv: [
+          "winget", "install", "--id", "Gyan.FFmpeg", "-e",
+          "--accept-package-agreements", "--accept-source-agreements"
+        ]
+      },
+      { id: "yt-dlp", argv: ["uv", "tool", "install", "yt-dlp"] }
     ];
   }
   if (platform === "darwin") {
     return [
       { id: "uv", argv: ["brew", "install", "uv"] },
-      { id: "python", argv: ["brew", "install", "python3"] }
+      { id: "python", argv: ["brew", "install", "python3"] },
+      { id: "ffmpeg", argv: ["brew", "install", "ffmpeg"] },
+      { id: "yt-dlp", argv: ["uv", "tool", "install", "yt-dlp"] }
     ];
   }
   return [
     { id: "uv", argv: ["sh", "-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"] },
-    { id: "python", argv: ["sudo", "apt-get", "install", "-y", "python3"] }
+    { id: "python", argv: ["sudo", "apt-get", "install", "-y", "python3"] },
+    { id: "ffmpeg", argv: ["sudo", "apt-get", "install", "-y", "ffmpeg"] },
+    { id: "yt-dlp", argv: ["uv", "tool", "install", "yt-dlp"] }
   ];
 }

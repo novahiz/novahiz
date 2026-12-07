@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.19.3] - 2026-12-07
+
+### Added
+
+- **Détection et installation automatique des outils média.** `novahiz doctor` et `novahiz deps` suivent désormais `ffmpeg` et `yt-dlp` par une sonde de version réelle (un shim cassé n'est pas « ok »). L'installateur exécute le bootstrap manquant quand il est automatisable : `winget` sous Windows, `brew` sous macOS, `uv tool install yt-dlp` partout ; sur Linux, la commande exacte est affichée au lieu d'un `sudo` impossible en non-interactif. Un provider `media-tools` du catalogue expose la même commande dans le plan `bootstrap` que le gate associe aux skills vidéo.
+
 ### Fixed
 
 - **Types du MCP novahiz-crawl.** Le test TypeScript importait le module `.mjs` sans déclaration (TS7016), ce qui a fait échouer le typecheck de la release v0.19.1. `index.d.mts` déclare les exports réels et 0.19.2 republie le correctif.

@@ -8,7 +8,7 @@ import { rankSkills } from "../relevance.ts";
 import { buildMcpEntries, enabledProviders, installCommands, pendingInstallCommands, updateCommands } from "../providers.ts";
 import { spawnSync } from "node:child_process";
 import { installAllTools, installSkillspector, SKILLSPECTOR_PYTHON, SKILLSPECTOR_VERSION, skillspectorShim, toolInstallPlan } from "../autoinstall.ts";
-import { bootstrapFor, dependencyReport, missingPrerequisites, reloadPathFromRegistry, toolchainStatus } from "../deps.ts";
+import { bootstrapFor, coreBootstrap, dependencyReport, manualCoreBootstrap, missingPrerequisites, reloadPathFromRegistry, toolchainStatus } from "../deps.ts";
 import { classify, annotateRoadmap } from "../classify.ts";
 import { isContinuation, isValidSessionId, readSessionClassification, writeSessionClassification } from "../session.ts";
 import { runScript } from "../exec.ts";
@@ -556,6 +556,12 @@ export function commandDeps(parsed: Parsed): void {
       automatic: true
     }));
   const npmPlan = report.npm.ok ? [] : [{ step: "npm", missing: report.npm.missing, note: report.npm.note }];
+  // Bootstrap systeme manquant (python, ffmpeg, yt-dlp) : uv reste couvert par
+  // le telechargement epingle. `automatic` dit si on l'executera ou si on
+  // affichera la commande (sudo, shell, script distant).
+  const bootstrapCorePlan = coreBootstrap()
+    .filter((entry) => entry.id !== "uv" && report.toolchain.find((tool) => tool.id === entry.id)?.ok === false)
+    .map((entry) => ({ id: entry.id, command: entry.argv.join(" "), automatic: !manualCoreBootstrap(entry.argv) }));
   // skillspector est un extra (réseau) : il n'apparaît pas en mode core.
   const skillspectorMissing = !existsSync(skillspectorShim());
   const pythonPlan =
@@ -592,7 +598,7 @@ export function commandDeps(parsed: Parsed): void {
   if (!flagOn(parsed, "yes")) {
     // Dry run by default: show what would run without touching the machine;
     // --yes opts into execution explicitly.
-    print({ core: corePlan, npm: npmPlan, python: pythonPlan, bootstrap: bootstrapPlan, install: installPlan, note: "dry run: pass --yes to execute" });
+    print({ core: corePlan, npm: npmPlan, python: pythonPlan, bootstrapCore: bootstrapCorePlan, bootstrap: bootstrapPlan, install: installPlan, note: "dry run: pass --yes to execute" });
     return;
   }
 
@@ -621,6 +627,24 @@ export function commandDeps(parsed: Parsed): void {
   if (coreOnly) {
     print(results);
     return;
+  }
+
+  // 1b. Bootstrap systeme des outils media et de Python quand ils manquent.
+  // uv reste au telechargement epingle ci-dessus. Une commande manuelle
+  // (sudo, shell, script telecharge) n'est jamais executee : elle est affichee.
+  for (const entry of coreBootstrap()) {
+    if (entry.id === "uv") continue;
+    const tool = report.toolchain.find((item) => item.id === entry.id);
+    if (tool?.ok) continue;
+    if (manualCoreBootstrap(entry.argv)) {
+      process.stdout.write(`manual bootstrap ${entry.id}: ${entry.argv.join(" ")}\n`);
+      results.push({ step: "bootstrap", tool: entry.id, command: entry.argv.join(" "), ok: false, manual: true });
+      continue;
+    }
+    const run = spawnSync(entry.argv[0], entry.argv.slice(1), { stdio: "inherit", windowsHide: true });
+    const ok = run.status === 0;
+    process.stdout.write(`${ok ? "ok  " : "fail"} bootstrap ${entry.id}\n`);
+    results.push({ step: "bootstrap", tool: entry.id, command: entry.argv.join(" "), ok });
   }
 
   // 2. npm health: a declared package without its node_modules folder, or a
