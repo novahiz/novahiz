@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.5] - 2026-12-07
+
+### Removed
+
+- **Doublons legacy des skills `gate` et `memory`.** `novahiz-gate` et `novahiz-memory` sont désormais les seuls porteurs de ces sujets : les alias courts qui dupliquaient leurs déclencheurs (et divisaient l'index sur le même nom) sont retirés du paquet et de toutes les racines d'installation.
+
 ## [0.18.4] - 2026-12-07
 
 ### Added
