@@ -31,8 +31,11 @@ function listSkills(rootDir: string): string[] {
 }
 
 function parseFrontmatter(text: string): { meta: Record<string, string>; bodyLines: number } {
-  const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  if (!match) return { meta: {}, bodyLines: text.split(/\r?\n/).length };
+  // Un checkout Windows (core.autocrlf) livre les SKILL.md en CRLF : le
+  // frontmatter doit se lire pareil sur les deux fins de ligne.
+  const normalized = text.replace(/\r\n/g, "\n");
+  const match = normalized.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!match) return { meta: {}, bodyLines: normalized.split("\n").length };
   const meta: Record<string, string> = {};
   for (const line of match[1].split(/\r?\n/)) {
     const m = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);

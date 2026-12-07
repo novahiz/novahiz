@@ -50,7 +50,9 @@ describe("novahiz-skill-inspector : intégration", () => {
 
   test("le SKILL.md respecte le contrat skill-craft", () => {
     const path = join(root, "skills", "novahiz-skill-inspector", "SKILL.md");
-    const source = readFileSync(path, "utf8");
+    // Un checkout Windows (core.autocrlf) livre le fichier en CRLF : les
+    // ancres ^...$ du contrat ne doivent pas échouer sur un \r final.
+    const source = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
     const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
     assert.ok(match, "frontmatter absent");
     const frontmatter = match[1];
