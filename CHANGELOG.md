@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-07
+
+### Fixed
+
+- **Republication de 0.18.1.** La CI avait publié `novahiz@0.18.1` avec succès mais le registre npm ne l'a jamais servi (même incident « publication invisible » que 0.15.0 et 0.16.1). Ce numéro reprend le correctif du gate et inclut en plus la tolérance CRLF des tests d'inventaire de skills, qui faisait échouer la CI Windows sur un checkout `core.autocrlf`.
+
 ## [0.18.1] - 2026-12-07
 
 ### Fixed
