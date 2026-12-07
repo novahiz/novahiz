@@ -41,7 +41,8 @@ const SKIP_FILE = /(\.novahiz-bak|\.pre-.*\.bak|\.bak|\.sqlite|\.sqlite-.*|\.jso
 // Their upstream examples are not paths Novahiz hands to a user, and editing
 // them would make the vendored copies diverge from upstream. The lint below
 // still covers every Novahiz-authored file in skills/.
-const VENDORED_SKILL = /^skills\/(?:dart-|flutter-|expo-|impeccable(?:\/|$))/;
+const VENDORED_SKILL =
+  /^skills\/(?:dart-|flutter-|expo-|impeccable(?:\/|$)|motion-design(?:\/|$)|hyperframes(?:-cli)?(?:\/|$)|media-use(?:\/|$)|style-sampling(?:\/|$)|captions-overlay(?:\/|$)|seam-craft(?:\/|$)|ffmpeg-skill(?:\/|$)|scroll-craft(?:\/|$)|diagram-design(?:\/|$)|video-shotcraft(?:\/|$)|product-launch-motion(?:\/|$))/;
 
 const WINDOWS_USER_PATH = /[A-Za-z]:[\\/]Users[\\/][A-Za-z0-9._-]+/;
 const UNIX_HOME_PATH = /(?:^|[^A-Za-z0-9._\\/])\/(?:home|Users)\/[A-Za-z0-9._-]+\//;

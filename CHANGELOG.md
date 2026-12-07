@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-07
+
+### Fixed
+
+- **Lint de portabilité** : les 12 skills motion/vidéo vendorisées sont exemptées comme les autres packs upstream (dart, flutter, expo, impeccable). Leurs exemples amont citent des chemins absolus de la machine de leurs auteurs, et les éditer ferait diverger les copies vendorisées de l'upstream.
+
 ## [0.20.0] - 2026-12-07
 
 ### Added
