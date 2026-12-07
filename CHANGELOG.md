@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.4] - 2026-12-07
+
+### Added
+
+- **Skill Inspector intégré à l'installateur.** `skillspector` (NVIDIA, Apache-2.0) est désormais installé automatiquement par `uv` à l'installation, en outil Python isolé dans le dossier utilisateur (aucun sudo, aucun paquet système touché), épinglé à la version 2.13.8 sur Python 3.13 (seule version avec wheels natives yara-python). Le serveur MCP `skillspector` est enregistré dans la config au même moment, et `novahiz doctor` affiche une ligne advisory « Skill inspector » avec la version et l'état de l'enregistrement MCP. `novahiz deps --install` reste le chemin manuel, `--update` force la réinstallation.
+
 ## [0.18.3] - 2026-12-07
 
 ### Added
