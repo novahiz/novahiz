@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Types du MCP novahiz-crawl.** Le test TypeScript importait le module `.mjs` sans déclaration (TS7016), ce qui a fait échouer le typecheck de la release v0.19.1. `index.d.mts` déclare les exports réels et 0.19.2 republie le correctif.
+
 ## [0.19.1] - 2026-12-07
 
 ### Added
