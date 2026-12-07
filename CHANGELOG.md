@@ -19,6 +19,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-07
+
+### Added
+
+- **Motion & Video Studio.** Nouvelle catégorie `motion-studio` avec sa roadmap `studio-production` (brief, script, direction, storyboard, motion, composition, montage, export, QC) et son pipeline dédié. Couvre les publicités produit, les vidéos de formation, les sites en motion design et les diagrammes animés.
+- **12 skills upstream vendorées telles quelles**, avec provenance et licences dans `skills/UPSTREAM-NOTICE.md` : `motion-design` (LottieFiles, MIT), `hyperframes`, `hyperframes-cli`, `media-use`, `style-sampling`, `captions-overlay`, `seam-craft` (HyperFrames, Apache-2.0), `ffmpeg-skill` (MIT), `scroll-craft` (MIT), `diagram-design` (MIT), `video-shotcraft` (Apache-2.0) et `product-launch-motion` (MIT). `animate-skill` est volontairement exclu : aucune licence.
+- **Trois sous-agents du studio** : `director` (brief, script, storyboard, QC), `editor` (EDL, sous-titres, loudness, commandes d'export, QC du rendu) et `motion-designer` (spécification motion : durées, courbes, chorégraphie), en lecture seule, autorisés dans l'agent primaire.
+
 ## [0.19.3] - 2026-12-07
 
 ### Added

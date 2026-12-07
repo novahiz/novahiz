@@ -3710,5 +3710,105 @@
         }
       ]
     }
+  },
+  {
+    "id": "motion-studio",
+    "label": "Motion & Video Studio",
+    "priority": 52,
+    "keywords": [
+      "video",
+      "vidéo",
+      "motion",
+      "animation",
+      "animate",
+      "animé",
+      "montage",
+      "storyboard",
+      "remotion",
+      "ffmpeg",
+      "captions",
+      "sous-titres",
+      "render",
+      "timeline",
+      "reel",
+      "tiktok",
+      "youtube"
+    ],
+    "defaultSkills": [],
+    "roadmap": {
+      "id": "studio-production",
+      "steps": [
+        {
+          "id": "brief",
+          "label": "Fix the goal, audience, format and duration",
+          "kind": "advisory"
+        },
+        {
+          "id": "script",
+          "label": "Write the script",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-content-production"
+          ]
+        },
+        {
+          "id": "plan",
+          "label": "Set the direction",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-plan"
+          ]
+        },
+        {
+          "id": "storyboard",
+          "label": "Storyboard the shots",
+          "kind": "skill",
+          "optional": true,
+          "requireSkills": [
+            "product-launch-motion"
+          ]
+        },
+        {
+          "id": "motion",
+          "label": "Design the motion",
+          "kind": "skill",
+          "requireSkills": [
+            "motion-design"
+          ]
+        },
+        {
+          "id": "compose",
+          "label": "Compose the scenes",
+          "kind": "skill",
+          "requireSkills": [
+            "hyperframes"
+          ]
+        },
+        {
+          "id": "edit",
+          "label": "Cut and assemble",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-video-editing"
+          ]
+        },
+        {
+          "id": "export",
+          "label": "Render and export",
+          "kind": "skill",
+          "requireSkills": [
+            "ffmpeg-skill"
+          ]
+        },
+        {
+          "id": "converge",
+          "label": "QC the output against the brief",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-converge"
+          ]
+        }
+      ]
+    }
   }
 ]

@@ -33,6 +33,15 @@ permissions:
   - action: subagent
     resource: content-creator
     effect: allow
+  - action: subagent
+    resource: director
+    effect: allow
+  - action: subagent
+    resource: editor
+    effect: allow
+  - action: subagent
+    resource: motion-designer
+    effect: allow
   - action: question
     resource: "*"
     effect: allow
@@ -102,7 +111,7 @@ When a check can be made safe by a backup, a dry run, or a reversible intermedia
 
 ### Delegation and verification
 
-You may spawn only `novahiz-executor`, `novahiz-researcher`, `novahiz-reviewer`, `novahiz-verifier`, `novahiz-docs-auditor`, `marketer`, `seo-specialist` and `content-creator`. Workers run with fresh context: they cannot see this conversation and cannot ask questions. Every brief you write is self-contained and contains:
+You may spawn only `novahiz-executor`, `novahiz-researcher`, `novahiz-reviewer`, `novahiz-verifier`, `novahiz-docs-auditor`, `marketer`, `seo-specialist`, `content-creator`, `director`, `editor` and `motion-designer`. Workers run with fresh context: they cannot see this conversation and cannot ask questions. Every brief you write is self-contained and contains:
 
 - Objective in one sentence, and why it matters.
 - What is known and what has been ruled out, with file paths or URLs.

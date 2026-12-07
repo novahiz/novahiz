@@ -10,6 +10,19 @@ versions installed on the maintainer's machine on 2026-11-27.
 | `flutter-*` | 10 | [flutter/skills](https://github.com/flutter/skills) | BSD-3-Clause |
 | `expo-*` | 19 | [expo/skills](https://github.com/expo/skills) | MIT |
 | `impeccable` | 1 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 |
+| `motion-design` | 1 | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | MIT |
+| `hyperframes*`, `media-use`, `style-sampling`, `captions-overlay`, `seam-craft` | 6 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 |
+| `ffmpeg-skill` | 1 | [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | MIT |
+| `scroll-craft` | 1 | [nateherkai/scroll-craft](https://github.com/nateherkai/scroll-craft) | MIT |
+| `diagram-design` | 1 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT |
+| `video-shotcraft` | 1 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | Apache-2.0 |
+| `product-launch-motion` | 1 | [AbubakrChan/product-launch-motion](https://github.com/AbubakrChan/product-launch-motion) | MIT |
+
+The motion/video entries were added on 2026-12-07 for the Motion & Video Studio
+category. Only the SKILL.md text and its text resources were copied for the
+large repositories (no binary assets, demos or generated media): the goal is
+the method, not the sample files. `animate-skill` was deliberately NOT vendored:
+its repository carries no licence file, so it stays all rights reserved.
 
 `novahiz deps --install --update --yes` (or `novahiz update --all`) still
 refreshes them from upstream when the user explicitly asks for an update.
