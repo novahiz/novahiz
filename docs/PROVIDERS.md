@@ -45,9 +45,12 @@ MCP servers, with provenance from `catalog/providers.json`:
 | `novahiz-core` | local (`mcp/novahiz-tools`) | [novahiz/novahiz](https://github.com/novahiz/novahiz) | Apache-2.0 | code, planning |
 | `novahiz-gate` | local (`mcp/novahiz-gate`) | [novahiz/novahiz](https://github.com/novahiz/novahiz) | Apache-2.0 | code, planning |
 | `novahiz-scan` | local `mcp/argus` | [novahiz/novahiz](https://github.com/novahiz/novahiz) | MIT | audit |
+| `novahiz-crawl` | local `mcp/novahiz-crawl` | [novahiz/novahiz](https://github.com/novahiz/novahiz) | Apache-2.0 | seo-geo, marketing |
 | `dart` | `dart mcp-server` (Dart SDK) | [dart-lang/ai · dart_mcp_server](https://github.com/dart-lang/ai/tree/main/pkgs/dart_mcp_server) | BSD-3-Clause | code, debug, design-ui, flutter |
 
-> Server ids follow the `novahiz-<function>` convention — `novahiz-search` (workspace index, folder `mcp/lodestone`), `novahiz-scheduler` (folder `mcp/clepsydre`), `novahiz-scan` (folder `mcp/argus`), `novahiz-core` (folder `mcp/novahiz-tools`), `novahiz-gate`, `novahiz-docs`. Folders keep their historical names; tool names are unchanged.
+> Server ids follow the `novahiz-<function>` convention — `novahiz-search` (workspace index, folder `mcp/lodestone`), `novahiz-scheduler` (folder `mcp/clepsydre`), `novahiz-scan` (folder `mcp/argus`), `novahiz-core` (folder `mcp/novahiz-tools`), `novahiz-gate`, `novahiz-docs`, `novahiz-crawl`. Folders keep their historical names; tool names are unchanged.
+
+`novahiz-crawl` is the local SEO measurement server (`mcp/novahiz-crawl`): `crawl_page`, `crawl_site`, `check_robots`, `check_sitemap`, `broken_links`. It is read-only and bounded (2 MB per page, 15 s timeout, 50 pages, 40 links) and needs no API key: it fetches the site the user names with the Node runtime's own fetch. The SEO/GEO skills consume it to turn assumptions into observed facts.
 
 `novahiz-scheduler` is the local scheduler (own cron parser, atomic JSON store, stdio MCP server) written in this repository under `mcp/clepsydre`. It has zero npm dependency and no install step: the `command` points straight at `index.mjs`. It replaced the former AGPL `mcp-cron` package and the `scheduler-mcp` venv clone — no third-party scheduler code is used or vendored.
 
