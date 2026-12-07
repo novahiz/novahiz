@@ -67,6 +67,15 @@ if (underNodeModules && process.env.NOVAHIZ_AUTOINSTALL !== "0") {
     if (coreOk && process.env.NOVAHIZ_NO_EXTRAS !== "1") {
       runInstaller("--extras", "installing the extras (providers, global MCP servers, Obsidian vault). One time only; skip with NOVAHIZ_NO_EXTRAS=1.");
     }
+    // npm 11.16+ bloque les scripts de lifecycle tant que le paquet n'est pas
+    // autorise, et une installation globale n'a aucun package.json ou inscrire
+    // cette autorisation : le premier lancement fait le travail a la place.
+    // Cette ligne dit comment le deplacer dans `npm install` si on le prefere.
+    if (coreOk) {
+      process.stderr.write(
+        "novahiz: to run install scripts during `npm install`, allow this package once: npm config set allow-scripts=novahiz --location=user\n"
+      );
+    }
   } else if (!infoOnly && manifest?.extrasPending === true && process.env.NOVAHIZ_NO_EXTRAS !== "1") {
     runInstaller("--extras", "finishing the setup installed earlier (providers, global MCP servers, Obsidian vault). One time only; skip with NOVAHIZ_NO_EXTRAS=1.");
   }

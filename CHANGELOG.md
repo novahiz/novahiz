@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.3] - 2026-12-07
+
+### Added
+
+- **Le premier lancement explique comment déplacer l'installation dans `npm install`.** npm 11.16+ bloque les scripts de lifecycle tant que le paquet n'est pas autorisé, et une installation globale n'a aucun `package.json` où inscrire cette autorisation (vérifié dans la documentation npm : `allow-scripts`, `npm install-scripts`). Le CLI affiche désormais la commande exacte : `npm config set allow-scripts=novahiz --location=user`. Rien d'autre ne change : le premier `novahiz` termine déjà l'installation à la place du postinstall, sur Windows, Linux et macOS.
+
 ## [0.18.2] - 2026-12-07
 
 ### Fixed
