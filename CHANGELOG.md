@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-07
+
+### Added
+
+- **MCP `novahiz-crawl` : mesure SEO locale.** Cinq outils read-only, sans dépendance npm : `crawl_page` (statut, titre, meta description, canonical, robots, H1, liens, images sans alt), `crawl_site` (crawl borné même origine avec résumé : pages non-200, titres manquants ou dupliqués, noindex), `check_robots` (groupes, sitemaps, accès des bots IA dont GPTBot, ClaudeBot, PerplexityBot), `check_sitemap` (urlset ou index, nombre d'URLs, entrées invalides) et `broken_links` (vérification HEAD puis GET). Bornes écrites dans le code : 2 Mo par page, 15 s par requête, 50 pages, 40 liens. Il donne aux skills SEO/GEO des faits observés au lieu d'hypothèses.
+
 ## [0.19.0] - 2026-12-07
 
 ### Added
