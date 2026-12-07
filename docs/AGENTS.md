@@ -10,9 +10,11 @@ opencode V2 custom agents use ordered `permissions` rules: the last matching rul
 
 `novahiz-install --clean` removes the retired orchestrator file only when its on-disk sha256 still matches the published value in `install/retired.json` (line endings normalised to LF). A hand-edited file no longer matches and is kept.
 
-## `lea` — e-commerce and dropshipping
+## `lea` - e-commerce and dropshipping (subagent)
 
-Source: `adapters/opencode/agent/lea.md`, copied alongside the other agents. Lea answers in French and treats the browser as mandatory: Playwright MCP on Edge, with WebKit as the non-Windows fallback. It records state before leaving a page.
+Source: `adapters/opencode/agent/lea.md`, copied alongside the other agents. Lea is a **subagent** called by the `novahiz` primary agent, not a standalone primary agent. She answers in French and treats the browser as mandatory: Playwright MCP on Edge, with WebKit as the non-Windows fallback. She records state before leaving a page.
+
+She cannot ask the user questions: when a decision needs human validation (unknown target country, purchase, publication, a choice between options), she stops, finishes everything computable, and closes with a "Validations requises" section listing the exact questions the primary agent must ask, each with her recommended option.
 
 Product research follows fixed criteria: mainstream demand, a real problem, and a visible "wow" effect. Margins are calculated after every cost, and a local benchmark comes before pricing; SEO is complete. Products rejected per region are recorded in `lea-blacklist.md`. External e-commerce skills are installed with the commands named in the agent; a missing skill is reported, never invented.
 

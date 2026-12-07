@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.2] - 2026-12-07
+
+### Changed
+
+- **`lea` devient un sous-agent de `novahiz`.** Elle n'est plus un agent primaire séparé : `mode: subagent`, autorisée dans la liste des sous-agents du primaire, et sans accès à l'utilisateur (`question` refusé). Quand une validation humaine serait nécessaire, elle s'arrête et termine par une section « Validations requises » listant les questions exactes à faire poser par le primaire, avec son option recommandée. Documentation agents et installation alignées, test de contrat mis à jour.
+
 ## [0.20.1] - 2026-12-07
 
 ### Fixed

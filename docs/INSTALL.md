@@ -45,7 +45,7 @@ The installer runs `git`-free and never deletes your files. When run in a termin
 4. Writes `novahiz.config.json` only if it does not exist.
 5. Builds the catalog with `sync`.
 6. Verifies provider dependencies, and installs them when you confirm or `--install-providers` is set.
-7. Installs the whole `adapters/opencode/agent/` directory into `~/.config/opencode/agent/`: `novahiz.md` (the single primary agent, orchestration merged in) and `lea.md` (e-commerce and dropshipping), plus the four slash commands into `~/.config/opencode/commands/`.
+7. Installs the whole `adapters/opencode/agent/` directory into `~/.config/opencode/agent/`: `novahiz.md` (the single primary agent, orchestration merged in), `lea.md` (e-commerce and dropshipping, now a subagent of the primary), the marketing and studio specialists (`marketer`, `seo-specialist`, `content-creator`, `director`, `editor`, `motion-designer`), plus the four slash commands into `~/.config/opencode/commands/`.
 8. Installs the global MCP servers and creates or verifies the Obsidian vault at `~/Documents/second-memory` — both are extras, so they run at the first CLI call when the install was core-only.
 
 On Windows the Playwright MCP uses `--browser=msedge`; on Linux and macOS it uses the non-Chromium fallback `--browser=webkit` with a persistent `--user-data-dir`. If WebKit cannot start on Linux, run `npx playwright install-deps webkit` yourself — the installer never elevates privileges.

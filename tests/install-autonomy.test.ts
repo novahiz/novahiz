@@ -125,14 +125,18 @@ describe("contrat du paquet : agents et serveur git", () => {
     assert.ok(retired.files.some((entry: { path: string }) => entry.path.endsWith("novahiz-orchestrator.md")));
   });
 
-  test("l'agent Lea est livre avec des permissions V2 ordonnees", () => {
+  test("l'agent Lea est livre comme sous-agent de Novahiz, avec des permissions V2 ordonnees", () => {
     // Git peut livrer le fichier en CRLF sur Windows : normaliser avant les regex.
     const lea = readFileSync(join(root, "adapters", "opencode", "agent", "lea.md"), "utf8").replace(/\r\n/g, "\n");
     assert.match(lea, /^description:.*[Ll]ea/m);
-    assert.match(lea, /^mode: all/m);
-    assert.match(lea, /- action: question\n\s+resource: "\*"\n\s+effect: allow/);
+    assert.match(lea, /^mode: subagent/m);
+    assert.match(lea, /- action: question\n\s+resource: "\*"\n\s+effect: deny/);
+    assert.match(lea, /Validations requises/);
     assert.match(lea, /browser_navigate/);
     assert.doesNotMatch(lea, /^permission:\n\s+question:/m);
+    // Le primaire doit pouvoir l'appeler.
+    const novahiz = readFileSync(join(root, "adapters", "opencode", "agent", "novahiz.md"), "utf8").replace(/\r\n/g, "\n");
+    assert.match(novahiz, /resource: lea\n\s+effect: allow/);
   });
 
   test("un fichier retire n'est pas une derive du manifeste natif", () => {
