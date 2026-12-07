@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-brand-voice",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Voice from samples",
+      "prompt": "Define the voice for my cybersecurity SaaS. Here is our homepage and two support replies.",
+      "expected_output": "The skill reads the samples, scores the observed voice on the dimensions (formality, warmth, directness, humor, authority, density), and names three to five traits written as pairs (e.g. 'direct, not curt'), each with a practical meaning.",
+      "expectations": [
+        "regex:(?i)(sample)",
+        "regex:(?i)(trait)",
+        "regex:(?i)(not curt|not saccharine|pair|, not )",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Tone by situation",
+      "prompt": "How should we apologize for a 3-hour outage?",
+      "expected_output": "The skill uses the tone matrix: an incident notice is sober and factual, accountable and short, and it gives an example line. It distinguishes voice (constant) from tone (situational).",
+      "expectations": [
+        "regex:(?i)(tone)",
+        "regex:(?i)(sober|factual|accountab)",
+        "regex:(?i)(example)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "AI tells removed",
+      "prompt": "Review this launch post: 'In today's fast-paced world, we're not just shipping a feature; we're reshaping the future of work.'",
+      "expected_output": "The review flags the AI tells (inflated significance, not-X-but-Y rhythm, em-dash/semicolon soup) from the banned list, and proposes a rewrite that keeps the actual claim.",
+      "expectations": [
+        "regex:(?i)(not.x.but.y|not just)",
+        "regex:(?i)(rewrite|after)",
+        "regex:(?i)(claim|promise)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

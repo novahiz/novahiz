@@ -1,0 +1,43 @@
+{
+  "skill_name": "novahiz-pricing-monetization",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Value metric chosen with evidence",
+      "prompt": "What should we charge for our AI document assistant: per seat, per document or per credit?",
+      "expected_output": "The skill lists the four properties of a good value metric (grows with value, predictable, aligned, simple), tests the three candidates against current customers, and justifies the winner from evidence rather than intuition.",
+      "expectations": [
+        "regex:(?i)(value metric)",
+        "regex:(?i)(predictable)",
+        "regex:(?i)(evidence|interview|customer)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "The math shown",
+      "prompt": "We plan to charge 29 EUR/month. Is it profitable?",
+      "expected_output": "The skill computes gross margin per plan (price minus COGS), LTV with the churn assumption stated, CAC payback, and the break-even of any change, showing every assumption and its source.",
+      "expectations": [
+        "regex:(?i)(margin)",
+        "regex:(?i)(LTV)",
+        "regex:(?i)(payback)",
+        "regex:(?i)(assumption)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "No silent price change",
+      "prompt": "Raise prices 20% next month for everyone.",
+      "expected_output": "The skill plans migration for existing customers explicitly: grandfathering or notice period, communication, and measurement after 30 and 90 days, instead of a silent price change.",
+      "expectations": [
+        "regex:(?i)(grandfather|notice|migration)",
+        "regex:(?i)(communicat|email|FAQ)",
+        "regex:(?i)(measure|30|90)",
+        "min_words:30"
+      ]
+    }
+  ]
+}

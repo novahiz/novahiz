@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-growth-ops",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Metric tree with formulas",
+      "prompt": "Set up the metrics for our B2B SaaS. We have signups and MRR but nobody agrees on what matters.",
+      "expected_output": "The skill defines one north star tied to delivered value, then the input tree (acquisition, activation, retention, monetization), each node with definition, formula, source, owner and current value. A metric without a formula is refused as a mood.",
+      "expectations": [
+        "regex:(?i)(north star)",
+        "regex:(?i)(formula)",
+        "regex:(?i)(owner|source)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Attribution honesty",
+      "prompt": "Which attribution model should we use? Our ads platform says 500 conversions, GA4 says 300.",
+      "expected_output": "The skill explains that no model is true, lists the models and when each applies, requires at least two views with an explicit statement of which is trusted, and refuses to add numbers from different models. It mentions incrementality as the only proof.",
+      "expectations": [
+        "regex:(?i)(last click|first click|linear|position)",
+        "regex:(?i)(incremental)",
+        "regex:(?i)(never add|do not add|pas additionner|cannot add)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Experiment declared before running",
+      "prompt": "We changed the pricing page and signups went up 12% in 3 days. Can we ship?",
+      "expected_output": "The skill refuses to conclude: it requires a declared hypothesis, unit, sample size and decision rule before reading results, warns that peeking inflates false positives, and proposes a proper test or guardrails.",
+      "expectations": [
+        "regex:(?i)(hypothesis)",
+        "regex:(?i)(sample)",
+        "regex:(?i)(peek|early|not conclude|wait)",
+        "min_words:35"
+      ]
+    }
+  ]
+}

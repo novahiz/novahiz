@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-keyword-intent",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Intent read from the SERP",
+      "prompt": "We want to rank for 'best invoice software'. What should we write?",
+      "expected_output": "The skill reads the SERP before deciding: a comparison-intent query full of reviews and product pages needs a comparison page with an honest verdict, not a guide. It names the intent and the page type.",
+      "expectations": [
+        "regex:(?i)(SERP)",
+        "regex:(?i)(commercial|comparison|transactional)",
+        "regex:(?i)(page)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cluster, not keyword soup",
+      "prompt": "Here are 400 keywords about invoicing.",
+      "expected_output": "The skill groups them by shared intent and answer page into clusters with a pillar and supporting pieces, names each cluster by its job, and assigns one page per cluster, merging thin pages.",
+      "expectations": [
+        "regex:(?i)(cluster)",
+        "regex:(?i)(pillar)",
+        "regex:(?i)(one page per|merge)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Volume is an estimate",
+      "prompt": "The tool says 12,000 searches per month, so it is our best keyword.",
+      "expected_output": "The skill treats volume as a dated estimate, cross-checks two sources and own impressions, and weighs difficulty and SERP features before calling it the best keyword; it scores opportunity with intent match and winnability.",
+      "expectations": [
+        "regex:(?i)(estimate)",
+        "regex:(?i)(difficulty)",
+        "regex:(?i)(feature|AI overview|ads)",
+        "min_words:30"
+      ]
+    }
+  ]
+}

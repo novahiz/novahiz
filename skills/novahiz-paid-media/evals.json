@@ -1,0 +1,43 @@
+{
+  "skill_name": "novahiz-paid-media",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Readiness before spend",
+      "prompt": "Launch Google Ads for our new app next week, 2000 EUR budget.",
+      "expected_output": "The skill runs the readiness test first (offer proven, landing page converts, conversion measurable server-side, maximum acceptable loss), then sets the objective on a business event, the budget split, the stop-loss and the decision rule before launch.",
+      "expectations": [
+        "regex:(?i)(readiness|proven|landing)",
+        "regex:(?i)(stop.?loss)",
+        "regex:(?i)(decision rule)",
+        "regex:(?i)(CPA|conversion)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "One variable per test",
+      "prompt": "Our CPA went up. Should we change the audience, the creative and the budget?",
+      "expected_output": "The skill refuses changing three variables at once, explains that the result would explain nothing, and proposes a diagnosis order plus one test at a time.",
+      "expectations": [
+        "regex:(?i)(one variable|one at a time|not.*both)",
+        "regex:(?i)(diagnos)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Platform vs first-party numbers",
+      "prompt": "Meta says ROAS 4. Is it working?",
+      "expected_output": "The skill compares the platform-reported and first-party numbers, explains the attribution gap and the margin, and requires a decision per campaign after 2 to 4 weeks rather than trusting one ROAS number.",
+      "expectations": [
+        "regex:(?i)(first.party)",
+        "regex:(?i)(attribution|gap)",
+        "regex:(?i)(margin)",
+        "regex:(?i)(decision|keep|kill)",
+        "min_words:30"
+      ]
+    }
+  ]
+}

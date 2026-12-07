@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-marketing-strategy",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Positioning from facts",
+      "prompt": "Position our invoicing tool for freelancers. We have no user interviews yet.",
+      "expected_output": "The skill asks for facts first (alternatives, unique attributes, value, best-fit customer, category), marks unknowns as research tasks instead of inventing them, and only then writes the positioning sentence in the For-who-product-category-value-unlike-because form.",
+      "expectations": [
+        "regex:(?i)(alternatives)",
+        "regex:(?i)(best.?fit)",
+        "regex:(?i)(positioning)",
+        "regex:(?i)(unknown|hypothes)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Channel discipline",
+      "prompt": "We launch next month, pick our channels: TikTok, LinkedIn, Google Ads, cold email and a podcast.",
+      "expected_output": "The skill scores channels on where the audience already is, cost, speed of signal and compounding, picks at most two for the first cycle, and states what each must prove and a stop condition.",
+      "expectations": [
+        "regex:(?i)(at most two|two channel|2 channel)",
+        "regex:(?i)(audience)",
+        "regex:(?i)(stop|kill|abandon)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "ICP described by situation",
+      "prompt": "Who is our ideal customer profile?",
+      "expected_output": "The ICP is described by situation and job to be done (not by age or job title alone), grounded in who buys today, and the answer names the evidence source or marks it as a hypothesis.",
+      "expectations": [
+        "regex:(?i)(situation|job)",
+        "regex:(?i)(evidence|source|hypothes)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

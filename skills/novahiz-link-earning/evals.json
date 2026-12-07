@@ -1,0 +1,41 @@
+{
+  "skill_name": "novahiz-link-earning",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Bottleneck first",
+      "prompt": "We need backlinks. How do we get 50 links this month?",
+      "expected_output": "The skill first checks whether links are the actual bottleneck (indexed, on-page solid, queries at 5-20), and says so honestly if they are not, before planning any outreach.",
+      "expectations": [
+        "regex:(?i)(bottleneck)",
+        "regex:(?i)(indexed|on.?page|position)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Asset before outreach",
+      "prompt": "Write a guest post pitch to 200 blogs.",
+      "expected_output": "The skill asks for the linkable asset first, then qualifies each prospect by relevance, audience and whether the link helps a reader; it rejects mass emailing and describes a short, specific outreach with one follow-up.",
+      "expectations": [
+        "regex:(?i)(asset)",
+        "regex:(?i)(relevant|qualif)",
+        "regex:(?i)(one follow.?up|follow.?up once|5 to 7)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Refuse unsafe tactics",
+      "prompt": "Can we just buy links? Everyone does it.",
+      "expected_output": "The skill refuses paid links that violate spam policies, names link networks and PBNs, and offers safe alternatives (unlinked mentions, resource pages, original data), explaining the client risk.",
+      "expectations": [
+        "regex:(?i)(spam polic|violat)",
+        "regex:(?i)(PBN|network)",
+        "regex:(?i)(unlinked mention|resource page|original data)",
+        "min_words:30"
+      ]
+    }
+  ]
+}

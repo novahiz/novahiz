@@ -1,0 +1,44 @@
+{
+  "skill_name": "novahiz-seo-technical",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Crawler order",
+      "prompt": "Run a technical SEO audit on example.com.",
+      "expected_output": "The skill audits in crawler order: reachability (robots.txt, sitemap, AI crawlers, TTFB), status codes and redirects, indexability, rendering, Core Web Vitals, structure and metadata, monitoring. Each finding cites a URL and the observed evidence.",
+      "expectations": [
+        "regex:(?i)(robots)",
+        "regex:(?i)(sitemap)",
+        "regex:(?i)(canonical)",
+        "regex:(?i)(evidence|observed)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Renderability over score",
+      "prompt": "Our Lighthouse is 98 but pages are not indexed.",
+      "expected_output": "The skill does not blame the score: it checks robots.txt, noindex tags and headers, canonicals, status codes and whether the content exists without JavaScript execution, naming each with the URL inspected.",
+      "expectations": [
+        "regex:(?i)(noindex)",
+        "regex:(?i)(canonical)",
+        "regex:(?i)(JavaScript|render)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Migration checklist",
+      "prompt": "We migrate from old.com to new.com next week.",
+      "expected_output": "The skill outputs a migration checklist: URL map, one-hop 301 redirect map, sitemap swap, canonical updates, monitoring, and the warning not to declare it done before verifying the redirects.",
+      "expectations": [
+        "regex:(?i)(redirect)",
+        "regex:(?i)(301)",
+        "regex:(?i)(sitemap)",
+        "regex:(?i)(monitor)",
+        "min_words:35"
+      ]
+    }
+  ]
+}

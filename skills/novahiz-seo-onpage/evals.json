@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-seo-onpage",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "The page contract",
+      "prompt": "Optimize this page for 'how to export invoices'.",
+      "expected_output": "The skill reads the query and SERP, writes the page contract (query, intent, reader, promise, success, proof), then rewrites title, meta description, H1, and an outline where each H2 is a reader question, with the answer in the first two sentences.",
+      "expectations": [
+        "regex:(?i)(contract|promise)",
+        "regex:(?i)(title)",
+        "regex:(?i)(H1|heading)",
+        "regex:(?i)(answer)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Refresh with reasons",
+      "prompt": "This page dropped from position 4 to 12 last month.",
+      "expected_output": "The skill checks decay signals (traffic drop, stale date, changed facts, SERP format change), plans a refresh that updates facts and adds what is missing, and forbids updating the date without changing the content.",
+      "expectations": [
+        "regex:(?i)(refresh)",
+        "regex:(?i)(fact)",
+        "regex:(?i)(date)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "No padding",
+      "prompt": "The article is 800 words, is that enough to rank?",
+      "expected_output": "The skill refuses length as a goal: it measures completeness against the sub-questions the reader has and the top results' coverage, and says the length follows the job, not a quota.",
+      "expectations": [
+        "regex:(?i)(not.*length|length.*not|no quota|not a quota)",
+        "regex:(?i)(completeness|sub.?questions|cover)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

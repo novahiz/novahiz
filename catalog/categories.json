@@ -1176,13 +1176,8 @@
       "write",
       "writing",
       "text",
-      "article",
-      "blog",
-      "copywriting",
-      "email",
-      "newsletter",
-      "seo",
-      "marketing",
+      "docs",
+      "documentation",
       "note",
       "readme",
       "changelog",
@@ -3421,6 +3416,296 @@
           "kind": "verify",
           "requireSkills": [
             "novahiz-skill-inspector"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "marketing",
+    "label": "Marketing & Growth",
+    "priority": 53,
+    "keywords": [
+      "marketing",
+      "campaign",
+      "positioning",
+      "brand",
+      "advertising",
+      "ads",
+      "growth",
+      "funnel",
+      "pricing",
+      "launch",
+      "audience",
+      "retention",
+      "churn",
+      "go-to-market",
+      "gtm",
+      "competitor",
+      "attribution"
+    ],
+    "defaultSkills": [],
+    "roadmap": {
+      "id": "marketing-cycle",
+      "steps": [
+        {
+          "id": "brief",
+          "label": "Gather the facts and constraints",
+          "kind": "advisory"
+        },
+        {
+          "id": "position",
+          "label": "Position and message",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-marketing-strategy"
+          ]
+        },
+        {
+          "id": "voice",
+          "label": "Fix the voice",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-brand-voice"
+          ]
+        },
+        {
+          "id": "plan",
+          "label": "Set the plan",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-plan"
+          ]
+        },
+        {
+          "id": "build",
+          "label": "Produce the assets",
+          "kind": "edit",
+          "requireSkills": [
+            "novahiz-implement"
+          ]
+        },
+        {
+          "id": "channels",
+          "label": "Run the channel playbook",
+          "kind": "skill",
+          "optional": true,
+          "requireSkills": [
+            "novahiz-paid-media"
+          ]
+        },
+        {
+          "id": "lifecycle",
+          "label": "Design the lifecycle",
+          "kind": "skill",
+          "optional": true,
+          "requireSkills": [
+            "novahiz-lifecycle-email"
+          ]
+        },
+        {
+          "id": "monetize",
+          "label": "Set the price",
+          "kind": "skill",
+          "optional": true,
+          "requireSkills": [
+            "novahiz-pricing-monetization"
+          ]
+        },
+        {
+          "id": "measure",
+          "label": "Instrument and decide",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-growth-ops"
+          ]
+        },
+        {
+          "id": "converge",
+          "label": "Verify against the brief",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-converge"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "seo-geo",
+    "label": "SEO & GEO",
+    "priority": 55,
+    "keywords": [
+      "seo",
+      "geo",
+      "aeo",
+      "search",
+      "keyword",
+      "serp",
+      "backlink",
+      "ranking",
+      "indexation",
+      "llms.txt",
+      "citation",
+      "ai overview",
+      "google",
+      "perplexity",
+      "chatgpt",
+      "crawler"
+    ],
+    "defaultSkills": [],
+    "roadmap": {
+      "id": "search-visibility",
+      "steps": [
+        {
+          "id": "brief",
+          "label": "Gather the site and the goal",
+          "kind": "advisory"
+        },
+        {
+          "id": "plan",
+          "label": "Set the direction",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-plan"
+          ]
+        },
+        {
+          "id": "demand",
+          "label": "Map demand and intent",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-keyword-intent"
+          ]
+        },
+        {
+          "id": "technical",
+          "label": "Audit the technical layer",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-seo-technical"
+          ]
+        },
+        {
+          "id": "onpage",
+          "label": "Optimize the pages",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-seo-onpage"
+          ]
+        },
+        {
+          "id": "geo",
+          "label": "Score AI-answer visibility",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-geo-aeo"
+          ]
+        },
+        {
+          "id": "schema",
+          "label": "Add structured data",
+          "kind": "skill",
+          "optional": true,
+          "requireSkills": [
+            "novahiz-schema-markup"
+          ]
+        },
+        {
+          "id": "links",
+          "label": "Earn links",
+          "kind": "skill",
+          "optional": true,
+          "requireSkills": [
+            "novahiz-link-earning"
+          ]
+        },
+        {
+          "id": "converge",
+          "label": "Verify and report",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-converge"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "content",
+    "label": "Content Studio",
+    "priority": 51,
+    "keywords": [
+      "content",
+      "article",
+      "blog",
+      "newsletter",
+      "post",
+      "copywriting",
+      "copy",
+      "editorial",
+      "calendar",
+      "repurpose",
+      "social media",
+      "draft",
+      "publish"
+    ],
+    "defaultSkills": [],
+    "roadmap": {
+      "id": "studio",
+      "steps": [
+        {
+          "id": "brief",
+          "label": "Fix the reader, the job, the promise",
+          "kind": "advisory"
+        },
+        {
+          "id": "strategy",
+          "label": "Place the piece in the plan",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-content-strategy"
+          ]
+        },
+        {
+          "id": "plan",
+          "label": "Set the direction",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-plan"
+          ]
+        },
+        {
+          "id": "draft",
+          "label": "Write the draft",
+          "kind": "edit",
+          "requireSkills": [
+            "novahiz-content-production"
+          ]
+        },
+        {
+          "id": "edit",
+          "label": "Run the seven passes",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-content-editing"
+          ]
+        },
+        {
+          "id": "distribute",
+          "label": "Repurpose for the channels",
+          "kind": "skill",
+          "optional": true,
+          "requireSkills": [
+            "novahiz-content-repurposing"
+          ]
+        },
+        {
+          "id": "converge",
+          "label": "Verify promise against delivery",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-converge"
           ]
         }
       ]

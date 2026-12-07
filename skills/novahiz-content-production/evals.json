@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-content-production",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "No brief, no draft",
+      "prompt": "Write an article about our new feature.",
+      "expected_output": "The skill asks for or builds the brief first (reader, job, promise, proof, format, length, CTA, sources), and says a vague brief produces a vague piece; then it outlines one H2 per reader question.",
+      "expectations": [
+        "regex:(?i)(brief)",
+        "regex:(?i)(reader|who)",
+        "regex:(?i)(promise)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "No AI tells",
+      "prompt": "Draft the intro for a landing page about invoicing.",
+      "expected_output": "The intro opens with the situation and the promise, not with 'in today's fast-paced world', uses concrete nouns and active verbs, and passes the no-AI-tells list (no not-X-but-Y reflex, no forced triads, no em-dash chains).",
+      "expectations": [
+        "regex:(?i)(situation)",
+        "regex:(?i)(concrete|active)",
+        "regex:(?i)(AI tell|not X, it's Y|triad)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Metadata and distribution",
+      "prompt": "Finish the piece about pricing.",
+      "expected_output": "The skill delivers the piece plus metadata (title 50-60 chars, meta description 140-160, slug, OG) and two or three distribution variants rewritten per platform, not copy-pasted.",
+      "expectations": [
+        "regex:(?i)(slug)",
+        "regex:(?i)(meta description)",
+        "regex:(?i)(newsletter|thread|LinkedIn)",
+        "min_words:30"
+      ]
+    }
+  ]
+}

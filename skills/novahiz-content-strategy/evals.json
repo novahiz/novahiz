@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-content-strategy",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Jobs before pillars",
+      "prompt": "Build a content plan for our HR software blog.",
+      "expected_output": "The skill starts from the audience and its jobs (when I..., I want..., so I can...), sourced in sales, support and search queries, then defines three to five pillars with permission and goal, then the clusters and a calendar with owners.",
+      "expectations": [
+        "regex:(?i)(jobs?|when i)",
+        "regex:(?i)(pillar)",
+        "regex:(?i)(cluster)",
+        "regex:(?i)(calendar)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Refresh before adding",
+      "prompt": "We have 120 articles and traffic is flat.",
+      "expected_output": "The skill checks existing pages first (keep, refresh, merge, delete) because a page at position 8 is often cheaper to lift than a new page to rank, and says the decision per page with a reason.",
+      "expectations": [
+        "regex:(?i)(refresh)",
+        "regex:(?i)(merge|delete)",
+        "regex:(?i)(reason)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Business metrics, not pageviews",
+      "prompt": "How do we know the content works?",
+      "expected_output": "The skill measures business outcomes: traffic by cluster, assisted conversions, newsletter signups, and ties each piece to the job it serves, rather than only pageviews.",
+      "expectations": [
+        "regex:(?i)(conversion)",
+        "regex:(?i)(not just pageviews|business outcome|assisted)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

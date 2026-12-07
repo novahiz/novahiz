@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-content-repurposing",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Atoms first",
+      "prompt": "Turn this article into social posts.",
+      "expected_output": "The skill extracts the atoms first (thesis, 3-5 claims with proof, story, surprising number, tip, CTA), then maps each atom to a channel format, rather than pasting the article.",
+      "expectations": [
+        "regex:(?i)(atom)",
+        "regex:(?i)(thesis)",
+        "regex:(?i)(proof|number)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Platform contracts",
+      "prompt": "Same text for LinkedIn, X and the newsletter?",
+      "expected_output": "The skill refuses copy-paste: it gives the platform contract per channel (length, opening, native element, CTA) and rewrites each variant natively, keeping one idea per unit.",
+      "expectations": [
+        "regex:(?i)(LinkedIn)",
+        "regex:(?i)(opening|hook)",
+        "regex:(?i)(not.*paste|rewrite|native)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Distribution over a week",
+      "prompt": "Plan the distribution of the piece.",
+      "expected_output": "The skill produces a dated distribution plan (day, channel, atom, format, CTA), spreading one piece over a week rather than posting everything the same day.",
+      "expectations": [
+        "regex:(?i)(day|date|D\\+|week)",
+        "regex:(?i)(channel)",
+        "regex:(?i)(CTA)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

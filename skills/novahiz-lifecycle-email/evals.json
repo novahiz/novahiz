@@ -1,0 +1,44 @@
+{
+  "skill_name": "novahiz-lifecycle-email",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Every email has a trigger and an exit",
+      "prompt": "Design our welcome email sequence for a project management SaaS.",
+      "expected_output": "The skill maps the lifecycle transition, designs the welcome flow as a table (trigger, goal, length, exit) and gives each email a contract: send condition, subject, preview, one job, one CTA, exit event.",
+      "expectations": [
+        "regex:(?i)(trigger)",
+        "regex:(?i)(exit)",
+        "regex:(?i)(subject)",
+        "regex:(?i)(cta|call to action)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Deliverability before copy",
+      "prompt": "Our marketing emails go to spam. Rewrite them.",
+      "expected_output": "The skill checks SPF, DKIM, DMARC, domain separation between transactional and marketing, warm-up and list hygiene before blaming the copy, then proposes copy improvements.",
+      "expectations": [
+        "regex:(?i)(SPF)",
+        "regex:(?i)(DKIM)",
+        "regex:(?i)(DMARC)",
+        "regex:(?i)(warm.?up|hygiene|bounce)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Measure honestly",
+      "prompt": "Our open rate is 60%. Are the emails working?",
+      "expected_output": "The skill treats opens as directional only (privacy previews inflate them), asks for click rate, goal rate, unsubscribe and complaint rate, and refuses to conclude from a small sample.",
+      "expectations": [
+        "regex:(?i)(click)",
+        "regex:(?i)(complaint|unsubscribe)",
+        "regex:(?i)(directional|not enough|noise)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

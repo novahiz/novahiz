@@ -1,0 +1,44 @@
+{
+  "skill_name": "novahiz-geo-aeo",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Access before citability",
+      "prompt": "How do we get cited by ChatGPT and Perplexity?",
+      "expected_output": "The skill starts with crawler access (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, CCBot) and indexability, then citability of passages, entity signals and per-platform readiness, each scored with evidence. It never promises a citation.",
+      "expectations": [
+        "regex:(?i)(GPTBot)",
+        "regex:(?i)(PerplexityBot)",
+        "regex:(?i)(robots)",
+        "regex:(?i)(never promise|cannot guarantee|does not control)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Quotable passages",
+      "prompt": "Rewrite this page so AI can quote it.",
+      "expected_output": "The skill optimizes passages, not just the page: answer-first blocks, self-contained paragraphs, concrete numbers, named author and date, and something unique (original data or method), scored with the rubric.",
+      "expectations": [
+        "regex:(?i)(answer.first|direct answer)",
+        "regex:(?i)(self.?contained|context)",
+        "regex:(?i)(number|specific|concrete)",
+        "regex:(?i)(unique|original)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "llms.txt without hype",
+      "prompt": "Should we add llms.txt?",
+      "expected_output": "The skill explains it is an emerging convention, cheap and harmless, worth adopting when there is a clear site map to give, and explicitly refuses to claim it guarantees citations.",
+      "expectations": [
+        "regex:(?i)(llms.txt)",
+        "regex:(?i)(emerging|convention)",
+        "regex:(?i)(does not guarantee|no guarantee|not guarantee)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

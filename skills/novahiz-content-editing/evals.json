@@ -1,0 +1,43 @@
+{
+  "skill_name": "novahiz-content-editing",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Seven passes in order",
+      "prompt": "Review this 1200-word draft before we publish.",
+      "expected_output": "The skill runs the seven passes in order (promise, structure, argument, facts and links, prose, AI tells, line edit), and returns a changes table with before, after and a reason per change.",
+      "expectations": [
+        "regex:(?i)(promise)",
+        "regex:(?i)(structure)",
+        "regex:(?i)(fact)",
+        "regex:(?i)(why|reason)",
+        "min_words:35"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "No invented facts",
+      "prompt": "This paragraph has a statistic I cannot verify.",
+      "expected_output": "The skill does not invent or keep a false fact: it marks it [à vérifier], proposes cutting the claim or asking the author, and never fills the gap with a plausible number.",
+      "expectations": [
+        "regex:(?i)(a verifier|to verify|verify)",
+        "regex:(?i)(cut|remove|ask the author)",
+        "regex:(?i)(never invent|do not invent|invente)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Keep the author",
+      "prompt": "Rewrite this post completely, it is boring.",
+      "expected_output": "The skill edits instead of rewriting from scratch, keeps the author's voice, asks when the voice is unclear, and only proposes a full rewrite with the original quoted and a reason.",
+      "expectations": [
+        "regex:(?i)(voice)",
+        "regex:(?i)(keep|preserve)",
+        "regex:(?i)(original|quote)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

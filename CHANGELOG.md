@@ -19,6 +19,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-07
+
+### Added
+
+- **Trois nouveaux domaines : Marketing & Growth, SEO & GEO, Content Studio.** 16 skills propriétaires écrites de zéro, chacune avec ses évaluations : marketing (stratégie, voix de marque, growth ops, pricing, email lifecycle, paid media), SEO/GEO (intention de recherche, technique, on-page, GEO/AEO, schema, netlinking) et contenu (stratégie, production, édition en sept passes, repurposing). Trois catégories de catalogue avec leurs roadmaps (`marketing-cycle`, `search-visibility`, `studio`) et leurs pipelines dédiés.
+- **Trois sous-agents spécialisés** : `marketer`, `seo-specialist` et `content-creator`, en lecture seule (recherche et analyse), autorisés dans l'agent primaire aux côtés des five workers existants.
+- **Recherche amont étudiee** : 592 SKILL.md inventoriées depuis cinq dépôts publics (marketingskills, seo-geo-claude-skills, geo-seo-claude, ralph-wiggum-marketer, claude-skills) plus les définitions Wikipédia de SEO, GEO/AEO, content marketing et CRO ; aucun texte tiers n'est recopié.
+
+### Changed
+
+- **Routage du classifier ajusté** : `docs-writing` garde le vocabulaire documentation (docs, readme, changelog) et ne capte plus « article », « blog », « marketing » ni « seo » ; `seo-geo` passe devant `audit` en cas d'égalité de score.
+
 ## [0.18.5] - 2026-12-07
 
 ### Removed

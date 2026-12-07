@@ -1,0 +1,43 @@
+{
+  "skill_name": "novahiz-schema-markup",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Only what the page is",
+      "prompt": "Add schema to our homepage and blog posts.",
+      "expected_output": "The skill chooses Organization (+ WebSite) for the homepage with logo and sameAs, and Article/BlogPosting with author, datePublished and dateModified for posts, with absolute URLs and one @id graph.",
+      "expectations": [
+        "regex:(?i)(Organization)",
+        "regex:(?i)(sameAs)",
+        "regex:(?i)(Article|BlogPosting)",
+        "regex:(?i)(@id|graph)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "No invisible markup",
+      "prompt": "Add FAQ schema to get stars in Google.",
+      "expected_output": "The skill refuses to mark up content that is not visible on the page, explains that invisible markup is a spam signal, and asks to add real visible FAQ content first; it also warns FAQ rich results are limited.",
+      "expectations": [
+        "regex:(?i)(visible)",
+        "regex:(?i)(spam|policy)",
+        "regex:(?i)(not.*invent|never invent|do not mark)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Validate for real",
+      "prompt": "Is our JSON-LD correct?",
+      "expected_output": "The skill validates with a real validator (schema.org or Rich Results Test) on the rendered HTML, checks Search Console Enhancements after deployment, and reports errors distinctly from warnings.",
+      "expectations": [
+        "regex:(?i)(validat)",
+        "regex:(?i)(rendered|Search Console)",
+        "regex:(?i)(error)",
+        "min_words:25"
+      ]
+    }
+  ]
+}
