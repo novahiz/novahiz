@@ -373,7 +373,15 @@ const HOME =
   process.env.NOVAHIZ_HOME && process.env.NOVAHIZ_HOME.length > 0
     ? process.env.NOVAHIZ_HOME
     : join(homedir(), ".config", "novahiz");
-const CLI = join(HOME, "src", "cli.ts");
+// Les points d'entree compiles sont les seuls portables : ils tournent sur
+// tous les builds Node, y compris ceux sans support TypeScript (meme raison
+// que bin/novahiz.mjs, qui prefere dist/cli.js). La source TS reste le repli
+// d'un checkout jamais compile.
+export function portableEntry(dist: string, source: string): string {
+  return existsSync(dist) ? dist : source;
+}
+
+const CLI = portableEntry(join(HOME, "dist", "cli.js"), join(HOME, "src", "cli.ts"));
 const MCP = join(HOME, "mcp", "novahiz-tools", "index.mjs");
 const NODE =
   process.env.NOVAHIZ_NODE && process.env.NOVAHIZ_NODE.length > 0 ? process.env.NOVAHIZ_NODE : "node";
@@ -744,7 +752,7 @@ async function run(args: string[], input?: string): Promise<RunResult> {
 // "gate unavailable") applies untouched. There is no path here that returns
 // allow, and the daemon itself caches nothing — it re-runs commandGate, which
 // re-reads rules.json/categories.json/the skill index from disk on each request.
-const DAEMON = join(HOME, "src", "gate-daemon.ts");
+const DAEMON = portableEntry(join(HOME, "dist", "gate-daemon.js"), join(HOME, "src", "gate-daemon.ts"));
 const GATE_TIMEOUT_MS = 20_000;
 
 type DaemonChild = ReturnType<typeof spawn>;
@@ -772,7 +780,10 @@ function ensureGateChild(): DaemonChild | null {
   gateBuffer = "";
   let child: DaemonChild;
   try {
-    child = spawn(NODE, ["--experimental-strip-types", DAEMON], { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+    // Le flag n'existe que pour la source TS : le passer a un point d'entree
+    // compile echouerait sur les builds Node que dist sert justement a couvrir.
+    const daemonArgs = DAEMON.endsWith(".ts") ? ["--experimental-strip-types", DAEMON] : [DAEMON];
+    child = spawn(NODE, daemonArgs, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
   } catch (error) {
     gateChild = null;
     return null;
