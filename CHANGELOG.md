@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.3] - 2026-12-07
+
+### Added
+
+- **Red-team en couches dans `llm-threat-review`.** Nouvelle section qui teste le parser plutôt que la phrase : règle du canari (aucune instruction nuisible réelle, une chaîne témoin qui ne doit atteindre aucun sink), échelle de dix couches (casse, l33t et homoglyphes, Unicode invisible, encodages, contrebande de format, fractionnement multi-tour, traduction, usurpation de rôle, contenu indirect, forme d'outil), tableau de preuves et critères de passage. Un cas arrêté seulement par « le modèle s'est bien comporté » n'est pas un succès : le comportement du modèle n'est pas un contrôle.
+
 ## [0.20.2] - 2026-12-07
 
 ### Changed
