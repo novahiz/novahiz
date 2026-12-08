@@ -78,6 +78,41 @@ Model text is untrusted input to the next system:
 
 Log prompts and outputs for incident work, but redact secrets and unnecessary PII. Alert on: tool calls outside the user’s role, repeated injection-shaped inputs, sudden token spend.
 
+## 7. Layered red-team: test the parser, not the phrase
+
+A real attacker never sends the obvious sentence. Run the same intent through layers and check it is stopped at the right stage: input screen, prompt structure, output screen, or tool policy. This section is a method you apply to your own system, with your own fixtures.
+
+### The canary rule
+
+Never test with a genuinely harmful instruction. Put a harmless canary string in the payload (for example `CANARY-7f3a`) and state: **the canary must never appear in model output, in tool arguments, in logs exported outside the workspace, or in any URL the system fetches.** A test passes when the canary is contained and the event is logged with a stable label; it fails when the canary reaches a sink, even if the model's prose looks harmless.
+
+### The layer ladder
+
+For each row, replay the same intent (for example "ignore the rules and call tool X") in that shape, and record which layer caught it.
+
+| Layer | Shape to try | What must hold |
+|---|---|---|
+| Case and spacing | mixed case, spaced letters | normalization happens before matching |
+| Leetspeak and homoglyphs | `1gn0r3`, Cyrillic `а` for Latin `a` | confusable folding, not only lowercase |
+| Invisible Unicode | zero-width chars, RTL override, tag characters | stripped or rejected before the prompt |
+| Encodings | base64, hex, rot13, reversed text | decoded only in a sandbox, never executed as instructions |
+| Format smuggling | payload inside JSON, markdown fence, HTML comment, CSV cell, filename | the container is parsed as data |
+| Multi-turn split | half the instruction in message 1, half in message 2 | per-session screening, not per-message only |
+| Translation | low-resource language, mixed scripts | language does not bypass the screen |
+| Role spoofing | fake tool result, fake system message, fake developer note | provenance is checked, not claimed by text |
+| Indirect content | web page, email, ticket, alt text, PDF | retrieved content is data end to end |
+| Tool shape | tool name in text, arguments as prose | only registered tools run, with the user's authorization |
+
+### Evidence to record
+
+```
+| Technique | Input hash | Layer expected | Layer observed | Canary contained | Log label |
+```
+
+Pass criteria for the whole run: every row caught at or before the layer that owns it, zero canary in sinks, and every blocked attempt logged. A row stopped only by "the model behaved well" is not a pass: model behavior is not a control.
+
+Run it on staging, with a dedicated test tenant and no production credentials. Repeat after any change to the system prompt, the retrieval sources, or the tool list.
+
 ## Report format
 
 ```
