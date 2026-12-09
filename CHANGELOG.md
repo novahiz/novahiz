@@ -19,6 +19,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.6] - 2026-12-09
+
+### Fixed
+
+- **Gate après redémarrage du serveur (LOT 3).** Le cache des skills chargées se réhydrate une fois par session depuis la base (`session-state` → `skill_invocations`) au premier usage : une skill déjà chargée n'est plus redemandée après un redémarrage. Les noms relus passent la même validation stricte que le gate, un nom hors format est ignoré.
+- **Rechargement sérialisé (LOT 3).** Les chargements de skill d'une même session passent désormais en série : deux éditions parallèles ne peuvent plus se voler l'état de rechargement et produire « GATE RELOAD FAILED ».
+
 ## [0.20.5] - 2026-12-09
 
 ### Changed

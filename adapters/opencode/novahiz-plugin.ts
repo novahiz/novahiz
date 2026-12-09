@@ -1381,8 +1381,46 @@ function buildRepairDirective(failure: GateFailure, attempt: number): string {
   ].join("\n");
 }
 
+/**
+ * Lit la sortie de `novahiz session-state` et rend les skills deja chargees.
+ * Validation stricte : un nom qui ne respecte pas le format du gate est
+ * ignore, jamais injecte (le gate re-separe --loaded sur des virgules).
+ */
+export function parseSessionState(stdout: string): string[] {
+  try {
+    const parsed = JSON.parse(stdout) as { loaded?: unknown };
+    if (!Array.isArray(parsed.loaded)) return [];
+    return parsed.loaded.filter(
+      (name): name is string => typeof name === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)
+    );
+  } catch {
+    return [];
+  }
+}
+
 async function setup(ctx: Context): Promise<Cleanup> {
   const loadedBySession = new Map<string, Set<string>>();
+  // LOT 3 : les skills chargees vivent en base (skill_invocations) ; ce cache
+  // doit donc se rehydrater au premier usage apres un redemarrage du serveur,
+  // sinon le gate redemande des skills deja chargees.
+  const hydratedSessions = new Set<string>();
+  // LOT 3 : deux editions paralleles pouvaient enregistrer leur chargement en
+  // meme temps et se voler l'etat de rechargement (GATE RELOAD FAILED). Les
+  // chargements d'une meme session passent desormais en serie.
+  const skillChains = new Map<string, Promise<void>>();
+  const serializedSkill = <T,>(sessionID: string, work: () => Promise<T>): Promise<T> => {
+    const previous = skillChains.get(sessionID) ?? Promise.resolve();
+    const next = previous.catch(() => undefined).then(work);
+    const settled = next.then(
+      () => undefined,
+      () => undefined
+    );
+    skillChains.set(sessionID, settled);
+    void settled.then(() => {
+      if (skillChains.get(sessionID) === settled) skillChains.delete(sessionID);
+    });
+    return next;
+  };
   const categoriesBySession = new Map<string, string[]>();
   const enforcementBySession = new Map<string, string>();
   const lastSeenBySession = new Map<string, number>();
@@ -1428,6 +1466,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
 
   const forget = (sessionID: string): void => {
     loadedBySession.delete(sessionID);
+    hydratedSessions.delete(sessionID);
     categoriesBySession.delete(sessionID);
     enforcementBySession.delete(sessionID);
     lastSeenBySession.delete(sessionID);
@@ -1455,6 +1494,28 @@ async function setup(ctx: Context): Promise<Cleanup> {
     for (const [id, seen] of lastSeenBySession) {
       if (seen < cutoff) forget(id);
     }
+  };
+
+  // Le cache des skills chargees se rehydrate une fois par session et par
+  // processus depuis la base : le redemarrage du serveur ne doit plus faire
+  // redemander une skill deja chargee.
+  const loadedFor = async (sessionID: string): Promise<Set<string>> => {
+    let set = loadedBySession.get(sessionID);
+    if (set) return set;
+    set = new Set();
+    loadedBySession.set(sessionID, set);
+    if (!hydratedSessions.has(sessionID)) {
+      hydratedSessions.add(sessionID);
+      try {
+        const result = await run(["session-state", "--session", sessionID]);
+        if (result.status === 0) {
+          for (const name of parseSessionState(result.stdout)) set.add(name);
+        }
+      } catch {
+        // cache vide : le comportement sans rehydratation reste correct
+      }
+    }
+    return set;
   };
 
   if (GATE.enabled === false)
@@ -2190,8 +2251,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
         return;
       }
       touch(event.sessionID);
-      if (!loadedBySession.has(event.sessionID)) loadedBySession.set(event.sessionID, new Set());
-      const loaded = loadedBySession.get(event.sessionID)!;
+      const loaded = await loadedFor(event.sessionID);
 
       if (tool === "skill") {
         // V2 regression fix: opencode's skill tool carries the identifier
@@ -2222,15 +2282,17 @@ async function setup(ctx: Context): Promise<Cleanup> {
           // idempotent (INSERT ... ON CONFLICT DO NOTHING), so a second
           // attempt cannot loosen anything; when both attempts fail, behaviour
           // is unchanged - the warning is logged and `loaded` is left alone.
-          let loadResult = await run(["session-load", "--session", event.sessionID, "--skill", name]);
-          if (loadResult.status !== 0) {
-            loadResult = await run(["session-load", "--session", event.sessionID, "--skill", name]);
-          }
-          if (loadResult.status !== 0) {
-            await log("warn", `session-load failed for skill ${name} (exit ${loadResult.status}) after retry, not recorded: ${(loadResult.stderr || loadResult.stdout || "").trim().slice(0, 200)}`);
-          } else {
-            loaded.add(name);
-          }
+          await serializedSkill(event.sessionID, async () => {
+            let loadResult = await run(["session-load", "--session", event.sessionID, "--skill", name]);
+            if (loadResult.status !== 0) {
+              loadResult = await run(["session-load", "--session", event.sessionID, "--skill", name]);
+            }
+            if (loadResult.status !== 0) {
+              await log("warn", `session-load failed for skill ${name} (exit ${loadResult.status}) after retry, not recorded: ${(loadResult.stderr || loadResult.stdout || "").trim().slice(0, 200)}`);
+            } else {
+              loaded.add(name);
+            }
+          });
         }
         return;
       }
