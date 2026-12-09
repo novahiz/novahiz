@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.4] - 2026-12-09
+
+### Added
+
+- **Bail de profil Playwright par session (LOT 1).** `src/playwright-lease.ts` attribue un profil par occupant : le premier prend le profil persistant de base, les sessions concurrentes des profils frères numérotés (`playwright-profile-1`, `-2`...), chacun persistant, au lieu d'échouer sur un verrou partagé. Un bail d'un processus mort est récupéré automatiquement. Le lanceur `scripts/playwright-launch.mjs` applique le bail, expose `--status` (qui tient quoi, depuis quand) et `--release <slot>` ; l'installateur migre la config Playwright existante vers ce lanceur. Procédure et interdictions documentées dans `novahiz-browser`. Mesuré en conditions réelles : six instances Playwright du harnais lancées simultanément, six profils distincts, aucun échec de verrou.
+
 ## [0.20.3] - 2026-12-07
 
 ### Added
