@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { isReadOnlyCommand } from "../src/readonly.ts";
+import { isInfrastructureCommand, isReadOnlyCommand } from "../src/readonly.ts";
 
 describe("readonly: commandes shell en lecture seule", () => {
   test("git en lecture seule", () => {
@@ -115,5 +115,39 @@ describe("readonly: commandes shell en lecture seule", () => {
     assert.equal(isReadOnlyCommand("find . -exec rm {} +"), false);
     assert.equal(isReadOnlyCommand("find . -delete"), false);
     assert.equal(isReadOnlyCommand("less README.md"), false);
+  });
+});
+
+describe("readonly: commandes d'infrastructure", () => {
+  test("serveur, build et lecture de processus sont reconnus", () => {
+    for (const command of [
+      "npm run dev",
+      "npm run dev -- --port 3000",
+      "npm start",
+      "npm run build",
+      "php artisan serve",
+      "docker compose up -d",
+      "Get-Process",
+      "tasklist",
+      "ps aux",
+      "tsc --noEmit"
+    ]) {
+      assert.equal(isInfrastructureCommand(command), true, command);
+    }
+  });
+
+  test("une commande qui installe, supprime ou enchaîne n'est jamais exemptée", () => {
+    for (const command of [
+      "npm install",
+      "npm i express",
+      "rm -rf /tmp/x",
+      "npm run dev; rm -rf /",
+      "git push",
+      "node script.mjs",
+      "npm run build && git push",
+      ""
+    ]) {
+      assert.equal(isInfrastructureCommand(command), false, command);
+    }
   });
 });

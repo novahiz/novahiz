@@ -11,7 +11,7 @@ import { changeText } from "../content.ts";
 import { classify } from "../classify.ts";
 import { enforceLedgerChecks, evaluateGate, mergeTargetReasons } from "../gate.ts";
 import { extractTargetPaths } from "../targets.ts";
-import { isReadOnlyCommand } from "../readonly.ts";
+import { isInfrastructureCommand, isReadOnlyCommand } from "../readonly.ts";
 import { detectDestructive } from "../destructive.ts";
 import { isValidSessionId, readSessionClassification } from "../session.ts";
 import { recordProjectSession, isProjectRoot, projectRootForPath } from "../sessions.ts";
@@ -164,6 +164,13 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
         print({ allow: true, tool, readonly: true, reason: "read-only shell command" });
         return;
       }
+      // LOT 3 : une commande d'infrastructure (serveur de dev, build, lecture de
+      // processus) n'est pas une édition ; la roadmap de la session ne s'y
+      // applique pas. La détection destructive ci-dessus reste passée d'abord.
+      if (isInfrastructureCommand(command)) {
+        print({ allow: true, tool, readonly: true, reason: "infrastructure shell command (server start, build, process listing)" });
+        return;
+      }
     }
     paths = extractTargetPaths(tool, args);
     if (content.length === 0) content = changeText(tool, args);
@@ -276,6 +283,9 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
     installedSkills: index.skills,
     installedIndexAvailable: index.available,
     skillCommit: selection,
+    // LOT 3 : le plugin transmet la confiance de sa classification ; les
+    // règles dures restent, la roadmap n'est pas verrouillée.
+    lowConfidence: parsed.flags["low-confidence"] === true,
     spec
   };
   const results = pathless

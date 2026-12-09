@@ -434,6 +434,9 @@ type GateInput = {
    * with no detectable file). Only prompt-scoped selectors are evaluated;
    * path/file rules cannot match and are skipped without the M1 warning. */
   pathless?: boolean;
+  /** LOT 3 : classification à faible confiance. Les règles dures restent
+   * appliquées, la roadmap de la catégorie n'est pas verrouillée. */
+  lowConfidence?: boolean;
   /** Sélection advisory du modèle, validée et périssable (novahiz_skills_commit). */
   skillCommit?: SkillCommit | null;
   spec: Spec;
@@ -650,7 +653,7 @@ export function evaluateGate(input: GateInput): GateResult {
 
     if (primary) {
       const category = input.spec.categories.find((entry) => entry.id === primary);
-      if (category?.roadmap) {
+      if (category?.roadmap && !input.lowConfidence) {
         roadmap = category.roadmap.id;
         for (const step of category.roadmap.steps) {
           // Enforce every non-optional step, not only `kind: "skill"`:
@@ -794,6 +797,11 @@ export function evaluateGate(input: GateInput): GateResult {
     const reasons: string[] = [];
     if (selectionNote) reasons.push(selectionNote);
     reasons.push(...cliWarnings);
+    if (input.lowConfidence) {
+      reasons.push(
+        "low-confidence classification: hard rules kept, category roadmap not enforced (say which category you assumed in your answer)"
+      );
+    }
     // P8 (2026-10-14): `rule.description` was declared in spec.ts and read by
     // nobody — metadata that never reached the model, so a block only ever said
     // WHAT to load, never why. On a block the owning rule's text is now surfaced

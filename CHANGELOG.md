@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.7] - 2026-12-09
+
+### Changed
+
+- **Gate (LOT 3, suite).** Deux comportements observés en session longue sont corrigés. Les commandes d'infrastructure (`npm run dev|start|build`, `php artisan serve`, `docker compose up`, `tsc`, lecture de processus comme `ps`, `Get-Process`, `tasklist`) sont exemptées comme les commandes en lecture seule : la roadmap de la session ne s'applique plus à elles ; la liste est fermée, une seule commande simple y entre, et la détection destructive passe toujours avant. Une classification à faible confiance conserve les règles dures (R11, R41-R44 mesurées) mais ne verrouille plus la roadmap de la catégorie : le plugin transmet `--low-confidence`, `classify` reflète le même comportement dans son bloc d'application, et le verdict l'explique.
+
 ## [0.20.6] - 2026-12-09
 
 ### Fixed

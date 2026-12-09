@@ -1404,6 +1404,9 @@ async function setup(ctx: Context): Promise<Cleanup> {
   // doit donc se rehydrater au premier usage apres un redemarrage du serveur,
   // sinon le gate redemande des skills deja chargees.
   const hydratedSessions = new Set<string>();
+  // LOT 3 : confiance de la derniere classification par session, transmise au
+  // gate pour ne pas verrouiller une roadmap douteuse.
+  const lowConfidenceBySession = new Map<string, boolean>();
   // LOT 3 : deux editions paralleles pouvaient enregistrer leur chargement en
   // meme temps et se voler l'etat de rechargement (GATE RELOAD FAILED). Les
   // chargements d'une meme session passent desormais en serie.
@@ -1467,6 +1470,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
   const forget = (sessionID: string): void => {
     loadedBySession.delete(sessionID);
     hydratedSessions.delete(sessionID);
+    lowConfidenceBySession.delete(sessionID);
     categoriesBySession.delete(sessionID);
     enforcementBySession.delete(sessionID);
     lastSeenBySession.delete(sessionID);
@@ -2103,6 +2107,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
       if (parsed.lowConfidence) {
         lines.push("Low classification confidence — ask the user before locking the plan on this verdict.");
       }
+      lowConfidenceBySession.set(sessionID, parsed.lowConfidence === true);
       if (parsed.supersededCategories?.length) {
         lines.push(`Roadmap precedence: ${parsed.supersededCategories.join(", ")} superseded by ${primary ?? "the domain category"} (no skills imposed).`);
       }
@@ -2328,7 +2333,8 @@ async function setup(ctx: Context): Promise<Cleanup> {
           "--tools",
           [...GATE_TOOLS].join(","),
           "--prompt",
-          lastPromptBySession.get(event.sessionID) ?? ""
+          lastPromptBySession.get(event.sessionID) ?? "",
+          ...(lowConfidenceBySession.get(event.sessionID) ? ["--low-confidence"] : [])
         ],
         (() => {
           try {

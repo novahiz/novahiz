@@ -409,6 +409,13 @@ export function classify(spec: Spec, prompt: string, options: ClassifyOptions = 
   const primary = activeCategories[0]?.id ?? null;
   const primaryCategory = primary ? spec.categories.find((entry) => entry.id === primary) : undefined;
   const lowConfidence = (activeCategories[0]?.confidence ?? 0) < 0.4 || (activeCategories[0]?.margin ?? 0) < 1;
+  // LOT 3 : une classification a faible confiance garde les règles dures
+  // (appliquées par le gate) mais ne verrouille pas toute la roadmap. Le bloc
+  // montre au modèle exactement ce que le gate appliquera.
+  if (lowConfidence) {
+    requiredSkills.length = 0;
+    for (const invocation of invocations) invocation.enforced = false;
+  }
   // C1: enforcedSkills must respect tier gating — trivial prompts should not
   // expose enforced skills, otherwise downstream consumers load skills unnecessarily.
   // Audit 2026-09-25 (finding 10): lite must mirror the gate's lite filter too,

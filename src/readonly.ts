@@ -230,3 +230,52 @@ export function isReadOnlyCommand(command: string): boolean {
   }
   return SIMPLE_READ_ONLY.has(cmd);
 }
+
+// ── Commandes d'infrastructure (LOT 3, 2026-12-09) ─────────────────────────
+// Mesuré : des commandes d'infrastructure (démarrage de serveur de dev, build,
+// lecture de processus) héritaient de la roadmap de la session et exigeaient
+// par exemple wireframe + impeccable + wcag pour lancer `npm run dev`. Elles ne
+// sont pas des éditions de fichiers utilisateur : le gate ne calcule pas de
+// roadmap pour elles. La liste est fermée, et seule une commande simple y
+// entre - jamais un enchaînement, une redirection ou une substitution.
+const INFRASTRUCTURE_COMMANDS: string[][] = [
+  ["npm", "run", "dev"],
+  ["npm", "run", "start"],
+  ["npm", "start"],
+  ["npm", "run", "build"],
+  ["npm", "run", "prepare"],
+  ["pnpm", "dev"],
+  ["pnpm", "run", "dev"],
+  ["pnpm", "build"],
+  ["yarn", "dev"],
+  ["yarn", "build"],
+  ["php", "artisan", "serve"],
+  ["php", "artisan", "route:list"],
+  ["php", "artisan", "about"],
+  ["php", "artisan", "migrate:status"],
+  ["docker", "compose", "up"],
+  ["docker-compose", "up"],
+  ["next", "dev"],
+  ["vite"],
+  ["expo", "start"],
+  ["flask", "run"],
+  ["tsc"],
+  ["ps"],
+  ["top"],
+  ["htop"],
+  ["tasklist"],
+  ["get-process"]
+];
+
+export function isInfrastructureCommand(command: string): boolean {
+  const trimmed = command.trim();
+  if (trimmed.length === 0) return false;
+  // Même discipline que la lecture seule : un enchaînement n'est jamais prouvé.
+  if (SHELL_METACHARACTERS.test(trimmed)) return false;
+  const tokens = trimmed.split(/\s+/).map((token) => token.toLowerCase());
+  const cmd = normalizeCommand(tokens[0]).replace(/\.(exe|cmd|bat|ps1)$/i, "");
+  if (cmd.length === 0) return false;
+  return INFRASTRUCTURE_COMMANDS.some(
+    (prefix) => prefix[0] === cmd && prefix.slice(1).every((part, index) => tokens[index + 1] === part)
+  );
+}
