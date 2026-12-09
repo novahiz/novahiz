@@ -1278,6 +1278,26 @@ export function applyInjectionBudget(lines: readonly string[], maxChars: number)
   return kept;
 }
 
+/**
+ * LOT 5 : extrait borné d'un slot pour l'injection auto. Le résumé dit de quoi
+ * parle le slot ; l'extrait en donne le début utile sans verser les 8000
+ * caractères dans le prompt. Coupe sur une frontière de ligne quand c'est
+ * possible, et marque toujours la coupe.
+ */
+export function slotExcerpt(content: string, maxChars: number): string {
+  const text = content.replace(/\r\n/g, "\n").trim();
+  if (text.length === 0 || maxChars <= 0) return "";
+  const lines = text.split("\n");
+  // Le titre du slot est déjà porté par l'id dans le résumé : on l'écarte.
+  const body = (lines[0]?.startsWith("# ") ? lines.slice(1) : lines).join("\n").trim();
+  const source = body.length > 0 ? body : text;
+  if (source.length <= maxChars) return source;
+  const cut = source.slice(0, maxChars);
+  const lastBreak = cut.lastIndexOf("\n");
+  const kept = (lastBreak > maxChars * 0.6 ? cut.slice(0, lastBreak) : cut).trimEnd();
+  return `${kept}\n  [...]`;
+}
+
 export function buildAutoReadLines(
   hits: readonly AutoReadHit[],
   read: MemoryAutoReadConfig,
@@ -1675,6 +1695,21 @@ async function setup(ctx: Context): Promise<Cleanup> {
           const results = Array.isArray(call.data.results) ? (call.data.results as AutoReadHit[]) : [];
           const fresh = buildAutoReadLines(results, MEMORY_AUTO.read, new Set(state.ids));
           if (fresh.injectedIds.length > 0) {
+            // LOT 5 : pas seulement le résumé. Le slot le plus pertinent est lu
+            // sur disque depuis l'index (aucun appel MCP en plus) et un extrait
+            // borné suit son résumé ; le budget final de l'injection s'applique
+            // juste après, sur l'ensemble.
+            const topId = fresh.injectedIds[0];
+            const topFile = slots.find((slot) => slot.id === topId)?.file;
+            if (typeof topFile === "string" && topFile.length > 0) {
+              try {
+                const raw = readFileSync(join(process.cwd(), "project-memory", topFile), "utf8");
+                const excerpt = slotExcerpt(raw, Math.min(1200, Math.floor(budgetChars / 4)));
+                if (excerpt.length > 0) fresh.details.push(`  - ${topId} excerpt:\n${excerpt}`);
+              } catch {
+                // le résumé seul reste: l'extrait est un bonus, jamais un échec
+              }
+            }
             newCount = fresh.injectedIds.length;
             // Anti-repetition desactivee: la fenetre est remplacee a chaque
             // recherche — les memes resumes sont re-injectes volontairement.

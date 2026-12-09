@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { buildVaultLines, resolveMemoryAuto } from "../adapters/opencode/novahiz-plugin.ts";
+import { buildVaultLines, resolveMemoryAuto, slotExcerpt } from "../adapters/opencode/novahiz-plugin.ts";
 
 describe("resolveMemoryAuto: defauts vault", () => {
   test("config absente -> vault active par defaut (actif partout)", () => {
@@ -84,5 +84,31 @@ describe("buildVaultLines: formatage et filtres", () => {
     const long = "z".repeat(500);
     const { details } = buildVaultLines([{ rel: "a.md", title: "A", score: 1, snippet: long }], cfg);
     assert.equal(details[1].trim().length, 220);
+  });
+});
+
+describe("slotExcerpt: l'extrait borne du slot injecte", () => {
+  test("un slot court est injecte tel quel, sans son titre", () => {
+    const text = "# Decisions\nProvenance: session A\n\nOn utilise SQLite pour le ledger.\n";
+    assert.equal(slotExcerpt(text, 200), "Provenance: session A\n\nOn utilise SQLite pour le ledger.");
+  });
+
+  test("un slot long est coupe sur une frontiere de ligne et marque", () => {
+    const text = ["# Slot", "ligne 1 " + "a".repeat(60), "ligne 2 " + "b".repeat(60), "ligne 3 " + "c".repeat(60)].join("\n");
+    const excerpt = slotExcerpt(text, 100);
+    assert.ok(excerpt.length <= 130, `borne proche: ${excerpt.length}`);
+    assert.match(excerpt, /\[\.\.\.\]$/);
+    assert.match(excerpt, /ligne 1/);
+    assert.doesNotMatch(excerpt, /ligne 3/);
+  });
+
+  test("un contenu vide ou un budget nul ne rend rien", () => {
+    assert.equal(slotExcerpt("", 100), "");
+    assert.equal(slotExcerpt("   \n ", 100), "");
+    assert.equal(slotExcerpt("du contenu", 0), "");
+  });
+
+  test("sans titre, le contenu est conserve en entier", () => {
+    assert.equal(slotExcerpt("Juste du texte.", 100), "Juste du texte.");
   });
 });

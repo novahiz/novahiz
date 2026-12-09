@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-09
+
+### Added
+
+- **Injection d'un extrait de slot, pas seulement le résumé (LOT 5).** Après le résumé du slot le plus pertinent trouvé par `memory_search`, le hook de prompt ajoute un extrait borné de son contenu (max 1200 caractères, coupé sur une frontière de ligne et marqué), lu directement sur disque depuis l'index `project-memory` : aucun appel MCP supplémentaire, et le budget d'injection existant s'applique toujours à l'ensemble du bloc. Un slot illisible n'empêche pas le résumé d'être injecté.
+
 ## [0.20.9] - 2026-12-09
 
 ### Fixed
