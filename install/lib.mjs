@@ -190,6 +190,16 @@ export function playwrightProfileFlag(env = process.env) {
 }
 
 /**
+ * Lanceur de profil (LOT 1) : il attribue un bail par session avant de
+ * demarrer Playwright. Le profil de base reste le premier occupe ; les sessions
+ * concurrentes prennent des profils freres numerotes au lieu d'echouer sur un
+ * verrou.
+ */
+export function playwrightLauncherPath(home) {
+  return join(home, "scripts", "playwright-launch.mjs");
+}
+
+/**
  * Aligne une configuration existante sur la politique du navigateur.
  *
  * L'installateur n'ecrase jamais un `opencode.jsonc` deja present : sans ce
@@ -202,6 +212,7 @@ export function reconcilePlaywrightCommand(
   configPath,
   platform = process.platform,
   env = process.env,
+  home = ""
 ) {
   let raw;
   try {
@@ -222,6 +233,19 @@ export function reconcilePlaywrightCommand(
   const wantedProfile = playwrightProfileFlag(env);
   const next = [...command];
   const changes = [];
+
+  // Migration vers le lanceur a bail : un cli.js direct garde un profil unique
+  // pour toutes les sessions, donc un verrou global.
+  if (home) {
+    const launcher = playwrightLauncherPath(home);
+    const cliIndex = next.findIndex(
+      (token) => typeof token === "string" && /[\\/]vendor[\\/]mcp[\\/]playwright[\\/]cli\.js$/.test(token)
+    );
+    if (cliIndex !== -1) {
+      changes.push(`${next[cliIndex]} -> ${launcher}`);
+      next[cliIndex] = launcher;
+    }
+  }
 
   const browserIndex = next.findIndex((token) => typeof token === "string" && token.startsWith("--browser="));
   if (browserIndex === -1) {

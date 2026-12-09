@@ -66,3 +66,24 @@ Report which check failed; "it does not work" is not a diagnosis.
 ## When the profile fails
 
 Inform the user, propose a backup of `playwright-profile`, and only reset after explicit consent. A corrupted profile is never an excuse to switch to Chrome or to an ephemeral context.
+
+## Concurrent sessions: the profile lease
+
+A Chromium/Edge profile can only be held by one process. Novahiz starts Playwright through `scripts/playwright-launch.mjs`, which takes a lease before launching:
+
+- the first session gets the base profile (`playwright-profile`), the one that carries your logins;
+- a second concurrent session gets a sibling persistent profile (`playwright-profile-1`, `-2`, ...) instead of failing on a lock; each sibling keeps its own state, so a login may be needed once per sibling;
+- a lease left by a dead process is reclaimed automatically.
+
+Inventory and cleanup (from the Novahiz home, or the repo during development):
+
+```bash
+node scripts/playwright-launch.mjs --status          # who holds which profile, since when
+node scripts/playwright-launch.mjs --release <slot>  # free a stale lease
+```
+
+Rules:
+
+- Never kill other Edge processes to take a profile. Only close the instance you own, and only with the user's agreement.
+- If the user wants a specific instance closed, ask which one, close it through its own window or process, then reopen a dedicated tab.
+- A lease held by a live pid is not released with `--release` unless `--force` is passed, and only after the user confirms.

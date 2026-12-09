@@ -134,8 +134,7 @@ test("l'installateur remplace un navigateur interdit au lieu d'en empiler deux",
   rmSync(dossier, { recursive: true, force: true });
 });
 
-test("une entree deja conforme n'est pas reecrite", () => {
-  const dossier = mkdtempSync(join(tmpdir(), "novahiz-playwright-"));
+test("une entree deja conforme n'est pas reecrite", () => {  const dossier = mkdtempSync(join(tmpdir(), "novahiz-playwright-"));
   const fichier = join(dossier, "opencode.jsonc");
   writeFileSync(
     fichier,
@@ -170,4 +169,42 @@ test("sans entree playwright, rien n'est invente", () => {
   assert.equal(reconcilePlaywrightCommand(fichier, "win32", {}).state, "absent");
   assert.equal(reconcilePlaywrightCommand(join(dossier, "absent.jsonc"), "win32", {}).state, "absent");
   rmSync(dossier, { recursive: true, force: true });
+});
+
+test("l'installateur migre un cli.js direct vers le lanceur a bail", () => {
+  const dossier = mkdtempSync(join(tmpdir(), "novahiz-playwright-"));
+  const fichier = join(dossier, "opencode.jsonc");
+  writeFileSync(
+    fichier,
+    JSON.stringify({
+      mcp: {
+        playwright: {
+          command: ["node", "C:/home/vendor/mcp/playwright/cli.js", "--browser=msedge", "--user-data-dir=C:/p"]
+        }
+      }
+    }),
+    "utf8"
+  );
+
+  const resultat = reconcilePlaywrightCommand(fichier, "win32", {}, "C:/home");
+  assert.equal(resultat.state, "corrige");
+  const commande = commandePlaywright(readFileSync(fichier, "utf8"));
+  assert.ok(commande);
+  const normalisee = commande.map((token) => token.replace(/\\/g, "/"));
+  assert.ok(normalisee.includes("C:/home/scripts/playwright-launch.mjs"));
+  assert.ok(!normalisee.some((token) => token.endsWith("vendor/mcp/playwright/cli.js")));
+  assert.deepEqual(verifierPolitiquePlaywright(commande), []);
+  rmSync(dossier, { recursive: true, force: true });
+});
+
+test("la commande du lanceur respecte la politique", () => {
+  assert.deepEqual(
+    verifierPolitiquePlaywright([
+      "node",
+      "C:/home/scripts/playwright-launch.mjs",
+      "--browser=msedge",
+      "--user-data-dir=C:/Users/x/.opencode/playwright-profile"
+    ]),
+    []
+  );
 });

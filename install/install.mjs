@@ -29,6 +29,7 @@ import {
   opencodeConfigDir,
   parseArgs,
   playwrightBrowserFlag,
+  playwrightLauncherPath,
   playwrightProfileDir,
   playwrightProfileFlag,
   readJson,
@@ -933,15 +934,15 @@ async function main() {
         },
         "playwright": {
           "type": "local",
+          // Le lanceur a bail (scripts/playwright-launch.mjs) attribue un profil
+          // libre par session : le premier prend le profil persistant de base,
+          // les sessions concurrentes des profils freres numerotes, au lieu
+          // d'echouer sur un verrou. Voir src/playwright-lease.ts.
           // See playwrightBrowserFlag() in lib.mjs for the platform rule, and
-          // playwrightProfileFlag() for the persistent profile NX-37 requires:
-          // without it every start creates a new browser profile, so a session
-          // logged in one run is logged out the next.
-          // timeout 180s : npx telecharge le paquet au premier lancement.
-          // Vendored in the package: no global npm install, no network, no
-          // npx cold start. The pinned copy lives under the Novahiz home so
-          // the plugin and the installer resolve the exact same entrypoint.
-          "command": [nodeBin, join(home, "vendor", "mcp", "playwright", "cli.js"), playwrightBrowserFlag(), playwrightProfileFlag()],
+          // playwrightProfileFlag() for the persistent base profile NX-37
+          // requires. Vendored in the package: no global npm install, no
+          // network, no npx cold start.
+          "command": [nodeBin, playwrightLauncherPath(home), playwrightBrowserFlag(), playwrightProfileFlag()],
           "timeout": 180000,
           "environment": mcpEnv,
           "enabled": true
@@ -1076,7 +1077,7 @@ async function main() {
       // Playwright posee par une version anterieure garde l'absence de profil
       // pour toujours (NX-37). On ne touche qu'au tableau `command` de cette
       // entree, et seulement quand il manque un drapeau.
-      const reconcile = reconcilePlaywrightCommand(configPath, process.platform, process.env);
+      const reconcile = reconcilePlaywrightCommand(configPath, process.platform, process.env, home);
       if (reconcile.state === "corrige") {
         note(`  playwright: entree alignee sur la politique du navigateur (${reconcile.changes.join(", ")})`);
       } else if (reconcile.state === "illisible") {
