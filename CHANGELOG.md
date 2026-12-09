@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.9] - 2026-12-09
+
+### Fixed
+
+- **Sonde du test d'enregistrement de session.** Depuis l'exemption des commandes d'infrastructure (LOT 3), `npm run build` court-circuite le chemin qui rattache la session à son projet ; le test utilise désormais `npm run deploy`, qui traverse toujours le chemin complet. Aucun comportement produit modifié.
+
 ## [0.20.8] - 2026-12-09
 
 ### Added
