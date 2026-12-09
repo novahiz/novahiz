@@ -127,14 +127,89 @@ export function planTruncation(text: string, maxLines: number, maxBytes: number)
 // Le pied de page est l'instruction de recuperation: il dit au mode ce qui a
 // ete retire, combien, et OU relire - sans cela, la troncature force un
 // re-run, ce qui coute plus cher que ce qu'elle a epargne.
-export function buildFooter(tool: string, plan: TruncationPlan, dumpPath: string | null): string {
+export function buildFooter(tool: string, plan: TruncationPlan, dumpPath: string | null, notes: string[] = []): string {
   const saved = Math.max(0, plan.bytesBefore - plan.bytesAfter);
+  const extra = notes.length > 0 ? ` (${notes.join("; ")})` : "";
+  const action = plan.truncated
+    ? `truncated ${tool}: kept ${plan.headLines} of ${plan.totalLines} lines`
+    : `processed ${tool}`;
   const head = [
-    `[Novahiz token-economy] truncated ${tool}: kept ${plan.headLines} of ${plan.totalLines} lines`,
+    `[Novahiz token-economy] ${action}${extra}`,
     `(${kilo(plan.bytesAfter)} of ${kilo(plan.bytesBefore)}, ~${estimateTokens(saved)} tokens saved)`
   ].join(" ");
   if (dumpPath) return `${head}. Full output: ${dumpPath} - grep that file instead of re-running the command.`;
   return `${head}. Full output unavailable (dump failed) - re-run only if you need the rest.`;
+}
+
+// ── Economie intelligente (LOT 2) ──────────────────────────────────────────
+// Deux pertes mesurees dans la session de reference : les sorties de fond qui
+// repetent la meme ligne des milliers de fois (/health toutes les 30 s), et le
+// dump complet d'un test echoue dont seule l'assertion compte. Les deux
+// transformations sont pures, bornees, et le dump integral reste ecrit sur
+// disque : aucune information n'est perdue, seulement deplacee.
+
+/** Seuil sous lequel un digest d'echec ne vaut pas la peine. */
+const DIGEST_MIN_CHARS = 4000;
+
+/**
+ * Normalise une ligne pour reconnaitre une repetition de fond : horodatage,
+ * IP:port, heure entre crochets et duree deviennent des jetons. Volontairement
+ * conservateur - pas de normalisation des nombres en general, sinon deux
+ * resultats de test distincts se replieraient l'un dans l'autre.
+ */
+export function normaliseForRepetition(line: string): string {
+  return line
+    .replace(/\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?/g, "<ts>")
+    .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, "<ip>")
+    .replace(/\[\d{2}:\d{2}:\d{2}\]/g, "<time>")
+    .replace(/\b\d+(?:\.\d+)?\s?(?:ms|s)\b/g, "<dur>");
+}
+
+/**
+ * Replie les repetitions consecutives (au moins `threshold`) en gardant la
+ * premiere ligne et un marqueur. Rend le texte et le nombre de lignes omises.
+ */
+export function collapseRepeatedLines(text: string, threshold = 5): { text: string; collapsed: number } {
+  const lines = text.split("\n");
+  const out: string[] = [];
+  let collapsed = 0;
+  let index = 0;
+  while (index < lines.length) {
+    const key = normaliseForRepetition(lines[index]);
+    let end = index + 1;
+    while (end < lines.length && normaliseForRepetition(lines[end]) === key) end += 1;
+    const run = end - index;
+    out.push(lines[index]);
+    if (run >= threshold) {
+      out.push(`[... ${run - 1} similar lines omitted ...]`);
+      collapsed += run - 1;
+    } else {
+      out.push(...lines.slice(index + 1, end));
+    }
+    index = end;
+  }
+  return { text: out.join("\n"), collapsed };
+}
+
+/**
+ * Resume une sortie de test echoue a son assertion et a son premier ecart.
+ * Rend null quand la sortie n'a pas de marqueur d'echec : on ne devine pas.
+ */
+export function failureDigest(text: string, maxChars = 700): string | null {
+  const lines = text.split("\n");
+  const start = lines.findIndex((line) => /(^|\s)(✖|×|not ok \d|FAIL\b|AssertionError)/i.test(line));
+  if (start === -1) return null;
+  const picked: string[] = [lines[start]];
+  for (let i = start + 1; i < lines.length && picked.length < 40; i += 1) {
+    const line = lines[i];
+    const useful =
+      /^\s*(at |expected|actual|code:|operator:|[-+] )/i.test(line) || /^\s{2,}\S/.test(line);
+    if (useful) picked.push(line);
+    else if (picked.length > 1) break;
+  }
+  let digest = picked.join("\n").replace(/\s+$/, "");
+  if (digest.length > maxChars) digest = `${digest.slice(0, maxChars)}\n[...]`;
+  return digest;
 }
 
 export function contentText(content: unknown): string | null {
@@ -197,11 +272,29 @@ async function setup(ctx: Context): Promise<Cleanup> {
         if (result.metadata && result.metadata.truncated === true) return;
         const text = contentText(result.content);
         if (text === null) return;
-        const plan = planTruncation(text, MAX_LINES, MAX_BYTES);
-        if (!plan.truncated) return;
+        // LOT 2 : replier les repetitions de fond, puis reduire un echec de
+        // test interminable a son assertion et son premier ecart. Le dump
+        // integral est ecrit juste apres, donc rien n'est perdu.
+        const collapsed = collapseRepeatedLines(text);
+        const digest = collapsed.text.length > DIGEST_MIN_CHARS ? failureDigest(collapsed.text) : null;
+        const base = planTruncation(text, MAX_LINES, MAX_BYTES);
+        const plan =
+          digest !== null
+            ? {
+                ...base,
+                keep: digest,
+                truncated: true,
+                headLines: digest.split("\n").length,
+                bytesAfter: Buffer.byteLength(digest, "utf8")
+              }
+            : planTruncation(collapsed.text, MAX_LINES, MAX_BYTES);
+        if (!plan.truncated && collapsed.collapsed === 0) return;
 
         const dumpPath = writeDump(tool, event.id, text);
-        const replacement = `${plan.keep}\n${buildFooter(tool, plan, dumpPath)}`;
+        const notes: string[] = [];
+        if (collapsed.collapsed > 0) notes.push(`${collapsed.collapsed} repeated lines collapsed`);
+        if (digest !== null) notes.push("test failure digest: assertion and first diff only");
+        const replacement = `${plan.keep}\n${buildFooter(tool, plan, dumpPath, notes)}`;
         // Mutation sur place plutot que remplacement de event.result: le
         // runtime peut tenir la reference de l'objet resultat - les deux
         // lectures voient alors la version tronquee.

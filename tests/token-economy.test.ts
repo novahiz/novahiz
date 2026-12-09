@@ -11,9 +11,12 @@ import { describe, test } from "node:test";
 import {
   BYTES_PER_TOKEN,
   buildFooter,
+  collapseRepeatedLines,
   contentText,
   estimateTokens,
+  failureDigest,
   formatStats,
+  normaliseForRepetition,
   planTruncation,
   type TruncationPlan
 } from "../adapters/opencode/novahiz-token-economy.ts";
@@ -241,5 +244,65 @@ console.log(JSON.stringify(out));
     const dump = readFileSync(join(dumpDir, dumps[0]), "utf8");
     assert.ok(dump.split("\n").length === 400, "dump holds the full output");
     assert.ok(dump.includes("log line 400"));
+  });
+});
+
+// ── LOT 2 : économie intelligente ──────────────────────────────────────────
+
+describe("token-economy - repetitions et echecs", () => {
+  test("normalise une ligne de fond sans confondre deux resultats distincts", () => {
+    const a = normaliseForRepetition("2026-12-09T10:00:01Z GET /health 200 34ms from 127.0.0.1:8080");
+    const b = normaliseForRepetition("2026-12-09T10:00:31Z GET /health 200 41ms from 127.0.0.1:8080");
+    assert.equal(a, b);
+    const c = normaliseForRepetition("2026-12-09T10:00:01Z GET /users 500 34ms from 127.0.0.1:8080");
+    assert.notEqual(a, c);
+  });
+
+  test("replie les repetitions consecutives et garde la premiere ligne", () => {
+    const log = Array.from({ length: 30 }, (_, i) => `2026-12-09T10:00:${String(i).padStart(2, "0")}Z GET /health 200 ${i + 1}ms`).join("\n");
+    const result = collapseRepeatedLines(log);
+    assert.equal(result.collapsed, 29);
+    assert.match(result.text, /GET \/health/);
+    assert.match(result.text, /29 similar lines omitted/);
+    assert.ok(result.text.length < log.length / 10);
+  });
+
+  test("un texte sans repetition n'est pas modifie", () => {
+    const text = "alpha\nbeta\ngamma\ndelta";
+    assert.deepEqual(collapseRepeatedLines(text), { text, collapsed: 0 });
+  });
+
+  test("deux lignes distinctes qui se suivent ne sont pas repliees", () => {
+    const text = ["✔ test a", "✔ test b", "✔ test c", "✔ test d", "✔ test e"].join("\n");
+    assert.equal(collapseRepeatedLines(text).collapsed, 0);
+  });
+
+  test("le digest d'un echec garde l'assertion et l'ecart, pas la page entiere", () => {
+    const body = [
+      "bruit de build " + "x".repeat(500),
+      "✖ deux processus n'ecrasent pas leurs ajouts respectifs (1599ms)",
+      "  AssertionError [ERR_ASSERTION]: des taches ont ete perdues (229/230)",
+      "    actual: 229,",
+      "    expected: 230,",
+      "    operator: 'strictEqual'",
+      "      at TestContext.<anonymous> (file:///repo/tests/x.test.ts:46:3)",
+      "suite suivante " + "y".repeat(300)
+    ].join("\n");
+    const digest = failureDigest(body);
+    assert.ok(digest);
+    assert.match(digest, /AssertionError/);
+    assert.match(digest, /actual: 229/);
+    assert.ok(digest.length < 400);
+    assert.doesNotMatch(digest, /suite suivante/);
+  });
+
+  test("sans marqueur d'echec, aucun digest n'est invente", () => {
+    assert.equal(failureDigest("tout va bien\nligne 2"), null);
+  });
+
+  test("le pied de page porte les notes du traitement", () => {
+    const plan = planTruncation(lines(20), MAX_LINES, MAX_BYTES);
+    const footer = buildFooter("shell", plan, null, ["9 repeated lines collapsed"]);
+    assert.match(footer, /9 repeated lines collapsed/);
   });
 });

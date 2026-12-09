@@ -19,6 +19,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.5] - 2026-12-09
+
+### Changed
+
+- **Économie de contexte (LOT 2), dans le plugin token-economy.** Avant troncature, les répétitions de fond (polling, lignes `/health` toutes les 30 s) sont repliées en gardant la première ligne et un marqueur `N similar lines omitted`, et un échec de test volumineux est réduit à son assertion et à son premier écart (actual/expected, opérateur, emplacement) au lieu de la page entière. Seules les répétitions exactes après normalisation conservatrice (horodatage, IP, heure, durée) sont repliées : deux résultats de test distincts ne fusionnent jamais. Le dump intégral reste écrit sur disque et le pied de page y renvoie.
+- Mesuré par les tests : 30 lignes de log répétitif → 2 lignes ; un bloc d'échec de ~1 Ko → un digest de moins de 400 caractères contenant l'assertion et l'écart.
+
 ## [0.20.4] - 2026-12-09
 
 ### Added
