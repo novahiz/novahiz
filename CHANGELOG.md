@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-09
+
+### Fixed
+
+- **novahiz-crawl : attributs HTML sans guillemets.** `lang=en` et `href=/a` (HTML valide, fréquent) n'étaient pas lus ; un helper `attr()` unique gère désormais les trois styles de citation pour `lang` et `href`. Découvert en vérifiant une vraie page servie par example.com, et couvert par un test dédié.
+
 ## [0.22.0] - 2026-12-09
 
 ### Added

@@ -90,8 +90,16 @@ describe("novahiz-crawl : parsing sans dépendance", () => {
     assert.ok(page.links.includes("https://external.example/x"));
   });
 
-  test("parseRobots et robotsAllows respectent la règle la plus longue", () => {
-    const robots = parseRobots(PAGES["/robots.txt"].body);
+  test("les attributs sans guillemets sont lus (lang, href)", () => {
+    const page = parsePage(
+      '<html lang=en><body><h1>T</h1><a href=/a>A</a><a href="/b">B</a></body></html>',
+      "http://example.test/"
+    );
+    assert.equal(page.lang, "en");
+    assert.deepEqual(page.links, ["http://example.test/a", "http://example.test/b"]);
+  });
+
+  test("parseRobots et robotsAllows respectent la règle la plus longue", () => {    const robots = parseRobots(PAGES["/robots.txt"].body);
     assert.deepEqual(robots.sitemaps, [`${base}/sitemap.xml`]);
     assert.equal(robotsAllows(robots, "/", "*"), true);
     assert.equal(robotsAllows(robots, "/private/x", "*"), false);

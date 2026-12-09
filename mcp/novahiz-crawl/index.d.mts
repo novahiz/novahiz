@@ -20,6 +20,7 @@ export type ParsedPage = {
 };
 
 export function parsePage(html: string, baseUrl: string): ParsedPage;
+export function attr(tag: string, name: string): string;
 export function parseRobots(text: string): ParsedRobots;
 export function robotsAllows(robots: ParsedRobots, path: string, agent?: string): boolean;
 export function handle(message: unknown): Promise<unknown>;

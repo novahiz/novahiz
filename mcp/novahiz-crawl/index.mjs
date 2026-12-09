@@ -70,6 +70,16 @@ function matchAll(text, pattern) {
   return [...text.matchAll(pattern)].map((m) => m[1]);
 }
 
+/**
+ * Valeur d'un attribut dans une balise, quel que soit le style de HTML :
+ * `href="x"`, `href='x'` ou `href=x` (sans guillemets, valide et fréquent).
+ */
+export function attr(tag, name) {
+  const pattern = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
+  const match = tag.match(pattern);
+  return match ? (match[1] ?? match[2] ?? match[3] ?? "") : "";
+}
+
 function textOf(html) {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -98,10 +108,12 @@ export function parsePage(html, baseUrl) {
   const title = (matchAll(clean, /<title[^>]*>([\s\S]*?)<\/title>/gi)[0] ?? "").trim();
   const canonical = (matchAll(clean, /<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/gi)[0] ?? "").trim();
   const robots = metaContent(clean, "robots");
-  const lang = (clean.match(/<html[^>]+lang=["']([^"']+)["']/i) ?? [])[1] ?? "";
+  const htmlTag = clean.match(/<html\b[^>]*>/i)?.[0] ?? "";
+  const lang = attr(htmlTag, "lang");
   const h1 = matchAll(clean, /<h1[^>]*>([\s\S]*?)<\/h1>/gi).map(textOf).filter(Boolean);
   const h2 = matchAll(clean, /<h2[^>]*>([\s\S]*?)<\/h2>/gi).map(textOf).filter(Boolean);
-  const hrefs = matchAll(clean, /<a[^>]+href=["']([^"'#][^"']*)["']/gi);
+  const anchorTags = clean.match(/<a\b[^>]*>/gi) ?? [];
+  const hrefs = anchorTags.map((tag) => attr(tag, "href")).filter((href) => href.length > 0 && !href.startsWith("#"));
   const links = [];
   for (const href of hrefs) {
     try {
