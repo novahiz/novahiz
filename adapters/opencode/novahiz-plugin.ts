@@ -1298,6 +1298,72 @@ export function slotExcerpt(content: string, maxChars: number): string {
   return `${kept}\n  [...]`;
 }
 
+/**
+ * LOT 2 : mode résumé opt-in de `skill()` (NOVAHIZ_SKILL_SUMMARY=1). Le texte
+ * complet d'une skill coûte des milliers de tokens et revient à chaque
+ * rechargement ; le résumé garde le routeur (description) et la carte des
+ * sections, et pointe vers le fichier pour la lecture complète. Opt-in parce
+ * qu'une règle obligatoire peut se cacher dans le corps.
+ */
+export function skillSummary(skillText: string, skillPath: string | null, maxChars = 900): string {
+  const text = skillText.replace(/\r\n/g, "\n");
+  const frontmatter = text.match(/^---\n([\s\S]*?)\n---/);
+  let name = "";
+  let description = "";
+  if (frontmatter) {
+    for (const line of frontmatter[1].split("\n")) {
+      const keyValue = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+      if (!keyValue) {
+        if (description.length > 0 && /^\s+/.test(line)) description += ` ${line.trim()}`;
+        continue;
+      }
+      if (keyValue[1] === "name") name = keyValue[2].trim();
+      if (keyValue[1] === "description") description = keyValue[2].trim();
+    }
+  }
+  const headings = [...text.matchAll(/^##\s+(.+)$/gm)].map((match) => match[1].trim());
+  const sections = headings.slice(0, 12).join(" | ");
+  const pointer = skillPath ? `Full text: ${skillPath} (read it before acting).` : "Full text: read the SKILL.md file before acting.";
+  const lines = [
+    `[Novahiz skill summary] ${name || "(unnamed skill)"}`,
+    description ? `Description: ${description.replace(/\s+/g, " ")}` : "",
+    sections ? `Sections: ${sections}${headings.length > 12 ? " | ..." : ""}` : "",
+    pointer
+  ].filter((line) => line.length > 0);
+  let summary = lines.join("\n");
+  if (summary.length > maxChars) {
+    // Le pointeur est l'information essentielle : on lui réserve sa place et on
+    // coupe le reste. Un texte encore trop long ne perd jamais le pointeur.
+    const room = Math.max(0, maxChars - pointer.length - 8);
+    summary = room > 0 ? `${summary.slice(0, room).trimEnd()}\n[...] ${pointer}` : pointer;
+  }
+  return summary;
+}
+
+/** Texte d'un contenu d'outil (chaine ou parts text), sans rien inventer. */
+function skillToolText(content: unknown): string | null {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return null;
+  const parts = content
+    .filter((part) => part && typeof part === "object" && (part as { type?: string }).type === "text")
+    .map((part) => String((part as { text?: unknown }).text ?? ""));
+  return parts.length > 0 ? parts.join("\n") : null;
+}
+
+/**
+ * Chemin du SKILL.md installe, dans les memes racines que la config par
+ * defaut. L'index ne porte pas les chemins : on verifie donc le disque.
+ */
+export function resolveSkillFile(id: string, home: string): string | null {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(id)) return null;
+  const roots = [join(home, "skills"), join(homedir(), ".config", "opencode", "skills"), join(homedir(), ".agents", "skills")];
+  for (const root of roots) {
+    const candidate = join(root, id, "SKILL.md");
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
 export function buildAutoReadLines(
   hits: readonly AutoReadHit[],
   read: MemoryAutoReadConfig,
@@ -2433,6 +2499,25 @@ async function setup(ctx: Context): Promise<Cleanup> {
     // Fail-open: mark major paths only; never break the tool result.
     try {
       const tool = event.tool.toLowerCase();
+
+      // LOT 2 : mode résumé opt-in de skill() (NOVAHIZ_SKILL_SUMMARY=1). Le
+      // suivi des skills chargées (execute.before) n'est pas touché : seul le
+      // texte rendu au modèle est résumé, avec le pointeur vers le fichier.
+      // Opt-in parce qu'une règle obligatoire peut vivre dans le corps.
+      if (
+        tool === "skill" &&
+        event.status === "completed" &&
+        ["1", "true", "yes", "on"].includes((process.env.NOVAHIZ_SKILL_SUMMARY ?? "").toLowerCase())
+      ) {
+        const args = (event.input ?? {}) as Record<string, unknown>;
+        const id = typeof args.id === "string" ? args.id : typeof args.name === "string" ? args.name : "";
+        const result = event.result as { content?: unknown } | undefined;
+        const text = skillToolText(result?.content);
+        if (id.length > 0 && text !== null && result) {
+          const summary = skillSummary(text, resolveSkillFile(id, HOME));
+          result.content = Array.isArray(result.content) ? [{ type: "text", text: summary }] : summary;
+        }
+      }
 
       // S-AUTO (T1/T2/T5 + T3): ecriture deterministe des faits observes,
       // uniquement sur un appel reussi et si memory auto est activee. Les

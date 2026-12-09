@@ -116,3 +116,13 @@ catalogue exposes no compaction tool. What the agent controls instead:
 The plugin's own truncation (above) and compaction are complementary: the
 plugin shrinks individual tool outputs, compaction shrinks the whole history.
 
+## Skill summary mode (opt-in)
+
+`NOVAHIZ_SKILL_SUMMARY=1` makes the Novahiz plugin replace the full text a
+`skill()` load returns with a bounded summary: the skill's name and routing
+description, the list of its sections, and the path of the installed
+`SKILL.md` to read before acting. It is opt-in on purpose: a mandatory rule
+can live in the body of a skill. The gate's record of loaded skills is
+unaffected (it happens before the content is returned), so enforcement does
+not change - only what the model reads. Default off.
+

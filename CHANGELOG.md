@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-09
+
+### Added
+
+- **Mode résumé opt-in de `skill()` (LOT 2).** Avec `NOVAHIZ_SKILL_SUMMARY=1`, le plugin remplace le texte complet rendu par un chargement de skill par un résumé borné : nom, description routeur, carte des sections et chemin du `SKILL.md` installé à relire avant d'agir. Le suivi des skills chargées par le gate n'est pas modifié (il a lieu avant le rendu du contenu), donc l'application des règles reste identique. Désactivé par défaut, parce qu'une règle obligatoire peut vivre dans le corps d'une skill. Documenté dans `docs/TOKENS.md`.
+
 ## [0.21.0] - 2026-12-09
 
 ### Added
