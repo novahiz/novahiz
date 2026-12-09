@@ -127,10 +127,11 @@ describe("session: CLI classify --session", () => {
     // live sessions, because only the MCP gate recorded it and the plugin path
     // never goes through that server. resume and otherSessions read "none".
     const session = "ses_recorded_project";
-    // A read-only shell command short-circuits before the ledger block, so the
-    // probe uses a command that goes through the full path: blocked or allowed
+    // A read-only shell command short-circuits before the ledger block, and an
+    // infrastructure command (npm run build, since LOT 3) does too, so the probe
+    // uses a command that still goes through the full path: blocked or allowed
     // does not matter, the session must be attached either way.
-    const result = gate(session, "npm run build", ["--categories", "code", "--prompt", "implement a login button"]);
+    const result = gate(session, "npm run deploy", ["--categories", "code", "--prompt", "implement a login button"]);
     assert.ok(result.status === 0 || result.status === 2, result.stderr);
 
     const db = openDb(join(home, "novahiz.sqlite"));
