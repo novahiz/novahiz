@@ -52,6 +52,12 @@ The MCP server owns the browser process. Tools are stateless calls against the c
 - If the profile causes startup failures, propose a backup before any reset.
 - **Test accounts leave autofill behind.** When a test ends and an account is deleted, the browser keeps its email/password in the autofill profile. After deleting a test account, open the login page, clear the stored credentials for that address (or report that the profile keeps them), and say so explicitly in the handoff. Observed 2026-11-24: a deleted account's email and password were still pre-filled on `/fr/connexion` after the database was clean.
 
+## Tool error playbook
+
+- **Playwright strict mode violation** (`strict mode violation: locator resolved to N elements`): do not guess a new selector. Read the error, then choose one unique selector from the candidates it lists: prefer a role + accessible name (`getByRole("button", { name: "Save" })`), else a stable text, else a `data-testid`. Re-snapshot before retrying, and use `browser_find` with a narrower text when the page offers several matches.
+- **`browser_file_upload`**: the native file picker must be open first. Sequence: click the upload control (or the input) so the picker/dialog is triggered, then call `browser_file_upload` with the absolute paths while the dialog is waiting. Calling it before the dialog exists fails, and a path that is not absolute fails too. If the dialog closed, reopen it and retry once.
+- After any failed tool call, take a fresh `browser_snapshot` before the next action: the page may have changed, and acting on a stale ref is the usual cause of an ambiguous failure.
+
 ## When the page never loads
 
 Check in this order before blaming the app:

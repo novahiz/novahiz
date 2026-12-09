@@ -19,6 +19,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.8] - 2026-12-09
+
+### Added
+
+- **Playbook d'erreurs d'outils dans `novahiz-browser` (LOT 4).** Violation de strict mode (lire les candidats de l'erreur, choisir un sélecteur unique par rôle + nom accessible, re-snapshot avant de réessayer), séquence obligatoire de `browser_file_upload` (ouvrir le sélecteur natif d'abord, chemins absolus, réouvrir et réessayer une fois s'il s'est fermé) et règle du nouveau snapshot après tout échec.
+- **Compaction documentée (LOT 4).** `docs/TOKENS.md` dit explicitement que la compaction de session est automatique et non déclenchable par l'agent (aucun outil au catalogue), et ce que l'agent contrôle à la place.
+- **Point de contrôle et mémoire en fin de session (LOT 5).** L'agent primaire reçoit deux règles : quand l'étape suivante est bloquée par un verrou externe, prendre un point de contrôle (consigner le blocage dans `.novahiz/PROGRESS.md`, passer à une étape indépendante) au lieu de répéter le même objectif ; et à la clôture, écrire les leçons durables avec `novahiz memory global write` et l'état projet dans la mémoire du projet, jamais un secret.
+
 ## [0.20.7] - 2026-12-09
 
 ### Changed

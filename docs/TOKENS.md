@@ -102,3 +102,17 @@ read the one it carried (`enabled`, `trimOutputs`, `keepHeadLines`,
 neither the plugin nor `novahiz tokens` consumes it. It has been removed from
 the example rather than left to contradict this document. Token economy is
 configured with the environment variables above, and nothing else.
+
+## Session compaction
+
+Compaction (summarising a long conversation to free context) is performed by
+the harness, automatically, and is **not triggerable** by the agent: the tool
+catalogue exposes no compaction tool. What the agent controls instead:
+
+- the size of what it reads (grep/glob before read, offset and limit),
+- the size of what it writes (the memory slots and the ledger are bounded),
+- delegating exploration to a subagent so the main transcript stays small.
+
+The plugin's own truncation (above) and compaction are complementary: the
+plugin shrinks individual tool outputs, compaction shrinks the whole history.
+
