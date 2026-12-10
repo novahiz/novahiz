@@ -67,3 +67,28 @@ test("resolveSkillFile trouve la skill dans la racine du home et refuse un id in
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+// P8 : un résumé qui jette les règles rend le mode dangereux.
+test("P8 : les lignes de règle survivent à la compaction", () => {
+  const body = `---\nname: rules\ndescription: une skill avec des règles\n---\n
+## Règles
+
+- NEVER bypass the gate with NOVAHIZ_GATE.
+- Tu ne dois JAMAIS écrire un secret dans un slot.
+- MUST run the tests before claiming done.
+${"## Section de remplissage\n" + "prose sans marqueur. ".repeat(60) + "\n"}
+`;
+  const summary = skillSummary(body, "C:/skills/rules/SKILL.md", 600);
+  assert.match(summary, /Rule: NEVER bypass the gate/);
+  assert.match(summary, /Rule: Tu ne dois JAMAIS écrire un secret/);
+  assert.ok(summary.length <= 600, `borne: ${summary.length}`);
+  assert.match(summary, /Full text: C:\/skills\/rules\/SKILL\.md/);
+});
+
+test("P8 : sous forte pression, les règles passent avant la description et les sections", () => {
+  const body = `---\nname: p\n${"description: " + "d".repeat(400) + "\n"}---\n## A\n## B\n${"- MUST keep me\n".repeat(20)}`;
+  const summary = skillSummary(body, null, 260);
+  assert.match(summary, /Rule: MUST keep me/);
+  assert.ok(summary.length <= 260, `borne: ${summary.length}`);
+  assert.match(summary, /read the SKILL\.md/);
+});

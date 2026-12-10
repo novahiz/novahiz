@@ -1312,12 +1312,34 @@ export function slotExcerpt(content: string, maxChars: number): string {
 }
 
 /**
- * LOT 2 : mode résumé opt-in de `skill()` (NOVAHIZ_SKILL_SUMMARY=1). Le texte
- * complet d'une skill coûte des milliers de tokens et revient à chaque
- * rechargement ; le résumé garde le routeur (description) et la carte des
- * sections, et pointe vers le fichier pour la lecture complète. Opt-in parce
- * qu'une règle obligatoire peut se cacher dans le corps.
+ * LOT 2 / P8 : mode résumé opt-in de `skill()` (NOVAHIZ_SKILL_SUMMARY=1). Le
+ * texte complet d'une skill coûte des milliers de tokens et revient à chaque
+ * rechargement ; le résumé garde le routeur (description), la carte des
+ * sections, les lignes de règle, et pointe vers le fichier pour la lecture
+ * complète. Opt-in parce que le résumé reste une perte d'information.
+ *
+ * P8 : un résumé qui jette les règles rend le mode dangereux. Les lignes
+ * impératives (MUST, NEVER, JAMAIS, OBLIGATOIRE, …) sont conservées en priorité
+ * sur la description et la carte des sections quand le budget se resserre.
  */
+const RULE_MARKER =
+  /\b(MUST|NEVER|ALWAYS|REQUIRED|MANDATORY|DO NOT|DON'T|JAMAIS|TOUJOURS|OBLIGATOIRE|INTERDIT)\b/i;
+const MAX_RULES = 8;
+
+/** Lignes de règle du corps, normalisées, dédupliquées, dans l'ordre du texte. */
+function ruleLinesOf(text: string): string[] {
+  const rules: string[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim().replace(/^[-*+]\s+/, "").replace(/^#+\s+/, "");
+    if (line.length < 8 || line.length > 200) continue;
+    if (!RULE_MARKER.test(line)) continue;
+    if (rules.includes(line)) continue;
+    rules.push(line);
+    if (rules.length >= MAX_RULES) break;
+  }
+  return rules;
+}
+
 export function skillSummary(skillText: string, skillPath: string | null, maxChars = 900): string {
   const text = skillText.replace(/\r\n/g, "\n");
   const frontmatter = text.match(/^---\n([\s\S]*?)\n---/);
@@ -1337,20 +1359,36 @@ export function skillSummary(skillText: string, skillPath: string | null, maxCha
   const headings = [...text.matchAll(/^##\s+(.+)$/gm)].map((match) => match[1].trim());
   const sections = headings.slice(0, 12).join(" | ");
   const pointer = skillPath ? `Full text: ${skillPath} (read it before acting).` : "Full text: read the SKILL.md file before acting.";
-  const lines = [
-    `[Novahiz skill summary] ${name || "(unnamed skill)"}`,
-    description ? `Description: ${description.replace(/\s+/g, " ")}` : "",
-    sections ? `Sections: ${sections}${headings.length > 12 ? " | ..." : ""}` : "",
-    pointer
-  ].filter((line) => line.length > 0);
-  let summary = lines.join("\n");
-  if (summary.length > maxChars) {
-    // Le pointeur est l'information essentielle : on lui réserve sa place et on
-    // coupe le reste. Un texte encore trop long ne perd jamais le pointeur.
-    const room = Math.max(0, maxChars - pointer.length - 8);
-    summary = room > 0 ? `${summary.slice(0, room).trimEnd()}\n[...] ${pointer}` : pointer;
+  const header = `[Novahiz skill summary] ${name || "(unnamed skill)"}`;
+  const descriptionLine = description ? `Description: ${description.replace(/\s+/g, " ")}` : "";
+  const sectionsLine = sections ? `Sections: ${sections}${headings.length > 12 ? " | ..." : ""}` : "";
+  const rules = ruleLinesOf(text).map((rule) => `Rule: ${rule}`);
+
+  // Shed in this order until it fits: the section map, the description, then
+  // rules from the end. A rule is the reason the full text exists, so it goes
+  // last; the header and the pointer are never dropped.
+  let keptRules = rules.length;
+  let withSections = true;
+  let withDescription = true;
+  const compose = (): string =>
+    [
+      header,
+      withDescription ? descriptionLine : "",
+      withSections ? sectionsLine : "",
+      ...rules.slice(0, keptRules),
+      pointer
+    ]
+      .filter((line) => line.length > 0)
+      .join("\n");
+  while (compose().length > maxChars) {
+    if (withSections) withSections = false;
+    else if (withDescription) withDescription = false;
+    else if (keptRules > 0) keptRules -= 1;
+    else break;
   }
-  return summary;
+  const summary = compose();
+  if (summary.length <= maxChars) return summary;
+  return pointer;
 }
 
 /** Texte d'un contenu d'outil (chaine ou parts text), sans rien inventer. */
