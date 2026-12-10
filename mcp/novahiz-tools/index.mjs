@@ -19,6 +19,7 @@ import { DEFAULT_LIMIT_CHARS, DEFAULT_LIMIT_LINES, archiveSlot, ensureMemoryRoot
 import { listCredentials, revealCredential, setCredential, syncCredentialIndex, syncCredentialIndexIfStale } from "../../src/credentials.ts";
 import { listEvidence, projectKey, runVerification } from "../../src/evidence.ts";
 import { activeSessionsOnProject, defaultSessionForProject, worktreeHint } from "../../src/sessions.ts";
+import { resolveSessionId } from "../../src/session-resolve.ts";
 import { buildSkillpack } from "../../src/skillpack.ts";
 import { defaultHome, fingerprintOf, mandatorySkills, readCommit, validateSelection, writeCommit } from "../../src/skill-commit.ts";
 import { claimPaths, listClaims, releasePaths } from "../../src/claims.ts";
@@ -38,6 +39,25 @@ import { recordShortcutLedger } from "../../src/shortcuts.ts";
 // decorate(). Retourne le DOSSIER MEMOIRE resolu, jamais le projet tel quel.
 let degradedRoot = null;
 let lastDrain = null;
+
+/**
+ * P2: resolve the session exactly as the gate does. The tools used to fall
+ * back to the literal "default" while the gate used the OpenCode id, so a
+ * valid commit was recorded under a session the gate never looked at.
+ */
+function resolveToolSession(raw, spec) {
+  let db = null;
+  try {
+    db = openDb(resolve(spec.root, spec.config.dbPath));
+  } catch {
+    db = null;
+  }
+  try {
+    return resolveSessionId(raw, { db, projectRoot: process.cwd() });
+  } finally {
+    if (db) db.close();
+  }
+}
 
 function safeMemoryRoot(raw) {
   try {
@@ -1055,7 +1075,8 @@ function callTool(name, args) {
   if (name === "novahiz_skills_status") {
     const category = args?.category ? String(args.category) : undefined;
     const fingerprint = args?.prompt ? fingerprintOf(String(args.prompt)) : "";
-    const session = args?.session ? String(args.session) : "default";
+    const resolved = resolveToolSession(args?.session, spec);
+    const session = resolved.session;
     const home = args?.home ? String(args.home) : defaultHome();
     const pack = buildSkillpack(spec, {
       category,
@@ -1063,6 +1084,8 @@ function callTool(name, args) {
     });
     return toolResult({
       category,
+      session,
+      sessionSource: resolved.source,
       fingerprint,
       pack,
       selection: fingerprint ? readCommit(home, session, fingerprint, Date.now(), spec) : null,
@@ -1072,7 +1095,8 @@ function callTool(name, args) {
   if (name === "novahiz_skills_commit") {
     const fingerprint = String(args?.fingerprint ?? "");
     if (!fingerprint) return toolResult({ ok: false, error: "fingerprint is required" });
-    const session = args?.session ? String(args.session) : "default";
+    const resolved = resolveToolSession(args?.session, spec);
+    const session = resolved.session;
     const selected = Array.isArray(args?.selected) ? args.selected.map(String) : [];
     const dropped = Array.isArray(args?.dropped) ? args.dropped : [];
     const categories = Array.isArray(args?.categories) ? args.categories.map(String) : [];
@@ -1090,7 +1114,7 @@ function callTool(name, args) {
       categories,
       ttlMs: Number.isFinite(args?.ttlMs) ? Number(args.ttlMs) : undefined
     });
-    return toolResult({ ok: true, commit: entry });
+    return toolResult({ ok: true, session, sessionSource: resolved.source, commit: entry });
   }
   if (name === "novahiz_task") {
     const action = String(args?.action ?? "status");

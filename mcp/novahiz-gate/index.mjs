@@ -17,6 +17,7 @@ import { loadSpec } from "../../src/spec.ts";
 import { loadInstalledSkills } from "../../src/catalog.ts";
 import { openDb } from "../../src/db.ts";
 import { recordProjectSession, projectRootForPath } from "../../src/sessions.ts";
+import { resolveSessionId } from "../../src/session-resolve.ts";
 import { isReadOnlyCommand } from "../../src/readonly.ts";
 import { detectDestructive } from "../../src/destructive.ts";
 import { defaultHome, fingerprintOf, readCommit } from "../../src/skill-commit.ts";
@@ -221,17 +222,26 @@ function callTool(name, args) {
         false
       );
     }
-    if (session.length > 0 && mdb) {
+    // P2: the tools and this gate now resolve the session with the same
+    // function. An unresolved call keeps the legacy empty session so the
+    // declared `loaded` list stays trusted; anything resolved is recorded and
+    // read back from the ledger.
+    const resolved = resolveSessionId(session, {
+      db: mdb,
+      projectRoot: file.length > 0 ? projectRootForPath(file) : process.cwd()
+    });
+    const effectiveSession = resolved.source === "default" ? "" : resolved.session;
+    if (effectiveSession.length > 0 && mdb) {
       // The gate is the only place that sees the OpenCode session id, and every
       // gated call passes through here. Recording it lets the MCP tools (which
       // receive no session) attribute what they create instead of writing NULL.
       try {
-        recordProjectSession(mdb, process.cwd(), session);
+        recordProjectSession(mdb, process.cwd(), effectiveSession);
       } catch {
         // Attribution is a convenience; a failure must never block a verdict.
       }
       try {
-        const rows = mdb.prepare("SELECT skill FROM skill_invocations WHERE session_id = ?").all(session);
+        const rows = mdb.prepare("SELECT skill FROM skill_invocations WHERE session_id = ?").all(effectiveSession);
         const recorded = new Set(rows.map((row) => String(row.skill)));
         // Le paramètre `loaded` est déclaratif : n'importe quel appelant peut y
         // écrire n'importe quoi. Dès qu'une session possède au moins une ligne
@@ -262,7 +272,7 @@ function callTool(name, args) {
     const selection = fingerprint
       ? readCommit(
           args?.home ? String(args.home) : defaultHome(),
-          typeof args?.session === "string" && args.session ? args.session : "default",
+          resolved.session,
           fingerprint,
           Date.now(),
           spec
@@ -289,7 +299,7 @@ function callTool(name, args) {
     if (mdb) {
       try {
         const enforced = enforceLedgerChecks(mdb, {
-          session,
+          session: effectiveSession,
           tool,
           paths: [file],
           categories,
@@ -323,6 +333,10 @@ function callTool(name, args) {
       result.allow = true;
     }
     result.mode = spec.config.gate.mode;
+    // P2: expose the session the gate actually used. A commit written under a
+    // different id is exactly the failure this field makes visible.
+    result.session = effectiveSession.length > 0 ? effectiveSession : null;
+    result.sessionSource = resolved.source;
     if (warnings.length > 0) result.warnings = warnings;
     if (unverifiedLoaded.length > 0) {
       result.unverifiedLoaded = unverifiedLoaded;

@@ -190,6 +190,31 @@ The gate ignores these patterns by default:
 | `warn` | Missing skills → warning logged, edit allowed |
 | `audit` | Missing skills → logged for review, edit allowed |
 
+## Session resolution (P2)
+
+A skill commit is stored per `(session, fingerprint)`. When the writer and the
+reader disagree on the session id, a valid commit is invisible and every
+requirement stays in place.
+
+Incident: `novahiz_skills_commit` accepted a commit under the literal session
+`default` while the gate looked up `ses_dacfba…`. The commit was valid, the gate
+never saw it.
+
+`src/session-resolve.ts` is now the only resolver, shared by `novahiz gate`, the
+`novahiz-gate` MCP server and the `novahiz-tools` MCP server. It resolves, in
+order:
+
+1. the explicit `--session` argument (or the tool's `session` argument);
+2. `OPENCODE_SESSION_ID`;
+3. the session the gate last attributed to this project, when exactly one is
+   live in the last 15 minutes;
+4. the literal `default`.
+
+Step 3 never guesses between two live sessions: an ambiguous project resolves to
+`default`. The literal `default` is never recorded as a project session, and
+gate verdicts now expose `session` and `sessionSource` (`argument`, `env`,
+`default-for-project`, `default`) so a mismatch is visible instead of silent.
+
 ## Escape hatch
 
 Set `NOVAHIZ_GATE=off` (or `NOVAHIZ_GATE=0`) to disable the gate entirely for a session.

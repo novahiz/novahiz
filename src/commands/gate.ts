@@ -15,6 +15,7 @@ import { isInfrastructureCommand, isReadOnlyCommand } from "../readonly.ts";
 import { detectDestructive } from "../destructive.ts";
 import { isValidSessionId, readSessionClassification } from "../session.ts";
 import { recordProjectSession, isProjectRoot, projectRootForPath } from "../sessions.ts";
+import { resolveSessionId } from "../session-resolve.ts";
 import { defaultHome, fingerprintOf, readCommit } from "../skill-commit.ts";
 
 /**
@@ -48,16 +49,29 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
   const tool = (asString(parsed.flags.tool) || "edit").toLowerCase();
   let categories = splitList(parsed.flags.categories);
   let loaded = splitList(parsed.flags.loaded);
-  const session = asString(parsed.flags.session);
+  const explicitSession = asString(parsed.flags.session);
+  // P2: the CLI, the MCP gate and the tools resolve the session with the same
+  // function (src/session-resolve.ts). An explicit --session wins, then
+  // OPENCODE_SESSION_ID, then the session this project last saw, then
+  // "default". Before this, `novahiz_skills_commit` wrote under the literal
+  // "default" while the gate looked up the OpenCode id: a valid commit was
+  // invisible and every requirement stayed in place.
+  let session = explicitSession;
+  let sessionSource = explicitSession.length > 0 ? "argument" : "default";
   // Union, not fallback: skills recorded in the DB (previous plugin run,
   // resumed session, explicit session-load) stay visible even when the
   // in-memory --loaded list is partially filled after a hot reload — a
   // non-empty in-memory list must never hide durable rows.
-  if (session.length > 0) {
+  {
     let db: ReturnType<typeof openDb> | null = null;
     try {
       db = openDb(dbPathFor(root, spec));
-      const rows = db.prepare("SELECT skill FROM skill_invocations WHERE session_id = ?").all(session) as { skill: string }[];
+      const resolved = resolveSessionId(explicitSession, { db, projectRoot: process.cwd() });
+      session = resolved.session;
+      sessionSource = resolved.source;
+      const rows = db.prepare("SELECT skill FROM skill_invocations WHERE session_id = ?").all(session) as {
+        skill: string;
+      }[];
       const merged = new Set(loaded);
       for (const row of rows) merged.add(row.skill);
       loaded = [...merged];
@@ -266,13 +280,7 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
   const index = loadInstalledSkills(spec);
   const fingerprint = prompt ? fingerprintOf(prompt) : "";
   const selection = fingerprint
-    ? readCommit(
-        asString(parsed.flags.home) || defaultHome(),
-        session.length > 0 ? session : "default",
-        fingerprint,
-        Date.now(),
-        spec
-      )
+    ? readCommit(asString(parsed.flags.home) || defaultHome(), session, fingerprint, Date.now(), spec)
     : null;
   const evalInput = {
     tool,
@@ -356,7 +364,11 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
               : isProjectRoot(process.cwd())
                 ? process.cwd()
                 : null;
-          if (projectRoot) recordProjectSession(db, projectRoot, session);
+          // A resolved session is the one the gate will read the ledger back
+          // from, so recording it keeps the next call consistent. The literal
+          // "default" is not a session: recording it would poison the
+          // project-session attribution the resolver relies on.
+          if (projectRoot && sessionSource !== "default") recordProjectSession(db, projectRoot, session);
         } catch {
           // housekeeping only: a failure here must not turn an allow into a deny
         }
@@ -399,6 +411,10 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
     ...(blocked && !enforced ? { wouldBlock: true } : {}),
     tool,
     mode: gateConfig.mode,
+    // P2: make the resolved session observable. A commit written under another
+    // id is the failure this field exists to expose.
+    session: session.length > 0 ? session : null,
+    sessionSource,
     indexMissing,
     requiredSkills,
     missingSkills,

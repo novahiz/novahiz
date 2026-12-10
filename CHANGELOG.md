@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **P2 — un seul identifiant de session.** `novahiz_skills_commit` enregistrait sous la session littérale `default` quand le gate cherchait l'identifiant OpenCode : le commit était valide mais invisible, toutes les exigences restaient en place. `src/session-resolve.ts` est désormais le résolveur unique (argument explicite → `OPENCODE_SESSION_ID` → session du projet si une seule est vivante → `default`) partagé par le CLI `gate`, le serveur MCP `novahiz-gate` et les outils `novahiz-tools`. Le verdict expose `session` et `sessionSource` ; `default` n'est jamais enregistré comme session projet ; les vérifications de trace et de concurrence du gate MCP s'appliquent aussi quand le client n'envoie aucune session. Preuve : `tests/session-resolve.test.ts` (6 tests, dont un aller-retour MCP réel).
+
 - **P1 — gate contextuel par fichier.** Un catalogue de traduction (`lang/*.json`, `messages/*.json`, `locales/`, `i18n/`) ne déclenche plus aucune skill de contenu ni aucune roadmap SEO, design ou performance. Une vue Blade (`.blade.php`, `resources/views/*.php`) est reconnue comme source d'interface : R13 et R14 y tirent comme sur un `.tsx`. R12 et R19 déclarent désormais `fileClasses` et ne peuvent plus viser un fichier de données. Toute règle de contenu sans critère de fichier émet un avertissement unique au chargement du catalogue. Incident d'origine : une traduction de libellés a exigé quatre skills SEO sans rapport. Preuve : `tests/gate-file-context.test.ts` (6 tests) et `tests/p1-cli-proof.mjs` (trois `gate check`).
 
 ## [0.22.1] - 2026-12-09
