@@ -377,6 +377,37 @@ The index needs no manual command. `novahiz init` creates the slot, reads
 (`list`, `get`, `doctor`) resynchronise it, and the prompt hook compares the slot
 body with the vault's write stamp before deciding to run `credentials index`.
 
+### `novahiz deploy check <archive...>`
+
+Guards a deployment archive before it leaves the machine. It never extracts
+anything: the zip central directory (zip64 included) or the tar headers after
+gunzip are read, and every entry is classified.
+
+```
+novahiz deploy check release.zip dist/
+novahiz deploy check release.zip --json
+```
+
+A directory expands to the archives it contains directly. The check exits `1`
+on an error finding:
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `secret` | error | `.env` (except `.env.example`/`.sample`/`.template`/`.dist`), `project-memory/`, `.git/`, `*.pem`, `*.key`, `id_rsa`, `.npmrc`, the credentials vault… |
+| `traversal` | error | absolute entry, drive letter, or a `..` segment: extraction could overwrite files outside the target |
+| `symlink-escape` | error | a symlink whose target is absolute or climbs out with `..` |
+| `self` | error | the archive contains a copy of itself: it was built inside the folder it archives |
+| `truncated` | error | the declared entries run past the end of the data |
+| `unreadable` | error | missing file, not an archive, too large, or malformed |
+| `symlink` | warn | a normal symlink (e.g. `public/storage`): the extractor must not follow it |
+| `nested-archive` | warn | an archive inside the archive |
+| `junk` | warn | `node_modules/`, caches, logs, SQLite files: upload weight without use |
+| `empty` | warn | no entries |
+
+Findings are capped at five per code, with a summary line for the rest. The
+verdict carries the uncompressed size next to the archive size, which is what
+matters against a hosting quota.
+
 ### `novahiz skillpack --category <id>`
 
 A compact map of a category's skills: one line of purpose plus headings and

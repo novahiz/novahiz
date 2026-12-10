@@ -29,6 +29,7 @@ import { commandBackup, commandEvolution, commandManifest } from "./commands/bac
 import { commandImprove } from "./commands/improve.ts";
 import { commandRepair } from "./commands/repair.ts";
 import { commandQuality } from "./commands/quality.ts";
+import { commandDeploy } from "./commands/deploy.ts";
 import { scopedCommit } from "./gitguard.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -87,6 +88,7 @@ function usage(): void {
       "dev doctor              Diagnose the dev environment: ports in use, .next cache, font/CDN reachability",
       "secrets scan            Scan logs, tmp and recorded evidence for leaked credentials (masked output)",
       "credentials [init|set|list|get|remove|index|export|doctor]  Encrypted credential vault: values encrypted locally, metadata indexed in project memory (--reveal to print a value)",
+      "deploy check <archive...>  Guard a deployment archive (.zip/.tar.gz): secrets, traversal entries, escaping symlinks, self-containment",
       "backup [create|list|verify|restore]  Snapshots of the system home, verified by SHA-256 (native / auto-improve / pre-restore)",
       "evolution [list|append|verify]  Append-only registry of every change, with provenance and a hash chain",
       "manifest [sync|diff]    Baseline digests of the system files, and their drift from disk",
@@ -266,6 +268,8 @@ async function main(argv: string[]): Promise<void> {
       return commandSecrets(parsed);
     case "credentials":
       return commandCredentials(parsed);
+    case "deploy":
+      return commandDeploy(parsed);
     case "backup":
       return commandBackup(parsed);
     case "evolution":
