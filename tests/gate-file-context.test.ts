@@ -47,7 +47,12 @@ function fixtureProject(): { root: string; cleanup: () => void } {
     "utf8",
   );
   for (const bin of ["prettier", "eslint", "oxlint"]) {
+    // The quality check probes the shim the platform actually runs: `.cmd` on
+    // Windows, the bare name on POSIX. Writing only `.cmd` made R41/R42/R44
+    // fire on Linux CI and hid the P1 assertion behind novahiz-format and
+    // novahiz-code-quality.
     writeFileSync(join(root, "node_modules", ".bin", `${bin}.cmd`), "", "utf8");
+    writeFileSync(join(root, "node_modules", ".bin", bin), "", "utf8");
   }
   writeFileSync(
     join(root, "lang", "en.json"),
