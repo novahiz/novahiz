@@ -259,6 +259,22 @@ relevant, as a warning reason:
 A commit is never applied outside the session that wrote it, and the ledger
 checks (trace, claims) keep using the resolved session from P2.
 
+## Daemon resilience (P5)
+
+The plugin talks to one warm gate process over newline-delimited JSON
+(`src/gate-daemon.ts`). Three failure modes are now bounded:
+
+| Failure | Before | Now |
+|---|---|---|
+| A client sends a line that never ends | the buffer grew without limit | past 8 MiB the request is answered `status 1, request exceeds …` once, and its remainder is dropped up to the next newline |
+| The client disappears (stdout EPIPE) | unhandled `error` event, daemon crash with a stack | the daemon exits 0; the next gated call respawns it |
+| Requests still buffered when the daemon decides to exit after 3 infrastructure failures | they were answered by a dying process | they get `status 1, restarting after an infrastructure failure` |
+
+On the client side, a daemon that emits more than 8 MiB without a newline has
+its pending requests failed closed and the child killed; the next call respawns.
+A timeout still kills the child, and every failure path returns `spawnError`,
+which the caller turns into a deny.
+
 ## Escape hatch
 
 Set `NOVAHIZ_GATE=off` (or `NOVAHIZ_GATE=0`) to disable the gate entirely for a session.

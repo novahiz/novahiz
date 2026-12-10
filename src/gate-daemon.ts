@@ -46,6 +46,11 @@ function respond(payload: unknown): void {
  */
 const MAX_INTERNAL_FAILURES = 3;
 let internalFailures = 0;
+// P5: once the exit is scheduled, a request still queued on stdin must not be
+// answered by a process that is about to disappear.
+let stopping = false;
+// P5: a client that never sends a newline must not grow this buffer forever.
+const MAX_LINE_BYTES = 8 * 1024 * 1024;
 
 function isInfrastructureFailure(captured: Captured): boolean {
   if (captured.status === 0) return false;
@@ -63,6 +68,10 @@ function handle(line: string): void {
   try {
     const request = JSON.parse(line) as { id?: unknown; argv?: unknown; input?: unknown };
     id = request.id ?? null;
+    if (stopping) {
+      respond({ id, status: 1, stdout: "", stderr: "gate daemon: restarting after an infrastructure failure" });
+      return;
+    }
     if (!Array.isArray(request.argv)) throw new Error("argv must be an array");
     const argv = request.argv.map(String);
     const parsed = parse(argv);
@@ -95,6 +104,7 @@ function handle(line: string): void {
     if (isInfrastructureFailure(captured)) {
       internalFailures += 1;
       if (internalFailures >= MAX_INTERNAL_FAILURES) {
+        stopping = true;
         process.stderr.write(
           `gate daemon: ${internalFailures} consecutive infrastructure failures — exiting so the next call reloads the code\n`,
         );
@@ -111,6 +121,9 @@ function handle(line: string): void {
 }
 
 let buffer = "";
+// A line longer than the cap is answered once and its remainder dropped up to
+// the next newline, so a malformed client cannot make memory grow unbounded.
+let discarding = false;
 
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk: string) => {
@@ -119,11 +132,22 @@ process.stdin.on("data", (chunk: string) => {
   while (newline >= 0) {
     const line = buffer.slice(0, newline);
     buffer = buffer.slice(newline + 1);
-    if (line.trim().length > 0) handle(line);
+    if (discarding) discarding = false;
+    else if (line.trim().length > 0) handle(line);
     newline = buffer.indexOf("\n");
+  }
+  if (buffer.length > MAX_LINE_BYTES) {
+    if (!discarding) {
+      respond({ id: null, status: 1, stdout: "", stderr: `gate daemon: request exceeds ${MAX_LINE_BYTES} bytes` });
+      discarding = true;
+    }
+    buffer = "";
   }
 });
 
 // The client closing the pipe ends the session; the next gated call respawns.
 process.stdin.on("end", () => process.exit(0));
 process.stdin.on("error", () => process.exit(1));
+// A write to a closed stdout (client gone) is a shutdown, not a crash: the next
+// call respawns a fresh daemon. Without this listener the EPIPE was unhandled.
+process.stdout.on("error", () => process.exit(0));

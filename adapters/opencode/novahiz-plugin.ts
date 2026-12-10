@@ -754,6 +754,9 @@ async function run(args: string[], input?: string): Promise<RunResult> {
 // re-reads rules.json/categories.json/the skill index from disk on each request.
 const DAEMON = portableEntry(join(HOME, "dist", "gate-daemon.js"), join(HOME, "src", "gate-daemon.ts"));
 const GATE_TIMEOUT_MS = 20_000;
+// A daemon that emits garbage without a newline must not grow this buffer
+// forever: past the cap, pending requests fail closed and the child is killed.
+const GATE_MAX_BUFFER = 8 * 1024 * 1024;
 
 type DaemonChild = ReturnType<typeof spawn>;
 let gateChild: DaemonChild | null = null;
@@ -827,6 +830,16 @@ function ensureGateChild(): DaemonChild | null {
           }
         }
         newline = gateBuffer.indexOf("\n");
+      }
+      if (gateBuffer.length > GATE_MAX_BUFFER) {
+        gateBuffer = "";
+        releaseGatePending("gate daemon output exceeded the buffer cap");
+        try {
+          child.kill();
+        } catch {
+          /* already gone */
+        }
+        if (gateChild === child) gateChild = null;
       }
     });
   }
