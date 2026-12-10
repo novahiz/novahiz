@@ -377,9 +377,12 @@ The index needs no manual command. `novahiz init` creates the slot, reads
 (`list`, `get`, `doctor`) resynchronise it, and the prompt hook compares the slot
 body with the vault's write stamp before deciding to run `credentials index`.
 
-### `novahiz deploy check <archive...>`
+### `novahiz deploy check|verify`
 
-Guards a deployment archive before it leaves the machine. It never extracts
+Two halves of one deployment: what leaves the machine, and what the site
+answers once it is there.
+
+**`check <archive...>`** guards the archive before upload. It never extracts
 anything: the zip central directory (zip64 included) or the tar headers after
 gunzip are read, and every entry is classified.
 
@@ -407,6 +410,23 @@ on an error finding:
 Findings are capped at five per code, with a summary line for the rest. The
 verdict carries the uncompressed size next to the archive size, which is what
 matters against a hosting quota.
+
+**`verify <url...>`** observes the live site with a GET per URL (no writes, no
+cookies) and reports, for each one: status and expected statuses, final URL
+after redirects, response time, whether a body marker is present, and the TLS
+certificate state (trusted or not, expiry, issuer). It exits `1` when a URL
+errors, times out, answers an unexpected status or misses the marker.
+
+```
+novahiz deploy verify https://example.com --expect-status 200
+novahiz deploy verify https://example.com/login --expect-body "Connexion" --timeout 8000
+novahiz deploy verify https://example.com --json
+```
+
+The certificate is inspected without aborting the handshake, so a bad
+certificate is reported as a finding instead of hiding the HTTP result. A
+deployment is verified by what the server returns, never by the upload's exit
+code.
 
 ### `novahiz skillpack --category <id>`
 
