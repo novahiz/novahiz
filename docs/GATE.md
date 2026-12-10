@@ -259,6 +259,25 @@ relevant, as a warning reason:
 A commit is never applied outside the session that wrote it, and the ledger
 checks (trace, claims) keep using the resolved session from P2.
 
+## Reload messages (P7)
+
+A denial caused by missing skills is rewritten into a directive the agent
+executes immediately: load the named skills, retry the exact call, resume.
+The directive is now restricted to what can actually change the verdict:
+
+- a skill already loaded in the session is never asked for again; the message
+  says the gate is not seeing it and points at `novahiz doctor` (resolved
+  session, skill index);
+- a skill the installed index does not know (`required skill absent from index,
+  still enforced: …`) is named as unloadable and the message points at
+  `novahiz sync` / `novahiz install --yes` instead of a retry that cannot pass;
+- `novahiz-gate` is added only when it is not loaded yet;
+- when nothing can be loaded, no retry is promised;
+- the second identical failure escalates to a diagnosis, with the same facts.
+
+`src/gate-repair.ts` is the source; the installed plugin carries an identical
+inlined copy, and `tests/gate-repair.test.ts` compares the two outputs.
+
 ## Daemon resilience (P5)
 
 The plugin talks to one warm gate process over newline-delimited JSON
