@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **P11 — `novahiz_exec_php`.** Un outil MCP dédié à l'exécution de PHP : aucun shell, code passé en un seul élément d'argv, xdebug désactivé pour l'exécution, bruit de démarrage (`Failed loading …xdebug.so`) reconnu et renvoyé à part dans `noise` au lieu de polluer `stderr`. Retourne `ok`, `exitCode`, `stdout`, `stderr`, `noise`, `durationMs`, `timedOut`. Incident d'origine : chaque `php` imprimait une erreur de chargement xdebug, la commande réussissait mais la sortie devenait illisible, et le gate exigeait une skill avant la moindre sonde shell. Preuve : `tests/php-exec.test.ts` (4 tests, dont deux exécutions réelles) et `tests/mcp-gate.test.ts` (« P11 : novahiz_exec_php est exposé… »).
+
 ### Fixed
 
 - **P4 — durée de vie du commit alignée sur la session.** Un TTL de 30 minutes expirait au milieu d'une tâche longue : le gate retombait en blocage sans le dire et l'agent rechargeait des skills déjà validées. La durée par défaut passe à 12 heures, l'invalidation se fait sur changement d'empreinte ou de catégories, et `lookupCommit` expose `valid | expired | categories-changed | missing | invalid`. Le verdict porte `commitState` et, pour `expired` ou `categories-changed`, une raison explicite indiquant de relancer `novahiz_skills_commit`. Un commit écrit pour d'autres catégories n'est plus appliqué silencieusement. Preuve : `tests/skill-commit.test.ts` (« P4 : un commit expire ou hors catégorie est nommé… » et TTL à 2 h / 13 h).

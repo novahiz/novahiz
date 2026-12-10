@@ -142,6 +142,25 @@ describe("novahiz-core sans le gate", () => {
     assert.equal((response.error as Json).code, -32601);
   });
 
+  test("P11 : novahiz_exec_php est exposé et exécute une sonde", () => {
+    const [, listed] = rpc(CORE, [init, list]);
+    const tools = (listed.result as Json).tools as { name: string }[];
+    assert.ok(
+      tools.some((entry) => entry.name === "novahiz_exec_php"),
+      "novahiz_exec_php doit être exposé par novahiz-core"
+    );
+
+    const available = spawnSync("php", ["-v"], { encoding: "utf8" }).status === 0;
+    if (!available) return;
+    const response = call(CORE, "novahiz_exec_php", JSON.stringify({ code: "echo 7;" }));
+    assert.equal(response.status, 0, response.stderr);
+    const payload = JSON.parse(response.stdout.trim()) as Json;
+    const result = JSON.parse(((payload.result as Json).content as { text: string }[])[0].text) as Json;
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal(result.stdout, "7");
+    assert.ok(Array.isArray(result.noise));
+  });
+
   test("sélection advisory : status, commit, puis gate allégé", () => {
     const home = mkdtempSync(join(tmpdir(), "novahiz-core-commit-"));
     const env: Record<string, string> = {};

@@ -30,6 +30,7 @@ import { applyProposal, detect, listProposals, readProposal, sampleDb, setPropos
 import { applyRepair, repair } from "../../src/repair.ts";
 import { autoImproveState } from "../../src/autoimprove.ts";
 import { recordShortcutLedger } from "../../src/shortcuts.ts";
+import { runPhp } from "../../src/php-exec.ts";
 
 // --- P1 degradation gracieuse: la memoire ne bloque jamais l'agent ---------
 // Le schema annonce la racine projet ou le dossier memoire (canonique
@@ -439,6 +440,26 @@ const TOOLS = [
         projectRoot: { type: "string", description: "Project directory holding .novahiz/verify.json. Defaults to the server cwd." }
       },
       required: ["name"]
+    }
+  },
+  {
+    name: "novahiz_exec_php",
+    description:
+      "Run PHP code or a PHP script safely: no shell, xdebug disabled for the run, interpreter startup noise (Failed loading …xdebug) filtered and returned separately. Use it instead of a gated shell command for a one-line probe, an artisan-adjacent check or reading a value out of the app. Returns exitCode, stdout, stderr and noise; ok is true only on exit 0.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        code: { type: "string", description: "Inline PHP passed to `php -r`. Exclusive with script." },
+        script: { type: "string", description: "Path to a .php file. Exclusive with code." },
+        args: { type: "array", items: { type: "string" }, description: "Arguments for the script." },
+        cwd: { type: "string", description: "Working directory (default: the server cwd)." },
+        timeoutMs: { type: "number", description: "Timeout in milliseconds (default 30000, max 120000)." },
+        ini: {
+          type: "object",
+          description: "Extra PHP settings, as `-d key=value`.",
+          additionalProperties: { type: "string" }
+        }
+      }
     }
   },
   {
@@ -1425,6 +1446,17 @@ function callTool(name, args) {
     } finally {
       db.close();
     }
+  }
+  if (name === "novahiz_exec_php") {
+    const result = runPhp({
+      code: typeof args?.code === "string" ? args.code : undefined,
+      script: typeof args?.script === "string" ? args.script : undefined,
+      args: Array.isArray(args?.args) ? args.args.map(String) : undefined,
+      cwd: typeof args?.cwd === "string" ? args.cwd : undefined,
+      timeoutMs: Number.isFinite(args?.timeoutMs) ? Number(args.timeoutMs) : undefined,
+      ini: args?.ini && typeof args.ini === "object" && !Array.isArray(args.ini) ? args.ini : undefined
+    });
+    return toolResult(result, !result.ok);
   }
   if (name === "novahiz_evidence") {
     const db = openDb(resolve(spec.root, spec.config.dbPath));
