@@ -7,6 +7,9 @@ Novahiz.sqlite-*
 *.novahiz-bak
 build/
 node_modules/
+# Python bytecode left by the skill scripts' own tests.
+__pycache__/
+*.pyc
 *.log
 .env
 *.tgz
