@@ -219,6 +219,25 @@ export declare function shellSetting(
   whichFn?: (cmd: string, env?: NodeJS.ProcessEnv) => boolean,
 ): string;
 /**
+ * Ce Node sait-il lire TypeScript (`--experimental-strip-types`) ?
+ * `process.features.typescript` vaut false sur un build sans support (Kali,
+ * Debian) ; avant Node 22.10, la version decide (le drapeau existe des 22.6).
+ */
+export declare function canStripTypes(
+  version?: string,
+  features?: { typescript?: false | "strip" | "transform" },
+): boolean;
+/**
+ * Quelle entree CLI lancer : "source" (TS lisible et plus recente), "dist"
+ * (JS compile, meme plus ancien), ou null quand rien n'est lancable.
+ */
+export declare function cliEntryChoice(input: {
+  hasJs: boolean;
+  hasTs: boolean;
+  sourceNewer: boolean;
+  strippable: boolean;
+}): "source" | "dist" | null;
+/**
  * `--core` (local, sans reseau ni sudo), `--extras` (reseau/systeme), ou les
  * deux sans drapeau (comportement historique de `novahiz-install`).
  */
