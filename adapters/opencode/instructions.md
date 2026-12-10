@@ -50,7 +50,7 @@ The harness memory is the only one that follows you from project to project. It 
 
 ## Credentials — never ask twice, never leak
 
-The project keeps the client's credentials in an **encrypted local vault**: values in `project-memory/.credentials.vault.json` (AES-256-GCM, master key `~/.novahiz/credential-key`), metadata in a `credentials` memory slot that the prompt hook injects. The slot carries provider, field names, env variable names and account — **never a value**.
+The project keeps the client's credentials in an **encrypted local vault**: values in `project-memory/.credentials.vault.json` (AES-256-GCM, master key `~/.novahiz/credential-key`), metadata in a `credentials` memory slot that the prompt hook injects. The slot carries provider, field names, env variable names and account — **never a secret value**. A field stored with `secret: false` / `--no-secret` is configuration (a host, a port, a database name, a mail-from address): its value is safe to index and to return, so do not ask for it again.
 
 1. **Before asking** for any API key, token, connection string or password, call `credentials_lookup` (or read the `[Novahiz credentials]` block). If the provider is listed, you already have it — do not ask again.
 2. **Reveal only when needed**: `credentials_reveal` with `confirm: true`. Every reveal is appended to `project-memory/.credentials-audit.log`. Never reveal a credential just to show it.

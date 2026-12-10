@@ -95,7 +95,11 @@ export async function commandCredentials(parsed: Parsed): Promise<void> {
           label: asString(parsed.flags.label) || undefined,
           fieldLabel: asString(parsed.flags["field-label"]) || undefined,
           account: asString(parsed.flags.account) || undefined,
-          note: asString(parsed.flags.note) || undefined
+          note: asString(parsed.flags.note) || undefined,
+          // P12: a host, a port or a database name is configuration, not a
+          // secret. Declared non-secret, it shows up in the metadata index and
+          // the agent stops asking for it; omitted, the field stays secret.
+          secret: flagOn(parsed, "no-secret") ? false : undefined
         });
         emit(parsed, { memoryDir, vault: vaultPath(memoryDir), provider: summary }, () =>
           `Enregistré: ${summary.provider}/${field} (valeur chiffrée, ${value.length} caractères).\nIndex mémoire mis à jour.`
@@ -116,7 +120,10 @@ export async function commandCredentials(parsed: Parsed): Promise<void> {
             for (const summary of summaries) {
               lines.push(`  ${summary.provider}${summary.account ? ` (${summary.account})` : ""}`);
               for (const field of summary.fields) {
-                lines.push(`    ${field.name}${field.env ? ` → ${field.env}` : ""}  ${field.masked}`);
+                // P12: a non-secret field (host, port, database name) is shown
+                // in clear; a secret one keeps its mask.
+                const shown = field.secret ? field.masked : field.value;
+                lines.push(`    ${field.name}${field.env ? ` → ${field.env}` : ""}  ${shown}`);
               }
             }
             return lines.join("\n");
@@ -139,7 +146,8 @@ export async function commandCredentials(parsed: Parsed): Promise<void> {
             [
               `${provider} — métadonnées (aucune valeur affichée):`,
               ...summaries[0].fields.map(
-                (entry) => `  ${entry.name}${entry.env ? ` → ${entry.env}` : ""}  ${entry.masked}`
+                (entry) =>
+                  `  ${entry.name}${entry.env ? ` → ${entry.env}` : ""}  ${entry.secret ? entry.masked : entry.value}`
               ),
               "",
               "Ajoute --reveal pour afficher la valeur en clair."

@@ -150,6 +150,13 @@ export type StoredField = {
   /** Environment variable the application should read. */
   env?: string;
   label?: string;
+  /**
+   * P12: false marks a field the user declared non-secret (a host, a port, a
+   * database name, a mail-from address). Those may appear in the metadata
+   * index and in a lookup, so the agent stops asking for them. Absent means
+   * secret, which is the historical behaviour: masked, never indexed.
+   */
+  secret?: boolean;
   updated: string;
 };
 
@@ -328,7 +335,11 @@ export type CredentialFieldSummary = {
   env?: string;
   label?: string;
   updated: string;
+  /** True unless the field was explicitly declared non-secret. */
+  secret: boolean;
   masked: string;
+  /** Present only for a non-secret field: the value is safe to show. */
+  value?: string;
 };
 
 export type CredentialSummary = {
@@ -356,7 +367,9 @@ function summarize(record: StoredRecord): CredentialSummary {
         ...(field.env ? { env: field.env } : {}),
         ...(field.label ? { label: field.label } : {}),
         updated: field.updated,
-        masked: maskSecret(field.value)
+        secret: field.secret !== false,
+        masked: maskSecret(field.value),
+        ...(field.secret === false ? { value: field.value } : {})
       }))
   };
 }
@@ -382,6 +395,8 @@ export type SetCredentialInput = {
   fieldLabel?: string;
   account?: string;
   note?: string;
+  /** false stores the field as non-secret: shown in the index, safe to read. */
+  secret?: boolean;
   /** Skip the metadata index rebuild (used by bulk imports). */
   noIndex?: boolean;
 };
@@ -414,11 +429,15 @@ export function setCredential(input: SetCredentialInput): CredentialSummary {
     const previous = record.fields[field];
     const env = input.env?.trim() || previous?.env;
     const fieldLabel = input.fieldLabel?.trim() || previous?.label;
+    // P12: the flag is sticky once declared, and a plain re-set never silently
+    // promotes a non-secret field back to secret (or the reverse).
+    const secret = input.secret === undefined ? previous?.secret : input.secret === true ? undefined : false;
     record.fields[field] = {
       value: input.value,
       updated: stamp,
       ...(env ? { env } : {}),
-      ...(fieldLabel ? { label: fieldLabel } : {})
+      ...(fieldLabel ? { label: fieldLabel } : {}),
+      ...(secret === false ? { secret: false } : {})
     };
     payload.records[provider] = record;
     writeVaultUnlocked(input.memoryDir, payload);
@@ -510,33 +529,38 @@ export function revealCredential(input: {
 export function renderIndexDetails(records: StoredRecord[], vaultStamp: string | null = null): string {
   const lines: string[] = [
     `Coffre: ${vaultStamp ?? "aucun"}`,
-    "Aucune valeur n'est stockée ici. Les valeurs vivent dans le coffre chiffré",
+    "Les valeurs secrètes vivent dans le coffre chiffré",
     "`project-memory/.credentials.vault.json` (AES-256-GCM, clé `~/.novahiz/credential-key`).",
+    "Seuls les champs déclarés non secrets affichent leur valeur ici ; un champ secret reste masqué.",
     "",
-    "| Provider | Champ | Variable d'env | Compte | Mis à jour |",
-    "|---|---|---|---|---|"
+    "| Provider | Champ | Valeur | Variable d'env | Compte | Mis à jour |",
+    "|---|---|---|---|---|---|"
   ];
   let rows = 0;
   for (const record of records.slice().sort((a, b) => a.provider.localeCompare(b.provider))) {
     for (const [name, field] of Object.entries(record.fields).sort(([a], [b]) => a.localeCompare(b))) {
       if (rows >= MAX_INDEX_ROWS) {
-        lines.push(`| … | ${Object.keys(record.fields).length} champ(s) de plus | | | |`);
+        lines.push(`| … | ${Object.keys(record.fields).length} champ(s) de plus | | | | |`);
         return lines.join("\n");
       }
+      // P12: only a field explicitly declared non-secret shows its value here.
+      const shown = field.secret === false ? field.value.replace(/\s+/g, " ") : "(secret)";
       lines.push(
-        `| ${record.provider} | ${name} | ${field.env ?? "—"} | ${record.account ?? "—"} | ${field.updated.slice(0, 10)} |`
+        `| ${record.provider} | ${name} | ${shown} | ${field.env ?? "—"} | ${record.account ?? "—"} | ${field.updated.slice(0, 10)} |`
       );
       rows += 1;
     }
   }
-  if (rows === 0) lines.push("| — | — | — | — | — |");
+  if (rows === 0) lines.push("| — | — | — | — | — | — |");
   return lines.join("\n");
 }
 
-/** Defense in depth: a rendered index must never contain a stored value. */
+/** Defense in depth: a rendered index must never contain a secret value. */
 function assertNoValueLeak(rendered: string, payload: VaultPayload): void {
   for (const record of Object.values(payload.records)) {
     for (const [name, field] of Object.entries(record.fields)) {
+      // P12: a non-secret field is meant to appear in the index.
+      if (field.secret === false) continue;
       if (field.value.length >= 6 && rendered.includes(field.value)) {
         throw credError(
           "E_CRED_LEAK",
@@ -697,11 +721,22 @@ export function credentialIndexBlock(memoryDir: string, maxChars = 700): string[
   }
   if (summaries.length === 0) return [];
   const lines = [
-    `[Novahiz credentials] ${summaries.length} provider(s) disponible(s) — valeurs chiffrées, jamais injectées:`
+    `[Novahiz credentials] ${summaries.length} provider(s) disponible(s) — valeurs secrètes chiffrées, jamais injectées:`
   ];
   let used = lines[0].length;
   for (const summary of summaries) {
-    const names = summary.fields.map((field) => field.env ?? field.name).join(", ") || "(vide)";
+    // P12: a field declared non-secret (host, port, database name) travels with
+    // its value, so the agent never asks for it again. A secret field shows its
+    // name only.
+    const names =
+      summary.fields
+        .map((field) => {
+          const key = field.env ?? field.name;
+          if (field.secret) return key;
+          const shown = (field.value ?? "").replace(/\s+/g, " ").slice(0, 40);
+          return `${key}=${shown}`;
+        })
+        .join(", ") || "(vide)";
     const line = `- ${summary.provider}: ${names}${summary.account ? ` · compte ${summary.account}` : ""}`;
     if (used + line.length + 1 > maxChars) {
       lines.push("- …");

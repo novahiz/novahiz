@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **P12 — le coffre accepte les champs non secrets.** `setCredential` accepte `secret: false` (CLI `--no-secret`, MCP `credentials_save({ secret: { DB_HOST: false } })`). Un champ déclaré non secret — hôte, port, nom de base, adresse d'expédition — affiche sa valeur dans `credentials list/get`, dans l'index mémoire et dans `credentials_lookup`, donc l'agent ne le redemande plus. Le drapeau est collant et une réécriture sans `secret` ne repromeut pas le champ en secret. Tout champ non déclaré reste secret : `assertNoValueLeak` refuse toujours d'écrire un index contenant une valeur secrète. Incident d'origine : l'agent redemandait à chaque session l'hôte et le port de la base parce que le coffre refusait tout ce qui n'était pas un secret. Preuve : `tests/credentials.test.ts` (« P12 : un champ non secret est lisible… »).
+
 - **P11 — `novahiz_exec_php`.** Un outil MCP dédié à l'exécution de PHP : aucun shell, code passé en un seul élément d'argv, xdebug désactivé pour l'exécution, bruit de démarrage (`Failed loading …xdebug.so`) reconnu et renvoyé à part dans `noise` au lieu de polluer `stderr`. Retourne `ok`, `exitCode`, `stdout`, `stderr`, `noise`, `durationMs`, `timedOut`. Incident d'origine : chaque `php` imprimait une erreur de chargement xdebug, la commande réussissait mais la sortie devenait illisible, et le gate exigeait une skill avant la moindre sonde shell. Preuve : `tests/php-exec.test.ts` (4 tests, dont deux exécutions réelles) et `tests/mcp-gate.test.ts` (« P11 : novahiz_exec_php est exposé… »).
 
 ### Fixed

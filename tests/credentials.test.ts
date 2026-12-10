@@ -79,6 +79,53 @@ describe("credentials: la valeur reste dans le coffre, les metadonnees dans le s
     assert.equal(saved.provider, "supabase");
   });
 
+  test("P12 : un champ non secret est lisible, un champ secret reste masque", () => {
+    const { root, memoryDir } = workspace();
+    setCredential({
+      memoryDir,
+      provider: "o2switch",
+      field: "DB_HOST",
+      value: "mysql.example.net",
+      env: "DB_HOST",
+      secret: false
+    });
+    setCredential({ memoryDir, provider: "o2switch", field: "DB_PASSWORD", value: SECRET, env: "DB_PASSWORD" });
+
+    const summary = listCredentials(memoryDir)[0];
+    const host = summary.fields.find((entry) => entry.name === "DB_HOST");
+    const password = summary.fields.find((entry) => entry.name === "DB_PASSWORD");
+    assert.ok(host && password);
+    assert.equal(host!.secret, false);
+    assert.equal(host!.value, "mysql.example.net");
+    assert.equal(password!.secret, true);
+    assert.equal(password!.value, undefined);
+    assert.ok(!JSON.stringify(summary).includes(SECRET), "le champ secret a fuie dans la liste");
+
+    // L'index memoire affiche la valeur du champ non secret, jamais celle du secret.
+    const index = syncCredentialIndex(memoryDir);
+    const slotText = readFileSync(join(memoryDir, index.slot.file), "utf8");
+    assert.ok(slotText.includes("mysql.example.net"), "le champ non secret doit apparaitre dans l'index");
+    assert.ok(!slotText.includes(SECRET), "un champ secret ne doit jamais apparaitre dans l'index");
+
+    // Le bloc injecte au prompt porte la valeur non secrete, jamais la secrete.
+    const block = credentialIndexBlock(memoryDir).join("\n");
+    assert.ok(block.includes("DB_HOST=mysql.example.net"));
+    assert.ok(!block.includes(SECRET));
+
+    // L'export .env ecrit les deux champs.
+    const exported = exportEnv({ memoryDir, projectRoot: root, force: true });
+    const envFile = readFileSync(exported.path, "utf8");
+    assert.ok(envFile.includes("DB_HOST=mysql.example.net"));
+    assert.ok(envFile.includes(SECRET));
+
+    // Le drapeau est collant : un set ulterieur sans `secret` ne repromeut pas le champ.
+    setCredential({ memoryDir, provider: "o2switch", field: "DB_HOST", value: "mysql2.example.net" });
+    const again = listCredentials(memoryDir)[0].fields.find((entry) => entry.name === "DB_HOST");
+    assert.ok(again);
+    assert.equal(again!.secret, false);
+    assert.equal(again!.value, "mysql2.example.net");
+  });
+
   test("le fichier de coffre ne contient pas la valeur en clair", () => {
     const { memoryDir } = workspace();
     setCredential({ memoryDir, provider: "resend", field: "RESEND_API_KEY", value: SECRET });
@@ -199,7 +246,11 @@ describe("credentials: la valeur reste dans le coffre, les metadonnees dans le s
     assert.ok(slot.tags.includes(CREDENTIAL_TAG));
     assert.equal(credentialIndexStale(memoryDir), false, "sans coffre, rien n'est obsolete");
     const text = readFileSync(join(memoryDir, slot.file), "utf8");
-    assert.ok(text.includes("Aucune valeur"), "le slot doit annoncer qu'il ne porte pas de valeur");
+    assert.ok(
+      text.includes("Les valeurs secrètes vivent dans le coffre chiffré"),
+      "le slot doit annoncer que seules les valeurs secretes restent dans le coffre"
+    );
+    assert.ok(text.includes("champ secret reste masqué"), "le slot doit dire qu'un champ secret reste masque");
 
     const again = ensureCredentialIndexSlot(memoryDir);
     assert.equal(again.id, slot.id, "ensureCredentialIndexSlot doit etre idempotent");
@@ -267,10 +318,16 @@ describe("credentials: surface MCP declaree et servie", () => {
     assert.ok(/confirm must be true/.test(source));
   });
 
-  test("lookup ne renvoie pas de valeur", () => {
+  test("lookup ne dechiffre pas et n'expose que les champs non secrets", () => {
     const lookup = source.slice(source.indexOf('if (name === "credentials_lookup")'));
     const body = lookup.slice(0, lookup.indexOf('if (name === "credentials_reveal")'));
     assert.ok(!body.includes("revealCredential("), "lookup ne doit jamais dechiffrer");
-    assert.ok(body.includes("valuesIncluded: false"));
+    assert.ok(body.includes("field.secret === false"), "lookup doit distinguer explicitement le non secret");
+    assert.ok(body.includes("valuesIncluded"));
+  });
+
+  test("save et lookup ne renvoient une valeur que si secret:false est declare", () => {
+    assert.ok(source.includes("secret: secretMap[field] === false ? false : undefined"));
+    assert.ok(source.includes('saved.push({ name: field, env: match?.env, secret: match?.secret, masked: match?.masked, value: match?.value })'));
   });
 });

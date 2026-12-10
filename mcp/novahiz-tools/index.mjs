@@ -732,6 +732,12 @@ const TOOLS = [
           description: "Optional map of field name to environment variable name, e.g. { SUPABASE_ANON_KEY: 'SUPABASE_ANON_KEY' }.",
           additionalProperties: { type: "string" }
         },
+        secret: {
+          type: "object",
+          description:
+            "Optional map of field name to false for a value that is not a secret (a host, a port, a database name, a mail-from address). Such a field is shown in clear in the metadata index and in a lookup, so the agent stops asking for it. Omitted or true keeps the field masked.",
+          additionalProperties: { type: "boolean" }
+        },
         account: { type: "string", description: "Account or email the credential belongs to." },
         label: { type: "string", description: "Human label for the provider." },
         note: { type: "string", description: "Free note (never put a secret here)." },
@@ -1779,16 +1785,21 @@ function callTool(name, args) {
     const provider = String(args?.provider ?? "").trim().toLowerCase();
     const all = listCredentials(root);
     const matched = provider.length > 0 ? all.filter((entry) => entry.provider === provider) : all;
+    // P12: a field the user declared non-secret (host, port, database name)
+    // carries its value; a secret field stays masked and no decryption happens.
+    const hasNonSecret = matched.some((entry) => entry.fields.some((field) => field.secret === false));
     return toolResult({
       root,
       provider: provider.length > 0 ? provider : null,
       found: matched.length > 0,
       count: matched.length,
-      valuesIncluded: false,
+      valuesIncluded: hasNonSecret ? "non-secret fields only" : false,
       providers: matched,
       hint:
         matched.length > 0
-          ? "Credential exists. Reveal it only if the value is genuinely needed."
+          ? hasNonSecret
+            ? "Credential exists. Fields with secret:false are returned in clear; reveal a secret only if the value is genuinely needed."
+            : "Credential exists. Reveal it only if the value is genuinely needed."
           : "Nothing stored for this provider: ask the user, then persist it with credentials_save so the next session does not ask again."
     });
   }
@@ -1828,6 +1839,7 @@ function callTool(name, args) {
       throw new Error("Invalid params: fields must be a non-empty object mapping field name to secret value");
     }
     const envMap = args?.env && typeof args.env === "object" && !Array.isArray(args.env) ? args.env : {};
+    const secretMap = args?.secret && typeof args.secret === "object" && !Array.isArray(args.secret) ? args.secret : {};
     const account = typeof args?.account === "string" && args.account.length > 0 ? args.account : undefined;
     const label = typeof args?.label === "string" && args.label.length > 0 ? args.label : undefined;
     const note = typeof args?.note === "string" && args.note.length > 0 ? args.note : undefined;
@@ -1840,20 +1852,24 @@ function callTool(name, args) {
         field,
         value,
         env: typeof envMap[field] === "string" ? envMap[field] : undefined,
+        // P12: explicit false = non-secret field, safe to display and index.
+        secret: secretMap[field] === false ? false : undefined,
         account,
         label,
         note,
         noIndex: true
       });
       const match = summary.fields.find((entry) => entry.name === field);
-      saved.push({ name: field, env: match?.env, masked: match?.masked });
+      saved.push({ name: field, env: match?.env, secret: match?.secret, masked: match?.masked, value: match?.value });
     }
     const index = syncCredentialIndex(root);
+    const anyNonSecret = saved.some((entry) => entry.secret === false);
     return toolResult({
       root,
       provider: provider.toLowerCase(),
       saved,
-      valuesIncluded: false,
+      // P12: only a field declared non-secret is echoed back in clear.
+      valuesIncluded: anyNonSecret ? "non-secret fields only" : false,
       indexSlot: index.slot.id,
       indexChanged: index.changed
     });
