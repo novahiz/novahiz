@@ -275,6 +275,27 @@ its pending requests failed closed and the child killed; the next call respawns.
 A timeout still kills the child, and every failure path returns `spawnError`,
 which the caller turns into a deny.
 
+## Read-only diagnostics (P6)
+
+A shell command is exempt from the gate only when it provably cannot write.
+The check stays conservative: an unknown command, a chain, a redirect or a
+substitution keeps the command gated. P6 extends the proven set to the
+diagnostics an agent actually runs while investigating:
+
+| Family | Read form | Still gated |
+|---|---|---|
+| `git` | `remote -v`, `tag -l`, `config --get/--list`, `stash list/show`, `worktree list`, `reflog [show]`, `shortlog`, `cat-file`, `count-objects` | `tag <name>`, `remote add`, `config key value`, bare `stash`, `stash pop/drop`, `worktree add` |
+| `find` | any predicate except the writing ones | `-exec`, `-execdir`, `-ok`, `-delete`, `-fprint*`, `-fls` |
+| `docker` | `ps`, `images`, `logs`, `inspect`, `version`, `info`, `history`, `top`, `port`, `diff`, `compose ps/logs/config/top/images` | `run`, `exec`, `compose up/down/restart` |
+| `php` | `-v`, `--version`, `-l <file>` | running code, `artisan migrate` |
+| `composer` | `--version`, `show`, `diagnose`, `validate`, `licenses`, `why`, `outdated`, `search` | `install`, `require`, `update` |
+| `npm/pnpm/yarn` | `--version`, `ls`, `view`, `outdated`, `audit` (without `fix`), check scripts | `install`, `audit fix`, `ls --fix` |
+| `pip` | `list`, `show`, `freeze`, `check` | `install` |
+| readers | `netstat`, `ipconfig`, `ping`, `nslookup`, `printenv`, `uname`, `sha256sum`, `tree`, `which`, `Get-Command` | anything that writes |
+
+A destructive command is still checked before this exemption, and a pipeline is
+still exempt only when its source is read-only and every stage is a formatter.
+
 ## Escape hatch
 
 Set `NOVAHIZ_GATE=off` (or `NOVAHIZ_GATE=0`) to disable the gate entirely for a session.

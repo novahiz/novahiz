@@ -29,7 +29,87 @@ describe("readonly: commandes shell en lecture seule", () => {
       "git -c core.pager=calc log",
       "git --exec-path=C:/evil status",
       "git diff --output=out.txt",
-      "git stash list"
+      "git tag v1.0.0",
+      "git tag -d v1.0.0",
+      "git remote add origin https://x",
+      "git config user.name x",
+      "git stash",
+      "git stash pop",
+      "git worktree add ../x",
+      "git reflog expire --all"
+    ]) {
+      assert.equal(isReadOnlyCommand(command), false, command);
+    }
+  });
+
+  test("P6 : les sous-commandes de diagnostic git en lecture seule", () => {
+    for (const command of [
+      "git remote -v",
+      "git remote",
+      "git tag",
+      "git tag -l v0.*",
+      "git stash list",
+      "git stash show",
+      "git worktree list",
+      "git reflog",
+      "git config --get user.name",
+      "git config --list",
+      "git shortlog -sn"
+    ]) {
+      assert.equal(isReadOnlyCommand(command), true, command);
+    }
+    for (const command of ["git remote prune origin", "git tag -a v1 -m x", "git config core.autocrlf true", "git stash drop"]) {
+      assert.equal(isReadOnlyCommand(command), false, command);
+    }
+  });
+
+  test("P6 : familles diagnostiques, forme lectrice seulement", () => {
+    for (const command of [
+      "find . -name '*.ts'",
+      "find src -type f -newer package.json",
+      "docker ps",
+      "docker images",
+      "docker logs -f api",
+      "docker inspect api",
+      "docker compose ps",
+      "docker compose logs api",
+      "composer show",
+      "composer diagnose",
+      "composer validate",
+      "composer --version",
+      "php -v",
+      "php -l src/index.php",
+      "pip list",
+      "pip show requests",
+      "npm ls",
+      "npm view novahiz",
+      "npm outdated",
+      "npm audit",
+      "netstat -ano",
+      "ipconfig /all",
+      "printenv PATH",
+      "uname -a",
+      "sha256sum release.zip",
+      "which node",
+      "Get-Command node"
+    ]) {
+      assert.equal(isReadOnlyCommand(command), true, command);
+    }
+    for (const command of [
+      "find . -delete",
+      "find . -exec rm {} +",
+      "find . -fprint out.txt",
+      "docker run -it ubuntu",
+      "docker compose down",
+      "docker compose up",
+      "composer install",
+      "composer require x/y",
+      "php artisan migrate",
+      "php src/index.php",
+      "pip install requests",
+      "npm audit fix",
+      "npm install",
+      "npm ls --fix"
     ]) {
       assert.equal(isReadOnlyCommand(command), false, command);
     }

@@ -101,6 +101,18 @@ const SIMPLE_READ_ONLY = new Set([
   "grep",
   "findstr",
   "jq",
+  // Diagnostics: they read the machine or the network, never write it.
+  "netstat",
+  "ipconfig",
+  "ifconfig",
+  "ping",
+  "nslookup",
+  "printenv",
+  "uname",
+  "md5sum",
+  "sha256sum",
+  "tree",
+  "which",
   // PowerShell readers and their aliases
   "get-childitem",
   "gci",
@@ -115,6 +127,8 @@ const SIMPLE_READ_ONLY = new Set([
   "select-string",
   "compare-object",
   "write-output",
+  "get-command",
+  "get-member",
   // Session / host facts
   "whoami",
   "hostname",
@@ -130,11 +144,58 @@ const GIT_READ_ONLY = new Set([
   "rev-parse",
   "ls-files",
   "blame",
-  "describe"
+  "describe",
+  "shortlog",
+  "count-objects",
+  "cat-file"
 ]);
 
 /** `git branch` only lists; every flag that creates, moves or deletes is out. */
 const GIT_BRANCH_LIST_FLAGS = new Set(["-a", "-r", "-v", "-vv", "--list", "--show-current", "--no-color"]);
+
+/**
+ * P6: subcommands that read by default but write with a flag or a positional.
+ * Each one is checked conservatively: an argument that is not a known read
+ * form keeps the command gated.
+ */
+function gitSubcommandIsReadOnly(sub: string, rest: string[]): boolean {
+  if (sub === "branch") return rest.every((flag) => GIT_BRANCH_LIST_FLAGS.has(flag));
+  if (sub === "remote") return rest.length === 0 || rest.every((token) => token === "-v" || token === "--verbose");
+  if (sub === "tag") {
+    if (rest.length === 0) return true;
+    // `git tag -l [pattern]` lists; `git tag name [commit]` creates.
+    const listIndex = rest.findIndex((token) => token === "-l" || token === "--list" || token === "-n");
+    return listIndex === 0 && rest.slice(1).every((token) => !token.startsWith("-"));
+  }
+  if (sub === "stash") return rest[0] === "list" || rest[0] === "show";
+  if (sub === "worktree") return rest[0] === "list";
+  if (sub === "reflog") return rest.length === 0 || rest[0] === "show";
+  if (sub === "config") {
+    // `git config key value` writes; only explicit read flags pass.
+    return rest.some((token) => ["--get", "--get-all", "--get-regexp", "--list", "-l"].includes(token));
+  }
+  return GIT_READ_ONLY.has(sub);
+}
+
+/** `find` prints by default; these predicates execute or write. */
+const FIND_WRITE_PREDICATES = /^-(exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls)$/;
+
+const DOCKER_READ_ONLY = new Set(["ps", "images", "logs", "inspect", "version", "info", "history", "top", "port", "diff"]);
+const DOCKER_COMPOSE_READ_ONLY = new Set(["ps", "logs", "config", "top", "images"]);
+
+const COMPOSER_READ_ONLY = new Set([
+  "show",
+  "diagnose",
+  "validate",
+  "check-platform-reqs",
+  "licenses",
+  "why",
+  "depends",
+  "outdated",
+  "search"
+]);
+const NPM_READ_ONLY = new Set(["ls", "list", "view", "outdated", "audit"]);
+const PIP_READ_ONLY = new Set(["list", "show", "freeze", "check"]);
 
 function normalizeCommand(token: string): string {
   return token.replace(/^["']|["']$/g, "").toLowerCase().replace(/\.exe$/, "");
@@ -189,10 +250,7 @@ function gitIsReadOnly(tokens: string[]): boolean {
   }
   const sub = tokens[index]?.toLowerCase();
   if (!sub) return false;
-  if (sub === "branch") {
-    return tokens.slice(index + 1).every((flag) => GIT_BRANCH_LIST_FLAGS.has(flag));
-  }
-  return GIT_READ_ONLY.has(sub);
+  return gitSubcommandIsReadOnly(sub, tokens.slice(index + 1));
 }
 
 export function isReadOnlyCommand(command: string): boolean {
@@ -220,12 +278,35 @@ export function isReadOnlyCommand(command: string): boolean {
   if (cmd.length === 0) return false;
 
   if (cmd === "git") return gitIsReadOnly(tokens);
+  // P6: diagnostic families. Each one is read-only only in its known read form;
+  // anything else stays gated.
+  if (cmd === "find") return !tokens.some((token) => FIND_WRITE_PREDICATES.test(token));
+  if (cmd === "docker") {
+    if (tokens[1] === "compose") return DOCKER_COMPOSE_READ_ONLY.has((tokens[2] ?? "").toLowerCase());
+    return DOCKER_READ_ONLY.has((tokens[1] ?? "").toLowerCase());
+  }
+  if (cmd === "composer") {
+    return argsAreVersionOnly(tokens) || COMPOSER_READ_ONLY.has((tokens[1] ?? "").toLowerCase());
+  }
+  if (cmd === "php") {
+    // `php -v` and `php -l <file>` read; running code stays gated.
+    return argsAreVersionOnly(tokens) || tokens[1] === "-l";
+  }
+  if (cmd === "pip" || cmd === "pip3") {
+    return PIP_READ_ONLY.has((tokens[1] ?? "").toLowerCase());
+  }
   // Runtimes and package managers: a version probe, or a check script.
   if (["npm", "pnpm", "yarn"].includes(cmd)) {
-    return argsAreVersionOnly(tokens) || scriptIsReadOnly(tokens);
+    const sub = (tokens[1] ?? "").toLowerCase();
+    return (
+      argsAreVersionOnly(tokens) ||
+      scriptIsReadOnly(tokens) ||
+      (NPM_READ_ONLY.has(sub) &&
+        !tokens.slice(2).some((token) => /^--?fix$/i.test(token) || token.toLowerCase() === "fix"))
+    );
   }
   if (cmd === "npx") return npxIsReadOnly(tokens);
-  if (["node", "python", "python3", "py", "dart", "go", "cargo", "rustc", "java"].includes(cmd)) {
+  if (["node", "python", "python3", "py", "dart", "go", "cargo", "rustc", "java", "bun", "deno", "dotnet", "ruby", "perl"].includes(cmd)) {
     return argsAreVersionOnly(tokens);
   }
   return SIMPLE_READ_ONLY.has(cmd);
