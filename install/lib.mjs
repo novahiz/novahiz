@@ -839,6 +839,41 @@ export function shellSetting(env = process.env, platform = process.platform, whi
 }
 
 /**
+ * Ce Node sait-il lire TypeScript (`--experimental-strip-types`) ?
+ *
+ * Mesure 2026-12-10 sous WSL (Kali, Node 24.19) : l'installateur preferait
+ * `src/cli.ts` a `dist/cli.js` parce que la source etait plus recente, et chaque
+ * appel mourait sur `ERR_NO_TYPESCRIPT` (« Node.js is not compiled with
+ * TypeScript support »). `process.features.typescript` existe depuis Node 22.10
+ * et vaut `false` exactement dans ce cas. Avant 22.10, le drapeau existe a
+ * partir de 22.6 : c'est la seule information disponible.
+ */
+export function canStripTypes(version = process.versions.node, features = process.features) {
+  const feature = features?.typescript;
+  if (feature !== undefined) return feature !== false;
+  const [major, minor] = String(version)
+    .split(".")
+    .map((part) => Number.parseInt(part, 10) || 0);
+  return major > 22 || (major === 22 && minor >= 6);
+}
+
+/**
+ * Quelle entree CLI lancer : la source TS ou le JS compile de `dist` ?
+ *
+ * - `source` quand ce Node sait lire TypeScript et que la source est plus
+ *   recente que `dist` (un checkout de developpement a toujours ce decalage) ;
+ * - `dist` sinon, meme si la source est plus recente : un dist legerement
+ *   ancien reste un CLI qui marche, la source sur un Node sans support meurt ;
+ * - `null` quand rien n'est lancable.
+ */
+export function cliEntryChoice({ hasJs, hasTs, sourceNewer, strippable }) {
+  if (hasTs && strippable && (!hasJs || sourceNewer)) return "source";
+  if (hasJs) return "dist";
+  if (hasTs && strippable) return "source";
+  return null;
+}
+
+/**
  * Mode de l'installateur.
  *
  * - `--core` : la partie locale et sure (copie du core, skills, plugin, agent,

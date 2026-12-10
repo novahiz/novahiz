@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { describe, test } from "node:test";
 
 import { installMode, shellSetting, which } from "../install/lib.mjs";
+import { canStripTypes, cliEntryChoice } from "../install/lib.mjs";
 import { manualCoreBootstrap } from "../src/deps.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -37,6 +38,37 @@ describe("installMode", () => {
 
   test("un drapeau a false ne compte pas", () => {
     assert.deepEqual(installMode({ core: false }), { core: true, extras: true, mode: "all" });
+  });
+});
+
+describe("entree CLI de l'installateur : source TS seulement si ce Node la lit", () => {
+  // Mesure 2026-12-10 sous WSL Kali (Node 24.19) : Node annonce
+  // ERR_NO_TYPESCRIPT et l'installateur restait bloque sur src/cli.ts parce que
+  // la source est toujours plus recente que dist dans un checkout.
+  test("canStripTypes suit process.features.typescript", () => {
+    assert.equal(canStripTypes("24.19.0", { typescript: false }), false);
+    assert.equal(canStripTypes("24.19.0", { typescript: "strip" }), true);
+    assert.equal(canStripTypes("24.19.0", { typescript: "transform" }), true);
+    // Avant 22.10 la fonctionnalite n'est pas exposee : le drapeau existe des 22.6.
+    assert.equal(canStripTypes("20.11.0", {}), false);
+    assert.equal(canStripTypes("22.5.0", {}), false);
+    assert.equal(canStripTypes("22.6.0", {}), true);
+    assert.equal(canStripTypes("23.0.0", {}), true);
+  });
+
+  test("la source ne gagne jamais contre dist sur un Node sans support TS", () => {
+    assert.equal(
+      cliEntryChoice({ hasJs: true, hasTs: true, sourceNewer: true, strippable: false }),
+      "dist"
+    );
+    assert.equal(cliEntryChoice({ hasJs: false, hasTs: true, sourceNewer: false, strippable: false }), null);
+    assert.equal(cliEntryChoice({ hasJs: true, hasTs: false, sourceNewer: false, strippable: false }), "dist");
+  });
+
+  test("la source gagne quand elle est lisible et plus recente, dist sinon", () => {
+    assert.equal(cliEntryChoice({ hasJs: true, hasTs: true, sourceNewer: true, strippable: true }), "source");
+    assert.equal(cliEntryChoice({ hasJs: true, hasTs: true, sourceNewer: false, strippable: true }), "dist");
+    assert.equal(cliEntryChoice({ hasJs: false, hasTs: true, sourceNewer: false, strippable: true }), "source");
   });
 });
 

@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Installateur sur Linux : ne jamais préférer `src/cli.ts` à `dist/cli.js` quand ce Node ne sait pas lire TypeScript.** Mesuré sous WSL (Kali, Node 24.19) : `process.features.typescript` vaut `false`, `--experimental-strip-types` meurt sur `ERR_NO_TYPESCRIPT`, et l'installateur choisissait pourtant la source (toujours plus récente que `dist` dans un checkout) : `sync`, le seed documentaire et `second-memory init` échouaient. `canStripTypes()` et `cliEntryChoice()` vivent désormais dans `install/lib.mjs` ; sans support TypeScript, `dist` gagne même s'il est plus ancien. Preuve : `tests/install-modes.test.ts` (3 tests), sonde réelle sous WSL (`features.typescript false` → choix `dist`) et `node …/dist/cli.js sync` fonctionnel sur cette machine (159 skills scannées).
+
 ## [0.23.0] - 2026-12-10
 
 ### Added

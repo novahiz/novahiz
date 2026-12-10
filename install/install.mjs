@@ -10,7 +10,9 @@ import { resolveAgentDesktopBinary } from "../mcp/agent-desktop/resolve.mjs";
 import {
   AUTONOMY_PERMISSIONS,
   AUTONOMY_POLICIES,
+  canStripTypes,
   cleanupPreviousInstall,
+  cliEntryChoice,
   copyFileWithBackup,
   copyInto,
   defaultConfig,
@@ -84,12 +86,17 @@ function cliSpawnArgs(home, ...args) {
   // `dist` est un artefact de build : dans un checkout de developpement il peut
   // dater de plusieurs heures, et l'installateur executerait alors un CLI sans
   // les commandes qu'il vient d'ajouter. On prend la source quand elle est plus
-  // recente ; `src` est publiee avec le paquet.
-  if (hasJs && hasTs && newestMtime(srcDir) > statSync(cliJs).mtimeMs) {
-    return [process.execPath, "--experimental-strip-types", cliTs, ...args];
-  }
-  if (hasJs) return [process.execPath, cliJs, ...args];
-  if (hasTs) return [process.execPath, "--experimental-strip-types", cliTs, ...args];
+  // recente, mais seulement si ce Node sait lire TypeScript : sur un build sans
+  // support (Kali, Debian), --experimental-strip-types meurt sur
+  // ERR_NO_TYPESCRIPT et un dist legerement ancien vaut mieux qu'aucun CLI.
+  const choice = cliEntryChoice({
+    hasJs,
+    hasTs,
+    sourceNewer: hasJs && hasTs ? newestMtime(srcDir) > statSync(cliJs).mtimeMs : false,
+    strippable: canStripTypes()
+  });
+  if (choice === "source") return [process.execPath, "--experimental-strip-types", cliTs, ...args];
+  if (choice === "dist") return [process.execPath, cliJs, ...args];
   return null;
 }
 
