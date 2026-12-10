@@ -54,7 +54,11 @@ if (tsc) {
   process.stdout.write("[ci] typescript absent de node_modules : typecheck saute (npm install d'abord)\n");
 }
 if (!skipTests) {
-  steps.push(["tests (node --test)", [process.execPath, "--experimental-strip-types", "--test"]]);
+  // Same scope as `npm test`: the project's own suite. Without the glob, the
+  // Node test runner also discovers vendor/ and skills/ test files (measured
+  // 2026-12-10: 1936 tests instead of 1419, 86 failures none of them in
+  // tests/), which made the local CI red for reasons the project does not own.
+  steps.push(["tests (node --test)", [process.execPath, "--experimental-strip-types", "--test", "tests/*.test.ts"]]);
 }
 
 if (steps.length === 0) {
