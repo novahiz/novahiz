@@ -215,6 +215,27 @@ Step 3 never guesses between two live sessions: an ambiguous project resolves to
 gate verdicts now expose `session` and `sessionSource` (`argument`, `env`,
 `default-for-project`, `default`) so a mismatch is visible instead of silent.
 
+## Advisory selection (P3)
+
+A commit records which advisory skills the model keeps. Before P3, a commit had
+to justify skipping every advisory skill of the declared categories — including
+steps the roadmap never applies to the file being edited.
+
+`novahiz_skills_commit` (and `novahiz_skills_status`) now accept the target
+`file` and the `prompt`. When both are present, the server runs the gate itself
+on that target and stores the **proposed set**: the non-mandatory skills the
+gate would require. A drop reason is then required only for skills in that set.
+
+- The set is computed by `evaluateGate`, never supplied by the agent, so it
+  cannot be used to waive a rule.
+- An id outside the category's advisory set is refused
+  (`skill non proposée pour ces catégories`).
+- Without a file, or for a commit written before this change (no `proposed`
+  field), validation keeps its historical strictness: every advisory skill of
+  the category must be selected or dropped with a reason.
+- `readCommit` revalidates an entry against its own stored `proposed` set, so a
+  hand-edited store cannot claim a narrower set than the catalogue allows.
+
 ## Escape hatch
 
 Set `NOVAHIZ_GATE=off` (or `NOVAHIZ_GATE=0`) to disable the gate entirely for a session.

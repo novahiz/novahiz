@@ -28,6 +28,17 @@ export type SkillCommit = {
   selected: string[];
   dropped: DroppedSkill[];
   categories: string[];
+  /**
+   * P3: the advisory skills that were actually offered for this target.
+   *
+   * Incident: a commit had to carry a written reason for every advisory skill
+   * of the category, including steps the roadmap never proposed for the file
+   * being edited. The list is written by the caller (the status tool, which
+   * knows the prompt, the category and the file) and validated against the
+   * catalogue: an id outside the category's advisory set is refused. Absent,
+   * validation keeps its historical strictness.
+   */
+  proposed?: string[];
   createdAt: string;
   expiresAt: string;
 };
@@ -119,7 +130,7 @@ export function readCommit(
     // Un store édité à la main peut contenir selected/dropped contradictoires.
     const selected = new Set(entry.selected);
     if (entry.dropped.some((item) => selected.has(item.skill))) continue;
-    if (spec && !validateSelection(entry, spec).ok) continue;
+    if (spec && !validateSelection(entry, spec, undefined, { proposed: entry.proposed }).ok) continue;
     // Le plus récent gagne en cas de commits multiples.
     if (!found || created > Date.parse(found.createdAt)) found = entry;
   }
@@ -131,7 +142,8 @@ export type ValidationResult = { ok: true } | { ok: false; errors: string[] };
 export function validateSelection(
   input: { selected?: unknown; dropped?: unknown; categories?: unknown },
   spec: Spec,
-  installed?: Set<string>
+  installed?: Set<string>,
+  options?: { proposed?: unknown }
 ): ValidationResult {
   const errors: string[] = [];
   const selected = Array.isArray(input.selected) ? input.selected : null;
@@ -189,7 +201,29 @@ export function validateSelection(
     }
   }
   const droppedSkills = new Set(droppedItems.map((item) => item.skill));
-  for (const skill of advisory) {
+  /*
+   * P3: only a skill that was actually proposed must be selected or dropped
+   * with a reason. `proposed` narrows the requirement; it never widens it and
+   * never lets a caller invent a skill outside the category's advisory set.
+   * Without `proposed`, the historical rule (every advisory skill) stands, so
+   * an old commit keeps its strict validation.
+   */
+  let required = advisory;
+  if (options?.proposed !== undefined) {
+    const raw = options.proposed;
+    if (!Array.isArray(raw) || !raw.every((item) => typeof item === "string" && item.trim())) {
+      errors.push("proposed doit être une liste d'identifiants de skills");
+    } else {
+      const proposedSet = new Set<string>(raw);
+      for (const skill of proposedSet) {
+        if (!advisory.has(skill) && !mandatory.has(skill)) {
+          errors.push(`skill non proposée pour ces catégories : ${skill}`);
+        }
+      }
+      required = new Set([...advisory].filter((skill) => proposedSet.has(skill)));
+    }
+  }
+  for (const skill of required) {
     if (!selectedSet.has(skill) && !droppedSkills.has(skill)) {
       errors.push(`une raison est obligatoire pour écarter ${skill} (ajoute-la dans dropped)`);
     }
@@ -206,6 +240,7 @@ export function writeCommit(
     selected: string[];
     dropped: DroppedSkill[];
     categories?: string[];
+    proposed?: string[];
     ttlMs?: number;
   },
   now = Date.now()
@@ -217,6 +252,7 @@ export function writeCommit(
     selected: [...new Set(input.selected)],
     dropped: input.dropped.map((item) => ({ skill: item.skill, reason: item.reason.trim() })),
     categories: input.categories ?? [],
+    ...(Array.isArray(input.proposed) ? { proposed: [...new Set(input.proposed)] } : {}),
     createdAt: new Date(now).toISOString(),
     expiresAt: new Date(now + ttl).toISOString(),
   };

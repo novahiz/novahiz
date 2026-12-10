@@ -203,4 +203,62 @@ describe("novahiz-core sans le gate", () => {
       rmSync(home, { recursive: true, force: true });
     }
   });
+
+  test("P3 : avec un fichier, seules les skills proposees doivent etre justifiees", () => {
+    const home = mkdtempSync(join(tmpdir(), "novahiz-core-proposed-"));
+    const env: Record<string, string> = {};
+    try {
+      const prompt = "corriger le rendu du composant";
+      const file = join(process.cwd(), "src", "probe.ts");
+      const status = callIn(CORE, "novahiz_skills_status", JSON.stringify({ prompt, category: "code", file, home }), env);
+      const statusPayload = JSON.parse(((status.result as Json).content as { text: string }[])[0].text) as Json;
+      const proposed = statusPayload.proposed as string[];
+      assert.ok(Array.isArray(proposed), JSON.stringify(statusPayload));
+      assert.ok(proposed.length > 0, "le gate doit proposer au moins une skill advisory pour src/probe.ts en code");
+
+      // Rien n'est ecarte : le commit doit etre refuse, la raison manque pour
+      // chacune des skills que ce fichier exige reellement.
+      const missing = callIn(
+        CORE,
+        "novahiz_skills_commit",
+        JSON.stringify({
+          fingerprint: statusPayload.fingerprint,
+          file,
+          prompt,
+          home,
+          selected: [proposed[0]],
+          dropped: [],
+          categories: ["code"]
+        }),
+        env
+      );
+      const missingPayload = JSON.parse(((missing.result as Json).content as { text: string }[])[0].text) as Json;
+      assert.equal(missingPayload.ok, false);
+      assert.ok(
+        (missingPayload.errors as string[]).some((error) => proposed.some((skill) => error.includes(skill))),
+        JSON.stringify(missingPayload.errors)
+      );
+
+      const commit = callIn(
+        CORE,
+        "novahiz_skills_commit",
+        JSON.stringify({
+          fingerprint: statusPayload.fingerprint,
+          file,
+          prompt,
+          home,
+          selected: [proposed[0]],
+          dropped: proposed.slice(1).map((skill) => ({ skill, reason: "étape sans rapport avec ce correctif" })),
+          categories: ["code"]
+        }),
+        env
+      );
+      const commitPayload = JSON.parse(((commit.result as Json).content as { text: string }[])[0].text) as Json;
+      assert.equal(commitPayload.ok, true, JSON.stringify(commitPayload));
+      assert.deepEqual(commitPayload.proposed, proposed);
+      assert.deepEqual((commitPayload.commit as Json).proposed, proposed);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
 });

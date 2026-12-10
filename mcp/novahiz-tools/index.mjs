@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, sep } from "node:path";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { classify, annotateRoadmap } from "../../src/classify.ts";
+import { evaluateGate } from "../../src/gate.ts";
 import { loadSpec } from "../../src/spec.ts";
 import { loadCatalog, loadInstalledSkills } from "../../src/catalog.ts";
 import { rankSkills } from "../../src/relevance.ts";
@@ -56,6 +57,39 @@ function resolveToolSession(raw, spec) {
     return resolveSessionId(raw, { db, projectRoot: process.cwd() });
   } finally {
     if (db) db.close();
+  }
+}
+
+/**
+ * P3: the advisory skills this target would actually demand, computed by the
+ * gate itself.
+ *
+ * Incident: a commit had to justify skipping every advisory skill of the
+ * category, including steps the roadmap never applies to the file. The
+ * required set depends on the file and the tier, so only the gate can say it.
+ * Without a file the set is unknowable here and the caller keeps the strict
+ * validation. The result is never agent-supplied: it is the gate's own verdict
+ * filtered to non-mandatory skills, so it cannot be used to waive a rule.
+ */
+function proposedForTarget(spec, categories, file, prompt) {
+  if (!file || categories.length === 0) return undefined;
+  try {
+    const prediction = evaluateGate({
+      tool: "edit",
+      filePath: file,
+      content: "x".repeat(300),
+      prompt,
+      categories,
+      tier: "full",
+      loadedSkills: [],
+      installedSkills: new Set(),
+      installedIndexAvailable: true,
+      spec
+    });
+    const mandatory = mandatorySkills(spec);
+    return [...new Set(prediction.requiredSkills.filter((skill) => !mandatory.has(skill)))];
+  } catch {
+    return undefined;
   }
 }
 
@@ -361,6 +395,12 @@ const TOOLS = [
         },
         fingerprint: { type: "string", description: "Fingerprint of the rewritten prompt (novahiz_skills_status returns the expected value)." },
         categories: { type: "array", items: { type: "string" }, description: "Categories from the classification." },
+        file: {
+          type: "string",
+          description:
+            "Target file. When given, the gate computes which advisory skills this target actually demands and requires a reason only for those. Without it, every advisory skill of the categories must be selected or dropped."
+        },
+        prompt: { type: "string", description: "The rewritten prompt the fingerprint was computed from, used to classify the target for the proposed set." },
         session: { type: "string", description: "Session id; omit for the default session." },
         home: { type: "string", description: "Novahiz home holding skill-commit.json (default: NOVAHIZ_HOME or ~/.config/novahiz)." },
         ttlMs: { type: "number", description: "Lifetime in ms, capped at 30 min (default 30 min)." }
@@ -377,6 +417,7 @@ const TOOLS = [
       properties: {
         category: { type: "string", description: "Category id from the classifier." },
         prompt: { type: "string", description: "Rewritten prompt to fingerprint." },
+        file: { type: "string", description: "Target file; when given, the response lists the advisory skills this target would demand (the proposed set)." },
         session: { type: "string", description: "Session id; omit for the default session." },
         home: { type: "string", description: "Novahiz home holding skill-commit.json (default: NOVAHIZ_HOME or ~/.config/novahiz)." },
         maxChars: { type: "number", description: "Character budget for the skill pack (default 12000)." }
@@ -1082,12 +1123,21 @@ function callTool(name, args) {
       category,
       maxChars: Number.isFinite(args?.maxChars) ? Number(args.maxChars) : undefined
     });
+    // P3: show what a commit will have to justify, for the real target.
+    const statusFile = typeof args?.file === "string" ? args.file : "";
+    const statusProposed = proposedForTarget(
+      spec,
+      category ? [category] : [],
+      statusFile,
+      args?.prompt ? String(args.prompt) : ""
+    );
     return toolResult({
       category,
       session,
       sessionSource: resolved.source,
       fingerprint,
       pack,
+      proposed: statusProposed ?? null,
       selection: fingerprint ? readCommit(home, session, fingerprint, Date.now(), spec) : null,
       mandatory: [...mandatorySkills(spec)]
     });
@@ -1100,10 +1150,16 @@ function callTool(name, args) {
     const selected = Array.isArray(args?.selected) ? args.selected.map(String) : [];
     const dropped = Array.isArray(args?.dropped) ? args.dropped : [];
     const categories = Array.isArray(args?.categories) ? args.categories.map(String) : [];
+    // P3: with a file, the gate computes which advisory skills this target
+    // actually demands; a reason is then required only for those.
+    const file = typeof args?.file === "string" ? args.file : "";
+    const prompt = typeof args?.prompt === "string" ? args.prompt : "";
+    const proposed = proposedForTarget(spec, categories, file, prompt);
     const validation = validateSelection(
       { selected, dropped, categories },
       spec,
-      loadInstalledSkills(spec).skills
+      loadInstalledSkills(spec).skills,
+      { proposed }
     );
     if (!validation.ok) return toolResult({ ok: false, errors: validation.errors });
     const entry = writeCommit(args?.home ? String(args.home) : defaultHome(), {
@@ -1112,9 +1168,10 @@ function callTool(name, args) {
       selected,
       dropped,
       categories,
+      proposed,
       ttlMs: Number.isFinite(args?.ttlMs) ? Number(args.ttlMs) : undefined
     });
-    return toolResult({ ok: true, session, sessionSource: resolved.source, commit: entry });
+    return toolResult({ ok: true, session, sessionSource: resolved.source, proposed: proposed ?? null, commit: entry });
   }
   if (name === "novahiz_task") {
     const action = String(args?.action ?? "status");

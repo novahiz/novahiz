@@ -142,6 +142,80 @@ test("une skill advisory omise exige une raison dans dropped", () => {
   assert.equal(withReason.ok, true, JSON.stringify(withReason));
 });
 
+test("P3 : une raison n'est exigee que pour les skills reellement proposees", () => {
+  const mandatory = mandatorySkills(spec);
+  const general = spec.categories.find((category) => category.id === "general");
+  assert.ok(general);
+  const advisory = [...new Set((general.roadmap?.steps ?? [])
+    .flatMap((step) => step.requireSkills ?? [])
+    .filter((skill) => !mandatory.has(skill)))];
+  assert.ok(advisory.length > 0, "la categorie general doit proposer au moins une skill advisory");
+
+  // Un sous-ensemble vide est propose : aucune raison n'est exigee.
+  const narrowed = validateSelection(
+    { selected: [...mandatory], categories: ["general"], dropped: [] },
+    spec,
+    undefined,
+    { proposed: [] }
+  );
+  assert.equal(narrowed.ok, true, JSON.stringify(narrowed));
+
+  // Une skill proposee et non selectionnee reste bloquante.
+  const stillRequired = validateSelection(
+    { selected: [...mandatory], categories: ["general"], dropped: [] },
+    spec,
+    undefined,
+    { proposed: advisory }
+  );
+  assert.equal(stillRequired.ok, false);
+  if (!stillRequired.ok) {
+    assert.ok(stillRequired.errors.some((error) => error.includes(advisory[0])));
+  }
+
+  // Un identifiant hors du set advisory de la categorie est refuse : le
+  // resolveur ne peut pas servir a blanchir une skill inventee.
+  const invented = validateSelection(
+    { selected: [...mandatory], categories: ["general"], dropped: [] },
+    spec,
+    undefined,
+    { proposed: ["novahiz-inventee"] }
+  );
+  assert.equal(invented.ok, false);
+  if (!invented.ok) assert.ok(invented.errors.some((error) => error.includes("novahiz-inventee")));
+
+  // Sans `proposed`, la regle historique reste stricte (compatibilite).
+  const legacy = validateSelection({ selected: [...mandatory], categories: ["general"], dropped: [] }, spec);
+  assert.equal(legacy.ok, false);
+});
+
+test("P3 : un commit ecrit avec proposed reste lisible et valide", () => {
+  const home = tempHome();
+  try {
+    const mandatory = mandatorySkills(spec);
+    const general = spec.categories.find((category) => category.id === "general");
+    assert.ok(general);
+    const advisory = (general.roadmap?.steps ?? [])
+      .flatMap((step) => step.requireSkills ?? [])
+      .find((skill) => !mandatory.has(skill));
+    assert.ok(advisory);
+    const fingerprint = fingerprintOf("correctif cible P3");
+    const entry = writeCommit(home, {
+      session: "session-p3",
+      fingerprint,
+      selected: [...mandatory],
+      dropped: [],
+      categories: ["general"],
+      proposed: [advisory]
+    });
+    assert.deepEqual(entry.proposed, [advisory]);
+    // readCommit revalide avec le proposed de l'entree : la skill proposee est
+    // omise sans raison, l'entree doit donc etre rejetee (fail-closed).
+    assert.equal(readCommit(home, "session-p3", fingerprint, Date.now(), spec), null);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test("un commit future-daté est ignoré", () => {
   const home = mkdtempSync(join(tmpdir(), "novahiz-skill-commit-future-"));
   try {
