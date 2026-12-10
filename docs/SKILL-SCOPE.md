@@ -28,4 +28,6 @@ A skill must remain useful when the surrounding stack changes. Scope is therefor
 | `novahiz-secure-auth` | technology/auth | Password, session, OTP and role rules independent of provider |
 | `novahiz-private-storage` | technology/storage | Private file rules independent of provider |
 | `novahiz-o2switch-node-backend` | host/o2switch | Passenger, cPanel, webpack and cron constraints specific to O2switch |
+| `novahiz-hosting-deploy` | technology/deploy | Deploy procedure (pre-flight, archive, release, migration, proofs, rollback) valid on any host or panel |
+| `novahiz-panel-ops` | technology/panel | Safe operation of a hosting panel (cPanel, Plesk, DirectAdmin, WHM): one change at a time, before value kept, verified after |
 | `novahiz-system-migration` | migration/generic | Applies to any source-to-target migration |

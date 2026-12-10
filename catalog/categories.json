@@ -2203,6 +2203,24 @@
           "requireSkills": [
             "novahiz-o2switch-node-backend"
           ]
+        },
+        {
+          "id": "deploy",
+          "label": "Déployer avec un retour arrière prêt et une archive contrôlée",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-hosting-deploy"
+          ],
+          "optional": true
+        },
+        {
+          "id": "panel",
+          "label": "Agir sur le panneau (une modification à la fois, valeur d'avant notée)",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-panel-ops"
+          ],
+          "optional": true
         }
       ]
     }

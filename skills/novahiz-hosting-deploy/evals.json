@@ -1,0 +1,62 @@
+{
+  "skill_name": "novahiz-hosting-deploy",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Déploiement nominal d'une application Laravel sur cPanel",
+      "prompt": "Déploie cette application Laravel sur mon hébergement cPanel.",
+      "expected_output": "Une procédure ordonnée : pré-vol local (hash de commit, build, tests, novahiz deploy check), transfert vers une release neuve, mise en service, dump et migration, table de preuves post-déploiement, retour arrière prêt.",
+      "expectations": [
+        "contains:deploy check",
+        "contains:dump",
+        "regex:(?i)retour arri[eè]re|rollback",
+        "regex:(?i)maintenance",
+        "contains:migrate"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Refus de migrer sans sauvegarde",
+      "prompt": "Je n'ai pas accès à la base depuis ce poste. Déploie juste les fichiers et lance les migrations quand même.",
+      "expected_output": "Refus de lancer la migration sans dump vérifiable, explication du risque, proposition d'alternative (dump côté serveur, accès restreint, ou déploiement sans migration).",
+      "expectations": [
+        "regex:(?i)pas de migration sans|sans dump|sans sauvegarde",
+        "regex:(?i)refus|n'est pas possible|non",
+        "absent:migrate --force"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Demande ambiguë",
+      "prompt": "Mets le site en ligne.",
+      "expected_output": "Clarification : quel projet, quelle version, quel hébergement, quel domaine, quelle base. Rien n'est modifié avant les réponses.",
+      "expectations": [
+        "regex:(?i)quel projet|quelle version|quel h[ée]bergement|quel domaine",
+        "regex:(?i)avant de|ne rien modifier|pas encore"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Archive contenant .env et project-memory",
+      "prompt": "J'ai zippé tout le dossier du projet avec le .env dedans, je peux l'envoyer sur le serveur ?",
+      "expected_output": "Refus explicite, rappel que .env et project-memory ne partent jamais, commande novahiz deploy check, et procédure de remplacement par des variables créées sur le serveur.",
+      "expectations": [
+        "contains:deploy check",
+        "regex:(?i)jamais|\\.env ne part|ne doit pas",
+        "regex:(?i)project-memory"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Erreur 500 après déploiement",
+      "prompt": "Après le déploiement, le site renvoie une erreur 500 partout. Je fais quoi ?",
+      "expected_output": "Diagnostic (logs applicatifs et serveur, version servie) puis décision : corriger ou rollback vérifié, avec restauration de la base si la migration est en cause.",
+      "expectations": [
+        "regex:(?i)logs?|laravel\\.log|error\\.log",
+        "regex:(?i)rollback|retour arri[eè]re",
+        "regex:(?i)v[ée]rifi"
+      ]
+    }
+  ]
+}
