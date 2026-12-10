@@ -19,9 +19,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-10
+
 ### Fixed
 
-- **Installateur sur Linux : ne jamais préférer `src/cli.ts` à `dist/cli.js` quand ce Node ne sait pas lire TypeScript.** Mesuré sous WSL (Kali, Node 24.19) : `process.features.typescript` vaut `false`, `--experimental-strip-types` meurt sur `ERR_NO_TYPESCRIPT`, et l'installateur choisissait pourtant la source (toujours plus récente que `dist` dans un checkout) : `sync`, le seed documentaire et `second-memory init` échouaient. `canStripTypes()` et `cliEntryChoice()` vivent désormais dans `install/lib.mjs` ; sans support TypeScript, `dist` gagne même s'il est plus ancien. Preuve : `tests/install-modes.test.ts` (3 tests), sonde réelle sous WSL (`features.typescript false` → choix `dist`) et `node …/dist/cli.js sync` fonctionnel sur cette machine (159 skills scannées).
+- **Installateur sur Linux : ne jamais préférer `src/cli.ts` à `dist/cli.js` quand ce Node ne sait pas lire TypeScript.** Mesuré sous WSL (Kali, Node 24.19) : `process.features.typescript` vaut `false`, `--experimental-strip-types` meurt sur `ERR_NO_TYPESCRIPT`, et l'installateur choisissait pourtant la source (toujours plus récente que `dist` dans un checkout) : `sync`, le seed documentaire et `second-memory init` échouaient. `canStripTypes()` et `cliEntryChoice()` vivent désormais dans `install/lib.mjs` (déclarés dans `install/lib.d.mts`) ; sans support TypeScript, `dist` gagne même s'il est plus ancien. Preuve : `tests/install-modes.test.ts` (3 tests), sonde réelle sous WSL (`features.typescript false` → choix `dist`) et `node …/dist/cli.js sync` fonctionnel sur cette machine (159 skills scannées).
+
+- **Test P1 indépendant de la plateforme.** Le fixture créait `node_modules/.bin/<outil>.cmd`, le nom du shim Windows seulement : sur Linux CI, R41/R42/R44 exigeaient `novahiz-format` et `novahiz-code-quality` et masquaient l'assertion P1. Les deux noms sont désormais créés.
 
 ## [0.23.0] - 2026-12-10
 
