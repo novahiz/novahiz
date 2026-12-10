@@ -122,6 +122,9 @@
       "match": "any",
       "promptCategories": [
         "research"
+      ],
+      "fileClasses": [
+        "text"
       ]
     },
     "require": [
@@ -317,6 +320,10 @@
       "match": "any",
       "promptCategories": [
         "performance"
+      ],
+      "fileClasses": [
+        "code",
+        "design"
       ]
     },
     "require": [

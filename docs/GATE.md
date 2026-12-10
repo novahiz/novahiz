@@ -138,6 +138,33 @@ Selectors are combined with `when.match`:
 - `"all"` (default) — ALL selectors must match
 - `"any"` — ANY selector can match
 
+## Content scope (P1)
+
+A content rule may not fire from a prompt category alone. The category describes
+the session; the file decides whether a content skill has anything to act on.
+
+Incident: translating labels in three `lang/*.json` files demanded
+`novahiz-keyword-intent`, `novahiz-seo-technical`, `novahiz-seo-onpage` and
+`novahiz-geo-aeo`. Four unrelated skills and several turns were lost because the
+prompt was classified `seo-geo` and every roadmap step fired on every file.
+
+Rules now enforced by `src/content-scope.ts` and `src/gate.ts`:
+
+- A translation catalogue (`lang/`, `locales/`, `i18n/`, `messages/` with a data
+  extension) is not a content surface. Content rules do not match it, and a
+  content category (`seo-geo`, `content`, `research`, `performance`,
+  `design-ui`, `docs-writing`, `browser`) applies no roadmap to it.
+- A `.blade.php` view, or a PHP file under a views tree, is a UI source. The
+  design rules R13 and R14 fire on it, as they do on `.tsx`.
+- A rule whose `when.promptCategories` names a content category must also carry
+  `fileClasses`, `pathGlobs` or `projectGlobs`. `loadSpec` prints a one-time
+  warning for any rule that does not. `design-ui` rules are exempt because the
+  gate already applies a UI-source guard to them.
+- R12 (web extract) now scopes to `fileClasses: ["text"]` and R19 (web
+  performance) to `["code", "design"]`, so neither can fire on a data file.
+
+Proof lives in `tests/gate-file-context.test.ts` and `tests/p1-cli-proof.mjs`.
+
 ## Content analysis
 
 - **`hasProse`** — detects natural language in code changes (comments, strings, documentation)

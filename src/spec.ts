@@ -3,6 +3,7 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import type { ComplexityTier } from "./complexity.ts";
 import type { ToolId } from "./quality.ts";
+import { warnContentRulesWithoutFileCriteria } from "./content-scope.ts";
 
 type Keyword = { term: string; weight?: number };
 export type CategoryKeyword = string | Keyword;
@@ -610,5 +611,9 @@ export function loadSpec(root: string = NovahizHome()): Spec {
   if (!Array.isArray(categories)) throw new Error("catalog/categories.json must be an array");
   if (!Array.isArray(rules)) throw new Error("catalog/rules.json must be an array");
   if (!overrides || typeof overrides !== "object") throw new Error("catalog/overrides.json must be an object");
+  // P1: a content rule with no file criterion can only fire from the prompt.
+  // Surface it once at load instead of letting it demand a skill on an
+  // unrelated file later.
+  warnContentRulesWithoutFileCriteria(rules);
   return { root, config: loadConfig(root), categories, rules, overrides, providers };
 }

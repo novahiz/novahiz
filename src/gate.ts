@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { hasPlaceholder, hasProse, hasStyle, isTrivial } from "./content.ts";
+import { isContentCategory, isTranslationCatalog, isUiSourcePath } from "./content-scope.ts";
 import { determineTier, liteKeeps, type ComplexityTier } from "./complexity.ts";
 // Shared ledger enforcement (audit P1-D/M1): the CLI command and the MCP
 // novahiz_gate tool both run these checks so their verdicts cannot diverge.
@@ -317,8 +318,16 @@ function selectorMatches(rule: Rule, classification: FileClass, path: string, ca
      * through the path selector. UI-capable sources keep matching.
      */
     const designRule = when.promptCategories?.includes("design-ui") ?? false;
-    const uiPath = /\.(css|scss|sass|less|styl|html?|vue|svelte|astro|jsx|tsx|swift|kt|kts)$/i.test(path);
+    const uiPath = isUiSourcePath(path);
     if (designRule && !uiPath) return false;
+    /*
+     * P1: a translation catalogue is data, not a content surface. A content
+     * category carried by the session must not demand SEO, design or
+     * performance skills on `lang/*.json` — the incident that cost four
+     * unrelated skills on a label translation.
+     */
+    const contentRule = (when.promptCategories ?? []).some((category) => isContentCategory(category));
+    if (contentRule && isTranslationCatalog(path)) return false;
 
     if (
       when.pathExcludes &&
@@ -647,11 +656,24 @@ export function evaluateGate(input: GateInput): GateResult {
     ]);
     const designSkillApplies = (skill: string) => {
       if (classification === "design") return true;
-      const uiSource = /\.(tsx|jsx|vue|svelte|astro|swift|kt|kts)$/i.test(path);
-      return uiSource || !DESIGN_ONLY_SKILLS.has(skill);
+      // P1: a Blade view or a PHP template is a UI source even though its
+      // extension classifies it as code. Without this the design roadmap
+      // stopped applying to the very files a Laravel UI edit touches.
+      return isUiSourcePath(path) || !DESIGN_ONLY_SKILLS.has(skill);
     };
 
-    if (primary) {
+    /*
+     * P1: a content category aimed at a translation catalogue enforces no
+     * roadmap. The category is a property of the session; the file is data.
+     * Measured incident: translating three `lang/*.json` files demanded
+     * keyword-intent, seo-technical, seo-onpage and geo-aeo. Domain categories
+     * (laravel, node, ...) keep their roadmap: their skills are about the work,
+     * not about the file being public content.
+     */
+    const translationSkip =
+      !pathless && isTranslationCatalog(path) && primary !== undefined && isContentCategory(primary);
+
+    if (primary && !translationSkip) {
       const category = input.spec.categories.find((entry) => entry.id === primary);
       if (category?.roadmap && !input.lowConfidence) {
         roadmap = category.roadmap.id;

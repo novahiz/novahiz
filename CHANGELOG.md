@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **P1 — gate contextuel par fichier.** Un catalogue de traduction (`lang/*.json`, `messages/*.json`, `locales/`, `i18n/`) ne déclenche plus aucune skill de contenu ni aucune roadmap SEO, design ou performance. Une vue Blade (`.blade.php`, `resources/views/*.php`) est reconnue comme source d'interface : R13 et R14 y tirent comme sur un `.tsx`. R12 et R19 déclarent désormais `fileClasses` et ne peuvent plus viser un fichier de données. Toute règle de contenu sans critère de fichier émet un avertissement unique au chargement du catalogue. Incident d'origine : une traduction de libellés a exigé quatre skills SEO sans rapport. Preuve : `tests/gate-file-context.test.ts` (6 tests) et `tests/p1-cli-proof.mjs` (trois `gate check`).
+
 ## [0.22.1] - 2026-12-09
 
 ### Fixed
