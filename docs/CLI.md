@@ -101,6 +101,48 @@ Session report — shows what was done, what's pending.
 Novahiz report
 ```
 
+### `novahiz stats [--session <id>]`
+
+One session, not every session ever recorded: gate calls with their allow/block
+split, tools involved, skills that kept missing, skills loaded, roadmap steps
+done, tasks with their done/open todos, evidence (and how many failed), claims
+held, and the time window. The session is resolved like everywhere else
+(`--session`, then `OPENCODE_SESSION_ID`, then the single live session of the
+project, then `default`) and the source is printed. Read-only; `--json` for the
+raw object.
+
+```bash
+novahiz stats
+novahiz stats --session ses_dacfba --json
+```
+
+### `novahiz progress append|show`
+
+Structured, append-only `.novahiz/PROGRESS.md`. `append` writes one line
+`- <ISO date> [<kind>] <text>` under `## Log`, creating the file and its header
+when absent; an entry identical to the previous one is not written again, so a
+retried command is idempotent. `show` prints the last entries (`--tail N`,
+default 20). `--root <dir>` targets another project.
+
+```bash
+novahiz progress append --kind decision --text "P9/P10 wired as optional steps"
+novahiz progress show --tail 10
+```
+
+### `novahiz learn [--session <id>]`
+
+The end-of-task learning draft, read-only. It reads the session from the ledger
+and derives what is worth remembering: a skill that blocked repeatedly, failed
+evidence, tasks left open, held claims, a roadmap that blocked far more than it
+allowed. It prints the lessons and the exact command that would persist the
+headline in global memory; it never writes memory itself (an unreviewed lesson
+is noise the next session would trust).
+
+```bash
+novahiz learn
+novahiz memory global write --section journal --text "<the lesson you kept>"
+```
+
 ### `Novahiz clean`
 
 Removes old logs and sessions.

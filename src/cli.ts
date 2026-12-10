@@ -9,6 +9,9 @@ import { commandCheck, commandSync, commandClassify, commandSkills, commandCateg
 import { commandRender } from "./commands/render.ts";
 import { commandGate, commandGateToggle } from "./commands/gate.ts";
 import { commandReport } from "./commands/report.ts";
+import { commandStats } from "./commands/stats.ts";
+import { commandProgress } from "./commands/progress.ts";
+import { commandLearn } from "./commands/learn.ts";
 import { commandTask } from "./commands/task.ts";
 import { commandClean } from "./commands/clean.ts";
 import { commandDoctor } from "./commands/doctor.ts";
@@ -96,6 +99,9 @@ function usage(): void {
       "repair [--apply]       Auto-repair on a closed whitelist (index, stale sessions, baseline); report by default",
       "render --url <url>     Verifiable facts from the served HTML (titles, alt, labels, tabindex, duplicate ids)",
       "report                  Session report",
+      "stats [--session <id>]  What one session did: gate calls, blocks, missing and loaded skills, tasks, evidence, claims",
+      "progress [append|show]  Structured, append-only .novahiz/PROGRESS.md (--kind step|decision|blocker|done --text ...)",
+      "learn [--session <id>]  End-of-task learning draft from the ledger (read-only; prints the command to persist it)",
       "clean                   Remove old logs and sessions",
       "snap [save|list|show|diff|restore|export|verify|prune|status]  Ledger snapshots (ours, no external tool)",
       "graph [build|status|find|all|trace|api|map|fresh|help]  Code graph (ours, in-process)",
@@ -188,6 +194,12 @@ async function main(argv: string[]): Promise<void> {
       return commandCheck();
     case "report":
       return commandReport(parsed);
+    case "stats":
+      return commandStats(parsed);
+    case "progress":
+      return commandProgress(parsed);
+    case "learn":
+      return commandLearn(parsed);
     case "clean":
       return commandClean(parsed);
     case "upgrade":
