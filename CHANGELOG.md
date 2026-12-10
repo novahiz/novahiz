@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-10
+
 ### Added
 
 - **P17 — statistiques par session.** `novahiz stats [--session <id>]` lit une seule session dans le ledger : appels du gate (allow/block), outils, skills qui ont manqué, skills chargées, étapes de roadmap, tâches avec leurs todos faites/ouvertes, preuves (dont celles en échec), claims et fenêtre temporelle. La session est résolue par le résolveur unique (P2) et sa source est affichée. `novahiz report` reste le rapport global. Preuve : `tests/session-stats.test.ts` (2 tests, une session semée et une autre session ignorée).
