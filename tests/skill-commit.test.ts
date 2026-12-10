@@ -9,6 +9,7 @@ import { evaluateGate } from "../src/gate.ts";
 import { loadSpec } from "../src/spec.ts";
 import {
   fingerprintOf,
+  lookupCommit,
   mandatorySkills,
   readCommit,
   validateSelection,
@@ -68,7 +69,41 @@ test("commit : lecture scoped par session et empreinte, TTL respecté", () => {
     assert.equal(readCommit(home, "session-a", "fp-1", now + 1000)?.expiresAt, entry.expiresAt);
     assert.equal(readCommit(home, "session-b", "fp-1", now + 1000), null);
     assert.equal(readCommit(home, "session-a", "fp-2", now + 1000), null);
-    assert.equal(readCommit(home, "session-a", "fp-1", now + 31 * 60 * 1000), null);
+    // P4 : la duree de vie couvre une longue tache, la borne reste ferme.
+    assert.ok(readCommit(home, "session-a", "fp-1", now + 2 * 60 * 60 * 1000));
+    assert.equal(readCommit(home, "session-a", "fp-1", now + 13 * 60 * 60 * 1000), null);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("P4 : un commit expire ou hors categorie est nomme, pas ignore en silence", () => {
+  const home = tempHome();
+  try {
+    const now = Date.now();
+    writeCommit(home, {
+      session: "session-p4",
+      fingerprint: "fp-p4",
+      selected: ["novahiz-supabase"],
+      dropped: [],
+      categories: ["design-ui"]
+    });
+    const expiredLookup = lookupCommit(home, "session-p4", "fp-p4", now + 13 * 60 * 60 * 1000);
+    assert.equal(expiredLookup.state, "expired");
+    assert.match(String(expiredLookup.detail), /expired/i);
+
+    const otherCategories = lookupCommit(home, "session-p4", "fp-p4", now + 1000, undefined, {
+      categories: ["security"]
+    });
+    assert.equal(otherCategories.state, "categories-changed");
+    assert.match(String(otherCategories.detail), /design-ui/);
+
+    const sameCategories = lookupCommit(home, "session-p4", "fp-p4", now + 1000, undefined, {
+      categories: ["design-ui"]
+    });
+    assert.equal(sameCategories.state, "valid");
+
+    assert.equal(lookupCommit(home, "autre-session", "fp-p4", now + 1000).state, "missing");
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

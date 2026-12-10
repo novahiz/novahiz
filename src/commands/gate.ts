@@ -16,7 +16,7 @@ import { detectDestructive } from "../destructive.ts";
 import { isValidSessionId, readSessionClassification } from "../session.ts";
 import { recordProjectSession, isProjectRoot, projectRootForPath } from "../sessions.ts";
 import { resolveSessionId } from "../session-resolve.ts";
-import { defaultHome, fingerprintOf, readCommit } from "../skill-commit.ts";
+import { defaultHome, fingerprintOf, lookupCommit } from "../skill-commit.ts";
 
 /**
  * Paths whose prose describes work rather than being the work.
@@ -279,9 +279,13 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
 
   const index = loadInstalledSkills(spec);
   const fingerprint = prompt ? fingerprintOf(prompt) : "";
-  const selection = fingerprint
-    ? readCommit(asString(parsed.flags.home) || defaultHome(), session, fingerprint, Date.now(), spec)
-    : null;
+  // P4: a 12-hour default TTL and a lookup that tells the difference between
+  // "no commit", "expired" and "written for another category".
+  const commitLookup = fingerprint
+    ? lookupCommit(asString(parsed.flags.home) || defaultHome(), session, fingerprint, Date.now(), spec, { categories })
+    : { state: "missing" as const, commit: null, detail: undefined as string | undefined };
+  const selection = commitLookup.commit;
+  const commitDetail = commitLookup.detail ?? "";
   const evalInput = {
     tool,
     content,
@@ -379,6 +383,8 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
   }
 
   const warnings: string[] = [];
+  // P4: say why a commit was not applied instead of silently re-blocking.
+  if (commitDetail.length > 0) warnings.push(commitDetail);
   if (dbFailure.length > 0 && gateConfig.mode !== "block") {
     warnings.push(`enforcement trace unavailable (DB open failed): continuing without ledger checks in ${gateConfig.mode} mode.`);
   }
@@ -415,6 +421,7 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
     // id is the failure this field exists to expose.
     session: session.length > 0 ? session : null,
     sessionSource,
+    commitState: commitLookup.state,
     indexMissing,
     requiredSkills,
     missingSkills,

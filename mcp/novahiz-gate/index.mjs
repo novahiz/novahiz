@@ -20,7 +20,7 @@ import { recordProjectSession, projectRootForPath } from "../../src/sessions.ts"
 import { resolveSessionId } from "../../src/session-resolve.ts";
 import { isReadOnlyCommand } from "../../src/readonly.ts";
 import { detectDestructive } from "../../src/destructive.ts";
-import { defaultHome, fingerprintOf, readCommit } from "../../src/skill-commit.ts";
+import { defaultHome, fingerprintOf, lookupCommit } from "../../src/skill-commit.ts";
 
 const SUPPORTED_PROTOCOLS = ["2024-11-05", "2025-06-18"];
 let SERVER_VERSION = "0.0.0";
@@ -269,15 +269,14 @@ function callTool(name, args) {
     // conserve toutes ses exigences déterministes (fail-closed).
     const promptText = typeof args?.prompt === "string" ? args.prompt : "";
     const fingerprint = promptText ? fingerprintOf(promptText) : "";
-    const selection = fingerprint
-      ? readCommit(
-          args?.home ? String(args.home) : defaultHome(),
-          resolved.session,
-          fingerprint,
-          Date.now(),
-          spec
-        )
-      : null;
+    // P4: same lookup as the CLI, with the current categories, so a commit
+    // written for another turn is named instead of silently ignored.
+    const commitLookup = fingerprint
+      ? lookupCommit(args?.home ? String(args.home) : defaultHome(), resolved.session, fingerprint, Date.now(), spec, {
+          categories
+        })
+      : { state: "missing", commit: null, detail: undefined };
+    const selection = commitLookup.commit;
     const result = evaluateGate({
       tool,
       filePath: file,
@@ -337,6 +336,10 @@ function callTool(name, args) {
     // different id is exactly the failure this field makes visible.
     result.session = effectiveSession.length > 0 ? effectiveSession : null;
     result.sessionSource = resolved.source;
+    result.commitState = commitLookup.state;
+    if (commitLookup.detail) {
+      result.reasons = [...(result.reasons ?? []), commitLookup.detail];
+    }
     if (warnings.length > 0) result.warnings = warnings;
     if (unverifiedLoaded.length > 0) {
       result.unverifiedLoaded = unverifiedLoaded;

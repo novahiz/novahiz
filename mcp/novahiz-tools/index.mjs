@@ -403,7 +403,7 @@ const TOOLS = [
         prompt: { type: "string", description: "The rewritten prompt the fingerprint was computed from, used to classify the target for the proposed set." },
         session: { type: "string", description: "Session id; omit for the default session." },
         home: { type: "string", description: "Novahiz home holding skill-commit.json (default: NOVAHIZ_HOME or ~/.config/novahiz)." },
-        ttlMs: { type: "number", description: "Lifetime in ms, capped at 30 min (default 30 min)." }
+        ttlMs: { type: "number", description: "Lifetime in ms, capped at 12 h (default 12 h). A commit is also invalidated when the prompt fingerprint or the categories change." }
       },
       required: ["selected", "fingerprint"]
     }

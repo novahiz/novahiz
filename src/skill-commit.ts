@@ -45,7 +45,7 @@ export type SkillCommit = {
 
 type Store = { version: 1; entries: SkillCommit[] };
 
-export const COMMIT_TTL_MS = 30 * 60 * 1000;
+export const COMMIT_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_ENTRIES = 64;
 
 export function defaultHome(): string {
@@ -114,11 +114,43 @@ export function readCommit(
   session: string,
   fingerprint: string,
   now = Date.now(),
-  spec?: Spec
+  spec?: Spec,
+  options?: { categories?: string[] }
 ): SkillCommit | null {
-  if (!session || !fingerprint) return null;
+  return lookupCommit(home, session, fingerprint, now, spec, options).commit;
+}
+
+export type CommitState = "valid" | "expired" | "categories-changed" | "invalid" | "missing";
+
+export type CommitLookup = {
+  state: CommitState;
+  commit: SkillCommit | null;
+  /** Human sentence for the gate: why an existing commit was not applied. */
+  detail?: string;
+};
+
+/**
+ * Why a commit was or was not applied.
+ *
+ * P4: a 30-minute TTL silently expired in the middle of a long task, and the
+ * gate fell back to blocking without saying so — the agent re-loaded skills
+ * that were already committed. The lookup distinguishes "no commit" from
+ * "expired" and "written for other categories", so the gate can say it.
+ */
+export function lookupCommit(
+  home: string,
+  session: string,
+  fingerprint: string,
+  now = Date.now(),
+  spec?: Spec,
+  options?: { categories?: string[] }
+): CommitLookup {
+  if (!session || !fingerprint) return { state: "missing", commit: null };
   const store = readStore(home);
   let found: SkillCommit | null = null;
+  let expired: SkillCommit | null = null;
+  let wrongCategories: SkillCommit | null = null;
+  const wanted = options?.categories ? new Set(options.categories) : null;
   for (const entry of store.entries) {
     if (entry.session !== session || entry.fingerprint !== fingerprint) continue;
     const created = Date.parse(entry.createdAt);
@@ -126,15 +158,43 @@ export function readCommit(
     if (!Number.isFinite(created) || !Number.isFinite(expires)) continue;
     // Audit 2026-12-04 : une entrée future-datée ou mal bornée ne doit pas
     // gagner sur un commit légitime.
-    if (created > now || expires <= now || expires <= created) continue;
+    if (created > now || expires <= created) continue;
+    if (expires <= now) {
+      if (!expired || created > Date.parse(expired.createdAt)) expired = entry;
+      continue;
+    }
     // Un store édité à la main peut contenir selected/dropped contradictoires.
     const selected = new Set(entry.selected);
     if (entry.dropped.some((item) => selected.has(item.skill))) continue;
     if (spec && !validateSelection(entry, spec, undefined, { proposed: entry.proposed }).ok) continue;
+    // P4: a commit made for other categories does not apply to this turn.
+    if (wanted && entry.categories.length > 0) {
+      const commitCategories = new Set(entry.categories);
+      const same = commitCategories.size === wanted.size && [...wanted].every((id) => commitCategories.has(id));
+      if (!same) {
+        if (!wrongCategories || created > Date.parse(wrongCategories.createdAt)) wrongCategories = entry;
+        continue;
+      }
+    }
     // Le plus récent gagne en cas de commits multiples.
     if (!found || created > Date.parse(found.createdAt)) found = entry;
   }
-  return found;
+  if (found) return { state: "valid", commit: found };
+  if (wrongCategories) {
+    return {
+      state: "categories-changed",
+      commit: null,
+      detail: `skill selection commit written for ${wrongCategories.categories.join(", ") || "(none)"} does not apply to ${options?.categories?.join(", ") || "(none)"}; nothing is waived this turn`
+    };
+  }
+  if (expired) {
+    return {
+      state: "expired",
+      commit: null,
+      detail: `skill selection commit expired at ${expired.expiresAt}; call novahiz_skills_commit again to keep the same selection`
+    };
+  }
+  return { state: "missing", commit: null };
 }
 
 export type ValidationResult = { ok: true } | { ok: false; errors: string[] };

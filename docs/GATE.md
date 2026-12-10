@@ -236,6 +236,29 @@ gate would require. A drop reason is then required only for skills in that set.
 - `readCommit` revalidates an entry against its own stored `proposed` set, so a
   hand-edited store cannot claim a narrower set than the catalogue allows.
 
+## Commit lifetime (P4)
+
+A commit lives 12 hours (`COMMIT_TTL_MS`). It is invalidated by a change of
+prompt fingerprint or of categories, not by a timer that fires mid-task.
+
+Incident: a 30-minute TTL expired during a long refactor and the gate fell back
+to blocking without a word. The agent re-loaded skills it had already committed,
+twice.
+
+`lookupCommit` returns a state the gate now surfaces as `commitState` and, when
+relevant, as a warning reason:
+
+| State | Meaning |
+|-------|---------|
+| `valid` | Applied for this session, fingerprint and categories. |
+| `expired` | Written for this session and fingerprint, past its expiry: `skill selection commit expired at <date>; call novahiz_skills_commit again`. |
+| `categories-changed` | Written for other categories: `commit written for design-ui does not apply to security; nothing is waived this turn`. |
+| `missing` | No commit for this session and fingerprint (normal first pass). |
+| `invalid` | Present but self-contradictory or rejected by `validateSelection`. |
+
+A commit is never applied outside the session that wrote it, and the ledger
+checks (trace, claims) keep using the resolved session from P2.
+
 ## Escape hatch
 
 Set `NOVAHIZ_GATE=off` (or `NOVAHIZ_GATE=0`) to disable the gate entirely for a session.
