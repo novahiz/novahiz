@@ -127,6 +127,17 @@ The core runs on Node with no dependencies. A new harness adapter needs two thin
 
 `mcp/novahiz-tools/index.mjs` (registered as `novahiz-core`) exposes `novahiz_classify`, `novahiz_catalog`, `novahiz_roadmap`, `novahiz_providers`, `novahiz_deps`, `novahiz_step`, `novahiz_list_skills`, `novahiz_task`, `novahiz_dispatch`, `novahiz_verify`, `novahiz_evidence`, `novahiz_claim` and `novahiz_exec_php` over stdio using newline-delimited JSON-RPC. The rule gate was extracted into its own server, `mcp/novahiz-gate/index.mjs` (registered as `novahiz-gate`), which exposes `novahiz_gate` on the same `src/gate.ts` core as the CLI. Both servers have no dependencies and reuse the core modules directly. The opencode plugin registers them through the plugin `config` hook.
 
+### TypeScript sources at MCP runtime
+
+The MCP entrypoints are `.mjs`, but the code they load is TypeScript: the main `src/` tree, and each server's own `src/` (`clepsydre`, `novahiz-docs`, `lodestone`). A Node build with type stripping (the official builds) reads them directly. A distro build compiled without it (Kali, Debian: `process.features.typescript === false`) refuses `.ts` with `ERR_UNKNOWN_FILE_EXTENSION`, which used to take five servers down at startup.
+
+The repair has two halves, chosen once per process at load time:
+
+- `mcp/shared/main-modules.mjs` exports `loadMain(name)`: it imports `src/<name>.ts` when the Node can read TypeScript, `dist/<name>.js` otherwise. The gate and core servers use it for every core module.
+- the servers' own TS trees are compiled next to their sources by `scripts/build-mcp.mjs` (part of `npm run prepare`); each entrypoint imports `./src/<file>.ts` or `./src/<file>.js` with the same capability test. The compiled files are gitignored and shipped in the package.
+
+No module is ever loaded from both trees in one process: the capability is constant, so a server runs entirely from source or entirely from compiled JS.
+
 ## Providers
 
 `catalog/providers.json` lists external MCP servers with their purpose and the categories they serve. `src/providers.ts` maps categories to providers and builds MCP entries. The classifier returns the relevant providers, the enforcer injects them, and the plugin registers the missing ones on startup. See [PROVIDERS.md](PROVIDERS.md).

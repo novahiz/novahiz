@@ -18,7 +18,10 @@ import { resolve, sep } from "node:path";
 const SERVER_VERSION = "0.1.0";
 const SERVER_INFO = { name: "novahiz-search", version: SERVER_VERSION };
 
-import { handle } from "./src/handle.ts";
+// Ce Node sait-il lire TypeScript ? La source locale quand oui, le JS compilé
+// par `npm run prepare` sinon (Kali, Debian : process.features.typescript false).
+const srcExt = process.features?.typescript !== false ? ".ts" : ".js";
+const { handle } = await import(`./src/handle${srcExt}`);
 
 const isMain = (() => {
   try {

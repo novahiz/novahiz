@@ -7,7 +7,12 @@
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import { realpathSync } from "node:fs";
-import { handle } from "./src/proto.ts";
+
+// Ce Node sait-il lire TypeScript ? Les sources locales restent préférées quand
+// oui ; sinon on prend le JS compilé par `npm run prepare` à côté d'elles
+// (Kali, Debian : process.features.typescript vaut false).
+const srcExt = process.features?.typescript !== false ? ".ts" : ".js";
+const { handle } = await import(`./src/proto${srcExt}`);
 
 const isMain = (() => {
   if (!process.argv[1]) return false;
@@ -27,9 +32,9 @@ const isMain = (() => {
 // d'entree et chaque installation partait avec read_docs vide (audit
 // 2026-10-08).
 async function runCli(args) {
-  const { loadCatalog, getEntry } = await import("./src/catalog.ts");
-  const { docsDb } = await import("./src/query.ts");
-  const { countChunks } = await import("./src/store.ts");
+  const { loadCatalog, getEntry } = await import(`./src/catalog${srcExt}`);
+  const { docsDb } = await import(`./src/query${srcExt}`);
+  const { countChunks } = await import(`./src/store${srcExt}`);
   // --dry peut arriver avant ou apres la liste : on l'extrait avant de
   // decomposer (sinon il devient la spec et tout id parait inconnu).
   const dry = args.includes("--dry");
@@ -58,7 +63,7 @@ async function runCli(args) {
     process.stdout.write(`${JSON.stringify({ dryRun: true, targets: ids })}\n`);
     return 0;
   }
-  const { createIngester } = await import("./src/ingest.ts");
+  const { createIngester } = await import(`./src/ingest${srcExt}`);
   const db = docsDb();
   const ingester = createIngester();
   const results = [];

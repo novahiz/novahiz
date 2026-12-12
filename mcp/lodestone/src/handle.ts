@@ -7,18 +7,31 @@
 import { realpathSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { searchLines, type SearchOptions } from "../../../src/search/query.ts";
-import { searchStatus, rebuildSearch } from "../../../src/search/store.ts";
-import { gitModified, gitRecent, gitBlame } from "../../../src/git.ts";
+// Types du coeur importés en type seul : ils aident le lecteur mais sont
+// effacés à l'émission (le build MCP n'émet que mcp/). L'exécution, elle,
+// choisit la source TS ou dist/ selon ce que ce Node sait lire.
+import type { SearchOptions } from "../../../src/search/query.ts";
+import type { FindResult, TraceResult, RepoMapResult, FileApiResult } from "../../../src/graph/query.ts";
+
+// Même choix que mcp/shared/main-modules.mjs : la source TS quand ce Node sait
+// la lire, le JS compilé de dist/ sinon (Kali, Debian : process.features
+// .typescript vaut false et un import .ts meurt sur ERR_UNKNOWN_FILE_EXTENSION).
+// Le spécificateur est calculé, donc aucun outil ne le réécrit en .js.
+const supportsTypescript =
+  (process.features as { typescript?: false | "strip" | "transform" } | undefined)?.typescript !== false;
+const mainBase = supportsTypescript ? "../../../src" : "../../../dist";
+const mainExt = supportsTypescript ? ".ts" : ".js";
+
+const { searchLines } = (await import(`${mainBase}/search/query${mainExt}`)) as typeof import("../../../src/search/query.ts");
+const { searchStatus, rebuildSearch } = (await import(
+  `${mainBase}/search/store${mainExt}`
+)) as typeof import("../../../src/search/store.ts");
+const { gitModified, gitRecent, gitBlame } = (await import(`${mainBase}/git${mainExt}`)) as typeof import("../../../src/git.ts");
 
 // Symbol and call-graph reuse the existing Novahiz graph layer.
-import {
-  graphFind,
-  graphTrace,
-  graphRepoMap,
-  graphFileApi,
-} from "../../../src/graph/query.ts";
-import type { FindResult, TraceResult, RepoMapResult, FileApiResult } from "../../../src/graph/query.ts";
+const { graphFind, graphTrace, graphRepoMap, graphFileApi } = (await import(
+  `${mainBase}/graph/query${mainExt}`
+)) as typeof import("../../../src/graph/query.ts");
 
 // Tools declaration — same structure as novahiz-tools/index.mjs TOOLS array.
 // Each entry is a JSON Schema inputSchema + a description; annotations

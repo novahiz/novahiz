@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Serveurs MCP sur un Node compilé sans support TypeScript (Kali, Debian).** Mesuré sous WSL Kali (Node 24.19, `process.features.typescript === false`) : cinq serveurs MCP mouraient au démarrage sur `ERR_UNKNOWN_FILE_EXTENSION` en important du `.ts` (novahiz-gate, novahiz-core, novahiz-search, novahiz-scheduler, novahiz-docs), donc le gate et la mémoire étaient indisponibles. Deux moitiés, choisies une fois par processus : `mcp/shared/main-modules.mjs` (`loadMain`) charge `src/<name>.ts` quand ce Node sait lire TypeScript, `dist/<name>.js` sinon ; et les arbres TS propres aux serveurs (`clepsydre`, `novahiz-docs`, `lodestone`) sont compilés à côté de leurs sources par `scripts/build-mcp.mjs` (intégré à `npm run prepare`), chaque entrypoint choisissant `.ts` ou `.js` par le même test. Aucun module n'est chargé depuis les deux arbres dans un même processus. Preuve : sur Kali, les cinq serveurs répondent à `initialize` ; sur Windows, `tests/mcp-gate.test.ts`, `tests/mcp-docs*.test.ts`, `tests/clepsydre-scheduler.test.ts`, `tests/search-*.test.ts` et `tests/mcp-surface.test.ts` (79 tests, 0 échec).
+
 ## [0.24.0] - 2026-12-12
 
 ### Changed

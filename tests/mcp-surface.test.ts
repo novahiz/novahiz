@@ -31,9 +31,11 @@ describe("MCP: la surface de la securite est declaree et servie", () => {
   });
 
   test("les outils sont importes du coeur, pas reimplementes", () => {
-    assert.ok(source.includes('from "../../src/backup.ts"'));
-    assert.ok(source.includes('from "../../src/improve.ts"'));
-    assert.ok(source.includes('from "../../src/repair.ts"'));
+    // Le coeur est chargé par loadMain (source TS ou dist/ selon ce que ce Node
+    // sait lire), jamais recopié : c'est le nom du module qui est vérifié.
+    assert.ok(source.includes('loadMain("backup")'));
+    assert.ok(source.includes('loadMain("improve")'));
+    assert.ok(source.includes('loadMain("repair")'));
   });
 
   test("reopen existe aussi cote MCP, pas seulement en CLI", () => {
@@ -45,7 +47,7 @@ describe("MCP: la surface de la securite est declaree et servie", () => {
     // classifying documentation from its prose, the MCP server kept doing it
     // (measured 2026-10-29 on novahiz/CHANGELOG.md).
     const gateServer = readFileSync(join(here, "..", "mcp", "novahiz-gate", "index.mjs"), "utf8");
-    assert.ok(gateServer.includes('from "../../src/seed.ts"'), "le serveur MCP doit importer src/seed.ts");
+    assert.ok(gateServer.includes('loadMain("seed")'), "le serveur MCP doit charger src/seed");
     assert.ok(gateServer.includes("seedForClassification("), "le serveur MCP doit utiliser la regle partagee");
     assert.ok(
       !/const seed =\s*\n?\s*\(typeof args\?\.prompt/.test(gateServer),

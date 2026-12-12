@@ -11,11 +11,16 @@
 
 import { createInterface } from "node:readline";
 import { readFileSync } from "node:fs";
-import { handle } from "./src/protocol.ts";
-import { getScheduler } from "./src/tools.ts";
-import { acquireProcessLock } from "./src/lock.ts";
 import { homedir } from "node:os";
 import path from "node:path";
+
+// Ce Node sait-il lire TypeScript ? Les sources locales restent préférées quand
+// oui ; sinon on prend le JS compilé par `npm run prepare` à côté d'elles
+// (Kali, Debian : process.features.typescript vaut false).
+const srcExt = process.features?.typescript !== false ? ".ts" : ".js";
+const { handle } = await import(`./src/protocol${srcExt}`);
+const { getScheduler } = await import(`./src/tools${srcExt}`);
+const { acquireProcessLock } = await import(`./src/lock${srcExt}`);
 
 const args = process.argv.slice(2);
 const noSched = args.includes("--no-sched");

@@ -1,0 +1,14 @@
+{
+  "//": "Emit build for the MCP servers' own TypeScript. The main build (tsconfig.build.json) only covers src/: the MCP entrypoints are .mjs but load local .ts trees (clepsydre, novahiz-docs, lodestone). On a Node build without TypeScript support (Kali, Debian: process.features.typescript === false) those imports die with ERR_UNKNOWN_FILE_EXTENSION, so a compiled .js must exist next to each .ts. rootDir is the repo root because lodestone imports types from src/; output goes to a scratch folder and scripts/build-mcp.mjs copies only mcp/**/src/*.js into place, so no emitted main-tree file can overwrite a source.",
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "..",
+    "outDir": "../.mcp-build",
+    "rewriteRelativeImportExtensions": true,
+    "sourceMap": false,
+    "declaration": false
+  },
+  "include": ["clepsydre/src/**/*.ts", "novahiz-docs/src/**/*.ts", "lodestone/src/**/*.ts"],
+  "exclude": ["node_modules"]
+}
