@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-12
+
 ### Changed
 
 - **Un seul navigateur, un seul profil, un onglet par session.** Le lanceur Playwright n'attribue plus un profil frère par session (`playwright-profile-1`, `-2`…) : il démarre UN navigateur Edge avec le profil persistant unique, l'enregistre (`browser.json` + verrou de lancement atomique), et chaque session suivante s'y attache par CDP et travaille dans son propre onglet. Aucune session ne tue le navigateur ni ne ferme les onglets d'une autre ; `--status`, `--release <pid>` et `--stop` administrent l'ensemble. Limite dite : une connexion CDP expose tout le contexte, la séparation des onglets est coopérative (règle de l'agent), pas une ACL. Hors Windows sans navigateur CDP, le profil unique est conservé et les sessions sont sérialisées (la seconde est refusée, jamais un profil parallèle). Documentation : `docs/BROWSER.md`. Preuve : `tests/playwright-lease.test.ts`, `tests/playwright-policy.test.ts`, et une sonde CDP réelle (deux clients Playwright sur un seul Edge, onglets distincts, navigateur vivant après déconnexion du premier).
