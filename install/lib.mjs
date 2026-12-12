@@ -257,7 +257,11 @@ export function reconcilePlaywrightCommand(
   }
 
   const hasProfile = next.some((token) => typeof token === "string" && token.startsWith("--user-data-dir"));
-  if (!hasProfile) {
+  // Avec le lanceur, le profil est décidé par lui (un seul, partagé) : ajouter
+  // --user-data-dir à la commande MCP dupliquerait cette décision. Sans lanceur
+  // (ancienne entrée cli.js directe), le drapeau reste exigé.
+  const usesLauncher = next.some((token) => typeof token === "string" && /playwright-launch\.mjs$/.test(token));
+  if (!hasProfile && !usesLauncher) {
     next.push(wantedProfile);
     changes.push(`+ ${wantedProfile}`);
   }

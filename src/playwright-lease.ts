@@ -1,53 +1,64 @@
 /**
- * Bail d'utilisation du profil Playwright (LOT 1, 2026-12-09).
+ * Shared state of the single Playwright browser (2026-12-12).
  *
- * Un profil Chromium/Edge ne peut être tenu que par un processus : le second
- * démarrage échoue avec un verrou, et la session entière se retrouve sans
- * navigateur, des heures durant. Ce module attribue donc un profil par
- * occupant : le profil de base pour la première session (persistance normale),
- * puis des profils frères `playwright-profile-1`, `-2`... chacun persistant,
- * pour les sessions parallèles. Un bail périmé (processus mort) est récupéré au
- * passage suivant au lieu de bloquer pour toujours.
+ * Decision: one browser instance, one persistent profile, never a second
+ * profile. A Chromium profile can only be held by one process (singleton
+ * lock), but several sessions can share ONE browser by attaching to it over
+ * CDP: the first caller launches Edge with the profile, the next ones attach
+ * to the same process and open their own tab.
  *
- * Toute la logique d'état vit ici, testable sans lancer de navigateur ; le
- * lanceur `scripts/playwright-launch.mjs` ne fait que l'appeler et spawner.
+ * This module owns the on-disk state, testable without a browser:
+ *
+ *   browser.json        the shared process (pid, CDP port, start date)
+ *   session-<pid>.json  one attached session (pid, date, label)
+ *   browser.lock/       atomic launch mutex (mkdir)
+ *
+ * The tab discipline itself (open a dedicated tab first, never close another
+ * session's tab, never kill the browser) is carried by the agent instructions
+ * and the launcher: a CDP connection exposes the whole context, so isolation
+ * between tabs is cooperative, and this module says so instead of pretending.
+ *
+ * The previous design (LOT 1) gave each session its own sibling profile
+ * (`playwright-profile-1`, `-2`, …). It avoided the lock, but it multiplied
+ * browser instances and split the login state, which is exactly what the
+ * single-profile rule forbids.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export type Lease = {
-  slot: number;
-  profile: string;
+export type BrowserState = {
+  /** Pid of the shared browser process. */
+  pid: number;
+  /** CDP port it listens on (127.0.0.1). */
+  port: number;
+  startedAt: string;
+  /** Browser binary used, for the status display. */
+  executable?: string;
+};
+
+export type SessionLease = {
   pid: number;
   startedAt: string;
   label: string;
 };
 
-export type Inventory = {
-  active: Lease[];
-  stale: Lease[];
+export type SessionInventory = {
+  attached: SessionLease[];
+  stale: SessionLease[];
 };
 
-/** Plafond volontairement bas : au-delà, c'est un incident, pas une file d'attente. */
-export const MAX_SLOTS = 8;
-
-/** Dossier des baux : à côté du profil, jamais dans le paquet. */
+/** Leases live next to the profile, never in the package. */
 export function leaseDir(env: NodeJS.ProcessEnv = process.env): string {
   const override = env.NOVAHIZ_PLAYWRIGHT_LEASES;
   if (typeof override === "string" && override.length > 0) return override;
   return join(homedir(), ".opencode", "playwright-leases");
 }
 
-/** Le profil d'un slot : le dossier de base pour 0, puis des frères numérotés. */
-export function profileForSlot(baseProfile: string, slot: number): string {
-  return slot === 0 ? baseProfile : `${baseProfile}-${slot}`;
-}
-
 /**
- * Un pid est vivant s'il accepte le signal 0. `EPERM` signifie vivant sans
- * droit de le signer : c'est le cas d'un processus d'un autre utilisateur, il
- * doit compter comme vivant, sinon on volerait son profil.
+ * A pid is alive if it accepts signal 0. `EPERM` means alive without the right
+ * to signal it: another user's process still owns its profile, so it counts as
+ * alive rather than being stolen.
  */
 export function processAlive(pid: number): boolean {
   if (!Number.isInteger(pid) || pid <= 0) return false;
@@ -59,118 +70,156 @@ export function processAlive(pid: number): boolean {
   }
 }
 
-/** Lit les baux du dossier ; un fichier illisible est ignoré, jamais fatal. */
-export function readLeases(dir: string): Lease[] {
-  if (!existsSync(dir)) return [];
-  const leases: Lease[] = [];
-  for (const name of readdirSync(dir)) {
-    if (!name.startsWith("slot-") || !name.endsWith(".json")) continue;
-    try {
-      const parsed = JSON.parse(readFileSync(join(dir, name), "utf8")) as Partial<Lease>;
-      if (typeof parsed.slot === "number" && typeof parsed.pid === "number" && typeof parsed.profile === "string") {
-        leases.push({
-          slot: parsed.slot,
-          profile: parsed.profile,
-          pid: parsed.pid,
-          startedAt: typeof parsed.startedAt === "string" ? parsed.startedAt : "",
-          label: typeof parsed.label === "string" ? parsed.label : ""
-        });
-      }
-    } catch {
-      // Un bail corrompu ne doit pas bloquer : il est retire et le slot rendu.
-      rmSync(join(dir, name), { force: true });
-    }
-  }
-  return leases.sort((a, b) => a.slot - b.slot);
+// ---------------------------------------------------------------------------
+// Shared browser state
+// ---------------------------------------------------------------------------
+
+export function browserStatePath(dir: string): string {
+  return join(dir, "browser.json");
 }
 
-/** Sépare les baux vivants des baux périmés, sans rien effacer. */
-export function reclaimStale(leases: readonly Lease[], alive: (pid: number) => boolean = processAlive): Inventory {
-  const active: Lease[] = [];
-  const stale: Lease[] = [];
-  for (const lease of leases) (alive(lease.pid) ? active : stale).push(lease);
-  return { active, stale };
-}
-
-/** Efface les fichiers des baux périmés. Rend leurs slots. */
-export function purgeStale(dir: string, stale: readonly Lease[]): number {
-  let removed = 0;
-  for (const lease of stale) {
-    try {
-      rmSync(join(dir, `slot-${lease.slot}.json`), { force: true });
-      removed += 1;
-    } catch {
-      // déjà parti
-    }
-  }
-  return removed;
-}
-
-/**
- * Un profil est verrouillé quand Chromium y a posé son verrou de singleton.
- * Vérifié en plus du bail : un Edge lancé hors Novahiz peut tenir le dossier
- * sans qu'aucun bail n'existe.
- */
-export function profileLocked(profile: string): boolean {
-  return existsSync(join(profile, "SingletonLock"));
-}
-
-/**
- * Choisit le premier slot libre : ni tenu par un bail vivant, ni verrouillé
- * sur disque. Rend null quand tous les slots sont pris.
- */
-export function pickSlot(
-  active: readonly Lease[],
-  locked: (slot: number) => boolean,
-  maxSlots: number = MAX_SLOTS
-): number | null {
-  const held = new Set(active.map((lease) => lease.slot));
-  for (let slot = 0; slot < maxSlots; slot += 1) {
-    if (!held.has(slot) && !locked(slot)) return slot;
-  }
-  return null;
-}
-
-/** Prend un bail pour ce pid. Rend null quand aucun slot n'est libre. */
-export function acquire(
-  dir: string,
-  baseProfile: string,
-  pid: number,
-  now: Date = new Date(),
-  alive: (pid: number) => boolean = processAlive,
-  locked: (profile: string) => boolean = profileLocked,
-  label = ""
-): Lease | null {
-  mkdirSync(dir, { recursive: true });
-  const { active, stale } = reclaimStale(readLeases(dir), alive);
-  purgeStale(dir, stale);
-  const slot = pickSlot(active, (candidate) => locked(profileForSlot(baseProfile, candidate)));
-  if (slot === null) return null;
-  const lease: Lease = {
-    slot,
-    profile: profileForSlot(baseProfile, slot),
-    pid,
-    startedAt: now.toISOString(),
-    label
-  };
-  writeFileSync(join(dir, `slot-${slot}.json`), `${JSON.stringify(lease, null, 2)}\n`, "utf8");
-  return lease;
-}
-
-/** Rend un bail, seulement s'il appartient encore à ce pid. */
-export function release(dir: string, slot: number, pid: number): boolean {
-  const file = join(dir, `slot-${slot}.json`);
+export function readBrowserState(dir: string): BrowserState | null {
   try {
-    const lease = JSON.parse(readFileSync(file, "utf8")) as Partial<Lease>;
-    if (lease.pid !== pid) return false;
-    rmSync(file, { force: true });
+    const parsed = JSON.parse(readFileSync(browserStatePath(dir), "utf8")) as Partial<BrowserState>;
+    if (typeof parsed.pid !== "number" || typeof parsed.port !== "number") return null;
+    if (!Number.isInteger(parsed.port) || parsed.port <= 0) return null;
+    return {
+      pid: parsed.pid,
+      port: parsed.port,
+      startedAt: typeof parsed.startedAt === "string" ? parsed.startedAt : "",
+      ...(typeof parsed.executable === "string" ? { executable: parsed.executable } : {})
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeBrowserState(dir: string, state: BrowserState): void {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(browserStatePath(dir), `${JSON.stringify(state, null, 2)}\n`, "utf8");
+}
+
+export function clearBrowserState(dir: string): void {
+  rmSync(browserStatePath(dir), { force: true });
+}
+
+/** A recorded browser is reusable only while its process lives. */
+export function browserStateLive(state: BrowserState | null, alive: (pid: number) => boolean = processAlive): state is BrowserState {
+  return state !== null && alive(state.pid);
+}
+
+// ---------------------------------------------------------------------------
+// Launch mutex: two sessions must not launch two browsers at once
+// ---------------------------------------------------------------------------
+
+function lockPath(dir: string): string {
+  return join(dir, "browser.lock");
+}
+
+/** Atomic (mkdir is exclusive). Returns false when another launch holds it. */
+export function acquireBrowserLock(dir: string): boolean {
+  try {
+    mkdirSync(lockPath(dir), { recursive: false });
+    writeFileSync(join(lockPath(dir), "owner.json"), `${JSON.stringify({ pid: process.pid, at: new Date().toISOString() })}\n`, "utf8");
     return true;
   } catch {
     return false;
   }
 }
 
-/** Inventaire pour l'humain : qui tient quel profil, depuis quand. */
-export function inventory(dir: string = leaseDir(), alive: (pid: number) => boolean = processAlive): Inventory {
-  return reclaimStale(readLeases(dir), alive);
+export function releaseBrowserLock(dir: string): void {
+  rmSync(lockPath(dir), { recursive: true, force: true });
+}
+
+/** A lock left by a dead launcher must not block forever. */
+export function lockIsStale(dir: string, alive: (pid: number) => boolean = processAlive): boolean {
+  try {
+    const owner = JSON.parse(readFileSync(join(lockPath(dir), "owner.json"), "utf8")) as { pid?: unknown };
+    return typeof owner.pid !== "number" || !alive(owner.pid);
+  } catch {
+    // No owner file: the launcher may be between mkdir and the write, or dead.
+    return true;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Attached sessions
+// ---------------------------------------------------------------------------
+
+function sessionFile(pid: number): string {
+  return `session-${pid}.json`;
+}
+
+export function readSessions(dir: string): SessionLease[] {
+  if (!existsSync(dir)) return [];
+  const leases: SessionLease[] = [];
+  for (const name of readdirSync(dir)) {
+    if (!name.startsWith("session-") || !name.endsWith(".json")) continue;
+    try {
+      const parsed = JSON.parse(readFileSync(join(dir, name), "utf8")) as Partial<SessionLease>;
+      if (typeof parsed.pid === "number") {
+        leases.push({
+          pid: parsed.pid,
+          startedAt: typeof parsed.startedAt === "string" ? parsed.startedAt : "",
+          label: typeof parsed.label === "string" ? parsed.label : ""
+        });
+      }
+    } catch {
+      // A corrupt lease never blocks: it is removed and its pid freed.
+      rmSync(join(dir, name), { force: true });
+    }
+  }
+  return leases.sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+}
+
+/** One entry per attached session; the browser itself is not a session. */
+export function acquireSession(
+  dir: string,
+  pid: number,
+  now: Date = new Date(),
+  label = ""
+): SessionLease {
+  mkdirSync(dir, { recursive: true });
+  const lease: SessionLease = { pid, startedAt: now.toISOString(), label };
+  writeFileSync(join(dir, sessionFile(pid)), `${JSON.stringify(lease, null, 2)}\n`, "utf8");
+  return lease;
+}
+
+/** Release only the lease this pid owns. */
+export function releaseSession(dir: string, pid: number): boolean {
+  const file = join(dir, sessionFile(pid));
+  if (!existsSync(file)) return false;
+  rmSync(file, { force: true });
+  return true;
+}
+
+export function reclaimSessions(
+  sessions: readonly SessionLease[],
+  alive: (pid: number) => boolean = processAlive
+): SessionInventory {
+  const attached: SessionLease[] = [];
+  const stale: SessionLease[] = [];
+  for (const lease of sessions) (alive(lease.pid) ? attached : stale).push(lease);
+  return { attached, stale };
+}
+
+export function purgeStaleSessions(dir: string, stale: readonly SessionLease[]): number {
+  let removed = 0;
+  for (const lease of stale) {
+    if (releaseSession(dir, lease.pid)) removed += 1;
+  }
+  return removed;
+}
+
+export function sessionInventory(dir: string, alive: (pid: number) => boolean = processAlive): SessionInventory {
+  return reclaimSessions(readSessions(dir), alive);
+}
+
+/**
+ * A profile is locked when Chromium wrote its singleton lock there. Checked in
+ * addition to the state file: an Edge launched outside Novahiz can hold the
+ * folder with no lease at all.
+ */
+export function profileLocked(profile: string): boolean {
+  return existsSync(join(profile, "SingletonLock"));
 }

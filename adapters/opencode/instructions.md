@@ -60,18 +60,18 @@ The project keeps the client's credentials in an **encrypted local vault**: valu
 6. A leaked value is an incident, not a nuisance: `novahiz secrets scan` first, then rotate the key at the provider.
 
 
-## Playwright Browser — Persistent Profile
+## Playwright Browser — one shared browser, one persistent profile
 
-Playwright uses a **persistent profile** that preserves data across sessions (cookies, localStorage, sessionStorage, history, logged-in sessions).
+Novahiz runs **exactly one browser instance** with **one persistent profile**. The first session that needs it launches Edge with the profile; every other session attaches to that same process over CDP and works in its own tab. A second browser, or a second profile, is never launched.
 
-**Profile folder:** `~/.opencode/playwright-profile`
+**Profile folder:** `~/.opencode/playwright-profile` (single, shared)
 
 ### Rules
-1. **NEVER use Chrome or Chromium** — Use only Microsoft Edge via the Playwright MCP server (`--browser=msedge`). Never launch `chrome.exe`, `chromium`, or any Chromium-based process manually or programmatically. All browser automation goes through the MCP tools (`playwright_browser_*`). If Edge is not installed, fall back to another non-Chromium browser (Firefox, WebKit) via the Playwright MCP server.
-2. Never disable `--user-data-dir` in the Playwright MCP config. The profile must always point to `~/.opencode/playwright-profile`.
-3. Never purge this folder without explicit user consent.
-4. Never launch Playwright with an ephemeral context (without user-data-dir) for tasks requiring persistence.
-5. If the profile is corrupted or causes issues, inform the user and propose a backup before any reset.
+1. **NEVER use Chrome or Chromium** — Use only Microsoft Edge via the Playwright MCP server (`--browser=msedge`). On Linux and macOS, WebKit is the sanctioned non-Chromium fallback. Never launch `chrome.exe`, `chromium`, or any Chromium-based process manually or programmatically. All browser automation goes through the MCP tools (`playwright_browser_*`).
+2. **One browser, one profile.** The launcher (`scripts/playwright-launch.mjs`) owns it: never start a second browser, never pass another `--user-data-dir`, never use an ephemeral context. `--status` shows the shared process and the attached sessions; `--stop` closes it only when no session is working.
+3. **A dedicated tab per session.** Before any navigation, open your own tab (`browser_tabs` with `action: "new"`). Never `select` a tab you did not open, never close a tab you did not open, never close the browser: another session may be using other tabs of the same window.
+4. Never purge the profile folder without explicit user consent. It holds the logins every session relies on.
+5. If the profile is corrupted or the browser does not answer, inform the user and propose a backup before any reset (`--status`, then `--stop`).
 
 ## Behavioral & Quality Rules
 

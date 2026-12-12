@@ -1,22 +1,28 @@
-// Bail de profils Playwright (LOT 1) : attribution par session, recuperation
-// des baux perimes, liberation. Tout est pur ou en temporaire, aucun navigateur.
+// Navigateur Playwright unique : état partagé, sessions attachées, verrou de
+// lancement. Tout est pur ou en temporaire, aucun navigateur n'est lancé.
+//
+// Décision testée : un seul profil, un seul processus navigateur, une session
+// de plus = un onglet de plus, jamais un profil frère.
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, test } from "node:test";
 
 import {
-  acquire,
-  inventory,
-  MAX_SLOTS,
-  pickSlot,
+  acquireBrowserLock,
+  acquireSession,
+  browserStateLive,
+  clearBrowserState,
+  leaseDir,
+  lockIsStale,
   processAlive,
-  profileForSlot,
-  purgeStale,
-  readLeases,
-  reclaimStale,
-  release
+  profileLocked,
+  readBrowserState,
+  releaseBrowserLock,
+  releaseSession,
+  sessionInventory,
+  writeBrowserState
 } from "../src/playwright-lease.ts";
 
 const made: string[] = [];
@@ -25,20 +31,35 @@ after(() => {
 });
 
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "novahiz-lease-"));
+  const dir = mkdtempSync(join(tmpdir(), "novahiz-shared-"));
   made.push(dir);
   return dir;
 }
 
 const never = () => false;
 const always = () => true;
-const unlocked = () => false;
 
-describe("playwright-lease : attribution", () => {
-  test("le slot 0 garde le profil de base, les suivants sont freres", () => {
-    assert.equal(profileForSlot("C:/p/playwright-profile", 0), "C:/p/playwright-profile");
-    assert.equal(profileForSlot("C:/p/playwright-profile", 1), "C:/p/playwright-profile-1");
-    assert.equal(profileForSlot("C:/p/playwright-profile", 3), "C:/p/playwright-profile-3");
+describe("navigateur partagé : état du processus unique", () => {
+  test("l'état du navigateur fait un aller-retour et se nettoie", () => {
+    const dir = tempDir();
+    assert.equal(readBrowserState(dir), null);
+    writeBrowserState(dir, { pid: 1234, port: 9333, startedAt: "2026-12-12T10:00:00.000Z" });
+    const state = readBrowserState(dir);
+    assert.ok(state);
+    assert.equal(state.port, 9333);
+    assert.equal(browserStateLive(state, (pid) => pid === 1234), true);
+    assert.equal(browserStateLive(state, never), false);
+    clearBrowserState(dir);
+    assert.equal(readBrowserState(dir), null);
+  });
+
+  test("un état illisible ou un pid mort n'est jamais réutilisé", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "browser.json"), "{ pas du json", "utf8");
+    assert.equal(readBrowserState(dir), null);
+    const dead = { pid: 999999999, port: 1, startedAt: "" };
+    assert.equal(browserStateLive(dead), false);
+    assert.equal(browserStateLive(null, always), false);
   });
 
   test("un pid vivant est reconnu, un pid impossible ne l'est pas", () => {
@@ -47,95 +68,75 @@ describe("playwright-lease : attribution", () => {
     assert.equal(processAlive(-1), false);
     assert.equal(processAlive(999999999), false);
   });
+});
 
-  test("pickSlot saute les slots tenus et verrouilles, et rend null quand tout est pris", () => {
-    const active = [
-      { slot: 0, profile: "p", pid: 1, startedAt: "", label: "" },
-      { slot: 2, profile: "p-2", pid: 2, startedAt: "", label: "" }
-    ];
-    const locked = (slot: number) => slot === 1;
-    assert.equal(pickSlot(active, locked), 3);
-    assert.equal(pickSlot(active, () => true), null);
-    const all = Array.from({ length: MAX_SLOTS }, (_, slot) => ({ slot, profile: `p-${slot}`, pid: slot + 1, startedAt: "", label: "" }));
-    assert.equal(pickSlot(all, unlocked), null);
+describe("navigateur partagé : sessions attachées", () => {
+  test("deux sessions s'attachent au même navigateur, sans second profil", () => {
+    const dir = tempDir();
+    const a = acquireSession(dir, 100, new Date("2026-12-12T10:00:00Z"), "session A");
+    const b = acquireSession(dir, 200, new Date("2026-12-12T10:01:00Z"), "session B");
+    assert.equal(a.pid, 100);
+    assert.equal(b.pid, 200);
+    const { attached } = sessionInventory(dir, always);
+    assert.deepEqual(attached.map((lease) => lease.pid), [100, 200]);
   });
 
-  test("reclaimStale separe vivants et perimes sans effacer", () => {
-    const leases = [
-      { slot: 0, profile: "a", pid: 10, startedAt: "", label: "" },
-      { slot: 1, profile: "b", pid: 11, startedAt: "", label: "" }
-    ];
-    const { active, stale } = reclaimStale(leases, (pid) => pid === 10);
-    assert.deepEqual(active.map((lease) => lease.slot), [0]);
-    assert.deepEqual(stale.map((lease) => lease.slot), [1]);
+  test("un bail d'un pid mort est récupéré au lieu de bloquer", () => {
+    const dir = tempDir();
+    acquireSession(dir, 424242, new Date("2026-12-12T09:00:00Z"));
+    acquireSession(dir, process.pid, new Date("2026-12-12T10:00:00Z"));
+    const { attached, stale } = sessionInventory(dir);
+    assert.deepEqual(attached.map((lease) => lease.pid), [process.pid]);
+    assert.deepEqual(stale.map((lease) => lease.pid), [424242]);
+    assert.equal(releaseSession(dir, 424242), true);
+    assert.equal(sessionInventory(dir).stale.length, 0);
+  });
+
+  test("une session ne libère que son propre bail", () => {
+    const dir = tempDir();
+    acquireSession(dir, 123, new Date());
+    assert.equal(releaseSession(dir, 999), false);
+    assert.equal(existsSync(join(dir, "session-123.json")), true);
+    assert.equal(releaseSession(dir, 123), true);
+    assert.equal(existsSync(join(dir, "session-123.json")), false);
+  });
+
+  test("un fichier de session corrompu est retiré, jamais fatal", () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "session-4.json"), "{ pas du json");
+    assert.deepEqual(sessionInventory(dir, always).attached, []);
+    assert.equal(existsSync(join(dir, "session-4.json")), false);
   });
 });
 
-describe("playwright-lease : fichiers de bail", () => {
-  test("acquire attribue un slot libre, puis le suivant si le premier est tenu", () => {
+describe("navigateur partagé : verrou de lancement", () => {
+  test("un seul lanceur à la fois, le verrou se rend", () => {
     const dir = tempDir();
-    const first = acquire(dir, "C:/base", 100, new Date("2026-12-09T10:00:00Z"), always, unlocked, "session A");
-    assert.ok(first);
-    assert.equal(first.slot, 0);
-    assert.equal(first.profile, "C:/base");
-    const second = acquire(dir, "C:/base", 200, new Date("2026-12-09T10:01:00Z"), always, unlocked, "session B");
-    assert.ok(second);
-    assert.equal(second.slot, 1);
-    assert.equal(second.profile, "C:/base-1");
-    assert.equal(readLeases(dir).length, 2);
+    assert.equal(acquireBrowserLock(dir), true);
+    assert.equal(acquireBrowserLock(dir), false);
+    releaseBrowserLock(dir);
+    assert.equal(acquireBrowserLock(dir), true);
+    releaseBrowserLock(dir);
   });
 
-  test("un bail d'un pid mort est recupere au lieu de bloquer", () => {
+  test("un verrou laissé par un lanceur mort est déclaré périmé", () => {
     const dir = tempDir();
-    writeFileSync(join(dir, "slot-0.json"), JSON.stringify({ slot: 0, profile: "C:/base", pid: 424242, startedAt: "x", label: "" }));
-    const lease = acquire(dir, "C:/base", process.pid, new Date(), never, unlocked);
-    assert.ok(lease);
-    assert.equal(lease.slot, 0);
-    assert.equal(readLeases(dir).length, 1);
+    mkdirSync(join(dir, "browser.lock"), { recursive: true });
+    writeFileSync(join(dir, "browser.lock", "owner.json"), JSON.stringify({ pid: 999999999 }), "utf8");
+    assert.equal(lockIsStale(dir), true);
+    writeFileSync(join(dir, "browser.lock", "owner.json"), JSON.stringify({ pid: process.pid }), "utf8");
+    assert.equal(lockIsStale(dir), false);
   });
 
-  test("un profil verrouille sur disque est saute meme sans bail", () => {
-    const dir = tempDir();
-    const lease = acquire(dir, "C:/base", 1, new Date(), never, (profile) => profile === "C:/base");
-    assert.ok(lease);
-    assert.equal(lease.slot, 1);
+  test("le verrou de profil Chromium est lu sur disque", () => {
+    const profile = tempDir();
+    assert.equal(profileLocked(profile), false);
+    writeFileSync(join(profile, "SingletonLock"), "");
+    assert.equal(profileLocked(profile), true);
   });
 
-  test("release ne libere que son propre bail", () => {
-    const dir = tempDir();
-    const lease = acquire(dir, "C:/base", 123, new Date(), always, unlocked);
-    assert.ok(lease);
-    assert.equal(release(dir, lease.slot, 999), false);
-    assert.equal(existsSync(join(dir, `slot-${lease.slot}.json`)), true);
-    assert.equal(release(dir, lease.slot, 123), true);
-    assert.equal(existsSync(join(dir, `slot-${lease.slot}.json`)), false);
-  });
-
-  test("un fichier corrompu est retire, jamais fatal", () => {
-    const dir = tempDir();
-    writeFileSync(join(dir, "slot-4.json"), "{ pas du json");
-    assert.deepEqual(readLeases(dir), []);
-    assert.equal(existsSync(join(dir, "slot-4.json")), false);
-  });
-
-  test("purgeStale efface exactement les baux perimes", () => {
-    const dir = tempDir();
-    acquire(dir, "C:/base", 1, new Date(), always, unlocked);
-    writeFileSync(join(dir, "slot-5.json"), JSON.stringify({ slot: 5, profile: "p", pid: 999999999, startedAt: "", label: "" }));
-    const { stale } = inventory(dir, (pid) => pid === 1);
-    assert.equal(stale.length, 1);
-    assert.equal(purgeStale(dir, stale), 1);
-    assert.equal(readLeases(dir).length, 1);
-  });
-
-  test("l'inventaire expose pid et date du bail actif", () => {
-    const dir = tempDir();
-    acquire(dir, "C:/base", process.pid, new Date("2026-12-09T12:00:00Z"), always, unlocked, "session C");
-    const { active } = inventory(dir);
-    assert.equal(active.length, 1);
-    assert.equal(active[0].label, "session C");
-    assert.match(active[0].startedAt, /^2026-12-09T12:00:00/);
-    const stored = JSON.parse(readFileSync(join(dir, "slot-0.json"), "utf8"));
-    assert.equal(stored.pid, process.pid);
+  test("le dossier des baux se déplace par variable d'environnement", () => {
+    assert.equal(leaseDir({ NOVAHIZ_PLAYWRIGHT_LEASES: "C:/tmp/leases" }), "C:/tmp/leases");
+    assert.match(leaseDir({}), /playwright-leases$/);
   });
 });

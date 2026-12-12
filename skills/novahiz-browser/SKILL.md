@@ -1,12 +1,12 @@
 ---
 name: novahiz-browser
-description: novahiz-browser is the global Playwright MCP skill for OpenCode. Forces the dev server to start in an external terminal before any browser interaction. Triggers on playwright, browser, localhost, server, dev server, screenshot, web page.
+description: novahiz-browser is the global Playwright MCP skill for OpenCode. Forces the dev server to start in an external terminal before any browser interaction, and carries the one-shared-browser rule (one profile, one tab per session). Triggers on playwright, browser, localhost, server, dev server, screenshot, web page.
 license: Apache-2.0
 compatibility: opencode
 metadata:
   author: Novahiz
   organization: Novahiz
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # novahiz-browser
@@ -16,7 +16,7 @@ Global skill for using Playwright MCP in OpenCode. It forces the development ser
 ## Hard rules
 
 1. **Never launch `chrome.exe` or `chromium` yourself.** The approved browser is Microsoft Edge through the Playwright MCP server (`--browser=msedge`); Edge *is* Chromium-based, so "never Chromium" was misleading — the rule is about the *executable you launch*, not the engine. All browser automation goes through the MCP tools (`playwright_browser_*`). If Edge is not installed, fall back to Firefox or WebKit via the same MCP server.
-2. **Persistent profile only.** Profile folder: `~/.opencode/playwright-profile`. Never disable `--user-data-dir`. Never launch an ephemeral context for tasks requiring persistence. Never purge the folder without explicit user consent.
+2. **One shared browser, one profile.** Profile folder: `~/.opencode/playwright-profile`, owned by `scripts/playwright-launch.mjs`. Never add a second `--user-data-dir`, never launch an ephemeral context for tasks requiring persistence, never purge the folder without explicit user consent.
 3. **Dev server first.** Start the application server in an external terminal before navigating to `localhost`. Do not assume it is already running. Confirm it responds before the first navigation.
 4. **MCP tools only.** Navigation, clicks, typing, screenshots, and snapshots go through `playwright_browser_*`. No manual browser launch, no direct CDP attach outside the MCP server.
 
@@ -73,23 +73,26 @@ Report which check failed; "it does not work" is not a diagnosis.
 
 Inform the user, propose a backup of `playwright-profile`, and only reset after explicit consent. A corrupted profile is never an excuse to switch to Chrome or to an ephemeral context.
 
-## Concurrent sessions: the profile lease
+## Concurrent sessions: one shared browser, one tab each
 
-A Chromium/Edge profile can only be held by one process. Novahiz starts Playwright through `scripts/playwright-launch.mjs`, which takes a lease before launching:
+Novahiz runs one browser with one profile. `scripts/playwright-launch.mjs` starts it once and attaches every session over CDP:
 
-- the first session gets the base profile (`playwright-profile`), the one that carries your logins;
-- a second concurrent session gets a sibling persistent profile (`playwright-profile-1`, `-2`, ...) instead of failing on a lock; each sibling keeps its own state, so a login may be needed once per sibling;
-- a lease left by a dead process is reclaimed automatically.
+- the first session launches Edge with `playwright-profile`, the one carrying your logins;
+- every later session attaches to the same process and works in a tab of its own;
+- no session ever starts a second browser or a sibling profile;
+- a stale session lease, or a launch lock left by a dead launcher, is reclaimed automatically.
+
+Before any navigation, open your own tab (`playwright_browser_tabs` with `action: "new"`). Never select or close a tab you did not open, and never close the browser: another session may be working in other tabs of the same window.
 
 Inventory and cleanup (from the Novahiz home, or the repo during development):
 
 ```bash
-node scripts/playwright-launch.mjs --status          # who holds which profile, since when
-node scripts/playwright-launch.mjs --release <slot>  # free a stale lease
+node scripts/playwright-launch.mjs --status          # shared browser + attached sessions
+node scripts/playwright-launch.mjs --release <pid>   # free a stale session lease
+node scripts/playwright-launch.mjs --stop            # close the shared browser (no session working)
 ```
 
 Rules:
 
-- Never kill other Edge processes to take a profile. Only close the instance you own, and only with the user's agreement.
-- If the user wants a specific instance closed, ask which one, close it through its own window or process, then reopen a dedicated tab.
-- A lease held by a live pid is not released with `--release` unless `--force` is passed, and only after the user confirms.
+- Never kill other Edge processes. `--stop` is the only way to close the shared browser, and only when no session is working.
+- Tab isolation over CDP is cooperative, not enforced: the whole context is visible to every attached session. The discipline above is the isolation.

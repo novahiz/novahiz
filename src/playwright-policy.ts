@@ -65,7 +65,7 @@ export function verifierPolitiquePlaywright(
         : "navigateur non imposé : ajouter --browser=webkit (ou msedge/firefox si disponible)"
     );
   }
-  if (!/--user-data-dir[= ]/.test(texte)) {
+  if (!/--user-data-dir[= ]/.test(texte) && !/playwright-launch\.mjs/.test(texte)) {
     problemes.push("aucun --user-data-dir : chaque démarrage crée un profil, donc une session différente");
   }
   if (/--isolated\b/.test(texte)) {

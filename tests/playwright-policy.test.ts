@@ -208,3 +208,21 @@ test("la commande du lanceur respecte la politique", () => {
     []
   );
 });
+
+test("le lanceur porte le profil unique : --user-data-dir n'est pas exigé dans la commande", () => {
+  assert.deepEqual(verifierPolitiquePlaywright(["node", "C:/home/scripts/playwright-launch.mjs", "--browser=msedge"]), []);
+});
+
+test("une commande lanceur sans profil reste inchangée : le lanceur décide du profil unique", () => {
+  const dossier = mkdtempSync(join(tmpdir(), "novahiz-playwright-"));
+  const fichier = join(dossier, "opencode.jsonc");
+  writeFileSync(
+    fichier,
+    JSON.stringify({ mcp: { playwright: { command: ["node", "C:/home/scripts/playwright-launch.mjs", "--browser=msedge"] } } }),
+    "utf8"
+  );
+  const avant = readFileSync(fichier, "utf8");
+  assert.equal(reconcilePlaywrightCommand(fichier, "win32", {}, "C:/home").state, "inchange");
+  assert.equal(readFileSync(fichier, "utf8"), avant);
+  rmSync(dossier, { recursive: true, force: true });
+});
