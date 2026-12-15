@@ -321,7 +321,17 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
     process.stderr.write(`novahiz: DB open failed: ${dbFailure}\n`);
     if (gateConfig.mode === "block") {
       // block mode keeps fail-closed behaviour: no enforcement trace, no edits.
-      print({ allow: false, error: `DB open failed`, tool, missingSkills: [], reasons: [`DB open failed`] });
+      // The message must say what to do, or the session is simply stuck.
+      print({
+        allow: false,
+        error: `DB open failed`,
+        tool,
+        missingSkills: [],
+        reasons: [
+          `DB open failed: ${dbFailure}`,
+          `run "novahiz repair" or check that no other session holds novahiz.sqlite; NOVAHIZ_GATE=off disables enforcement`
+        ]
+      });
       process.exitCode = 2;
       return;
     }

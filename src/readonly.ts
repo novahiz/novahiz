@@ -197,8 +197,71 @@ const COMPOSER_READ_ONLY = new Set([
 const NPM_READ_ONLY = new Set(["ls", "list", "view", "outdated", "audit"]);
 const PIP_READ_ONLY = new Set(["list", "show", "freeze", "check"]);
 
+/**
+ * Novahiz's own diagnostic and repair commands, always allowed.
+ *
+ * A gate that blocks the command which repairs it deadlocks the session:
+ * measured on a project whose index missed two on-disk skills, the gate
+ * demanded them forever and blocked the shell, so `novahiz sync` and
+ * `novahiz doctor` could not run (they were the fix). This list is closed and
+ * every entry is either read-only or an owned repair of derived state.
+ * Everything that changes enforcement or destroys data stays gated:
+ * `gate on|off`, `clean`, `backup restore`, `snap restore`, `credentials`,
+ * `memory`/`second-memory` with --apply, `init`, `upgrade`, `commit`, …
+ */
+const NOVAHIZ_ALWAYS_ALLOWED = new Set([
+  "status",
+  "check",
+  "doctor",
+  "skills",
+  "sync",
+  "repair",
+  "manifest",
+  "progress",
+  "stats",
+  "learn",
+  "report",
+  "shortcuts",
+  "classify",
+  "roadmap",
+  "catalog",
+  "deps",
+  "providers",
+  "tokens",
+  "resume",
+  "session-state",
+  "session-load"
+]);
+
+function novahizIsReadOnly(tokens: string[]): boolean {
+  let index = 1;
+  // Global flags before the subcommand (--home <dir>, --root <dir>, --json…).
+  while (index < tokens.length && tokens[index].startsWith("--")) {
+    index += tokens[index].includes("=") ? 1 : 2;
+  }
+  const sub = (tokens[index] ?? "").toLowerCase();
+  if (sub === "deploy") return ["check", "verify"].includes((tokens[index + 1] ?? "").toLowerCase());
+  return NOVAHIZ_ALWAYS_ALLOWED.has(sub);
+}
+
+/**
+ * `node …/cli.js|cli.ts <args>`: same answer as the `novahiz` form when the
+ * entry really is the Novahiz CLI. Returns null when it is not, so a plain
+ * Node invocation keeps its historical treatment (version probe only).
+ */
+function nodeCliIsReadOnly(tokens: string[]): boolean | null {
+  const cliIndex = tokens.findIndex(
+    (token, index) => index > 0 && /(?:dist[\\/]cli\.js|src[\\/]cli\.ts)$/i.test(token)
+  );
+  if (cliIndex === -1) return null;
+  return novahizIsReadOnly(["novahiz", ...tokens.slice(cliIndex + 1)]);
+}
+
 function normalizeCommand(token: string): string {
-  return token.replace(/^["']|["']$/g, "").toLowerCase().replace(/\.exe$/, "");
+  return token
+    .replace(/^["']|["']$/g, "")
+    .toLowerCase()
+    .replace(/\.(exe|cmd|bat)$/, "");
 }
 
 function argsAreVersionOnly(tokens: string[]): boolean {
@@ -278,6 +341,12 @@ export function isReadOnlyCommand(command: string): boolean {
   if (cmd.length === 0) return false;
 
   if (cmd === "git") return gitIsReadOnly(tokens);
+  if (cmd === "novahiz") return novahizIsReadOnly(tokens);
+  if (cmd === "node") {
+    const viaCli = nodeCliIsReadOnly(tokens);
+    if (viaCli !== null) return viaCli;
+    return argsAreVersionOnly(tokens);
+  }
   // P6: diagnostic families. Each one is read-only only in its known read form;
   // anything else stays gated.
   if (cmd === "find") return !tokens.some((token) => FIND_WRITE_PREDICATES.test(token));

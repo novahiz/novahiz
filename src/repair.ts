@@ -23,6 +23,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { backupHealth, createBackup, listBackups } from "./backup.ts";
 import { manifestHealth, manifestPath, writeManifest } from "./manifest.ts";
+import { scanSkills } from "./catalog.ts";
 import { loadSpec } from "./spec.ts";
 import { commandSync } from "./commands/inspect.ts";
 import { dbPathFor } from "./commands/context.ts";
@@ -66,6 +67,30 @@ function checkSkillsIndex(home: string): RepairCheck {
     const skills = Array.isArray(parsed) ? parsed : (parsed as { skills?: unknown[] }).skills;
     if (!Array.isArray(skills) || skills.length === 0) {
       return { id: "skills-index", label, problem: "index lisible mais vide", fixable: true, reason: null };
+    }
+    // The index is what the gate believes is installed. A skill on disk but
+    // absent from it is demanded forever (loading it never satisfies the gate)
+    // and the shell is blocked too, so `novahiz sync` itself cannot run: the
+    // system deadlocks against its own stale index. Compare both sets, from
+    // disk — but only in a complete home: without a catalog the repair (`sync`)
+    // cannot rebuild anything, so an reported gap there would be a false alarm.
+    if (existsSync(join(home, "catalog", "categories.json"))) {
+      const spec = loadSpec(home);
+      const indexed = new Set(skills.map((value) => String(value)));
+      const onDisk = scanSkills(spec, []);
+      const missingFromIndex = onDisk
+        .map((skill) => skill.id)
+        .filter((id) => !indexed.has(id))
+        .sort();
+      if (missingFromIndex.length > 0) {
+        return {
+          id: "skills-index",
+          label,
+          problem: `index désynchronisé: ${missingFromIndex.length} skill(s) sur disque absente(s) de l'index (ex: ${missingFromIndex.slice(0, 3).join(", ")})`,
+          fixable: true,
+          reason: null
+        };
+      }
     }
     return { id: "skills-index", label, problem: null, fixable: true, reason: null };
   } catch (error) {

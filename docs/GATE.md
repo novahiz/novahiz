@@ -315,6 +315,22 @@ diagnostics an agent actually runs while investigating:
 A destructive command is still checked before this exemption, and a pipeline is
 still exempt only when its source is read-only and every stage is a formatter.
 
+## Gate availability (never stuck)
+
+The gate may refuse a call for a policy reason, but it must never become
+unable to recover. Four mechanisms, each with its test:
+
+| Mechanism | What it prevents | Where |
+|---|---|---|
+| Repair commands are always exempt | the gate blocking `novahiz sync`/`repair`/`doctor`, the commands that fix it | `src/readonly.ts` (`NOVAHIZ_ALWAYS_ALLOWED`, closed list; `gate on|off`, `clean`, restores and credential removals stay gated) |
+| Index-vs-disk check in repair | a skill on disk but absent from `installed-skills.json` being demanded forever | `src/repair.ts` (`skills-index`, repaired by `novahiz sync`) |
+| Daemon circuit breaker | respawning a broken daemon on every tool call | `adapters/opencode/novahiz-plugin.ts` (3 failures open the circuit, one clean answer closes it) |
+| One-shot fallback | a wedged daemon denying the session | same file: on a daemon `spawnError`, the CLI is invoked once; only its failure denies |
+
+A `DB open failed` denial names the repair command and the `NOVAHIZ_GATE=off`
+escape hatch instead of stopping at the error. Fail-closed still holds: when
+both the daemon and the CLI fail, the call is denied.
+
 ## Escape hatch
 
 Set `NOVAHIZ_GATE=off` (or `NOVAHIZ_GATE=0`) to disable the gate entirely for a session.

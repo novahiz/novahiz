@@ -185,6 +185,41 @@ describe("readonly: commandes shell en lecture seule", () => {
     }
   });
 
+  test("P-GATE : les commandes de diagnostic et de réparation de novahiz restent toujours possibles", () => {
+    // Un gate qui bloque la commande qui le répare se verrouille lui-même.
+    for (const command of [
+      "novahiz status",
+      "novahiz doctor --deep",
+      "novahiz sync",
+      "novahiz repair --apply",
+      "novahiz skills --category o2switch",
+      "novahiz progress append --kind step --text x",
+      "novahiz deploy check release.zip",
+      "novahiz deploy verify https://example.com",
+      "novahiz.cmd doctor",
+      "node C:/home/dist/cli.js sync",
+      "node --experimental-strip-types src/cli.ts doctor"
+    ]) {
+      assert.equal(isReadOnlyCommand(command), true, command);
+    }
+    // Ce qui change l'application du gate ou détruit des données reste gaté.
+    for (const command of [
+      "novahiz gate off",
+      "novahiz gate on",
+      "novahiz clean --apply",
+      "novahiz backup restore x",
+      "novahiz snap restore abc --force",
+      "novahiz credentials remove supabase",
+      "novahiz memory clean --apply",
+      "novahiz init",
+      "novahiz upgrade",
+      "node C:/home/dist/cli.js gate off",
+      "node mcp/novahiz-gate/index.mjs"
+    ]) {
+      assert.equal(isReadOnlyCommand(command), false, command);
+    }
+  });
+
   test("une commande vide ou inconnue reste gatee", () => {
     assert.equal(isReadOnlyCommand(""), false);
     assert.equal(isReadOnlyCommand("   "), false);

@@ -135,4 +135,29 @@ describe("repair: liste blanche, effet prouve", () => {
     assert.equal(again.ok, true);
     assert.equal(again.after, "deja sain");
   });
+
+  test("un index qui ignore une skill presente sur disque est detecte", () => {
+    // Le cas réel : la skill est sur disque mais absente de l'index, le gate
+    // l'exige pour toujours et bloque aussi le shell qui la réparerait.
+    const home = makeHome({ index: false });
+    mkdirSync(join(home, "catalog"), { recursive: true });
+    writeFileSync(join(home, "catalog", "categories.json"), "[]", "utf8");
+    writeFileSync(join(home, "catalog", "rules.json"), "[]", "utf8");
+    writeFileSync(join(home, "catalog", "overrides.json"), "{}", "utf8");
+    writeFileSync(join(home, "novahiz.config.json"), JSON.stringify({ skillRoots: ["./skills"] }), "utf8");
+    for (const name of ["skill-a", "skill-b"]) {
+      mkdirSync(join(home, "skills", name), { recursive: true });
+      writeFileSync(join(home, "skills", name, "SKILL.md"), `---\nname: ${name}\ndescription: x\n---\n`, "utf8");
+    }
+    mkdirSync(join(home, "build"), { recursive: true });
+    writeFileSync(join(home, "build", "installed-skills.json"), JSON.stringify(["skill-a"]), "utf8");
+
+    const drifted = check(home, "skills-index");
+    assert.match(String(drifted.problem), /désynchronisé/);
+    assert.match(String(drifted.problem), /skill-b/);
+    assert.equal(drifted.fixable, true);
+
+    writeFileSync(join(home, "build", "installed-skills.json"), JSON.stringify(["skill-a", "skill-b"]), "utf8");
+    assert.equal(check(home, "skills-index").problem, null);
+  });
 });

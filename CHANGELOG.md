@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Le gate ne peut plus se retrouver bloqué sans issue.** Quatre mécanismes, chacun testé : (1) les commandes de diagnostic et de réparation de Novahiz (`status`, `doctor`, `sync`, `repair`, `skills`, `manifest`, `progress`, `stats`, `learn`, `deploy check|verify`, …) sont toujours exemptées du gate, sous la forme `novahiz`, `novahiz.cmd` ou `node …/cli.js|cli.ts` ; tout ce qui change l'application du gate ou détruit des données (`gate on|off`, `clean`, restores, `credentials remove`, `memory --apply`, `init`, `upgrade`) reste gaté ; (2) `novahiz repair` détecte désormais un index qui ignore une skill présente sur disque (la cause du blocage définitif : le gate l'exige, le chargement ne la satisfait jamais, et le shell qui la réparerait était bloqué aussi) et le reconstruit ; (3) le daemon du gate a un disjoncteur (3 échecs ouvrent le circuit, une réponse propre le referme) ; (4) en cas d'échec du daemon, une passe unique par le CLI est tentée avant de refuser. Un refus pour base inaccessible nomme maintenant `novahiz repair` et l'échappatoire `NOVAHIZ_GATE=off`. Le fail-closed demeure : daemon et CLI en échec → refus. Preuves : `tests/readonly.test.ts` (P-GATE, 13 tests), `tests/repair.test.ts` (13 tests dont la désynchronisation d'index), typecheck 0.
+
 ## [0.24.1] - 2026-12-12
 
 ### Fixed

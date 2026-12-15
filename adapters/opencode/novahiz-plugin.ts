@@ -762,6 +762,11 @@ type DaemonChild = ReturnType<typeof spawn>;
 let gateChild: DaemonChild | null = null;
 let gateBuffer = "";
 let gateNextId = 1;
+// Circuit breaker: a daemon that keeps failing is not respawned forever. After
+// this many failures the one-shot CLI serves the rest of the session (the
+// caller falls back on a spawnError), and one clean answer closes the circuit.
+const DAEMON_MAX_FAILURES = 3;
+let daemonFailures = 0;
 const gatePending = new Map<number, { resolve: (result: RunResult) => void; timer: ReturnType<typeof setTimeout> }>();
 
 function gateFail(reason: string): RunResult {
@@ -769,6 +774,9 @@ function gateFail(reason: string): RunResult {
 }
 
 function releaseGatePending(reason: string): void {
+  // Requests that die with the daemon are failures of the daemon, not of the
+  // call: they feed the circuit breaker.
+  if (gatePending.size > 0) daemonFailures += 1;
   for (const pending of gatePending.values()) {
     clearTimeout(pending.timer);
     pending.resolve(gateFail(reason));
@@ -777,6 +785,7 @@ function releaseGatePending(reason: string): void {
 }
 
 function ensureGateChild(): DaemonChild | null {
+  if (daemonFailures >= DAEMON_MAX_FAILURES) return null;
   if (gateChild && gateChild.exitCode === null && gateChild.stdin) return gateChild;
   // A dead child must not leave requests hanging: fail them, then respawn.
   releaseGatePending("gate daemon exited before answering");
@@ -818,6 +827,8 @@ function ensureGateChild(): DaemonChild | null {
             if (pending) {
               gatePending.delete(id);
               clearTimeout(pending.timer);
+              // A valid answer proves the daemon is healthy again.
+              daemonFailures = 0;
               pending.resolve({
                 status: typeof message.status === "number" ? message.status : 1,
                 stdout: typeof message.stdout === "string" ? message.stdout : "",
@@ -854,6 +865,7 @@ async function runGate(args: string[], input?: string): Promise<RunResult> {
   return new Promise<RunResult>((resolve) => {
     const timer = setTimeout(() => {
       gatePending.delete(id);
+      daemonFailures += 1;
       // A wedged daemon must not answer a later request out of order.
       try {
         child.kill();
@@ -2511,35 +2523,40 @@ async function setup(ctx: Context): Promise<Cleanup> {
       const categories = categoriesBySession.get(event.sessionID) ?? [];
       // Served by the warm gate daemon; the result shape and every rule below
       // are unchanged, so a daemon failure still lands on the fail-closed path.
-      const result = await runGate(
-        [
-          "gate",
-          "--tool",
-          event.tool,
-          "--args-stdin",
-          "--categories",
-          categories.join(","),
-          "--loaded",
-          [...loaded].join(","),
-          "--session",
-          event.sessionID,
-          // P1-1/P1-4: frozen tool list + last prompt as tier seed — the CLI
-          // must not re-read a possibly edited gate.tools from the config, and
-          // the tier must see the prompt even when categories arrive empty.
-          "--tools",
-          [...GATE_TOOLS].join(","),
-          "--prompt",
-          lastPromptBySession.get(event.sessionID) ?? "",
-          ...(lowConfidenceBySession.get(event.sessionID) ? ["--low-confidence"] : [])
-        ],
-        (() => {
-          try {
-            return JSON.stringify(event.input ?? {});
-          } catch (error) {
-            throw new Error(`Novahiz gate blocked ${event.tool}: could not serialize tool args (${String(error)}).`);
-          }
-        })()
-      );
+      const gateArgs = [
+        "gate",
+        "--tool",
+        event.tool,
+        "--args-stdin",
+        "--categories",
+        categories.join(","),
+        "--loaded",
+        [...loaded].join(","),
+        "--session",
+        event.sessionID,
+        // P1-1/P1-4: frozen tool list + last prompt as tier seed — the CLI
+        // must not re-read a possibly edited gate.tools from the config, and
+        // the tier must see the prompt even when categories arrive empty.
+        "--tools",
+        [...GATE_TOOLS].join(","),
+        "--prompt",
+        lastPromptBySession.get(event.sessionID) ?? "",
+        ...(lowConfidenceBySession.get(event.sessionID) ? ["--low-confidence"] : [])
+      ];
+      const gateInput = (() => {
+        try {
+          return JSON.stringify(event.input ?? {});
+        } catch (error) {
+          throw new Error(`Novahiz gate blocked ${event.tool}: could not serialize tool args (${String(error)}).`);
+        }
+      })();
+      let result = await runGate(gateArgs, gateInput);
+      // A broken daemon must not condemn the session: one shot through the CLI,
+      // then decide on that answer. Still fail-closed if both fail.
+      if (result.spawnError) {
+        await log("warn", `Gate daemon unavailable (${result.spawnError}); retrying once through the one-shot CLI`);
+        result = await run(gateArgs, gateInput);
+      }
 
       // H2: fail-closed — an unavailable gate denies the tool call instead of
       // silently bypassing enforcement. NOVAHIZ_GATE=off remains the escape hatch.
