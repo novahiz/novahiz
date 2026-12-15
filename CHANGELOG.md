@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-15
+
 ### Fixed
 
 - **Package contents**: `files` now excludes `mcp/argus/tmp` (scan artifacts git ignores but npm published) and `skills/**/evals/runs` (development evidence). Personal paths in tracked documents and test defaults use `%USERPROFILE%`/`~`/`os.homedir()`/`os.tmpdir()`, so they stay valid on any Windows or Linux machine.
