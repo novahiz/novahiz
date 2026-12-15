@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 // Inlined from src/prompt-rewriter.ts — the installed plugin lives in
 // ~/.config/opencode/plugins/ and cannot resolve ../../src/*.
@@ -385,6 +386,39 @@ const CLI = portableEntry(join(HOME, "dist", "cli.js"), join(HOME, "src", "cli.t
 const MCP = join(HOME, "mcp", "novahiz-tools", "index.mjs");
 const NODE =
   process.env.NOVAHIZ_NODE && process.env.NOVAHIZ_NODE.length > 0 ? process.env.NOVAHIZ_NODE : "node";
+
+// Auto-compaction: the pure core lives in src/compaction.ts and ships compiled
+// in dist/. The installed plugin cannot resolve ../../src, so it loads the home
+// copy at setup; when an older home lacks it, compaction stays off and nothing
+// else changes.
+type CompactionModule = typeof import("../../src/compaction.ts");
+
+async function loadCompaction(): Promise<CompactionModule | null> {
+  for (const candidate of [join(HOME, "dist", "compaction.js"), join(HOME, "src", "compaction.ts")]) {
+    if (!existsSync(candidate)) continue;
+    try {
+      return (await import(pathToFileURL(candidate).href)) as CompactionModule;
+    } catch {
+      // A Node build without TypeScript support refuses the .ts source: try
+      // the compiled entry next (the same rule as portableEntry).
+    }
+  }
+  return null;
+}
+
+type UsageTokens = {
+  input?: number;
+  output?: number;
+  reasoning?: number;
+  cache?: { read?: number; write?: number };
+};
+
+// Per-session compaction state: last usage seen, resolved context limit,
+// whether the next threshold crossing may trigger, and the in-flight guard.
+const usageBySession = new Map<string, UsageTokens>();
+const contextLimitBySession = new Map<string, number | null>();
+const compactionArmedBySession = new Map<string, boolean>();
+const compactionInFlight = new Set<string>();
 
 /**
  * Update notice, read from the local cache only.
@@ -2217,6 +2251,15 @@ async function setup(ctx: Context): Promise<Cleanup> {
         } else if (event.type === "session.deleted") {
           const sessionID = event.data?.sessionID;
           if (sessionID) forget(sessionID);
+        } else if (event.type === "session.usage.updated") {
+          // Auto-compaction trigger: usage is the only source of how full the
+          // window is. The decision is pure (src/compaction.ts); the adapter
+          // only keeps the per-session state and asks the session to compact.
+          const data = (event.data ?? {}) as { sessionID?: unknown; tokens?: unknown };
+          if (isValidSessionId(data.sessionID) && data.tokens && typeof data.tokens === "object") {
+            usageBySession.set(data.sessionID, data.tokens as UsageTokens);
+            void maybeCompact(data.sessionID);
+          }
         } else {
           recordEventType(event);
         }
@@ -2412,17 +2455,127 @@ async function setup(ctx: Context): Promise<Cleanup> {
     }
   });
 
+  // Auto-compaction (when) + handover (what): the trigger reads real usage,
+  // the handover is written whenever the harness compacts. Pure logic in
+  // src/compaction.ts; this block only holds state and calls the harness.
+  const compaction =
+    ["off", "0", "false", "no", "disabled"].includes((process.env.NOVAHIZ_COMPACTION ?? "").toLowerCase())
+      ? null
+      : await loadCompaction();
+  const compactionOptions: { at?: number; rearm?: number; minTokens?: number } = {};
+  const atOption = Number.parseFloat(process.env.NOVAHIZ_COMPACTION_AT ?? "");
+  const rearmOption = Number.parseFloat(process.env.NOVAHIZ_COMPACTION_REARM ?? "");
+  const minOption = Number.parseInt(process.env.NOVAHIZ_COMPACTION_MIN_TOKENS ?? "", 10);
+  if (Number.isFinite(atOption)) compactionOptions.at = atOption;
+  if (Number.isFinite(rearmOption)) compactionOptions.rearm = rearmOption;
+  if (Number.isFinite(minOption)) compactionOptions.minTokens = minOption;
+
+  async function resolveContextLimit(sessionID: string): Promise<number | null> {
+    try {
+      const session = await ctx.session.get({ sessionID });
+      const ref = (session as { model?: { providerID?: string; id?: string } }).model;
+      if (!ref?.providerID || !ref.id) return null;
+      const models = await ctx.model.list();
+      const found = models.data.find(
+        (model) => model.providerID === ref.providerID && (model.id === ref.id || model.modelID === ref.id)
+      );
+      return found?.limit?.context ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function maybeCompact(sessionID: string): Promise<void> {
+    if (DISABLED || !compaction || compactionInFlight.has(sessionID)) return;
+    let limit = contextLimitBySession.get(sessionID);
+    if (limit === undefined) {
+      limit = await resolveContextLimit(sessionID);
+      contextLimitBySession.set(sessionID, limit);
+    }
+    const decision = compaction.compactionDecision({
+      limitContext: limit,
+      tokens: usageBySession.get(sessionID),
+      armed: compactionArmedBySession.get(sessionID) ?? true,
+      options: compactionOptions
+    });
+    if (decision.action === "rearm") {
+      compactionArmedBySession.set(sessionID, true);
+      return;
+    }
+    if (decision.action !== "compact") return;
+    // Disarm before asking: one compaction per crossing, even if the request
+    // is slow or fails (a failure re-arms below so the next update retries).
+    compactionArmedBySession.set(sessionID, false);
+    compactionInFlight.add(sessionID);
+    try {
+      await ctx.session.compact({ sessionID });
+      await log("info", `auto-compaction requested: ${decision.reason}`);
+    } catch (error) {
+      compactionArmedBySession.set(sessionID, true);
+      await log("warn", `auto-compaction failed: ${String(error).slice(0, 200)}`);
+    } finally {
+      compactionInFlight.delete(sessionID);
+    }
+  }
+
+  /** Defensive flattening of the request messages: never throws on a shape. */
+  function flattenRequestMessages(messages: unknown): Array<{ role: string; text: string; tools: string[] }> {
+    if (!Array.isArray(messages)) return [];
+    const out: Array<{ role: string; text: string; tools: string[] }> = [];
+    for (const message of messages) {
+      if (!message || typeof message !== "object") continue;
+      const record = message as { role?: unknown; content?: unknown };
+      const role = typeof record.role === "string" ? record.role : "?";
+      const parts = Array.isArray(record.content) ? record.content : [record.content];
+      let text = "";
+      const tools: string[] = [];
+      for (const part of parts) {
+        if (typeof part === "string") {
+          text += `${part}\n`;
+          continue;
+        }
+        if (!part || typeof part !== "object") continue;
+        const piece = part as { type?: unknown; text?: unknown; toolName?: unknown; name?: unknown };
+        if (typeof piece.text === "string") text += `${piece.text}\n`;
+        if (piece.type === "tool-call" || piece.type === "tool_use") {
+          tools.push(String(piece.toolName ?? piece.name ?? "tool"));
+        }
+      }
+      out.push({ role, text, tools });
+    }
+    return out;
+  }
+
   // S-AUTO (T4 + R4): a chaque compaction, on pose la directive de synthese
   // (une fois par session, elle survit au rebuild du prompt suivant) et on
   // recharge le chunk de resumes — le chunk precedent est retire du bloc puis
   // remplace par sa version fraiche (recherche sur le dernier prompt), jamais
   // duplique.
-  if (MEMORY_AUTO) {
-    await ctx.session.hook("compaction", async (event) => {
-      try {
-        const sessionID = (event as unknown as { sessionID?: unknown }).sessionID;
-        if (!isValidSessionId(sessionID)) return;
-        touch(sessionID);
+  // P-COMPACT: chaque compaction laisse aussi un handover identifie sur disque
+  // et un bloc de reprise court, injecte par le hook context suivant.
+  await ctx.session.hook("compaction", async (event) => {
+    try {
+      const sessionID = (event as unknown as { sessionID?: unknown }).sessionID;
+      if (!isValidSessionId(sessionID)) return;
+      touch(sessionID);
+      if (compaction) {
+        const tokens = usageBySession.get(sessionID);
+        const before = compaction.contextTokens(tokens);
+        const handover = compaction.buildHandover({
+          session: sessionID,
+          reason: "compaction demandée par le harnais",
+          limitContext: contextLimitBySession.get(sessionID) ?? null,
+          tokensBefore: before > 0 ? before : null,
+          messages: flattenRequestMessages((event as { messages?: unknown }).messages),
+          next: lastPromptBySession.get(sessionID) ?? null
+        });
+        const written = compaction.writeHandover(compaction.handoverDir(ctx.location.directory), handover);
+        const resume = compaction.renderResumeBlock(handover, written.path);
+        const block = enforcementBySession.get(sessionID) ?? "[Novahiz enforcement]";
+        enforcementBySession.set(sessionID, `${block}\n${resume}`);
+        await log("info", `compaction handover ${handover.id} written to ${written.path}`);
+      }
+      if (MEMORY_AUTO) {
         if (MEMORY_AUTO.write.compaction) {
           const posted = appendDirective(
             sessionID,
@@ -2442,11 +2595,11 @@ async function setup(ctx: Context): Promise<Cleanup> {
             void log("info", `memory auto-read re-injected post-compaction: ${auto.lines[0]}`);
           }
         }
-      } catch (error) {
-        await log("warn", `compaction hook failed: ${String(error).slice(0, 200)}`);
       }
-    });
-  }
+    } catch (error) {
+      await log("warn", `compaction hook failed: ${String(error).slice(0, 200)}`);
+    }
+  });
 
   // V1 `tool.execute.before` → tool hook. Throwing denies the tool call.
   await ctx.tool.hook("execute.before", async (event) => {
