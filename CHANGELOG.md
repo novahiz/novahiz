@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-15
+
 ### Added
 
 - **Auto-compaction de session, déclenchée sur l'usage réel et tracée par un handover identifié.** `src/compaction.ts` (pur, 10 tests) décide quand compacter à partir des tokens réellement occupés (`input + cache.read + cache.write`) : seuil par défaut 65 % de la fenêtre du modèle, réarmement sous 40 %, jamais sous 8 000 tokens. Chaque compaction écrit `.novahiz/compactions/<id>.md` (id `cmp-<date>-<hash>`, tableau de synthèse, décisions, fichiers, restes ouverts, prochain pas), une ligne dans `INDEX.md`, et un bloc de reprise court injecté dans le contexte suivant avec la règle anti-hallucination : un fait absent du résumé se relit à la source, il ne se devine pas. Le déclencheur lit l'événement `session.usage.updated`, appelle `ctx.session.compact` une seule fois par franchissement, et le hook `compaction` écrit le handover. Réglages : `NOVAHIZ_COMPACTION`, `_AT`, `_REARM`, `_MIN_TOKENS`. Documentation : `docs/COMPACTION.md` (recherche citée : seuil 60-70 %, schéma fixe, ledger). Preuves : `tests/compaction.test.ts` (10 tests), suite plugin 40/40, typecheck 0.
