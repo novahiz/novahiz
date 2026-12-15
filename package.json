@@ -69,6 +69,8 @@
     "vendor",
     "docs",
     "!docs/audit-2026-09-25.md",
+    "!mcp/argus/tmp",
+    "!skills/**/evals/runs",
     "README.md",
     "NOTICE.md",
     "CHANGELOG.md",

@@ -3,8 +3,9 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 
-const root = resolve("C:/Users/novahiz/AppData/Local/Temp/opencode/p1-fixture");
+const root = resolve(tmpdir(), "opencode", "p1-fixture");
 rmSync(root, { recursive: true, force: true });
 for (const dir of ["lang", "resources/views", "node_modules/.bin"]) {
   mkdirSync(join(root, dir), { recursive: true });

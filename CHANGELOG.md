@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Package contents**: `files` now excludes `mcp/argus/tmp` (scan artifacts git ignores but npm published) and `skills/**/evals/runs` (development evidence). Personal paths in tracked documents and test defaults use `%USERPROFILE%`/`~`/`os.homedir()`/`os.tmpdir()`, so they stay valid on any Windows or Linux machine.
+
 ## [0.25.0] - 2026-12-15
 
 ### Added
@@ -613,7 +617,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   of proposals stays available: a disabled system can still be audited.
 - **The end-of-session trace lands in the project, or nowhere.** The spawn used
   `process.cwd()`, which for the plugin is where opencode started — a line was
-  written to `C:\Users\Tawhid\.novahiz\session-end.jsonl` instead of the project.
+  written to `~/.novahiz/session-end.jsonl` instead of the project.
   The directory now comes from the event envelope, then from this session's
   `session.created` (`data.location.directory`, the only event carrying it per
   the V2 schema), then from the context; with none of them the trace is skipped.

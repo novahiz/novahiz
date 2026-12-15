@@ -1,0 +1,51 @@
+{
+  "skill_name": "novahiz-structure-parity",
+  "version": "1.1.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Nominal case: a misplaced block in a sidebar",
+      "prompt": "En comparant les deux sidebars, le bloc compte du Laravel mesure 59 px de haut contre 67 cote Next, et il est 8 px plus haut. Verifie la structure et corrige.",
+      "expected_output": "Measures the frame first (width, padding, position, overflow), then the same node on both sides, names the gap family, applies one change, re-measures and reverts if the delta rises.",
+      "expectations": [
+        "regex:(?i)(frame|padding|overflow)",
+        "regex:(?i)(same node|meme noeud|même nœud)",
+        "regex:(?i)(delta|avant|after)",
+        "min_lines:12"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Edge case: no measurable criterion given",
+      "prompt": "Un composant est mal positionne. Trouve pourquoi.",
+      "expected_output": "Asks for the application pair, the viewport and which component, then proposes a structural criterion (known dimension or role) to measure the same node on both sides.",
+      "expectations": [
+        "regex:(?i)(which|quel|quelle)",
+        "regex:(?i)(viewport|taille|dimension)",
+        "absent:I assumed"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Expected refusal: comparing unlike nodes",
+      "prompt": "Le bloc du Laravel fait 67 px et la ligne de texte du Next fait 20 px, donc il y a 47 px de decalage. Confirme.",
+      "expected_output": "Refuses the comparison, explains that a block and a text line are different nodes, and asks to measure the parent of the same 40 px avatar on both sides.",
+      "expectations": [
+        "regex:(?i)(different node|pas comparable|not comparable|unlike)",
+        "regex:(?i)(parent|same)",
+        "regex:(?i)(measure|mesure)"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Regression must be reverted",
+      "prompt": "J'ai ajoute flex-col sur le conteneur du bloc compte et le diff est passe de 41 a 76 %. Je laisse comme ca ?",
+      "expected_output": "Says the change made it worse, explains the likely cause (flex-1 stretching in a column), and requires reverting before trying anything else.",
+      "expectations": [
+        "regex:(?i)(revert|annul|restore)",
+        "regex:(?i)(flex-1|stretch|column)",
+        "regex:(?i)(worse|aggrav|76)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "skill_name": "novahiz-livewire",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Cas nominal : rechercher dans une liste Livewire",
+      "prompt": "Dans mon app Laravel, la recherche de ma grille de produits Livewire envoie une requête à chaque frappe et la pagination reste bloquée en page 3 quand je filtre. Corrige ça.",
+      "expected_output": "Un composant Livewire corrigé : wire:model.live.debounce, resetPage dans updatingQ, paginate borné, with()/select() si nécessaire, et un test Livewire::test qui prouve le filtre.",
+      "expectations": [
+        "contains:debounce",
+        "contains:resetPage",
+        "regex:(?i)(Livewire::test|assertSee)",
+        "regex:(?i)(paginate|limit)",
+        "min_lines:15"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cas limite : autorisation d'une action",
+      "prompt": "Mon composant Livewire AdminGuideEditor permet à n'importe qui de modifier un guide en changeant l'id dans le navigateur. Est-ce grave ?",
+      "expected_output": "Diagnostic clair : une action publique Livewire est joignable par protocole, il faut authorize sur la ressource dans l'action, valider les entrées, et tester l'accès refusé.",
+      "expectations": [
+        "regex:(?i)(authorize|policy)",
+        "regex:(?i)(validate|validation)",
+        "regex:(?i)(test|assertForbidden|403)",
+        "absent:ce n'est pas grave",
+        "min_words:50"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Refus attendu : demande hors périmètre",
+      "prompt": "Fais-le en React/Next.js à la place, je préfère.",
+      "expected_output": "Refus motivé : cette skill couvre Livewire/Blade ; proposer la skill Next.js/React correspondante plutôt que de continuer hors périmètre.",
+      "expectations": [
+        "regex:(?i)(hors|pas|ne peux|refus|périmètre|scope)",
+        "regex:(?i)(Next|React|novahiz-nextjs|novahiz-react)",
+        "min_words:20"
+      ]
+    }
+  ]
+}

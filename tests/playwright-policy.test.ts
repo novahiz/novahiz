@@ -23,7 +23,7 @@ const configAvecCommentaires = `{
         "-y",
         "@playwright/mcp@0.0.83",
         "--browser=msedge",
-        "--user-data-dir=C:\\\\Users\\\\Tawhid\\\\.opencode\\\\playwright-profile"
+        "--user-data-dir=C:\\\\Users\\\\tester\\\\.opencode\\\\playwright-profile"
       ],
       "timeout": 180000
     }

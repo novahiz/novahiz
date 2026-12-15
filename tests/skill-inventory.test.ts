@@ -4,6 +4,7 @@
 
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, test } from "node:test";
@@ -14,8 +15,9 @@ const novahizRoot = root;
 // Le miroir et le pack n'existent que sur la machine qui les a installés ;
 // l'audit les compare quand ils sont là, et saute ces comparaisons sinon.
 const novahizSkills = join(novahizRoot, "skills");
-const mirrorRoot = process.env.NOVAHIZ_MIRROR_SKILLS ?? "C:\\Users\\Tawhid\\.config\\opencode\\skills";
-const packRoot = process.env.NOVAHIZ_PACK_SKILLS ?? "C:\\Users\\Tawhid\\.agents\\skills";
+const mirrorRoot =
+  process.env.NOVAHIZ_MIRROR_SKILLS ?? join(homedir(), ".config", "opencode", "skills");
+const packRoot = process.env.NOVAHIZ_PACK_SKILLS ?? join(homedir(), ".agents", "skills");
 const hasMirror = existsSync(mirrorRoot);
 const hasPack = existsSync(packRoot);
 

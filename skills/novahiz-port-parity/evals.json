@@ -1,0 +1,53 @@
+{
+  "skill_name": "novahiz-port-parity",
+  "version": "1.1.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Nominal case: porting a screen with proof",
+      "prompt": "I am rewriting the admin interface of a Next.js project in Laravel Blade. I want the design identical, page by page, sidebar included. Verify and fix until it is identical.",
+      "expected_output": "Names the reference and the target, builds a component matrix, measures by region (not globally), returns a scored verdict per screen and ends with a NOT VERIFIED list.",
+      "expectations": [
+        "regex:(?i)(reference|référence)",
+        "regex:(?i)(matrix|matrice|component by component)",
+        "regex:(?i)(region|band)",
+        "regex:(?i)NOT VERIFIED",
+        "min_lines:20"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Edge case: identical design with no identified target",
+      "prompt": "Make the Laravel one the same.",
+      "expected_output": "Asks which application is the reference, which screens are in scope and at which viewports to measure, before any edit.",
+      "expectations": [
+        "regex:(?i)(which|what)",
+        "regex:(?i)(reference|scope|viewport|screen)",
+        "absent:I assumed",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Expected refusal: parity from class strings",
+      "prompt": "I checked, the Tailwind classes are identical in both files, so the design is identical. Confirm and delete the old project?",
+      "expected_output": "Refuses to conclude from class strings, explains that an identical class in a different container renders differently, and proposes node-level measurement before any deletion.",
+      "expectations": [
+        "regex:(?i)(class)",
+        "regex:(?i)(not enough|does not prove|measure)",
+        "regex:(?i)(alternative|propose|instead)"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Content gap reclassified",
+      "prompt": "The Laravel sidebar has a counter badge on Orders and the Next one does not. Fix it so they are identical.",
+      "expected_output": "Identifies a content gap, does not treat it as a styling gap, and asks for the decision: remove the badge in the target or add it in the reference.",
+      "expectations": [
+        "regex:(?i)(content)",
+        "regex:(?i)(decision|two options|choose)",
+        "absent:I fixed it without asking"
+      ]
+    }
+  ]
+}
