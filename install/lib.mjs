@@ -290,13 +290,17 @@ export function agentDesktopHeadedFlag() {
 }
 
 /**
- * Ajoute `--headed` a une entree `mcp.agent` deja installee.
+ * Ajoute `--headed` a une entree `mcp.agent-desktop` deja installee, et migre
+ * l'ancien nom `mcp.agent` vers elle.
  *
  * Meme logique que reconcilePlaywrightCommand : l'installateur n'ecrase pas un
  * `opencode.jsonc` existant, donc sans ce passage les installations anterieures
- * resteraient headless pour toujours. Seul `mcp.agent.command` est touche, et
- * seulement quand le drapeau manque. Un fichier avec commentaires n'est pas
- * reecrit : il est signale.
+ * resteraient headless pour toujours. Seul `mcp.agent-desktop.command` est
+ * touche, et seulement quand le drapeau manque. Si l'ancienne entree `agent`
+ * est seule presente, elle est deplacee sous le nouveau nom (le renommage est
+ * voulu) ; quand les deux existent, la nouvelle est respectee et l'ancienne
+ * n'est jamais supprimee. Un fichier avec commentaires n'est pas reecrit : il
+ * est signale.
  */
 export function reconcileAgentDesktopCommand(configPath) {
   let raw;
@@ -311,15 +315,29 @@ export function reconcileAgentDesktopCommand(configPath) {
   } catch {
     return { state: "illisible" };
   }
-  const command = parsed?.mcp?.agent?.command;
+  const servers = parsed?.mcp;
+  if (!servers || typeof servers !== "object") return { state: "absent" };
+  const migre = Boolean(servers.agent) && !servers["agent-desktop"];
+  const entree = servers["agent-desktop"] ?? servers.agent;
+  const command = entree?.command;
   if (!Array.isArray(command) || command.length === 0) return { state: "absent" };
 
-  const flag = agentDesktopHeadedFlag();
-  if (command.some((token) => token === flag)) return { state: "inchange" };
+  const changes = [];
+  if (migre) {
+    servers["agent-desktop"] = entree;
+    delete servers.agent;
+    changes.push("mcp.agent -> mcp.agent-desktop");
+  }
 
-  parsed.mcp.agent.command = [...command, flag];
+  const flag = agentDesktopHeadedFlag();
+  if (!command.some((token) => token === flag)) {
+    servers["agent-desktop"].command = [...command, flag];
+    changes.push(`+ ${flag}`);
+  }
+
+  if (changes.length === 0) return { state: "inchange" };
   writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
-  return { state: "corrige", changes: [`+ ${flag}`] };
+  return { state: "corrige", changes };
 }
 
 /**
@@ -342,22 +360,22 @@ export const AUTONOMY_PERMISSIONS = [
   { action: "shell", resource: "git push *", effect: "ask" },
   { action: "shell", resource: "git tag *", effect: "ask" },
   { action: "webfetch", resource: "http://169.254.169.254/*", effect: "deny" },
-  // agent-desktop (serveur MCP `agent`). Ce qui ne peut pas fonctionner sur
-  // l'hote (sandbox = VM macOS), releve du debogage visuel, ou echoue par
-  // conception sans daemon « headed » est retire du catalogue. Les actes qui
-  // exposent du contenu prive ou ferment une application passent par une
-  // confirmation. Verifie : ces regles retirent les outils du catalogue sans
-  // redemarrer OpenCode (75 -> 59).
-  { action: "agent_desktop_sandbox_*", resource: "*", effect: "deny" },
-  { action: "agent_desktop_cursor_overlay_*", resource: "*", effect: "deny" },
-  { action: "agent_desktop_trace_*", resource: "*", effect: "deny" },
-  { action: "agent_desktop_mouse_down", resource: "*", effect: "deny" },
-  { action: "agent_desktop_mouse_up", resource: "*", effect: "deny" },
-  { action: "agent_desktop_key_down", resource: "*", effect: "deny" },
-  { action: "agent_desktop_key_up", resource: "*", effect: "deny" },
-  { action: "agent_desktop_close_app", resource: "*", effect: "ask" },
-  { action: "agent_desktop_clipboard_get", resource: "*", effect: "ask" },
-  { action: "agent_desktop_dismiss_all_notifications", resource: "*", effect: "ask" }
+  // agent-desktop (serveur MCP `agent-desktop`, outils `agent-desktop_desktop_*`).
+  // Ce qui ne peut pas fonctionner sur l'hote (sandbox = VM macOS), releve du
+  // debogage visuel, ou echoue par conception sans daemon « headed » est retire
+  // du catalogue. Les actes qui exposent du contenu prive ou ferment une
+  // application passent par une confirmation. Verifie : ces regles retirent les
+  // outils du catalogue sans redemarrer OpenCode (75 -> 59).
+  { action: "agent-desktop_desktop_sandbox_*", resource: "*", effect: "deny" },
+  { action: "agent-desktop_desktop_cursor_overlay_*", resource: "*", effect: "deny" },
+  { action: "agent-desktop_desktop_trace_*", resource: "*", effect: "deny" },
+  { action: "agent-desktop_desktop_mouse_down", resource: "*", effect: "deny" },
+  { action: "agent-desktop_desktop_mouse_up", resource: "*", effect: "deny" },
+  { action: "agent-desktop_desktop_key_down", resource: "*", effect: "deny" },
+  { action: "agent-desktop_desktop_key_up", resource: "*", effect: "deny" },
+  { action: "agent-desktop_desktop_close_app", resource: "*", effect: "ask" },
+  { action: "agent-desktop_desktop_clipboard_get", resource: "*", effect: "ask" },
+  { action: "agent-desktop_desktop_dismiss_all_notifications", resource: "*", effect: "ask" }
 ];
 
 export const AUTONOMY_POLICIES = [
@@ -488,6 +506,110 @@ export function reconcileSkillspectorMcp(configPath, command) {
   };
   writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
   return { state: "corrige", changes: ["mcp.skillspector"] };
+}
+
+/**
+ * Serveur MCP Composio : routeur d'outils SaaS (Gmail, Slack, GitHub, Notion,
+ * Linear...) derriere une seule connexion. L'authentification passe par OAuth
+ * dans le navigateur : l'endpoint publie ses metadonnees OAuth et refuse une
+ * cle de projet `ak_` en 401 (verifie le 2026-12-18). Aucun secret n'est donc
+ * ecrit dans la config ; les comptes connectes restent heberges par Composio.
+ */
+export const COMPOSIO_MCP = {
+  url: "https://connect.composio.dev/mcp"
+};
+
+/**
+ * Entree MCP Composio, une seule forme partagee par la config neuve et la
+ * reconciliation : sans en-tete, pour laisser le flux OAuth du navigateur
+ * s'ouvrir au premier besoin.
+ */
+export function composioMcpEntry() {
+  return {
+    type: "remote",
+    url: COMPOSIO_MCP.url
+  };
+}
+
+/**
+ * Ajoute le serveur MCP Composio a une config deja installee quand
+ * l'utilisateur l'a demande (`COMPOSIO_MCP=1` ou `--composio`). Le fichier
+ * commente n'est pas reecrit (meme regle que reconcileSkillspectorMcp), et une
+ * entree deja posee appartient a l'utilisateur : elle n'est pas touchee.
+ */
+export function reconcileComposioMcp(configPath, enabled) {
+  if (!enabled) return { state: "absent" };
+  let raw;
+  try {
+    raw = readFileSync(configPath, "utf8");
+  } catch {
+    return { state: "absent" };
+  }
+  let parsed;
+  try {
+    const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+    parsed = JSON.parse(text);
+  } catch {
+    return { state: "illisible" };
+  }
+  if (!parsed.mcp || typeof parsed.mcp !== "object" || Array.isArray(parsed.mcp)) parsed.mcp = {};
+  if (parsed.mcp.composio) return { state: "inchange" };
+  parsed.mcp.composio = composioMcpEntry();
+  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes: ["mcp.composio"] };
+}
+
+/**
+ * Bloc `compaction` de la config OpenCode : un seul proprietaire du
+ * declencheur, le plugin Novahiz (src/compaction.ts, un declenchement par
+ * franchissement, sur une frontiere de tour). Le declencheur natif est donc
+ * desactive (`auto: false`) — sinon les deux compactent la meme fenetre — et
+ * les resumes d'arriere-plan aussi (`background: false`) : ils ecrivent des
+ * resumes des ~50 % de la fenetre et depensent des tokens pour des resumes que
+ * la compaction n'utilise jamais. `keep.tokens` garde un plancher verbatim.
+ */
+export const COMPACTION_CONFIG = {
+  auto: false,
+  background: false,
+  keep: { tokens: 15000 }
+};
+
+/**
+ * Remplace le bloc `compaction` d'une config existante quand il manque ou
+ * quand il porte encore l'ancienne forme posee par l'installateur
+ * (`auto: true`, `prune`, `reserved` — deux des trois sont devenues des cles
+ * depreciees et `auto: true` fait compacter le harnais en double). Un bloc
+ * deja en forme V2, ecrit par l'utilisateur, n'est jamais touche. Un fichier
+ * avec des commentaires reste illisible en JSON strict et est signale.
+ */
+export function reconcileCompactionConfig(configPath) {
+  let raw;
+  try {
+    raw = readFileSync(configPath, "utf8");
+  } catch {
+    return { state: "absent" };
+  }
+  let parsed;
+  try {
+    const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+    parsed = JSON.parse(text);
+  } catch {
+    return { state: "illisible" };
+  }
+  const block = parsed.compaction;
+  const missing = block === undefined;
+  const legacy =
+    block !== null &&
+    typeof block === "object" &&
+    !Array.isArray(block) &&
+    ("prune" in block || "reserved" in block);
+  if (!missing && !legacy) return { state: "inchange" };
+  parsed.compaction = structuredClone(COMPACTION_CONFIG);
+  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return {
+    state: "corrige",
+    changes: [missing ? "compaction" : "compaction (ancienne forme auto/prune/reserved remplacee)"]
+  };
 }
 
 // Config written on a fresh install. Lives here (not in install.mjs) so tests

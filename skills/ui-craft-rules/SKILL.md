@@ -3,6 +3,7 @@ name: "ui-craft-rules"
 description: "Constructive frontend design rules: palette roles capped at three hues, type pairing and modular scale, grid/flex layout under stress, purposeful motion, full component states, APCA/WCAG contrast. Use when building React/Next/Tailwind screens or reviewing visual quality after ui-slop-remover has stripped tells. Pair under R13 with ui-slop-remover."
 license: "Apache-2.0"
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "1.0.0"

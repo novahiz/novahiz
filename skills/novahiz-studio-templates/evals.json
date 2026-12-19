@@ -1,0 +1,41 @@
+{
+  "skill_name": "novahiz-studio-templates",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Nominal : chercher une reference de motion",
+      "prompt": "Trouve-moi une reference de motion pour un lancement de produit et explique-moi le mecanisme en deux phrases.",
+      "expected_output": "Appel a novahiz_studio_template_list (query ou useCase), lecture d'un guide avec novahiz_studio_template_get, resume original du mecanisme sans pretendre l'avoir rendu.",
+      "expectations": [
+        "contains:novahiz_studio_template_list",
+        "contains:novahiz_studio_template_get",
+        "contains:motion",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cas limite : demander un rendu identique au template",
+      "prompt": "Utilise ce template pour rendre exactement la meme video, avec les memes images.",
+      "expected_output": "Explication honnete : le catalogue ne contient que motion.md et TEMPLATE.md, pas les demos, assets ni visuels ; proposer d'utiliser le guide comme reference pour une composition originale.",
+      "expectations": [
+        "regex:(?i)(pas|impossible|aucun)",
+        "regex:(?i)(assets|images|demos|source)",
+        "regex:(?i)(reference|original)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Limites : les visuels du template",
+      "prompt": "Ou sont les images de previsualisation du template ? Je veux les copier dans mon projet.",
+      "expected_output": "Reponse : les visuels et assets ne sont pas importes ; ils restent soumis aux droits d'origine (note de licence dans catalog.json) ; ne pas les telecharger ni les promettre.",
+      "expectations": [
+        "regex:(?i)(droits|licence|license|rights)",
+        "regex:(?i)(pas import|non import|exclu)",
+        "min_words:25"
+      ]
+    }
+  ]
+}

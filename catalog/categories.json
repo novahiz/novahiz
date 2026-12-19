@@ -3828,5 +3828,187 @@
         }
       ]
     }
+  },
+  {
+    "id": "integrations",
+    "label": "Third-party app integrations (Composio)",
+    "priority": 48,
+    "keywords": [
+      "composio",
+      "connect.composio.dev",
+      "mcp composio",
+      "serveur mcp composio",
+      "connecter gmail",
+      "connecter slack",
+      "connecter notion",
+      "connecter github",
+      "connecter linear",
+      "connecter mes apps",
+      "app tierce",
+      "apps tierces",
+      "integration tierce",
+      "oauth app",
+      "cle consumer",
+      "consumer key",
+      "composio_api_key",
+      "sdk composio",
+      "@composio/core",
+      "composio cli"
+    ],
+    "defaultSkills": [
+      "novahiz-composio"
+    ],
+    "roadmap": {
+      "id": "connect-apps",
+      "steps": [
+        {
+          "id": "inventory",
+          "label": "Name the product (For You or Platform), the app to connect and where the credential comes from",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-composio"
+          ]
+        },
+        {
+          "id": "allowlist",
+          "label": "Restrict the toolkits and tools before connecting anything",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-composio"
+          ]
+        },
+        {
+          "id": "connect",
+          "label": "Open the OAuth link in the browser and connect only the apps the task needs, one at a time (never ask for an app API key)",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-composio"
+          ]
+        },
+        {
+          "id": "verify",
+          "label": "Prove the connection with one read-only real tool call and no secret in the config",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-composio"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "studio",
+    "label": "Novahiz Studio (versioned video projects)",
+    "priority": 54,
+    "keywords": [
+      {
+        "term": "novahiz studio",
+        "weight": 4
+      },
+      {
+        "term": "novahiz_studio",
+        "weight": 4
+      },
+      {
+        "term": ".novahiz/studio",
+        "weight": 4
+      },
+      {
+        "term": "studio video",
+        "weight": 3
+      },
+      {
+        "term": "projet video",
+        "weight": 3
+      },
+      {
+        "term": "projet vidéo",
+        "weight": 3
+      },
+      {
+        "term": "file de rendu",
+        "weight": 3
+      },
+      {
+        "term": "render job",
+        "weight": 3
+      },
+      {
+        "term": "annuler le rendu",
+        "weight": 3
+      },
+      {
+        "term": "cancel render",
+        "weight": 3
+      },
+      {
+        "term": "versionner la video",
+        "weight": 3
+      },
+      {
+        "term": "versionner la vidéo",
+        "weight": 3
+      },
+      {
+        "term": "restaurer une version",
+        "weight": 2
+      },
+      {
+        "term": "render status",
+        "weight": 2
+      }
+    ],
+    "defaultSkills": [],
+    "roadmap": {
+      "id": "studio-project",
+      "steps": [
+        {
+          "id": "plan",
+          "label": "Set the direction",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-plan"
+          ]
+        },
+        {
+          "id": "studio",
+          "label": "Operate the studio project (store, versions, jobs)",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-studio"
+          ]
+        },
+        {
+          "id": "reference",
+          "label": "Consult the motion-guide catalogue when a style reference helps",
+          "kind": "skill",
+          "optional": true,
+          "requireSkills": [
+            "novahiz-studio-templates"
+          ]
+        },
+        {
+          "id": "render",
+          "label": "Render through novahiz_studio_render_start and follow the job",
+          "kind": "advisory"
+        },
+        {
+          "id": "verify",
+          "label": "Verify the rendered file before announcing it",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-studio-verify"
+          ]
+        },
+        {
+          "id": "converge",
+          "label": "QC the output against the brief",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-converge"
+          ]
+        }
+      ]
+    }
   }
 ]

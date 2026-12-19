@@ -3,6 +3,7 @@ name: "ui-slop-remover"
 description: "Strip generic AI-generated visual tells from UI before ship: default purple gradients, sparkle glyphs, centered pill heroes, identical card grids, fade-up motion, shadcn/Tailwind stock chrome. Use when building or reviewing any landing page, dashboard, or frontend component, or when the layout looks machine-assembled. Apply BEFORE every UI deliverable; pair with ui-craft-rules."
 license: "Apache-2.0"
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "1.0.0"

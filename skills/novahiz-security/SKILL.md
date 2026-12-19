@@ -7,6 +7,7 @@ description: |
 license: MIT
 compatibility: opencode
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "2.0.0"

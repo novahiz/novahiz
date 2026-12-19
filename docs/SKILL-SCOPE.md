@@ -11,6 +11,12 @@ A skill must remain useful when the surrounding stack changes. Scope is therefor
 - `skills/migration/<skill>/SKILL.md` — vendor-neutral migration method. Example: `novahiz-system-migration`.
 - `skills/design/`, `skills/security/`, and other existing domains keep their current layout.
 
+Current state (2026-12-20): the installer copies top-level `skills/<name>/`
+entries only, so the scoped subfolders above are not installed. The stale
+subfolder copies of the six recovered skills were removed (one name must be
+carried by one content); the flat `skills/<name>/` copy is the installed one,
+and the scope stays expressed in each frontmatter description.
+
 ## Rules
 
 1. A technology skill must not contain host-specific commands, paths or provider names. Put those in a host skill.

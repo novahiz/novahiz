@@ -28,9 +28,9 @@ Besides the Novahiz adapter, no third-party plugin is installed. The bootstrap a
 
 Full provider MCP provenance lives in [PROVIDERS.md](PROVIDERS.md) and `catalog/providers.json`.
 
-### Official Flutter / Dart providers
+### Official Flutter / Dart skill packs
 
-The installer can register the Dart MCP (`dart mcp-server`) and, with `--flutter-skills`, install the official skill packs into `~/.agents/skills` (merged into `skills.paths`). Nothing is vendored here; commands and licences are in [PROVIDERS.md](PROVIDERS.md) and [NOTICE.md](../NOTICE.md). After a config change, restart opencode so the new MCP entry is read at import.
+With `--flutter-skills`, the installer installs the official skill packs into `~/.agents/skills` (merged into `skills.paths`). Nothing is vendored here; commands and licences are in [PROVIDERS.md](PROVIDERS.md) and [NOTICE.md](../NOTICE.md). No Dart MCP server is registered: the Dart SDK's `dart mcp-server` was removed from the system (single-instance limitation, and it is not needed by the skill packs).
 
 ## Other clients
 

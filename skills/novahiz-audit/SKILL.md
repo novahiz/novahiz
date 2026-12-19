@@ -4,6 +4,7 @@ description: novahiz-audit performs the end-of-session compliance audit. Categor
 license: Apache-2.0
 compatibility: opencode
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "2.0.0"

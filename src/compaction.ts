@@ -26,7 +26,7 @@ export type TokenLike = {
   cache?: { read?: number; write?: number };
 };
 
-export const COMPACTION_DEFAULTS = { at: 0.65, rearm: 0.4, minTokens: 8_000 } as const;
+export const COMPACTION_DEFAULTS = { at: 0.65, rearm: 0.4, minTokens: 8_000, mustAt: 0.8 } as const;
 
 function positive(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
@@ -59,16 +59,24 @@ function pct(ratio: number): string {
  * The trigger. `armed` is the adapter's state: true until a compaction has been
  * requested, then false until usage falls back under `rearm` (the compaction
  * happened or the session moved on). One decision per usage update, no timer.
+ *
+ * Timing is boundary-aware: from `at` up to `mustAt` the compaction waits for a
+ * boundary (`boundary: false` means a tool call is still in flight and cutting
+ * now would drop the call's own result). At or above `mustAt` the ceiling wins
+ * whatever the turn state, so a long tool loop cannot walk past the window.
+ * Absent `boundary` counts as a boundary (older callers and tests unchanged).
  */
 export function compactionDecision(input: {
   limitContext: number | null | undefined;
   tokens: TokenLike | null | undefined;
   armed: boolean;
-  options?: { at?: number; rearm?: number; minTokens?: number };
+  boundary?: boolean;
+  options?: { at?: number; rearm?: number; minTokens?: number; mustAt?: number };
 }): CompactionDecision {
   const at = clampRatio(input.options?.at ?? COMPACTION_DEFAULTS.at);
   const rearm = Math.min(clampRatio(input.options?.rearm ?? COMPACTION_DEFAULTS.rearm), at);
   const minTokens = Math.max(0, input.options?.minTokens ?? COMPACTION_DEFAULTS.minTokens);
+  const mustAt = Math.max(at, clampRatio(input.options?.mustAt ?? COMPACTION_DEFAULTS.mustAt));
   const limit = positive(input.limitContext);
   const used = contextTokens(input.tokens);
   if (limit === 0 || used === 0) {
@@ -79,7 +87,16 @@ export function compactionDecision(input: {
     if (ratio <= rearm) return { action: "rearm", used, ratio, reason: `${pct(ratio)} redescendu sous ${pct(rearm)}` };
     return { action: "wait", used, ratio, reason: `compaction déjà demandée, encore à ${pct(ratio)}` };
   }
-  if (ratio >= at && used >= minTokens) {
+  if (used < minTokens) {
+    return { action: "wait", used, ratio, reason: `${pct(ratio)} mais ${used} tokens sous le plancher ${minTokens}` };
+  }
+  if (ratio >= mustAt) {
+    return { action: "compact", used, ratio, reason: `${pct(ratio)} ≥ plafond ${pct(mustAt)} (${used}/${limit} tokens)` };
+  }
+  if (ratio >= at) {
+    if (input.boundary === false) {
+      return { action: "wait", used, ratio, reason: `${pct(ratio)} ≥ seuil ${pct(at)}, frontière attendue (plafond ${pct(mustAt)})` };
+    }
     return { action: "compact", used, ratio, reason: `${pct(ratio)} ≥ seuil ${pct(at)} (${used}/${limit} tokens)` };
   }
   return { action: "wait", used, ratio, reason: `${pct(ratio)} sous le seuil ${pct(at)}` };
@@ -301,4 +318,56 @@ export function readHandoverIndex(dir: string): string[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * Marker of the resume prompt the adapter sends itself after a compaction.
+ * The adapter's prompt hook keeps the previous classification when it sees it:
+ * re-classifying the resume text would relax the gate in the middle of a task.
+ * Kept in sync with the inlined copy in adapters/opencode/novahiz-plugin.ts.
+ */
+export const RESUME_MARKER = "[Novahiz resume]";
+
+export const RESUME_DEFAULTS = { maxPerTask: 2 } as const;
+
+export type ResumeInput = {
+  handover: Handover;
+  /** Where the handover was written. */
+  path: string;
+  /** The task in progress when compaction happened (the last real prompt). */
+  task?: string | null;
+  /** Resume prompts already sent for this task. */
+  attempts?: number;
+  max?: number;
+  enabled?: boolean;
+};
+
+export type ResumeDecision =
+  | { action: "resume"; text: string; reason: string }
+  | { action: "skip"; reason: string };
+
+/**
+ * Decide whether the adapter may resume the session after a compaction, and
+ * build the prompt that does it. The prompt continues the task instead of
+ * restarting it: it points at the handover, the next step, and the rule that
+ * forbids guessing what the summary dropped. `skip` when the feature is off or
+ * the per-task budget is exhausted, so a compaction loop can never spin.
+ */
+export function buildResumePrompt(input: ResumeInput): ResumeDecision {
+  if (input.enabled === false) return { action: "skip", reason: "resume disabled" };
+  const max = Math.max(0, input.max ?? RESUME_DEFAULTS.maxPerTask);
+  const attempts = Math.max(0, input.attempts ?? 0);
+  if (attempts >= max) return { action: "skip", reason: `resume budget exhausted (${attempts}/${max})` };
+  const task = input.task ? oneLine(input.task, 300) : "";
+  const next = input.handover.next ?? "read the handover and continue from its open items";
+  const text = [
+    `${RESUME_MARKER} compaction ${input.handover.id} is done: continue the task in progress, do not wait for the user and do not restart it.`,
+    task ? `Task in progress: ${task}` : "",
+    `Handover: ${input.path}`,
+    `Next step: ${next}`,
+    "Rules: reuse what the handover keeps, do not re-ask what is already decided, re-read only what you actually need (the cited file, the command output), and ask instead of guessing when a step is ambiguous."
+  ]
+    .filter((line) => line.length > 0)
+    .join("\n");
+  return { action: "resume", text, reason: `attempt ${attempts + 1}/${max} for ${input.handover.id}` };
 }

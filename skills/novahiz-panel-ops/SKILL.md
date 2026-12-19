@@ -4,6 +4,7 @@ description: Agit sur un panneau d'hébergement (cPanel, Plesk, DirectAdmin, Clo
 license: Apache-2.0
 compatibility: opencode
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "1.0.0"

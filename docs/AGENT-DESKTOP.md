@@ -6,6 +6,9 @@ actionnable. Il n'embarque aucun modèle : la boucle observe/agit vit dans
 l'agent. Sources : <https://github.com/vercel-labs/agent-desktop>,
 <https://agent-browser.dev/desktop>.
 
+Serveur MCP : `agent-desktop`, outils `agent-desktop_desktop_*` (le nom du
+serveur est normalisé tel quel, tiret compris).
+
 ## Ce qu'il fait bien
 
 - Applications qui publient un arbre d'accessibilité : Explorateur Windows,

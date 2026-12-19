@@ -8,6 +8,7 @@ import { describe, test } from "node:test";
 
 import {
   buildHandover,
+  buildResumePrompt,
   compactionDecision,
   compactionId,
   contextTokens,
@@ -16,6 +17,7 @@ import {
   latestHandover,
   readHandoverIndex,
   renderResumeBlock,
+  RESUME_MARKER,
   writeHandover
 } from "../src/compaction.ts";
 
@@ -44,6 +46,48 @@ describe("compaction : quand compacter", () => {
     assert.equal(compactionDecision({ limitContext: limit, tokens: { input: 150_000 }, armed: false }).action, "wait");
     assert.equal(compactionDecision({ limitContext: limit, tokens: { input: 70_000 }, armed: false }).action, "rearm");
     assert.equal(compactionDecision({ limitContext: limit, tokens: { input: 150_000 }, armed: true }).action, "compact");
+  });
+
+  test("entre le seuil et le plafond, la compaction attend une frontière ; le plafond tranche", () => {
+    const limit = 200_000;
+    // 70 % : au-dessus du seuil 65 %, sous le plafond 80 %. Un tour qui vient
+    // de poser un appel d'outil n'est pas une frontière : on attend.
+    const waiting = compactionDecision({
+      limitContext: limit,
+      tokens: { input: 140_000 },
+      armed: true,
+      boundary: false
+    });
+    assert.equal(waiting.action, "wait");
+    assert.match(waiting.reason, /70% ≥ seuil 65%, frontière attendue \(plafond 80%\)/);
+    // Même occupation, le tour vient de finir : frontière, on compacte.
+    const atBoundary = compactionDecision({
+      limitContext: limit,
+      tokens: { input: 140_000 },
+      armed: true,
+      boundary: true
+    });
+    assert.equal(atBoundary.action, "compact");
+    assert.match(atBoundary.reason, /70% ≥ seuil 65% \(140000\/200000 tokens\)/);
+    // Au plafond, plus d'attente : il gagne même en plein appel d'outil.
+    const ceiling = compactionDecision({
+      limitContext: limit,
+      tokens: { input: 165_000 },
+      armed: true,
+      boundary: false
+    });
+    assert.equal(ceiling.action, "compact");
+    assert.match(ceiling.reason, /82\.5% ≥ plafond 80% \(165000\/200000 tokens\)/);
+    // Un plafond sous le seuil est ramené au seuil : jamais de plafond plus bas.
+    const clamped = compactionDecision({
+      limitContext: limit,
+      tokens: { input: 135_000 },
+      armed: true,
+      boundary: false,
+      options: { mustAt: 0.3 }
+    });
+    assert.equal(clamped.action, "compact");
+    assert.match(clamped.reason, /≥ plafond 65%/);
   });
 
   test("sans limite ou sans usage, la décision est inconnue, jamais un déclenchement", () => {
@@ -146,5 +190,47 @@ describe("compaction : ledger sur disque", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("compaction : reprise après compaction", () => {
+  const handover = buildHandover({
+    session: "ses_a",
+    reason: "seuil",
+    next: "corriger src/gate.ts",
+    messages: [{ role: "user", text: "implémente la reprise" }]
+  });
+
+  test("le prompt de reprise continue la tâche au lieu de la redémarrer", () => {
+    const decision = buildResumePrompt({
+      handover,
+      path: "C:/p/.novahiz/compactions/x.md",
+      task: "implémente la reprise"
+    });
+    assert.equal(decision.action, "resume");
+    if (decision.action !== "resume") return;
+    assert.ok(decision.text.startsWith(RESUME_MARKER));
+    assert.match(decision.text, /do not restart it/);
+    assert.match(decision.text, /Task in progress: implémente la reprise/);
+    assert.match(decision.text, /Next step: corriger src\/gate\.ts/);
+    assert.match(decision.text, /x\.md/);
+    assert.match(decision.text, /ask instead of guessing/);
+  });
+
+  test("désactivée ou budget épuisé, aucune reprise n'est envoyée", () => {
+    assert.equal(buildResumePrompt({ handover, path: "p", enabled: false }).action, "skip");
+    assert.equal(buildResumePrompt({ handover, path: "p", attempts: 2, max: 2 }).action, "skip");
+    assert.equal(buildResumePrompt({ handover, path: "p", attempts: 1, max: 2 }).action, "resume");
+    // Un budget négatif est ramené à zéro plutôt que de repartir en boucle.
+    assert.equal(buildResumePrompt({ handover, path: "p", attempts: 0, max: -1 }).action, "skip");
+  });
+
+  test("sans prochain pas connu, la reprise renvoie au handover", () => {
+    const empty = buildHandover({ session: "s", reason: "r", messages: [] });
+    const decision = buildResumePrompt({ handover: empty, path: "p" });
+    assert.equal(decision.action, "resume");
+    if (decision.action !== "resume") return;
+    assert.match(decision.text, /Next step: read the handover and continue from its open items/);
+    assert.doesNotMatch(decision.text, /Task in progress/);
   });
 });

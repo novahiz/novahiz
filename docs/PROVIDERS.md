@@ -46,7 +46,6 @@ MCP servers, with provenance from `catalog/providers.json`:
 | `novahiz-gate` | local (`mcp/novahiz-gate`) | [novahiz/novahiz](https://github.com/novahiz/novahiz) | Apache-2.0 | code, planning |
 | `novahiz-scan` | local `mcp/argus` | [novahiz/novahiz](https://github.com/novahiz/novahiz) | MIT | audit |
 | `novahiz-crawl` | local `mcp/novahiz-crawl` | [novahiz/novahiz](https://github.com/novahiz/novahiz) | Apache-2.0 | seo-geo, marketing |
-| `dart` | `dart mcp-server` (Dart SDK) | [dart-lang/ai · dart_mcp_server](https://github.com/dart-lang/ai/tree/main/pkgs/dart_mcp_server) | BSD-3-Clause | code, debug, design-ui, flutter |
 
 > Server ids follow the `novahiz-<function>` convention — `novahiz-search` (workspace index, folder `mcp/lodestone`), `novahiz-scheduler` (folder `mcp/clepsydre`), `novahiz-scan` (folder `mcp/argus`), `novahiz-core` (folder `mcp/novahiz-tools`), `novahiz-gate`, `novahiz-docs`, `novahiz-crawl`. Folders keep their historical names; tool names are unchanged.
 
@@ -55,10 +54,6 @@ MCP servers, with provenance from `catalog/providers.json`:
 `novahiz-scheduler` is the local scheduler (own cron parser, atomic JSON store, stdio MCP server) written in this repository under `mcp/clepsydre`. It has zero npm dependency and no install step: the `command` points straight at `index.mjs`. It replaced the former AGPL `mcp-cron` package and the `scheduler-mcp` venv clone — no third-party scheduler code is used or vendored.
 
 `security` (`security-mcp`) has been removed and must never be reinstalled — explicit user decision, 2026-10-05 ("jamais réinstallés"). The entry is gone from `catalog/providers.json`; `install.mjs` keeps its MCP install list empty and purges any trace of `security-mcp` or `mcp-cron` (shim and global package) on every run; `providers.disabled` in `novahiz.config.json` keeps the id out of the registry. The `audit` category is served by `novahiz-scan` (house, clean-room).
-
-`dart` requires the Dart SDK on `PATH` (`requires: ["dart"]`). Without it the MCP entry still registers, but the server fails to start; disable it or install the SDK.
-
-Known limitation (single instance): `dart mcp-server` serves one running instance per machine. The connect at opencode boot succeeds, but every in-session reconnect times out (`Request timed out`) while that instance holds the server — a second process started beside it stays silent on stdin/stdout, confirmed with a direct `dart.exe mcp-server` probe. When dart's reconnect fails, restart opencode instead of expecting the retry to succeed; the boot connection is the reliable one.
 
 Skill and command packs:
 

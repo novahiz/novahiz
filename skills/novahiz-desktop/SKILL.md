@@ -11,6 +11,7 @@ description: |
 license: Apache-2.0
 compatibility: opencode
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "1.2.0"
@@ -135,9 +136,9 @@ qu'un élément est absent.
 
 16 outils sont retirés du catalogue par `AUTONOMY_PERMISSIONS` :
 
-- `agent_desktop_sandbox_*` : fournisseur de VM macOS, inerte ailleurs ;
-- `agent_desktop_cursor_overlay_*`, `agent_desktop_trace_*` : débogage visuel ;
-- `agent_desktop_mouse_down|mouse_up|key_down|key_up` : échouent par conception
+- `agent-desktop_desktop_sandbox_*` : fournisseur de VM macOS, inerte ailleurs ;
+- `agent-desktop_desktop_cursor_overlay_*`, `agent-desktop_desktop_trace_*` : débogage visuel ;
+- `agent-desktop_desktop_mouse_down|mouse_up|key_down|key_up` : échouent par conception
   sans daemon « headed ».
 
 Trois passent par une confirmation : `close_app`, `clipboard_get`,

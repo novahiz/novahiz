@@ -8,6 +8,7 @@ description: >
   or any animation system.
 license: MIT
 metadata:
+  opencode/autoinvoke: false
   author: LottieFiles
   version: "1.0.0"
 ---

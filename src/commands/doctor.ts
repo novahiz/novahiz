@@ -296,9 +296,8 @@ function killTree(child: ReturnType<typeof spawn>): void {
  *  Remote entries (type: remote) get one HTTP initialize round-trip instead. */
 // The initialize probe gets one fast window (10 s — enough for most servers,
 // and for a crash to surface) plus one slow window while the process is still
-// alive: JIT-compiled servers like `dart mcp-server` take 6-10 s to boot
-// before the initialize reply, so a single 10 s cut-off produced false
-// negatives on a healthy server.
+// alive: some JIT-compiled servers take 6-10 s to boot before the initialize
+// reply, so a single 10 s cut-off produced false negatives on a healthy server.
 const MCP_INITIAL_TIMEOUT_MS = 10_000;
 const MCP_SLOW_START_MS = 30_000;
 
@@ -1065,9 +1064,12 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
    * En headless, les actions physiques (menu Démarrer, frappe, clic) sont
    * refusées ; un parcours demandé par l'utilisateur casse au milieu.
    */
-  const entreeAgent = mcpEntries.find(({ name }) => name === "agent")?.entry as
+  const entreeAgentDesktop = mcpEntries.find(({ name }) => name === "agent-desktop");
+  const entreeAgentLegacy = mcpEntries.find(({ name }) => name === "agent");
+  const entreeAgent = (entreeAgentDesktop ?? entreeAgentLegacy)?.entry as
     | { command?: unknown }
     | undefined;
+  const legacy = Boolean(entreeAgentLegacy) && !entreeAgentDesktop;
   const commandeAgent = commandeAgentDesktop(entreeAgent?.command);
   const problemesAgent = entreeAgent
     ? verifierPolitiqueAgentDesktop(commandeAgent)
@@ -1075,13 +1077,15 @@ export async function commandDoctor(parsed: Parsed): Promise<void> {
   checks.push({
     id: "agent-desktop-policy",
     label: "Desktop agent policy",
-    ok: problemesAgent.length === 0,
+    ok: !entreeAgent || (problemesAgent.length === 0 && !legacy),
     detail:
       !entreeAgent
-        ? "serveur agent absent de la configuration (binaire natif non installé) — rien à vérifier"
+        ? "serveur agent-desktop absent de la configuration (binaire natif non installé) — rien à vérifier"
         : problemesAgent.length > 0
-          ? problemesAgent.join("; ")
-          : `mode headed actif (${commandeAgent?.includes("--headed") ? "--headed" : "?"})`,
+          ? `${problemesAgent.join("; ")}${legacy ? " ; entrée encore nommée mcp.agent, lancer novahiz upgrade" : ""}`
+          : legacy
+            ? "mode headed actif, mais l'entrée s'appelle encore mcp.agent : lancer novahiz upgrade pour la migrer"
+            : `mode headed actif (${commandeAgent?.includes("--headed") ? "--headed" : "?"})`,
     blocking: false
   });
 

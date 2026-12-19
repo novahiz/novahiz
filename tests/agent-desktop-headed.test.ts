@@ -16,7 +16,7 @@ import { agentDesktopHeadedFlag, reconcileAgentDesktopCommand } from "../install
  */
 
 const avecAgent = (command: string[]): string =>
-  JSON.stringify({ mcp: { agent: { type: "local", command, timeout: 120000 } } }, null, 2);
+  JSON.stringify({ mcp: { "agent-desktop": { type: "local", command, timeout: 120000 } } }, null, 2);
 
 function dansUnDossier(contenu: string): { fichier: string; nettoyer: () => void } {
   const dossier = mkdtempSync(join(tmpdir(), "novahiz-agent-headed-"));
@@ -37,8 +37,8 @@ test("une entree sans --headed est corrigee", () => {
     const resultat = reconcileAgentDesktopCommand(fichier);
     assert.equal(resultat.state, "corrige");
     const relu = JSON.parse(readFileSync(fichier, "utf8"));
-    assert.deepEqual(relu.mcp.agent.command.at(-1), "--headed");
-    assert.equal(relu.mcp.agent.timeout, 120000, "le reste de l'entree doit etre preserve");
+    assert.deepEqual(relu.mcp["agent-desktop"].command.at(-1), "--headed");
+    assert.equal(relu.mcp["agent-desktop"].timeout, 120000, "le reste de l'entree doit etre preserve");
   } finally {
     nettoyer();
   }
@@ -61,7 +61,24 @@ test("sans bloc agent, rien n'est cree", () => {
   const { fichier, nettoyer } = dansUnDossier(JSON.stringify({ mcp: { playwright: {} } }));
   try {
     assert.equal(reconcileAgentDesktopCommand(fichier).state, "absent");
-    assert.ok(!readFileSync(fichier, "utf8").includes('"agent"'));
+    const ecrit = readFileSync(fichier, "utf8");
+    assert.ok(!ecrit.includes('"agent"'));
+    assert.ok(!ecrit.includes('"agent-desktop"'));
+  } finally {
+    nettoyer();
+  }
+});
+
+test("l'ancienne entree mcp.agent est migree sous mcp.agent-desktop", () => {
+  const { fichier, nettoyer } = dansUnDossier(
+    JSON.stringify({ mcp: { agent: { type: "local", command: ["node", "/chemin/index.mjs"] } } }),
+  );
+  try {
+    const resultat = reconcileAgentDesktopCommand(fichier);
+    assert.equal(resultat.state, "corrige");
+    const relu = JSON.parse(readFileSync(fichier, "utf8"));
+    assert.equal(relu.mcp.agent, undefined, "l'ancien nom ne doit pas survivre");
+    assert.deepEqual(relu.mcp["agent-desktop"].command, ["node", "/chemin/index.mjs", "--headed"]);
   } finally {
     nettoyer();
   }

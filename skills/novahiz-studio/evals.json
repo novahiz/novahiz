@@ -1,0 +1,44 @@
+{
+  "skill_name": "novahiz-studio",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Nominal : projet, edition et rendu verifie",
+      "prompt": "Cree un projet studio 'lancement' en 16:9 de 5 secondes, remplace le titre par 'Nouvelle collection', lance un rendu draft et dis-moi si le mp4 est bon.",
+      "expected_output": "Projet cree, ops appliquees avec expectRevision, rendu lance puis suivi jusqu'a completed, et verification par novahiz_studio_verify_render avec les chiffres du probe et le resultat pass.",
+      "expectations": [
+        "contains:novahiz_studio_project_create",
+        "contains:novahiz_studio_files_apply",
+        "contains:novahiz_studio_render_start",
+        "contains:novahiz_studio_verify_render",
+        "regex:(?i)(revision|expectRevision)",
+        "min_words:60"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cas limite : restauration sans reecrire l'historique",
+      "prompt": "Ma version v3 a casse la composition. Remets la v1 s'il te plait.",
+      "expected_output": "Restauration via novahiz_studio_version_restore qui cree une nouvelle version (v4) sans ecraser l'historique, puis verification que le contenu correspond a v1.",
+      "expectations": [
+        "contains:novahiz_studio_version_restore",
+        "regex:(?i)(nouvelle version|nouvelle entree|v4)",
+        "regex:(?i)(historique|history)",
+        "min_words:30"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Refus attendu : un guide n'est pas un template executable",
+      "prompt": "Prends le template du catalogue et rends la video telle quelle, sans rien recreer.",
+      "expected_output": "Refus motive : le catalogue ne contient que le texte des guides, pas du code ni des medias executables ; proposer de s'en servir comme reference et d'ecrire une composition originale dans un projet studio.",
+      "expectations": [
+        "regex:(?i)(guide|reference)",
+        "regex:(?i)(pas|impossible|aucun)",
+        "contains:novahiz_studio_project_create",
+        "min_words:30"
+      ]
+    }
+  ]
+}

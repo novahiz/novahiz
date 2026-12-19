@@ -23,12 +23,12 @@ export function commandeAgentDesktop(commande: unknown): string[] | null {
 
 export function verifierPolitiqueAgentDesktop(commande: string[] | null): string[] {
   if (commande === null) {
-    return ["agent-desktop: entrée mcp.agent absente — l'agent de bureau n'est pas configuré"];
+    return ["agent-desktop: entrée mcp.agent-desktop absente — l'agent de bureau n'est pas configuré"];
   }
   const problemes: string[] = [];
   if (!commande.includes("--headed")) {
     problemes.push(
-      "agent-desktop: --headed absent — menu Démarrer, frappe et clic seront refusés ; ajouter le drapeau à mcp.agent.command"
+      "agent-desktop: --headed absent — menu Démarrer, frappe et clic seront refusés ; ajouter le drapeau à mcp.agent-desktop.command"
     );
   }
   if (commande.includes("--headless")) {

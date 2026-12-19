@@ -43,6 +43,8 @@ Content conditions are combined with AND against the selectors. A rule with `con
 | R13-design-craft | a design-ui prompt or a style file (css/scss/less/html) | `novahiz-humanizer`, `ui-slop-remover`, `ui-craft-rules` |
 | R14-impeccable | a design-ui prompt or a style file (css/scss/less/html) | `impeccable` |
 | R19-web-performance | a web-performance prompt (slow, Lighthouse, Core Web Vitals, bundle) | `novahiz-webperf-audit` |
+| R52-studio-project | a path under `.novahiz/studio/`, or a `studio` prompt | `novahiz-studio` |
+| R53-studio-render-cli | a shell/bash command matching `hyperframes render` on a `studio` prompt | `novahiz-studio`, `novahiz-studio-verify` |
 
 `novahiz-humanizer` and `ui-slop-remover` are required only by R13, on frontend design tasks. They are not required on ordinary text, docs, or code edits. `impeccable` loads under R14 on the same selectors, so the critique, audit, and polish playbooks stay reachable after UI work.
 

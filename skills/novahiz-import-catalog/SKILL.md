@@ -4,6 +4,7 @@ description: "Lawful product-catalog import into Shopify from a supplier API, an
 license: Apache-2.0
 compatibility: opencode
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   version: "1.0.0"
 ---

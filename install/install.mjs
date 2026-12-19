@@ -13,6 +13,8 @@ import {
   canStripTypes,
   cleanupPreviousInstall,
   cliEntryChoice,
+  COMPACTION_CONFIG,
+  composioMcpEntry,
   copyFileWithBackup,
   copyInto,
   defaultConfig,
@@ -37,6 +39,8 @@ import {
   readJson,
   reconcileAgentDesktopCommand,
   reconcileAutonomyPolicy,
+  reconcileCompactionConfig,
+  reconcileComposioMcp,
   reconcileGlobalMemory,
   reconcilePlaywrightCommand,
   reconcileSkillspectorMcp,
@@ -47,7 +51,6 @@ import {
   skillspectorCommand,
   spawnHost,
   waitForDeferredPhase,
-  which,
   writeJson
 } from "./lib.mjs";
 import { createPrompt } from "./prompt.mjs";
@@ -745,14 +748,6 @@ async function main() {
       }
     }
 
-    // Official Dart/Flutter MCP ships with the Dart SDK (dart mcp-server).
-    // Use the same PATH-aware probe as the tool installer: a shell started
-    // before `~/.local/bin` was added must not report a false negative.
-    if (which("dart")) {
-      note("  dart (mcp-server) available via Dart SDK");
-    } else {
-      note("  WARNING: Dart SDK not found after automatic setup — MCP `dart` will not start");
-    }
     // Edge n'existe pas sur Linux/macOS : le navigateur de repli WebKit et ses
     // bibliotheques sont installes ici, depuis la copie locale de Playwright.
     // `install-deps` peut demander un mot de passe sudo : c'est la seule
@@ -844,6 +839,12 @@ async function main() {
     // Resolu une fois pour les deux branches : config neuve et config existante
     // doivent prendre la meme decision sur le meme binaire.
     const skillspectorBin = skillspectorCommand(process.env, process.platform);
+    // Composio (OAuth navigateur) : opt-in explicite par COMPOSIO_MCP=1.
+    // Aucun secret n'est ecrit dans la config : l'authentification se fait
+    // dans le navigateur au premier besoin.
+    const composioEnabled = ["1", "true", "yes", "on"].includes(
+      String(process.env.COMPOSIO_MCP ?? "").toLowerCase()
+    );
     // La memoire du harnais est toujours globale, meme en --scope=project :
     // configDir vaut alors `.opencode`, et y semer une memoire locale
     // reviendrait a donner a chaque projet son propre profil — exactement ce
@@ -889,22 +890,9 @@ async function main() {
       // `node` seul ne se résout pas. On utilise donc le chemin absolu du
       // node qui lance l'installateur.
       const nodeBin = process.execPath;
-      // On propage le PATH de l'installateur aux MCP locaux pour que `node`,
-      // `npx`, `dart` etc. soient trouvables même sans héritage du shell.
+      // On propage le PATH de l'installateur aux MCP locaux pour que `node`
+      // et `npx` soient trouvables même sans héritage du shell.
       const mcpEnv = { PATH: process.env.PATH };
-
-      // Détermine si le Dart SDK est présent (nécessaire pour le MCP dart).
-      let hasDart = false;
-      try {
-        const dartCheck = spawnSync(
-          process.platform === "win32" ? "where" : "which",
-          ["dart"],
-          { encoding: "utf8", stdio: "pipe" }
-        );
-        hasDart = dartCheck.status === 0;
-      } catch {
-        // dart introuvable, le MCP dart sera omis
-      }
 
       const mcp = {
         "novahiz-docs": {
@@ -982,20 +970,19 @@ async function main() {
           "timeout": 120000,
           "environment": mcpEnv,
           "enabled": true
-        }
-      };
-      if (hasDart) {
-        mcp["dart"] = {
+        },
+        // Studio video (2026-12-19): versioned HyperFrames projects under
+        // <projectRoot>/.novahiz/studio, 17 typed tools, render jobs and
+        // verification. Zero npm dependency; the renderer is resolved at run
+        // time from the npx cache (pinned hyperframes) or npx --yes.
+        "novahiz-studio": {
           "type": "local",
-          "command": ["dart", "mcp-server"],
-          // Mesure 2026-10-24 : demarrage a froid 4-30 s (bundle
-          // dart_mcp_server 1.2.1) ; sans timeout explicite le harness coupe
-          // vers 30 s et le serveur est declare en echec.
-          "timeout": 180000,
+          "command": [nodeBin, join(home, "mcp", "novahiz-studio", "index.mjs")],
+          "timeout": 120000,
           "environment": mcpEnv,
           "enabled": true
-        };
-      }
+        }
+      };
 
       // agent-desktop : le binaire natif vient du paquet npm declare en
       // optionalDependencies (six builds : darwin/linux/win32 x arm64/x64).
@@ -1006,7 +993,7 @@ async function main() {
       // physique (menu Demarrer, frappe, clic) et un parcours utilisateur casse
       // a mi-chemin. Voir agentDesktopHeadedFlag() dans lib.mjs.
       if (resolveAgentDesktopBinary()) {
-        mcp["agent"] = {
+        mcp["agent-desktop"] = {
           "type": "local",
           "command": [nodeBin, join(home, "mcp", "agent-desktop", "index.mjs"), agentDesktopHeadedFlag()],
           "timeout": 120000,
@@ -1025,6 +1012,13 @@ async function main() {
           "timeout": 120000,
           "enabled": true
         };
+      }
+
+      // Composio : meme regle que skillspector, sans secret. L'entree n'est
+      // ecrite que si l'utilisateur l'a demandee ; la politique d'usage
+      // (allowlist, confirmation) vit dans la skill novahiz-composio.
+      if (composioEnabled) {
+        mcp["composio"] = composioMcpEntry();
       }
 
       const openCodeConfig = {
@@ -1058,11 +1052,10 @@ async function main() {
         "skills": {
           "paths": [skillsDir]
         },
-        "compaction": {
-          "auto": true,
-          "prune": true,
-          "reserved": 10000
-        },
+        // Un seul proprietaire du declencheur : le plugin Novahiz (voir
+        // src/compaction.ts et docs/COMPACTION.md). Le declencheur natif et
+        // les resumes d'arriere-plan sont desactives ici.
+        "compaction": COMPACTION_CONFIG,
         // powershell.exe est garanti sous Windows, pwsh non. Sur macOS le
         // shell par defaut est zsh : forcer "bash" lui donnait un shell qui
         // n'est pas le sien. Voir shellSetting() dans lib.mjs.
@@ -1109,6 +1102,16 @@ async function main() {
       } else if (autonomy.state === "illisible") {
         note(`  autonomie: config avec commentaires, non modifiee — ajoutez manuellement permissions et policies`);
       }
+      // Un seul proprietaire du declencheur : le plugin Novahiz compacte, le
+      // harnais natif doit se taire (auto et background desactives). Une
+      // config posee par une version anterieure porte encore l'ancienne forme
+      // auto/prune/reserved : elle est remplacee par la forme V2.
+      const compactionConfig = reconcileCompactionConfig(configPath);
+      if (compactionConfig.state === "corrige") {
+        note(`  compaction: ${compactionConfig.changes.join(", ")}`);
+      } else if (compactionConfig.state === "illisible") {
+        note(`  compaction: ${join(configDir, "opencode.jsonc")} avec commentaires, non modifie — ajoutez "compaction": { "auto": false, "background": false }`);
+      }
       // La memoire globale du harnais n'existe que si `instructions` la pointe.
       // Seules les installations neuves la recoivent par la config par defaut :
       // sans ce passage, une mise a jour laisserait chaque projet existant sans
@@ -1131,6 +1134,12 @@ async function main() {
         note(`  skillspector: config avec commentaires, non modifiee — ajoutez manuellement le serveur MCP`);
       } else if (skillspectorReconcile.state === "absent" && !skillspectorBin) {
         note(`  skillspector: binaire absent, serveur MCP non ajoute`);
+      }
+      const composioReconcile = reconcileComposioMcp(configPath, composioEnabled);
+      if (composioReconcile.state === "corrige") {
+        note(`  composio: serveur MCP ajoute a la config existante`);
+      } else if (composioReconcile.state === "illisible") {
+        note(`  composio: config avec commentaires, non modifiee — ajoutez manuellement le serveur MCP`);
       }
     }
     // Le profil doit exister avant le premier lancement : le serveur Playwright

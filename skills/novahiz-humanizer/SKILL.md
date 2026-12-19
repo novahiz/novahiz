@@ -3,6 +3,7 @@ name: novahiz-humanizer
 description: "Remove AI writing patterns from text. Rewrite AI-sounding prose so it reads like the human writer: not-X-but-Y contrasts, forced triads, em dashes, chatbot residue, inflated significance, and statistical tells. Use novahiz-humanizer on frontend design tasks (R13); it is not required by the gate outside design."
 license: MIT
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   version: "2.0.0"
   organization: Novahiz

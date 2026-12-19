@@ -88,15 +88,35 @@ These files live in `catalog/` and are part of the git repository:
 | `NOVAHIZ_TE_MAX_BYTES` | Bytes kept per trimmed tool output (default `16384`) |
 | `NOVAHIZ_TE_TOOLS` | Comma-separated tools eligible for trimming (default `shell,execute,bash,webfetch,grep,glob`) |
 | `NOVAHIZ_TE_DUMP_DIR` | Where full outputs are written (default `<NOVAHIZ_HOME>/tmp/tool-output`) |
+| `COMPOSIO_MCP` | Mettre `1` pour ajouter le serveur MCP Composio (`https://connect.composio.dev/mcp`) à la config OpenCode. Authentification OAuth côté navigateur (`/mcps` ou `opencode mcp auth composio`) : aucun secret n'est écrit. |
 
 ## opencode config
 
 The installer generates `opencode.jsonc` with:
 
-- MCP server registrations (novahiz-docs, lodestone, clepsydre, playwright, security, dart, novahiz)
+- MCP server registrations (novahiz-docs, novahiz-search, git, novahiz-scheduler, playwright, novahiz-core, novahiz-gate, novahiz-scan, novahiz-studio, agent-desktop, skillspector, and `composio` when `COMPOSIO_API_KEY` is set)
 - Skill paths
 - Plugin list
 - Compaction settings
 - Shell preference
+
+### Composio (`mcp.composio`)
+
+With `COMPOSIO_MCP=1`, `reconcileComposioMcp` (`install/lib.mjs`) writes:
+
+```jsonc
+"mcp": {
+  "composio": {
+    "type": "remote",
+    "url": "https://connect.composio.dev/mcp"
+  }
+}
+```
+
+- **OAuth, no secret.** OpenCode discovers the authorization server and signs in with PKCE. On first use, run `/mcps` and select Composio (or `opencode mcp auth composio`). Credentials are stored outside the project configuration.
+- An API-key header is not the supported path here: the endpoint refused a project key with HTTP 401 (`not a valid AuthKit JWT for this resource`). With a real consumer key the fallback would be `oauth: false` plus an `x-consumer-api-key` header, which is unverified.
+- An existing `mcp.composio` block belongs to the user and is never rewritten.
+- Install it per project: the Composio surface has no business in every session.
+- Connecting an app (Gmail, Discord, GitHub…) happens in the browser, one app at a time; the connected-account credentials are hosted by Composio, not by Novahiz. The usage policy lives in the `novahiz-composio` skill.
 
 Do not edit `opencode.jsonc` by hand for Novahiz — the plugin handles registration automatically.

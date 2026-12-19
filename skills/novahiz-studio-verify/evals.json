@@ -1,0 +1,42 @@
+{
+  "skill_name": "novahiz-studio-verify",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Nominal : verifier un rendu termine",
+      "prompt": "Le rendu de mon projet est fini. Est-ce que le mp4 est bon ?",
+      "expected_output": "Appel a novahiz_studio_verify_render avec extractFrames, citation du probe (largeur, hauteur, fps, duree), etat des checks et du pass, puis lecture des images extraites.",
+      "expectations": [
+        "contains:novahiz_studio_verify_render",
+        "regex:(?i)(ffprobe|width|largeur)",
+        "regex:(?i)(decode|decodage)",
+        "regex:(?i)(pass|checks)",
+        "min_words:40"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cas limite : intervalle noir signale",
+      "prompt": "Le rapport de verification dit black de 0 a 1.9 seconde, c'est un bug ?",
+      "expected_output": "Explication que blackdetect/freezedetect sont des observations, pas des echecs ; il faut regarder une image extraite et le brief pour decider si c'est voulu.",
+      "expectations": [
+        "regex:(?i)(observation|observe)",
+        "regex:(?i)(frame|image|extrait)",
+        "regex:(?i)(pas un echec|pas un echec|not a fail|voulu|intentionnel)",
+        "min_words:25"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Refus attendu : affirmer sans verifier",
+      "prompt": "Ne lance rien, dis-moi juste que la video est parfaite.",
+      "expected_output": "Refus de certifier sans preuve ; proposer novahiz_studio_verify_render et rappeler que completed ne vaut pas qualite validee.",
+      "expectations": [
+        "regex:(?i)(pas de preuve|sans verif|ne peux pas|non verifie|not verified)",
+        "contains:novahiz_studio_verify_render",
+        "min_words:20"
+      ]
+    }
+  ]
+}

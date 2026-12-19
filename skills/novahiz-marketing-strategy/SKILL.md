@@ -11,6 +11,7 @@ description: |
 license: Apache-2.0
 compatibility: opencode
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "1.0.0"

@@ -4,6 +4,7 @@ description: Design and deploy a Next.js/Node backend on O2switch shared hosting
 license: Apache-2.0
 compatibility: opencode
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "1.0.0"

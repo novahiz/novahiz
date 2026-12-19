@@ -394,7 +394,15 @@ const NODE =
 type CompactionModule = typeof import("../../src/compaction.ts");
 
 async function loadCompaction(): Promise<CompactionModule | null> {
-  for (const candidate of [join(HOME, "dist", "compaction.js"), join(HOME, "src", "compaction.ts")]) {
+  // Same rule as the MCP main modules: the TypeScript source is the truth when
+  // the runtime can read it, and the compiled copy is the fallback for a Node
+  // build without type stripping. Preferring dist unconditionally served a
+  // stale compiled core after a source-only update.
+  const candidates =
+    process.features.typescript !== false
+      ? [join(HOME, "src", "compaction.ts"), join(HOME, "dist", "compaction.js")]
+      : [join(HOME, "dist", "compaction.js"), join(HOME, "src", "compaction.ts")];
+  for (const candidate of candidates) {
     if (!existsSync(candidate)) continue;
     try {
       return (await import(pathToFileURL(candidate).href)) as CompactionModule;
@@ -419,6 +427,24 @@ const usageBySession = new Map<string, UsageTokens>();
 const contextLimitBySession = new Map<string, number | null>();
 const compactionArmedBySession = new Map<string, boolean>();
 const compactionInFlight = new Set<string>();
+// Auto-resume after auto-compaction: the trigger marks the session, the
+// compaction hook consumes it and queues one resume prompt, and a real user
+// prompt resets the per-task budget.
+const autoResumePending = new Set<string>();
+const resumeAttemptsBySession = new Map<string, number>();
+// Boundary-aware timing: whether the step that just ended stopped on a
+// boundary (`finish` anything but a pending tool call). A compaction between
+// `at` and `mustAt` waits for that boundary; at `mustAt` the ceiling wins.
+const boundaryBySession = new Map<string, boolean>();
+// The reason of the last trigger requested by the plugin, so the handover
+// records the real cause (threshold, ceiling) instead of a fixed sentence.
+const compactReasonBySession = new Map<string, string>();
+// The resume block currently appended to the enforcement block. It must be
+// seen by exactly one model request: replaced before a new compaction appends
+// another, and dropped when the next step ends.
+const resumeBlockBySession = new Map<string, string>();
+// Kept in sync with RESUME_MARKER in src/compaction.ts.
+const RESUME_MARKER = "[Novahiz resume]";
 
 /**
  * Update notice, read from the local cache only.
@@ -787,7 +813,10 @@ async function run(args: string[], input?: string): Promise<RunResult> {
 // allow, and the daemon itself caches nothing — it re-runs commandGate, which
 // re-reads rules.json/categories.json/the skill index from disk on each request.
 const DAEMON = portableEntry(join(HOME, "dist", "gate-daemon.js"), join(HOME, "src", "gate-daemon.ts"));
-const GATE_TIMEOUT_MS = 20_000;
+// Mesure 2026-12-18 : un appel de gate normal répond en ~1,8 s (2220/1606/
+// 1858 ms sur trois appels MCP). 10 s laisse plus de cinq fois la marge et
+// divise par deux l'attente quand le démon est bloqué, avant le repli CLI.
+const GATE_TIMEOUT_MS = 10_000;
 // A daemon that emits garbage without a newline must not grow this buffer
 // forever: past the cap, pending requests fail closed and the child is killed.
 const GATE_MAX_BUFFER = 8 * 1024 * 1024;
@@ -1707,6 +1736,11 @@ async function setup(ctx: Context): Promise<Cleanup> {
     directivesBySession.delete(sessionID);
     summaryChunkBySession.delete(sessionID);
     inheritanceBySession.delete(sessionID);
+    autoResumePending.delete(sessionID);
+    resumeAttemptsBySession.delete(sessionID);
+    boundaryBySession.delete(sessionID);
+    compactReasonBySession.delete(sessionID);
+    resumeBlockBySession.delete(sessionID);
     // Gate reload keys are prefixed with the session ID — drop them too.
     for (const key of repairAttemptsBySession.keys()) {
       if (key.startsWith(`${sessionID}|`)) repairAttemptsBySession.delete(key);
@@ -2135,6 +2169,12 @@ async function setup(ctx: Context): Promise<Cleanup> {
         if (!editor.get("novahiz-scan")) {
           editor.set("novahiz-scan", { type: "local", command: [NODE, join(HOME, "mcp", "argus", "src", "cli.mjs")], timeout: MCP_TIMEOUT });
         }
+        // Studio video (2026-12-19): written statically by the installer and
+        // also carried by providers --mcp-json; this fallback keeps it
+        // reachable when that catalog command fails.
+        if (!editor.get("novahiz-studio")) {
+          editor.set("novahiz-studio", { type: "local", command: [NODE, join(HOME, "mcp", "novahiz-studio", "index.mjs")], timeout: MCP_TIMEOUT });
+        }
       });
       const providers = await run(["providers", "--mcp-json"]);
       const entries: Record<string, unknown> = {};
@@ -2251,14 +2291,36 @@ async function setup(ctx: Context): Promise<Cleanup> {
         } else if (event.type === "session.deleted") {
           const sessionID = event.data?.sessionID;
           if (sessionID) forget(sessionID);
-        } else if (event.type === "session.usage.updated") {
-          // Auto-compaction trigger: usage is the only source of how full the
-          // window is. The decision is pure (src/compaction.ts); the adapter
-          // only keeps the per-session state and asks the session to compact.
-          const data = (event.data ?? {}) as { sessionID?: unknown; tokens?: unknown };
+        } else if (event.type === "session.model.selected") {
+          // A new model means a new context window: the cached limit belongs
+          // to the previous one, and keeping it would size the compaction
+          // threshold on the wrong window. Re-resolve, then re-decide with the
+          // usage already known for this session.
+          const sessionID = (event.data as { sessionID?: unknown } | undefined)?.sessionID;
+          if (isValidSessionId(sessionID)) {
+            contextLimitBySession.delete(sessionID);
+            void maybeCompact(sessionID);
+          }
+        } else if (event.type === "session.step.ended") {
+          // Auto-compaction trigger: the per-step usage is the only honest
+          // measure of how full the window is. `session.usage.updated` carries
+          // the session's CUMULATIVE consumption (it only climbs, cache
+          // included), so feeding it here triggered on total spend and never
+          // re-armed after a compaction. The decision stays pure
+          // (src/compaction.ts); the adapter only keeps the state.
+          const data = (event.data ?? {}) as { sessionID?: unknown; tokens?: unknown; finish?: unknown };
           if (isValidSessionId(data.sessionID) && data.tokens && typeof data.tokens === "object") {
-            usageBySession.set(data.sessionID, data.tokens as UsageTokens);
-            void maybeCompact(data.sessionID);
+            const sessionID = data.sessionID;
+            // The resume block injected after the previous compaction was in
+            // this step's request: drop it before deciding anything else.
+            dropResumeBlock(sessionID);
+            // A step that ended waiting for tool results (`finish:
+            // "tool-calls"`) is not a boundary: compacting there would cut
+            // the call's own result. Any other finish, or none on an older
+            // harness, counts as a boundary.
+            boundaryBySession.set(sessionID, data.finish !== "tool-calls");
+            usageBySession.set(sessionID, data.tokens as UsageTokens);
+            void maybeCompact(sessionID);
           }
         } else {
           recordEventType(event);
@@ -2279,6 +2341,19 @@ async function setup(ctx: Context): Promise<Cleanup> {
       touch(sessionID);
       const text = (event.prompt?.text ?? "").trim();
       if (text.length === 0) return;
+
+      // A resume prompt the adapter sent itself after a compaction: keep the
+      // previous classification and enforcement block. Re-classifying this
+      // text would replace the task's categories with those of a synthetic
+      // sentence and relax the gate mid-task.
+      if (text.startsWith(RESUME_MARKER)) {
+        await log("info", "auto-resume prompt admitted; previous classification kept");
+        return;
+      }
+      // A real user prompt takes the session back: cancel a pending resume and
+      // give the next auto-compaction a fresh budget.
+      autoResumePending.delete(sessionID);
+      resumeAttemptsBySession.delete(sessionID);
 
       // Prompt rewriter: translate non-English prompts to optimized English
       // before classification. Responses always match the user's language.
@@ -2339,6 +2414,21 @@ async function setup(ctx: Context): Promise<Cleanup> {
       // avec celle de novahiz_skills_status et rendait la sélection advisory
       // inopérante. On garde la limite de la spec (200k), pas 300.
       lastPromptBySession.set(sessionID, effectivePrompt.slice(0, 200_000));
+      // Spawns independants lances ensemble : chaque appel CLI coute ~300 ms a
+      // froid (mesure du plugin), en sequence ils s'additionnaient au prompt.
+      // En parallele, c'est le plus lent qui decide. Les valeurs sont
+      // consommees plus bas dans le meme ordre qu'avant.
+      // `handled` pose un gestionnaire des la creation : une promesse lancee tot
+      // et attendue plus tard ne doit pas remonter en rejet non gere entre-temps
+      // (le rejet d'origine reste propage a l'await).
+      const handled = <T,>(promise: Promise<T>): Promise<T> => {
+        promise.catch(() => undefined);
+        return promise;
+      };
+      const ledgerPromise = handled(run(["task", "current", "--session", sessionID]));
+      const autoReadPromise = handled(MEMORY_AUTO ? buildAutoRead(sessionID, text) : Promise.resolve({ lines: [] as string[], newCount: 0 }));
+      const vaultReadPromise = handled(MEMORY_AUTO ? buildVaultRead(sessionID, text) : Promise.resolve({ lines: [] as string[], newCount: 0 }));
+      const credentialsPromise = handled(process.env.NOVAHIZ_CRED_AUTO !== "off" ? buildCredentialRead() : Promise.resolve([] as string[]));
       const primary = parsed.primary ?? categories[0] ?? null;
       const enforced = parsed.enforcedSkills ?? [];
       const required = parsed.requiredSkills ?? [];
@@ -2373,15 +2463,20 @@ async function setup(ctx: Context): Promise<Cleanup> {
         });
       }
       if (enforced.length > 0) lines.push(`Required skills (roadmap): ${enforced.join(", ")}`);
-      lines.push(
-        `Advisory roadmap skills may be skipped only by calling novahiz_skills_commit({ selected, dropped: [{ skill, reason }], fingerprint, session: "${sessionID}" }) with values from novahiz_skills_status({ prompt: <rewritten prompt>, category, session: "${sessionID}" }). Every omitted advisory skill needs a reason. Skills required by a gate rule are mandatory and cannot be dropped. Without a valid commit the gate keeps every requirement.`
-      );
+      // Le paragraphe de commit ne sert que s'il y a des skills droppables :
+      // sans skill suggérée, tout ce qui est requis est obligatoire et le
+      // texte est du bruit fixe repete a chaque requete.
+      if (suggested.length > 0) {
+        lines.push(
+          `Advisory roadmap skills may be skipped only by calling novahiz_skills_commit({ selected, dropped: [{ skill, reason }], fingerprint, session: "${sessionID}" }) with values from novahiz_skills_status({ prompt: <rewritten prompt>, category, session: "${sessionID}" }). Every omitted advisory skill needs a reason. Skills required by a gate rule are mandatory and cannot be dropped. Without a valid commit the gate keeps every requirement.`
+        );
+      }
       if (suggested.length > 0) lines.push(`Suggested skills: ${suggested.join(", ")}`);
       if (providers.length > 0) lines.push(`Tools for this task: ${providers.join(", ")}`);
       const updateNotice = readUpdateNotice();
       if (updateNotice) lines.push(updateNotice);
       maybeRefreshUpdateCache();
-      const ledger = await run(["task", "current", "--session", sessionID]);
+      const ledger = await ledgerPromise;
       if (ledger.status === 0 && ledger.stdout.trim().length > 0) {
         try {
           const state = JSON.parse(ledger.stdout) as { task?: unknown; summary?: string[] };
@@ -2401,7 +2496,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
       // directives posees (T3/T4) qui survivent au rebuild. buildAutoRead
       // est sans effet si memory auto est coupee.
       if (MEMORY_AUTO) {
-        const auto = await buildAutoRead(sessionID, text);
+        const auto = await autoReadPromise;
         // Ligne de synthese inconditionnelle: elle prouve en E2E que le
         // chemin lecture a tourne, y compris quand il ressort vide.
         await log("info", `memory auto-read prompt: ${auto.lines.length} line(s), ${auto.newCount} new`);
@@ -2409,7 +2504,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
         // V-AUTO: bloc vault second-memory — meme contrat que les resumes :
         // reconstruit a chaque prompt, fenetre persistante entre deux
         // consultations, log inconditionnel pour prouver la consultation.
-        const vault = await buildVaultRead(sessionID, text);
+        const vault = await vaultReadPromise;
         await log("info", `vault auto-consult prompt: ${vault.lines.length} line(s), ${vault.newCount} new`);
         lines.push(...vault.lines);
         summaryChunkBySession.set(sessionID, [...auto.lines, ...vault.lines]);
@@ -2420,7 +2515,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
       // sans slot memory.auto garde ses identifiants consultables). Le bloc est
       // vide quand aucun slot "credentials" n'existe: aucun coût supplémentaire.
       if (process.env.NOVAHIZ_CRED_AUTO !== "off") {
-        const credentials = await buildCredentialRead();
+        const credentials = await credentialsPromise;
         if (credentials.length > 0) {
           await log("info", `credentials index injected: ${credentials.length - 2} row(s)`);
           lines.push(...credentials);
@@ -2462,13 +2557,22 @@ async function setup(ctx: Context): Promise<Cleanup> {
     ["off", "0", "false", "no", "disabled"].includes((process.env.NOVAHIZ_COMPACTION ?? "").toLowerCase())
       ? null
       : await loadCompaction();
-  const compactionOptions: { at?: number; rearm?: number; minTokens?: number } = {};
+  const compactionOptions: { at?: number; rearm?: number; minTokens?: number; mustAt?: number } = {};
   const atOption = Number.parseFloat(process.env.NOVAHIZ_COMPACTION_AT ?? "");
   const rearmOption = Number.parseFloat(process.env.NOVAHIZ_COMPACTION_REARM ?? "");
   const minOption = Number.parseInt(process.env.NOVAHIZ_COMPACTION_MIN_TOKENS ?? "", 10);
+  const mustAtOption = Number.parseFloat(process.env.NOVAHIZ_COMPACTION_MUST_AT ?? "");
   if (Number.isFinite(atOption)) compactionOptions.at = atOption;
   if (Number.isFinite(rearmOption)) compactionOptions.rearm = rearmOption;
   if (Number.isFinite(minOption)) compactionOptions.minTokens = minOption;
+  if (Number.isFinite(mustAtOption)) compactionOptions.mustAt = mustAtOption;
+  // After a compaction the session must continue the task, not stop and wait
+  // for the user to relaunch it. On by default; the budget bounds a loop.
+  const resumeEnabled = !["off", "0", "false", "no", "disabled"].includes(
+    (process.env.NOVAHIZ_COMPACTION_RESUME ?? "").toLowerCase()
+  );
+  const resumeMaxOption = Number.parseInt(process.env.NOVAHIZ_COMPACTION_RESUME_MAX ?? "", 10);
+  const resumeMax = Number.isFinite(resumeMaxOption) && resumeMaxOption >= 0 ? resumeMaxOption : 2;
 
   async function resolveContextLimit(sessionID: string): Promise<number | null> {
     try {
@@ -2496,6 +2600,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
       limitContext: limit,
       tokens: usageBySession.get(sessionID),
       armed: compactionArmedBySession.get(sessionID) ?? true,
+      boundary: boundaryBySession.get(sessionID) ?? true,
       options: compactionOptions
     });
     if (decision.action === "rearm") {
@@ -2507,15 +2612,42 @@ async function setup(ctx: Context): Promise<Cleanup> {
     // is slow or fails (a failure re-arms below so the next update retries).
     compactionArmedBySession.set(sessionID, false);
     compactionInFlight.add(sessionID);
+    if (resumeEnabled) autoResumePending.add(sessionID);
+    compactReasonBySession.set(sessionID, decision.reason);
     try {
       await ctx.session.compact({ sessionID });
       await log("info", `auto-compaction requested: ${decision.reason}`);
     } catch (error) {
+      autoResumePending.delete(sessionID);
+      compactReasonBySession.delete(sessionID);
       compactionArmedBySession.set(sessionID, true);
       await log("warn", `auto-compaction failed: ${String(error).slice(0, 200)}`);
     } finally {
       compactionInFlight.delete(sessionID);
     }
+  }
+
+  /**
+   * Drop the resume block from the enforcement block once a step has ended:
+   * the block is meant for one model request only and would otherwise stack
+   * copy after copy on every compaction of a long session.
+   */
+  function dropResumeBlock(sessionID: string): void {
+    const resume = resumeBlockBySession.get(sessionID);
+    if (!resume) return;
+    resumeBlockBySession.delete(sessionID);
+    const current = enforcementBySession.get(sessionID);
+    if (!current) return;
+    const marker = `\n${resume}`;
+    if (current.includes(marker)) enforcementBySession.set(sessionID, current.replace(marker, ""));
+  }
+
+  /** Replace any previous resume block with this compaction's block. */
+  function attachResumeBlock(sessionID: string, resume: string): void {
+    dropResumeBlock(sessionID);
+    const block = enforcementBySession.get(sessionID) ?? "[Novahiz enforcement]";
+    enforcementBySession.set(sessionID, `${block}\n${resume}`);
+    resumeBlockBySession.set(sessionID, resume);
   }
 
   /** Defensive flattening of the request messages: never throws on a shape. */
@@ -2561,9 +2693,11 @@ async function setup(ctx: Context): Promise<Cleanup> {
       if (compaction) {
         const tokens = usageBySession.get(sessionID);
         const before = compaction.contextTokens(tokens);
+        const triggerReason = compactReasonBySession.get(sessionID);
+        compactReasonBySession.delete(sessionID);
         const handover = compaction.buildHandover({
           session: sessionID,
-          reason: "compaction demandée par le harnais",
+          reason: triggerReason ?? "compaction manuelle ou externe (aucun seuil du plugin franchi)",
           limitContext: contextLimitBySession.get(sessionID) ?? null,
           tokensBefore: before > 0 ? before : null,
           messages: flattenRequestMessages((event as { messages?: unknown }).messages),
@@ -2571,9 +2705,39 @@ async function setup(ctx: Context): Promise<Cleanup> {
         });
         const written = compaction.writeHandover(compaction.handoverDir(ctx.location.directory), handover);
         const resume = compaction.renderResumeBlock(handover, written.path);
-        const block = enforcementBySession.get(sessionID) ?? "[Novahiz enforcement]";
-        enforcementBySession.set(sessionID, `${block}\n${resume}`);
+        attachResumeBlock(sessionID, resume);
         await log("info", `compaction handover ${handover.id} written to ${written.path}`);
+        // Auto-resume: a compaction triggered by the threshold must continue
+        // the task instead of ending the turn. Only an auto-triggered
+        // compaction carries the pending flag; a manual /compact never resumes
+        // on its own. The prompt is queued after this hook returns, so
+        // admission never runs while the compaction holds the session.
+        if (autoResumePending.delete(sessionID)) {
+          const attempts = resumeAttemptsBySession.get(sessionID) ?? 0;
+          const decision = compaction.buildResumePrompt({
+            handover,
+            path: written.path,
+            task: lastPromptBySession.get(sessionID) ?? null,
+            attempts,
+            max: resumeMax,
+            enabled: resumeEnabled
+          });
+          if (decision.action === "resume") {
+            resumeAttemptsBySession.set(sessionID, attempts + 1);
+            setTimeout(() => {
+              void ctx.session
+                // `steer`, pas `queue` : une livraison `queue` attend que le tour
+                // soit fini, donc le prompt de reprise restait en attente jusqu'a
+                // la fin de la tache au lieu de la continuer. `steer` l'injecte
+                // dans le tour en cours a la prochaine etape.
+                .prompt({ sessionID, text: decision.text, delivery: "steer" })
+                .then(() => log("info", `auto-resume steered: ${decision.reason}`))
+                .catch((error) => log("warn", `auto-resume failed: ${String(error).slice(0, 200)}`));
+            }, 250);
+          } else {
+            await log("info", `auto-resume skipped: ${decision.reason}`);
+          }
+        }
       }
       if (MEMORY_AUTO) {
         if (MEMORY_AUTO.write.compaction) {

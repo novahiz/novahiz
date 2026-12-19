@@ -4,6 +4,7 @@ description: Plans and executes a migration between systems in a verifiable and 
 license: Apache-2.0
 compatibility: opencode
 metadata:
+  opencode/autoinvoke: false
   author: Novahiz
   organization: Novahiz
   version: "1.0.0"
