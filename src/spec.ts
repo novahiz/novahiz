@@ -51,6 +51,11 @@ type RuleWhen = {
   projectGlobs?: string[];
   /** Politique de qualité : active dès qu'au moins un outil nommé manque. */
   projectToolsMissing?: ToolId[];
+  /** MCP demand (2026-12-21): active dès qu'un des serveurs MCP nommés est
+   * désactivé dans la config du projet (`opencode.json(c)`). L'état est fourni
+   * par l'appelant (`GateInput.mcpEnabled`) : le gate reste une fonction pure.
+   * Un serveur inconnu de la config ne compte jamais comme désactivé. */
+  mcpDisabled?: string[];
   promptCategories?: string[];
   contentMatches?: string[];
   contentExcludes?: string[];
@@ -87,6 +92,28 @@ type Overrides = {
 
 type ProviderKind = "mcp" | "skill" | "commands";
 
+// Runtime demand metadata for an MCP provider (2026-12-21). A provider with
+// `scope: "project"` is not started until a task signal asks for it; the
+// signals are computed deterministically in src/mcp-demand.ts from the prompt,
+// the files touched, the classified categories, the skills the gate requires
+// and the servers already used in the session. Every MCP provider must declare
+// `demand` (at least `scope: "always"`) so a new server is a conscious choice,
+// not an implicit context cost.
+export type ProviderDemand = {
+  capability: string;
+  scope: "project" | "always";
+  // Skills whose loading requires this server.
+  skills?: string[];
+  // Classified categories that typically need it.
+  categories?: string[];
+  // Prompt words (accent-folded, word-boundary matched).
+  keywords?: string[];
+  // Workspace globs, e.g. "**/.novahiz/studio/**".
+  paths?: string[];
+  // Start it even without a signal (default false for project scope).
+  defaultEnabled?: boolean;
+};
+
 export type Provider = {
   id: string;
   label: string;
@@ -97,6 +124,7 @@ export type Provider = {
   install?: string[];
   requires?: string[];
   bootstrap?: Record<string, string[]>;
+  demand?: ProviderDemand;
   // Skill ids whose combined presence marks this pack already installed
   // (idempotent `deps --install`): when ALL of them exist in a skill root the
   // install command is skipped. Absent = always run.

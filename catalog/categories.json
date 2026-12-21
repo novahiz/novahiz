@@ -433,9 +433,12 @@
     "priority": 48,
     "keywords": [
       "browser",
+      "navigateur",
       "playwright",
       "scrape",
       "screenshot",
+      "capture d'écran",
+      "ouvre la page",
       "url",
       "website",
       "dom",

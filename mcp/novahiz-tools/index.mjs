@@ -14,6 +14,7 @@ const { openDb } = await loadMain("db");
 const { capture, diffSnapshots, listSnapshots, loadManifest, matchingIds, restoreSnapshot, snapStatus } = await loadMain("snap");
 const { graphFileApi, graphFind, graphFindAll, graphFreshness, graphRepoMap, graphTrace } = await loadMain("graph/query");
 const { enabledProviders } = await loadMain("providers");
+const { activeHolds, planMcpDemand, readDemandLog, readProjectMcpState, setProjectMcpEnabled } = await loadMain("mcp-demand");
 const { dependencyReport } = await loadMain("deps");
 const { attachScreen, createScreen, createSection, createSections, initWireframes, listScreens, markStatus, planSections, rebuildIndex: rebuildWireframeIndex, reviewScreen } = await loadMain("wireframe");
 const { activeTask, addTodos, amendTodo, blockTodo, buildWorkPackets, closeStepsFor, closeTask, completeTodo, createTask, dropTask, dropTodo, getTask, getTodo, insertTodo, ledgerSummary, listTodos, openTodoIds, parseReviewDiff, planHistory, recordTodoDone, reorderTodos, resume, reviewDue, reviewTask, revisionSignals, startTodo } = await loadMain("ledger");
@@ -340,6 +341,57 @@ const TOOLS = [
         category: { type: "string", description: "Category id." },
         query: { type: "string", description: "A prompt to classify." }
       }
+    }
+  },
+  {
+    name: "novahiz_mcp_demand",
+    description:
+      "Compute which occasion-only MCP servers the current task needs (prompt, files, skills the gate requires, servers already used) and what to enable or disable against the project config, without changing anything. A server held by another session is never reported for disable.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        prompt: { type: "string", description: "The user prompt; it is classified to get categories and required skills." },
+        files: { type: "array", items: { type: "string" }, description: "Files the task touches (path signals)." },
+        projectRoot: { type: "string", description: "Project root holding opencode.json(c) and .novahiz/ (default: server working directory)." },
+        usedServers: {
+          type: "array",
+          items: { type: "string" },
+          description: "Servers already used in this session; defaults to the live holds recorded in the project ledger."
+        }
+      },
+      required: ["prompt"]
+    }
+  },
+  {
+    name: "novahiz_mcp_enable",
+    description:
+      "Enable an MCP server in the project's opencode config (never the global one) under a cross-session lock, and record a hold in .novahiz/mcp-demand.jsonl so another session does not switch it off. Use it when novahiz_mcp_demand reports the server as required.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        server: { type: "string", description: "MCP server id, e.g. playwright or novahiz-studio." },
+        projectRoot: { type: "string", description: "Project root (default: server working directory)." },
+        reason: { type: "string", description: "Why the task needs it; recorded in the ledger." },
+        ttlMinutes: { type: "number", description: "Hold lifetime in minutes; without it the hold lasts until novahiz_mcp_disable." },
+        session: { type: "string", description: "Session id; omit for the default session." }
+      },
+      required: ["server"]
+    }
+  },
+  {
+    name: "novahiz_mcp_disable",
+    description:
+      "Disable an MCP server in the project config and release this session's hold. Refused while another session still holds the server (MCP_HELD_BY_SESSION) unless force is true. A config carrying comments is never rewritten.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        server: { type: "string", description: "MCP server id." },
+        projectRoot: { type: "string", description: "Project root (default: server working directory)." },
+        reason: { type: "string", description: "Why it is released; recorded in the ledger." },
+        force: { type: "boolean", description: "Override another session's hold. Only when that session is known to be dead." },
+        session: { type: "string", description: "Session id; omit for the default session." }
+      },
+      required: ["server"]
     }
   },
   {
@@ -1038,6 +1090,59 @@ function callTool(name, args) {
         enabled: enabled.has(provider.id)
       }))
     });
+  }
+  if (name === "novahiz_mcp_demand") {
+    const root = args?.projectRoot ? resolve(String(args.projectRoot)) : process.cwd();
+    const prompt = String(args?.prompt ?? "");
+    if (prompt.length > MAX_PROMPT_LEN) {
+      throw new Error(`Invalid params: prompt exceeds ${MAX_PROMPT_LEN} characters`);
+    }
+    const files = Array.isArray(args?.files) ? args.files.map(String) : undefined;
+    const classification = classify(spec, prompt, { files });
+    const categories = classification.categories.map((entry) => entry.id);
+    const requiredSkills = classification.requiredSkills ?? [];
+    const state = readProjectMcpState(root);
+    const holds = activeHolds(root);
+    const heldServers = [...new Set(holds.map((hold) => hold.server))];
+    const usedServers = Array.isArray(args?.usedServers) ? args.usedServers.map(String) : heldServers;
+    const plan = planMcpDemand(
+      spec,
+      { prompt, files, categories, requiredSkills, usedServers },
+      state.enabled,
+      heldServers
+    );
+    return toolResult({
+      projectRoot: root,
+      configFiles: state.files,
+      categories,
+      requiredSkills,
+      holds: holds.map((hold) => ({ server: hold.server, session: hold.session, expiresAt: hold.expiresAt })),
+      ledger: { records: readDemandLog(root).length, activeHolds: heldServers, last: readDemandLog(root).slice(-3) },
+      plan
+    });
+  }
+  if (name === "novahiz_mcp_enable" || name === "novahiz_mcp_disable") {
+    const server = String(args?.server ?? "").trim();
+    if (!/^[a-z0-9-]+$/.test(server)) {
+      throw new Error("Invalid params: server must be a lowercase id like novahiz-studio");
+    }
+    const root = args?.projectRoot ? resolve(String(args.projectRoot)) : process.cwd();
+    const enabled = name === "novahiz_mcp_enable";
+    const resolved = resolveToolSession(args?.session, spec);
+    try {
+      return toolResult({
+        ...setProjectMcpEnabled(root, server, enabled, {
+          session: resolved.session,
+          reason: args?.reason ? String(args.reason) : undefined,
+          ttlMinutes: Number.isFinite(args?.ttlMinutes) ? Number(args.ttlMinutes) : undefined,
+          force: Boolean(args?.force)
+        }),
+        session: resolved.session
+      });
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      return toolResult({ error: { code: message.split(":")[0], message }, session: resolved.session }, true);
+    }
   }
   if (name === "novahiz_deps") {
     return toolResult({ node: process.version, platform: process.platform, ...dependencyReport(spec, spec.root) });

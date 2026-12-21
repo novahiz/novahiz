@@ -14,6 +14,7 @@ import { loadMain } from "../shared/main-modules.mjs";
 const { classify } = await loadMain("classify");
 const { seedForClassification } = await loadMain("seed");
 const { enforceLedgerChecks, evaluateGate } = await loadMain("gate");
+const { readProjectMcpState } = await loadMain("mcp-demand");
 const { loadSpec } = await loadMain("spec");
 const { loadInstalledSkills } = await loadMain("catalog");
 const { openDb } = await loadMain("db");
@@ -278,6 +279,15 @@ function callTool(name, args) {
         })
       : { state: "missing", commit: null, detail: undefined };
     const selection = commitLookup.commit;
+    // MCP demand (2026-12-21): the project config says which servers are on.
+    // An unreadable state stays empty: a rule never blocks on a guess.
+    let mcpEnabled = {};
+    try {
+      const mcpRoot = file.length > 0 ? projectRootForPath(file) : process.cwd();
+      if (mcpRoot) mcpEnabled = readProjectMcpState(mcpRoot).enabled;
+    } catch {
+      mcpEnabled = {};
+    }
     const result = evaluateGate({
       tool,
       filePath: file,
@@ -288,6 +298,7 @@ function callTool(name, args) {
       installedSkills: index.skills,
       installedIndexAvailable: index.available,
       skillCommit: selection,
+      mcpEnabled,
       spec
     });
     // Ledger enforcement parity with the CLI gate (audit P1-D/M1): trace

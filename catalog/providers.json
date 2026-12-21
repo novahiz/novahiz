@@ -12,7 +12,25 @@
     "categories": [
       "browser",
       "design-ui"
-    ]
+    ],
+    "demand": {
+      "capability": "browser",
+      "scope": "project",
+      "skills": [
+        "novahiz-browser"
+      ],
+      "categories": [
+        "browser"
+      ],
+      "keywords": [
+        "navigateur",
+        "browser",
+        "screenshot",
+        "capture d ecran",
+        "ouvre la page",
+        "page web"
+      ]
+    }
   },
   {
     "id": "novahiz-search",
@@ -28,7 +46,11 @@
       "code",
       "review"
     ],
-    "purpose": "House clean-room MCP: FTS5 full-text search, symbols, call graph, repo map, git status. Zero npm dependencies (node:sqlite, node:fs, node:child_process); read-only tools, relative paths, bounded results."
+    "purpose": "House clean-room MCP: FTS5 full-text search, symbols, call graph, repo map, git status. Zero npm dependencies (node:sqlite, node:fs, node:child_process); read-only tools, relative paths, bounded results.",
+    "demand": {
+      "capability": "code-search",
+      "scope": "always"
+    }
   },
   {
     "id": "novahiz-docs",
@@ -42,7 +64,11 @@
     "license": "Apache-2.0",
     "categories": [
       "code"
-    ]
+    ],
+    "demand": {
+      "capability": "documentation",
+      "scope": "always"
+    }
   },
   {
     "id": "novahiz-scheduler",
@@ -57,7 +83,21 @@
     "categories": [
       "devops"
     ],
-    "purpose": "Local stdio scheduler written in this repository (zero npm dependency, own cron parser, atomic JSON store). Replaces the external mcp-cron server; no third-party scheduler code is used."
+    "purpose": "Local stdio scheduler written in this repository (zero npm dependency, own cron parser, atomic JSON store). Replaces the external mcp-cron server; no third-party scheduler code is used.",
+    "demand": {
+      "capability": "scheduler",
+      "scope": "project",
+      "categories": [
+        "devops"
+      ],
+      "keywords": [
+        "cron",
+        "planifie",
+        "planifier",
+        "tache planifiee",
+        "rappel"
+      ]
+    }
   },
   {
     "id": "novahiz-core",
@@ -73,7 +113,11 @@
       "code",
       "planning"
     ],
-    "purpose": "Novahiz stdio MCP (novahiz_providers, novahiz_deps, memory tools). The opencode plugin resolves this path from the home directory itself; edit the command for other harnesses."
+    "purpose": "Novahiz stdio MCP (novahiz_providers, novahiz_deps, memory tools). The opencode plugin resolves this path from the home directory itself; edit the command for other harnesses.",
+    "demand": {
+      "capability": "core-tools",
+      "scope": "always"
+    }
   },
   {
     "id": "dart-skills",
@@ -213,7 +257,11 @@
     "categories": [
       "audit"
     ],
-    "purpose": "Local stdio static-analysis server (zero npm dependency): scans files and directories with local security rules (SQL injection, XSS, command injection, hardcoded secrets, insecure deserialization), creates custom rules behind a ReDoS gate, exports json/sarif/csv/html. Original clean-room implementation for the audit category."
+    "purpose": "Local stdio static-analysis server (zero npm dependency): scans files and directories with local security rules (SQL injection, XSS, command injection, hardcoded secrets, insecure deserialization), creates custom rules behind a ReDoS gate, exports json/sarif/csv/html. Original clean-room implementation for the audit category.",
+    "demand": {
+      "capability": "security-scan",
+      "scope": "always"
+    }
   },
   {
     "id": "stitch-fidelity",
@@ -306,7 +354,11 @@
       "code",
       "planning"
     ],
-    "purpose": "Novahiz rule gate: validates an edit against the skills roadmap before it lands (allow / required / missing skills), with ledger enforcement parity with the CLI. Extracted from the novahiz-tools server."
+    "purpose": "Novahiz rule gate: validates an edit against the skills roadmap before it lands (allow / required / missing skills), with ledger enforcement parity with the CLI. Extracted from the novahiz-tools server.",
+    "demand": {
+      "capability": "gate",
+      "scope": "always"
+    }
   },
   {
     "id": "novahiz-studio",
@@ -322,7 +374,29 @@
       "studio",
       "motion-studio"
     ],
-    "purpose": "Versioned HyperFrames video projects under <projectRoot>/.novahiz/studio (17 typed tools): content-addressed store, all-or-nothing commits, revision lock, restore/diff, asset import, one-job render queue with tree-kill cancel, ffprobe/full-decode verification and the 287 motion guides imported from OpenMotion (guide text only)."
+    "purpose": "Versioned HyperFrames video projects under <projectRoot>/.novahiz/studio (17 typed tools): content-addressed store, all-or-nothing commits, revision lock, restore/diff, asset import, one-job render queue with tree-kill cancel, ffprobe/full-decode verification and the 287 motion guides imported from OpenMotion (guide text only).",
+    "demand": {
+      "capability": "video-studio",
+      "scope": "project",
+      "skills": [
+        "novahiz-studio",
+        "novahiz-studio-templates",
+        "novahiz-studio-verify"
+      ],
+      "categories": [
+        "studio",
+        "motion-studio"
+      ],
+      "paths": [
+        "**/.novahiz/studio/**"
+      ],
+      "keywords": [
+        "studio",
+        "rendu video",
+        "clip video",
+        "motion"
+      ]
+    }
   },
   {
     "id": "novahiz-crawl",
@@ -338,7 +412,21 @@
       "seo-geo",
       "marketing"
     ],
-    "purpose": "Local stdio SEO measurement server (zero npm dependency): crawl a page or a site, parse robots.txt (including AI crawlers), inspect sitemaps, and verify links. It gives the SEO/GEO skills observed facts instead of assumptions; every call is bounded (2 MB per page, 15 s timeout, 50 pages, 40 links) and read-only."
+    "purpose": "Local stdio SEO measurement server (zero npm dependency): crawl a page or a site, parse robots.txt (including AI crawlers), inspect sitemaps, and verify links. It gives the SEO/GEO skills observed facts instead of assumptions; every call is bounded (2 MB per page, 15 s timeout, 50 pages, 40 links) and read-only.",
+    "demand": {
+      "capability": "seo-crawl",
+      "scope": "project",
+      "categories": [
+        "seo-geo",
+        "marketing"
+      ],
+      "keywords": [
+        "crawl",
+        "sitemap",
+        "robots.txt",
+        "maillage"
+      ]
+    }
   },
   {
     "id": "media-tools",

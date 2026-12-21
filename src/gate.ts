@@ -350,6 +350,9 @@ function selectorMatches(rule: Rule, classification: FileClass, path: string, ca
     // Le verdict réel est calculé dans evaluateGate (qualité du projet) ; ici
     // on signale seulement que la règle possède bien un sélecteur actif.
     if (when.projectToolsMissing && when.projectToolsMissing.length > 0) checks.push(true);
+    // Même schéma pour l'état MCP : selectorMatches ne lit pas la config du
+    // projet, evaluateGate tranche avec input.mcpEnabled.
+    if (when.mcpDisabled && when.mcpDisabled.length > 0) checks.push(true);
     if (when.promptCategories && when.promptCategories.length > 0) {
       checks.push(when.promptCategories.some((category) => categories.includes(category)));
     }
@@ -438,6 +441,9 @@ type GateInput = {
   loadedSkills?: string[];
   installedSkills?: ReadonlySet<string> | null;
   installedIndexAvailable?: boolean;
+  /** MCP servers' effective state for the project (from its opencode.json(c)).
+   * A server absent from the map is unknown and never counts as disabled. */
+  mcpEnabled?: Record<string, boolean | undefined>;
   tier?: ComplexityTier;
   /** MAJEUR l.135: true when the caller has no target path (bash/shell/cron
    * with no detectable file). Only prompt-scoped selectors are evaluated;
@@ -556,6 +562,7 @@ export function evaluateGate(input: GateInput): GateResult {
 
     const requiredSkills: string[] = [];
     const matchedRules: string[] = [];
+    const disabledMcpServers: string[] = [];
     // Resolved lazily: only a rule carrying projectGlobs pays for the walk up to
     // the project root (and the result is reused by every following rule).
     let projectRoot: string | null | undefined;
@@ -607,6 +614,14 @@ export function evaluateGate(input: GateInput): GateResult {
             });
           if (!missing) continue;
         }
+      }
+      // MCP demand (2026-12-21): la capacité est éteinte dans le projet. La
+      // règle s'applique pour exiger sa doctrine avant tout usage ; l'état
+      // inconnu (serveur absent de la map) ne bloque jamais.
+      if (rule.when.mcpDisabled && rule.when.mcpDisabled.length > 0) {
+        const disabled = rule.when.mcpDisabled.filter((server) => input.mcpEnabled?.[server] === false);
+        if (disabled.length === 0) continue;
+        for (const server of disabled) if (!disabledMcpServers.includes(server)) disabledMcpServers.push(server);
       }
       // Tier gating for roadmap steps lives in the roadmap loop below; no rule
       // carries the pipeline any more (R6 was removed), so a rule's require
@@ -819,6 +834,11 @@ export function evaluateGate(input: GateInput): GateResult {
     const reasons: string[] = [];
     if (selectionNote) reasons.push(selectionNote);
     reasons.push(...cliWarnings);
+    if (disabledMcpServers.length > 0) {
+      reasons.push(
+        `MCP server disabled for this project: ${disabledMcpServers.join(", ")} — enable it with novahiz_mcp_enable before using its tools`
+      );
+    }
     if (input.lowConfidence) {
       reasons.push(
         "low-confidence classification: hard rules kept, category roadmap not enforced (say which category you assumed in your answer)"

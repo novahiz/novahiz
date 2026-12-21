@@ -100,6 +100,16 @@ The installer generates `opencode.jsonc` with:
 - Compaction settings
 - Shell preference
 
+### MCP demand (`mcp-demand`)
+
+Every connected MCP server costs its whole tool surface on every request. Instead of keeping occasion-only servers on, each MCP provider declares a `demand` block in `catalog/providers.json` (`scope: "always"` for core tooling, `"project"` plus skills, categories, keywords and path globs for the rest).
+
+- `novahiz_mcp_demand` classifies the task (prompt + files) and returns the required servers and an enable/disable/keep plan against the project's config, read-only.
+- `novahiz_mcp_enable` / `novahiz_mcp_disable` write `mcp.<server>.enabled` into the **project** `opencode.json(c)` (never the global one) under a cross-process lock, and append a hold record (session, reason, optional TTL) to `<project>/.novahiz/mcp-demand.jsonl`.
+- Several sessions can run at once: a disable is refused while another session holds the server (`MCP_HELD_BY_SESSION`) unless `force` is passed, and an expired hold stops counting.
+- A config file that carries comments is never rewritten; the call fails with `CONFIG_HAS_COMMENTS` instead.
+- Gate rule `R54-mcp-demand` requires the gate doctrine when a studio/motion/browser task runs while its server is disabled in the project.
+
 ### Composio (`mcp.composio`)
 
 With `COMPOSIO_MCP=1`, `reconcileComposioMcp` (`install/lib.mjs`) writes:

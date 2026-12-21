@@ -3,6 +3,12 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Demande MCP : un serveur ne tourne que pour une tâche qui en a besoin.** `catalog/providers.json` déclare pour chaque serveur MCP un bloc `demand` (capacité, portée, skills, catégories, mots-clés, chemins) ; `src/mcp-demand.ts` calcule l'ensemble requis (déterministe, aucun modèle) et un plan activer/désactiver/garder. Trois outils MCP (`novahiz_mcp_demand`, `novahiz_mcp_enable`, `novahiz_mcp_disable`) écrivent la config du **projet** sous verrou inter-processus, avec un journal `.novahiz/mcp-demand.jsonl` : plusieurs sessions simultanées ne se coupent jamais un serveur (un serveur tenu par une autre session est refusé, `MCP_HELD_BY_SESSION`, sauf `force`). Une config avec commentaires n'est jamais réécrite. Nouvelle règle de gate `R54-mcp-demand` : une capacité désactivée dans le projet exige la doctrine du gate avant usage. Preuves : `tests/mcp-demand.test.ts` (17), `tests/mcp-demand-gate.test.ts` (5).
+
 ## [0.17.0] - 2026-12-03
 
 ### Added

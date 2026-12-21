@@ -7,14 +7,11 @@ description: |
   gives a new project its docs/journal/decisions folders (never memory: it stays local) and
   binds it to a branch; `novahiz init` seeds that docs folder and `autodocs --flush`
   re-mirrors the project's four novahiz-docs files into it. Other folders appear on first
-  write, never speculatively.
-  `second-memory doctor` audits and repairs the vault, installs the 10 mandatory plugins.
-  Use when the user writes to, organizes, audits, repairs or syncs the second-memory vault,
-  or needs past context: search the vault first (`novahiz second-memory search "<terms>"`)
-  before answering about earlier decisions, work, preferences, or "my memory".
-  Triggers on: second-memory, vault, obsidian, second brain, write to vault, project folder,
-  organize vault, sync memory, vault structure, vault lint, doctor, second-memory CLI,
-  past context, comme on avait décidé, dans ma mémoire, second memory.
+  write, never speculatively. `second-memory doctor` audits and repairs the vault, installs
+  the 10 mandatory plugins. Use when the user writes to, organizes, audits, repairs or syncs
+  the vault, or needs past context: search it first before answering about earlier
+  decisions, work, preferences, or "my memory". Triggers: second-memory, vault, obsidian,
+  second brain, project folder, vault structure, past context, dans ma mémoire.
 license: Apache-2.0
 compatibility: opencode
 metadata:

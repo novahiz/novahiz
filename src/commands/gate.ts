@@ -15,6 +15,7 @@ import { isInfrastructureCommand, isReadOnlyCommand } from "../readonly.ts";
 import { detectDestructive } from "../destructive.ts";
 import { isValidSessionId, readSessionClassification } from "../session.ts";
 import { recordProjectSession, isProjectRoot, projectRootForPath } from "../sessions.ts";
+import { readProjectMcpState } from "../mcp-demand.ts";
 import { resolveSessionId } from "../session-resolve.ts";
 import { defaultHome, fingerprintOf, lookupCommit } from "../skill-commit.ts";
 
@@ -278,6 +279,17 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
   }
 
   const index = loadInstalledSkills(spec);
+  // MCP demand (2026-12-21): the project config says which servers are on.
+  // Unreadable state stays empty: a rule never blocks on a guess.
+  const mcpEnabledFor = (filePath: string): Record<string, boolean | undefined> => {
+    const root = filePath ? projectRootForPath(filePath) : isProjectRoot(process.cwd()) ? process.cwd() : null;
+    if (!root) return {};
+    try {
+      return readProjectMcpState(root).enabled;
+    } catch {
+      return {};
+    }
+  };
   const fingerprint = prompt ? fingerprintOf(prompt) : "";
   // P4: a 12-hour default TTL and a lookup that tells the difference between
   // "no commit", "expired" and "written for another category".
@@ -302,7 +314,10 @@ export function commandGate(parsed: Parsed): void {  const root = NovahizHome();
   };
   const results = pathless
     ? [{ path: "", ...evaluateGate({ ...evalInput, filePath: "", pathless: true }) }]
-    : paths.map((filePath) => ({ path: filePath, ...evaluateGate({ ...evalInput, filePath }) }));
+    : paths.map((filePath) => ({
+        path: filePath,
+        ...evaluateGate({ ...evalInput, filePath, mcpEnabled: mcpEnabledFor(filePath) })
+      }));
 
   const reasons: string[] = [];
   let reviewWarning = "";

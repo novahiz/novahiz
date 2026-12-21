@@ -858,5 +858,23 @@
       "novahiz-studio",
       "novahiz-studio-verify"
     ]
+  },
+  {
+    "id": "R54-mcp-demand",
+    "description": "Une capacite MCP desactivee dans la config du projet (opencode.json) exige la doctrine du gate : charger la skill, activer le serveur via novahiz_mcp_enable, puis reprendre la tache.",
+    "when": {
+      "match": "all",
+      "promptCategories": [
+        "studio",
+        "motion-studio"
+      ],
+      "mcpDisabled": [
+        "playwright",
+        "novahiz-studio"
+      ]
+    },
+    "require": [
+      "novahiz-gate"
+    ]
   }
 ]

@@ -45,6 +45,7 @@ Content conditions are combined with AND against the selectors. A rule with `con
 | R19-web-performance | a web-performance prompt (slow, Lighthouse, Core Web Vitals, bundle) | `novahiz-webperf-audit` |
 | R52-studio-project | a path under `.novahiz/studio/`, or a `studio` prompt | `novahiz-studio` |
 | R53-studio-render-cli | a shell/bash command matching `hyperframes render` on a `studio` prompt | `novahiz-studio`, `novahiz-studio-verify` |
+| R54-mcp-demand | a `studio` or `motion-studio` prompt while one of its MCP servers is disabled in the project config (`opencode.json`) | `novahiz-gate` |
 
 `novahiz-humanizer` and `ui-slop-remover` are required only by R13, on frontend design tasks. They are not required on ordinary text, docs, or code edits. `impeccable` loads under R14 on the same selectors, so the critique, audit, and polish playbooks stay reachable after UI work.
 
