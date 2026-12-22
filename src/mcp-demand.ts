@@ -322,6 +322,26 @@ export function withConfigLock<T>(lockPath: string, fn: () => T, options: { time
   }
 }
 
+// Auto-enabled servers whose hold has expired (the session that asked went
+// away without releasing them): the plugin sweeps them back off.
+export function staleAutoEnabled(projectRoot: string, now: Date = new Date()): string[] {
+  const latest = new Map<string, DemandRecord>();
+  for (const record of readDemandLog(projectRoot)) latest.set(record.server, record);
+  const active = new Set(activeHolds(projectRoot, now).map((hold) => hold.server));
+  const stale: string[] = [];
+  for (const record of latest.values()) {
+    if (
+      record.action === "enable" &&
+      typeof record.reason === "string" &&
+      record.reason.startsWith("auto:") &&
+      !active.has(record.server)
+    ) {
+      stale.push(record.server);
+    }
+  }
+  return stale;
+}
+
 export function demandLogPath(projectRoot: string): string {
   return join(projectRoot, ".novahiz", "mcp-demand.jsonl");
 }

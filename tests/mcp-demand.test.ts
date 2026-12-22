@@ -26,6 +26,7 @@ import {
   planMcpDemand,
   readProjectMcpState,
   setProjectMcpEnabled,
+  staleAutoEnabled,
   withConfigLock,
 } from "../src/mcp-demand.ts";
 import type { Spec } from "../src/spec.ts";
@@ -171,6 +172,22 @@ test("un hold expire ne bloque plus la desactivation", () => {
   assert.deepEqual(activeHolds(root, later), []);
   const result = setProjectMcpEnabled(root, "playwright", false, { session: "B", now: later });
   assert.equal(result.enabled, false);
+});
+
+test("un serveur active automatiquement sans hold vivant est signale stale", () => {
+  const root = projectDir();
+  const start = new Date("2026-12-22T10:00:00.000Z");
+  setProjectMcpEnabled(root, "playwright", true, { session: "A", reason: "auto: category browser", ttlMinutes: 30, now: start });
+  // Hold still alive: not stale.
+  assert.deepEqual(staleAutoEnabled(root, new Date(start.getTime() + 10 * 60000)), []);
+  // Hold expired: stale, so a later prompt sweeps it off.
+  assert.deepEqual(staleAutoEnabled(root, new Date(start.getTime() + 31 * 60000)), ["playwright"]);
+  // A manual enable is never swept: only "auto:" reasons are.
+  setProjectMcpEnabled(root, "novahiz-studio", true, { session: "A", reason: "manuel", now: start });
+  assert.deepEqual(staleAutoEnabled(root, new Date(start.getTime() + 31 * 60000)), ["playwright"]);
+  const manualOnly = projectDir();
+  setProjectMcpEnabled(manualOnly, "novahiz-studio", true, { session: "A", reason: "manuel" });
+  assert.deepEqual(staleAutoEnabled(manualOnly), []);
 });
 
 test("le plan ne coupe pas un serveur tenu par une autre session", () => {

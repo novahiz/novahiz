@@ -3,6 +3,16 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.27.1] - 2026-12-22
+
+### Added
+
+- **Demande MCP automatique dans le plugin OpenCode.** Le hook prompt appelle `novahiz_mcp_demand` (demande déterministe, `usedServers: []` pour dépendre du prompt courant) et pour chaque serveur requis appelle `novahiz_mcp_enable` avec la session et un hold de 30 min : le serveur passe de `disabled` à `connected` à chaud (`opencode mcp list` le confirme), et la ligne `MCP server enabled for this task: <serveur> (<raisons>)` annonce au modèle que ses outils sont disponibles. Un serveur auto-activé que le prompt suivant ne demande plus est libéré (`novahiz_mcp_disable`, refusé si une autre session le tient), les holds expirés sont balayés (`staleAutoEnabled`), `session.deleted` libère les serveurs de la session. Désactivable par `NOVAHIZ_MCP_AUTO=off`.
+
+### Changed
+
+- **Règle navigateur explicite dans les instructions système (`adapters/opencode/instructions.md`)** : Novahiz n'utilise jamais le navigateur interne (namespace `browser` / navigateur de l'app) pour les tests, captures ou vérifications, même quand l'utilisateur dit « utilise le navigateur » : c'est le navigateur externe Playwright (Edge). Le navigateur interne n'est utilisé que si l'utilisateur le nomme explicitement.
+
 ## [0.27.0] - 2026-12-21
 
 ### Added

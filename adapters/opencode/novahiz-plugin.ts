@@ -386,6 +386,14 @@ const CLI = portableEntry(join(HOME, "dist", "cli.js"), join(HOME, "src", "cli.t
 const MCP = join(HOME, "mcp", "novahiz-tools", "index.mjs");
 const NODE =
   process.env.NOVAHIZ_NODE && process.env.NOVAHIZ_NODE.length > 0 ? process.env.NOVAHIZ_NODE : "node";
+// MCP demand (2026-12-22): the config that carries `mcp.<server>.enabled` is the
+// harness config (global ~/.config/opencode/opencode.json(c)). The plugin
+// toggles servers there through the tools server, so the same lock and hold
+// ledger guard every session of every project.
+const HARNESS_CONFIG_DIR =
+  process.env.XDG_CONFIG_HOME && process.env.XDG_CONFIG_HOME.length > 0
+    ? join(process.env.XDG_CONFIG_HOME, "opencode")
+    : join(homedir(), ".config", "opencode");
 
 // Auto-compaction: the pure core lives in src/compaction.ts and ships compiled
 // in dist/. The installed plugin cannot resolve ../../src, so it loads the home
@@ -1001,6 +1009,107 @@ async function callMcp(tool: string, args: Record<string, unknown>): Promise<Mcp
     // Les resultats texte simples ("no active task") ne sont pas du JSON:
     // on les rend tels quels pour l'appelant.
     return { ok: true, data: { text }, error: null };
+  }
+}
+
+// MCP demand (2026-12-22): a server costs its whole tool surface on every
+// request, so the occasion-only ones (playwright, novahiz-studio, ...) stay
+// disabled in the harness config until a prompt needs them. The plugin asks
+// the deterministic demand (src/mcp-demand.ts, via the tools server) and
+// enables what this task requires under the session's hold; the run ending
+// releases the hold, and the server goes off again when no other session
+// holds it. Refused or unreadable config never blocks the prompt.
+const autoMcpBySession = new Map<string, Set<string>>();
+const AUTO_MCP_TTL_MIN = 30;
+
+async function autoMcpDemand(sessionID: string, promptText: string): Promise<string[]> {
+  if (process.env.NOVAHIZ_MCP_AUTO === "off") return [];
+  const lines: string[] = [];
+  try {
+    // usedServers is empty on purpose: the demand depends on the current
+    // prompt only, so a server the new task no longer asks for is released.
+    const demand = await callMcp("novahiz_mcp_demand", {
+      prompt: promptText,
+      projectRoot: HARNESS_CONFIG_DIR,
+      usedServers: []
+    });
+    if (!demand.ok || !demand.data) return lines;
+    const plan = (demand.data.plan ?? {}) as {
+      enable?: string[];
+      required?: { server: string; reasons?: string[] }[];
+    };
+    const required = Array.isArray(plan.required) ? plan.required : [];
+    const requiredServers = new Set(required.map((item) => item.server));
+    const held = autoMcpBySession.get(sessionID);
+    if (held) {
+      for (const server of [...held]) {
+        if (requiredServers.has(server)) continue;
+        const released = await callMcp("novahiz_mcp_disable", {
+          server,
+          projectRoot: HARNESS_CONFIG_DIR,
+          session: sessionID,
+          reason: "auto: no longer demanded by this task"
+        });
+        if (released.ok) held.delete(server);
+      }
+      if (held.size === 0) autoMcpBySession.delete(sessionID);
+    }
+    for (const entry of required) {
+      const server = entry.server;
+      const why = entry.reasons?.length ? entry.reasons.join(", ") : "demanded";
+      const enabled = await callMcp("novahiz_mcp_enable", {
+        server,
+        projectRoot: HARNESS_CONFIG_DIR,
+        session: sessionID,
+        reason: `auto: ${why}`,
+        ttlMinutes: AUTO_MCP_TTL_MIN
+      });
+      if (enabled.ok) {
+        const set = autoMcpBySession.get(sessionID) ?? new Set<string>();
+        set.add(server);
+        autoMcpBySession.set(sessionID, set);
+        if ((plan.enable ?? []).includes(server)) {
+          lines.push(
+            `MCP server enabled for this task: ${server} (${why}). Its tools become available on the next request; use them, not a manual launch.`
+          );
+        }
+      }
+    }
+    // A server auto-enabled by a session that went away is released once its
+    // hold expired: the config does not stay open forever. A server this
+    // prompt still demands is kept (its hold is refreshed by the enable above
+    // when it was off; when it is on, the demand did not ask to toggle it).
+    const stale = Array.isArray(demand.data.staleAutoEnabled) ? (demand.data.staleAutoEnabled as string[]) : [];
+    for (const server of stale) {
+      if (requiredServers.has(server)) continue;
+      await callMcp("novahiz_mcp_disable", {
+        server,
+        projectRoot: HARNESS_CONFIG_DIR,
+        session: sessionID,
+        reason: "auto: hold expired"
+      });
+    }
+  } catch {
+    // fail-open: a demand failure never blocks the prompt
+  }
+  return lines;
+}
+
+async function releaseAutoMcp(sessionID: string): Promise<void> {
+  const servers = autoMcpBySession.get(sessionID);
+  if (!servers || servers.size === 0) return;
+  autoMcpBySession.delete(sessionID);
+  for (const server of servers) {
+    try {
+      await callMcp("novahiz_mcp_disable", {
+        server,
+        projectRoot: HARNESS_CONFIG_DIR,
+        session: sessionID,
+        reason: "auto: task finished"
+      });
+    } catch {
+      // another session may still hold it: the refusal is the lock working
+    }
   }
 }
 
@@ -2290,7 +2399,10 @@ async function setup(ctx: Context): Promise<Cleanup> {
           }
         } else if (event.type === "session.deleted") {
           const sessionID = event.data?.sessionID;
-          if (sessionID) forget(sessionID);
+          if (sessionID) {
+            void releaseAutoMcp(sessionID);
+            forget(sessionID);
+          }
         } else if (event.type === "session.model.selected") {
           // A new model means a new context window: the cached limit belongs
           // to the previous one, and keeping it would size the compaction
@@ -2429,6 +2541,7 @@ async function setup(ctx: Context): Promise<Cleanup> {
       const autoReadPromise = handled(MEMORY_AUTO ? buildAutoRead(sessionID, text) : Promise.resolve({ lines: [] as string[], newCount: 0 }));
       const vaultReadPromise = handled(MEMORY_AUTO ? buildVaultRead(sessionID, text) : Promise.resolve({ lines: [] as string[], newCount: 0 }));
       const credentialsPromise = handled(process.env.NOVAHIZ_CRED_AUTO !== "off" ? buildCredentialRead() : Promise.resolve([] as string[]));
+      const mcpDemandPromise = handled(autoMcpDemand(sessionID, text));
       const primary = parsed.primary ?? categories[0] ?? null;
       const enforced = parsed.enforcedSkills ?? [];
       const required = parsed.requiredSkills ?? [];
@@ -2520,6 +2633,13 @@ async function setup(ctx: Context): Promise<Cleanup> {
           await log("info", `credentials index injected: ${credentials.length - 2} row(s)`);
           lines.push(...credentials);
         }
+      }
+      // MCP demand (2026-12-22): servers enabled for this prompt become
+      // available on the next request; the line tells the model to use them.
+      const mcpLines = await mcpDemandPromise;
+      if (mcpLines.length > 0) {
+        await log("info", `mcp demand: ${mcpLines.length} server(s) enabled`);
+        lines.push(...mcpLines);
       }
       enforcementBySession.set(sessionID, lines.join("\n"));
     } catch (error) {

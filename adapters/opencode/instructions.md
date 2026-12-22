@@ -68,10 +68,11 @@ Novahiz runs **exactly one browser instance** with **one persistent profile**. T
 
 ### Rules
 1. **NEVER use Chrome or Chromium** — Use only Microsoft Edge via the Playwright MCP server (`--browser=msedge`). On Linux and macOS, WebKit is the sanctioned non-Chromium fallback. Never launch `chrome.exe`, `chromium`, or any Chromium-based process manually or programmatically. All browser automation goes through the MCP tools (`playwright_browser_*`).
-2. **One browser, one profile.** The launcher (`scripts/playwright-launch.mjs`) owns it: never start a second browser, never pass another `--user-data-dir`, never use an ephemeral context. `--status` shows the shared process and the attached sessions; `--stop` closes it only when no session is working.
-3. **A dedicated tab per session.** Before any navigation, open your own tab (`browser_tabs` with `action: "new"`). Never `select` a tab you did not open, never close a tab you did not open, never close the browser: another session may be using other tabs of the same window.
-4. Never purge the profile folder without explicit user consent. It holds the logins every session relies on.
-5. If the profile is corrupted or the browser does not answer, inform the user and propose a backup before any reset (`--status`, then `--stop`).
+2. **Never the internal browser, unless explicitly asked.** Novahiz never uses the OpenCode in-app browser (the `browser` namespace: `browser.tabs.open`, the desktop app's built-in browser) for page checks, UI tests, screenshots or navigation — not on its own initiative, and not when the user simply says « utilise le navigateur » / "use the browser" / « ouvre la page »: that request means the external physical browser through the Playwright MCP (Edge). The internal browser is used only when the user explicitly names it (« navigateur interne », "in-app browser", "internal browser").
+3. **One browser, one profile.** The launcher (`scripts/playwright-launch.mjs`) owns it: never start a second browser, never pass another `--user-data-dir`, never use an ephemeral context. `--status` shows the shared process and the attached sessions; `--stop` closes it only when no session is working.
+4. **A dedicated tab per session.** Before any navigation, open your own tab (`browser_tabs` with `action: "new"`). Never `select` a tab you did not open, never close a tab you did not open, never close the browser: another session may be using other tabs of the same window.
+5. Never purge the profile folder without explicit user consent. It holds the logins every session relies on.
+6. If the profile is corrupted or the browser does not answer, inform the user and propose a backup before any reset (`--status`, then `--stop`).
 
 ## Behavioral & Quality Rules
 

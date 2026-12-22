@@ -14,7 +14,7 @@ const { openDb } = await loadMain("db");
 const { capture, diffSnapshots, listSnapshots, loadManifest, matchingIds, restoreSnapshot, snapStatus } = await loadMain("snap");
 const { graphFileApi, graphFind, graphFindAll, graphFreshness, graphRepoMap, graphTrace } = await loadMain("graph/query");
 const { enabledProviders } = await loadMain("providers");
-const { activeHolds, planMcpDemand, readDemandLog, readProjectMcpState, setProjectMcpEnabled } = await loadMain("mcp-demand");
+const { activeHolds, planMcpDemand, readDemandLog, readProjectMcpState, setProjectMcpEnabled, staleAutoEnabled } = await loadMain("mcp-demand");
 const { dependencyReport } = await loadMain("deps");
 const { attachScreen, createScreen, createSection, createSections, initWireframes, listScreens, markStatus, planSections, rebuildIndex: rebuildWireframeIndex, reviewScreen } = await loadMain("wireframe");
 const { activeTask, addTodos, amendTodo, blockTodo, buildWorkPackets, closeStepsFor, closeTask, completeTodo, createTask, dropTask, dropTodo, getTask, getTodo, insertTodo, ledgerSummary, listTodos, openTodoIds, parseReviewDiff, planHistory, recordTodoDone, reorderTodos, resume, reviewDue, reviewTask, revisionSignals, startTodo } = await loadMain("ledger");
@@ -1118,6 +1118,7 @@ function callTool(name, args) {
       requiredSkills,
       holds: holds.map((hold) => ({ server: hold.server, session: hold.session, expiresAt: hold.expiresAt })),
       ledger: { records: readDemandLog(root).length, activeHolds: heldServers, last: readDemandLog(root).slice(-3) },
+      staleAutoEnabled: staleAutoEnabled(root),
       plan
     });
   }
