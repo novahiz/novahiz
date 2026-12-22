@@ -109,7 +109,7 @@ Every connected MCP server costs its whole tool surface on every request. Instea
 - Several sessions can run at once: a disable is refused while another session holds the server (`MCP_HELD_BY_SESSION`) unless `force` is passed, and an expired hold stops counting.
 - A config file that carries comments is never rewritten; the call fails with `CONFIG_HAS_COMMENTS` instead.
 - Gate rule `R54-mcp-demand` requires the gate doctrine when a studio/motion/browser task runs while its server is disabled in the project.
-- **Automatic activation in the OpenCode plugin.** On every prompt the plugin asks `novahiz_mcp_demand` for the current prompt only (`usedServers: []`) and calls `novahiz_mcp_enable` for each required server, held by the session for 30 minutes. The server flips from `disabled` to `connected` at runtime (config hot reload), and the enforcement block carries `MCP server enabled for this task: <server> (<reasons>)`. A server auto-enabled by a session that a later prompt no longer demands is released via `novahiz_mcp_disable` (refused while another session holds it); expired holds are swept (`staleAutoEnabled`); `session.deleted` releases the session's servers. Set `NOVAHIZ_MCP_AUTO=off` to disable this loop.
+- **All MCP servers are enabled by default again (2026-12-22).** The light profile that disabled playwright / agent-desktop / composio / novahiz-studio is lifted in `opencode.jsonc`; the tools `novahiz_mcp_demand` / `novahiz_mcp_enable` / `novahiz_mcp_disable` stay available for manual use, and the automatic loop in the OpenCode plugin is removed (the plugin no longer toggles servers on its own).
 
 ### Composio (`mcp.composio`)
 

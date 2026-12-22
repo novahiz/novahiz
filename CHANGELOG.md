@@ -3,6 +3,12 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.27.2] - 2026-12-22
+
+### Changed
+
+- **Tous les serveurs MCP sont actifs par défaut.** Le profil allégé qui désactivait `playwright`, `agent-desktop`, `composio` et `novahiz-studio` dans `opencode.jsonc` est levé. La boucle d'activation automatique du plugin (0.27.1) est retirée : le plugin ne bascule plus les serveurs tout seul. Les outils `novahiz_mcp_demand` / `novahiz_mcp_enable` / `novahiz_mcp_disable` restent disponibles en usage manuel.
+
 ## [0.27.1] - 2026-12-22
 
 ### Added
