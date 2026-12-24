@@ -87,9 +87,29 @@ These files live in `catalog/` and are part of the git repository:
 | `NOVAHIZ_TE_MAX_LINES` | Lines kept per trimmed tool output (default `120`) |
 | `NOVAHIZ_TE_MAX_BYTES` | Bytes kept per trimmed tool output (default `16384`) |
 | `NOVAHIZ_TE_TOOLS` | Comma-separated tools eligible for trimming (default `shell,execute,bash,webfetch,grep,glob`) |
+| `NOVAHIZ_HARNESS` | `opencode` or `antigravity`: the harness this installation configures. Equivalent to `novahiz-install --harness`. |
+| `ANTIGRAVITY_CONFIG_DIR` | Override the Antigravity personal config folder (default `~/.gemini/config`). Paths outside the home are refused. |
 | `NOVAHIZ_TE_DUMP_DIR` | Where full outputs are written (default `<NOVAHIZ_HOME>/tmp/tool-output`) |
 
 ## opencode config
+
+The installer generates `opencode.jsonc` for the OpenCode harness, or
+`~/.gemini/config/mcp_config.json` for Antigravity. It never writes both.
+
+### Harness selection
+
+`--harness opencode|antigravity` (or `NOVAHIZ_HARNESS`) fixes the target. Without
+it, an interactive terminal asks the question; a non-interactive run uses the
+detected harness, falling back to `opencode`. The choice is recorded in
+`~/.config/novahiz/.novahiz-install.json` (`harness`, `harnesses`, `configDir`)
+so a later `--extras` pass or an npm postinstall never switches harness silently.
+
+- On Windows, `~` in Antigravity paths is `%USERPROFILE%`, so the global folder
+  is `%USERPROFILE%\.gemini\config\`.
+- `ANTIGRAVITY_CONFIG_DIR` overrides that folder; a path outside the home is
+  refused, like `OPENCODE_CONFIG_DIR`.
+- `--scope=project` is OpenCode-only. Antigravity customizations are personal and
+  global; a project-level `.agents/` folder is never written by the installer.
 
 The installer generates `opencode.jsonc` with:
 

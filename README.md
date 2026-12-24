@@ -174,7 +174,32 @@ npm install -g novahiz
 novahiz doctor
 ```
 
-The first `novahiz` run finishes the setup (skills, plugin, agents, config, then providers and toolchain). Nothing else is manual.
+The first `novahiz` run finishes the setup and asks which harness to configure:
+
+```
+Which harness should Novahiz be installed on?
+* 1) opencode
+  2) antigravity
+Choice [opencode]:
+```
+
+One installer, one harness at a time. The chosen harness gets its skills, rules,
+agents and MCP servers; the other harness's configuration is never read or
+written. Choose non-interactively with `--harness` or `NOVAHIZ_HARNESS`:
+
+```bash
+novahiz-install --harness antigravity --yes
+NOVAHIZ_HARNESS=antigravity npm install -g novahiz
+```
+
+| Harness | Configuration directory | What is installed |
+| --- | --- | --- |
+| `opencode` | `~/.config/opencode/` | skills, plugin, agent, commands, `opencode.jsonc` |
+| `antigravity` | `~/.gemini/config/` | skills, always-on rule, custom subagents, `mcp_config.json` |
+
+The harness-neutral core (CLI, catalogs, MCP entry points, database) stays in
+`~/.config/novahiz` for both. Antigravity App, CLI (`agy`) and IDE all read
+`~/.gemini/config/`.
 
 npm 11.16+ skips lifecycle scripts unless the package is allowed. That is expected: the CLI does the same work on first run. To run them during `npm install` instead:
 

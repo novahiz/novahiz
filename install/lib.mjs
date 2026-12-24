@@ -59,6 +59,26 @@ export function opencodeConfigDir(env = process.env) {
   return candidate;
 }
 
+// One installer, one harness at a time. The user picks the harness; nothing
+// belonging to the other harness is ever written. `opencode` keeps the
+// historical config dir, `antigravity` uses Antigravity's personal global
+// customizations folder (App, CLI and IDE all read ~/.gemini/config/).
+export const HARNESS_IDS = ["opencode", "antigravity"];
+export const HARNESS_LABELS = { opencode: "OpenCode", antigravity: "Antigravity" };
+
+export function antigravityConfigDir(env = process.env) {
+  const source = env.ANTIGRAVITY_CONFIG_DIR ? "ANTIGRAVITY_CONFIG_DIR" : null;
+  const candidate = source ? resolve(env.ANTIGRAVITY_CONFIG_DIR) : join(homedir(), ".gemini", "config");
+  if (source && !underHome(candidate)) {
+    throw new Error(`refusing to use ${source}=${candidate}: path is outside ${homedir()}. Unset the variable to use the default ~/.gemini/config.`);
+  }
+  return candidate;
+}
+
+export function harnessConfigDir(name, env = process.env) {
+  return name === "antigravity" ? antigravityConfigDir(env) : opencodeConfigDir(env);
+}
+
 export function NovahizHome(flags = {}, env = process.env) {
   if (typeof flags.home === "string") return resolve(expandHome(flags.home));
   // H16: `if (env.NOVAHIZ_HOME) ...` was written twice - a copy-paste leftover
@@ -508,6 +528,153 @@ export function reconcileSkillspectorMcp(configPath, command) {
   return { state: "corrige", changes: ["mcp.skillspector"] };
 }
 
+// --- Antigravity harness -----------------------------------------------------
+//
+// Antigravity reads its global customizations from ~/.gemini/config/. MCP
+// servers live in mcp_config.json under an "mcpServers" map; local stdio
+// servers use `command` + `args` instead of OpenCode's `command` array. The
+// servers themselves are the same vendored .mjs entry points, run by the same
+// absolute Node binary, so both harnesses share one runtime and one home.
+
+/**
+ * MCP servers for the Antigravity harness, in the documented mcp_config.json
+ * shape. `nodeBin` is absolute: the Antigravity GUI/CLI does not inherit the
+ * shell PATH. `env` carries PATH so local servers can still resolve `npx`.
+ */
+export function antigravityMcpServers({ home, nodeBin, env = {}, skillspectorBin = null, agentDesktop = false } = {}) {
+  const servers = {};
+  const local = (script, args = [], timeoutSeconds = 120) => ({
+    command: nodeBin,
+    args: [join(home, "mcp", script), ...args],
+    env: { ...env },
+    timeoutSeconds
+  });
+  servers["novahiz-docs"] = local(join("novahiz-docs", "index.mjs"));
+  servers["novahiz-search"] = local(join("lodestone", "index.mjs"));
+  servers["git"] = local(join("git-mcp", "index.mjs"));
+  servers["novahiz-scheduler"] = local(join("clepsydre", "index.mjs"));
+  servers["playwright"] = local("unused", [], 180);
+  // playwright-launch.mjs lives in scripts/, not mcp/.
+  servers.playwright.args = [
+    join(home, "scripts", "playwright-launch.mjs"),
+    playwrightBrowserFlag(),
+    playwrightProfileFlag(env)
+  ];
+  servers["novahiz-core"] = local(join("novahiz-tools", "index.mjs"));
+  servers["novahiz-gate"] = local(join("novahiz-gate", "index.mjs"));
+  servers["novahiz-scan"] = local(join("argus", "src", "cli.mjs"));
+  servers["novahiz-studio"] = local(join("novahiz-studio", "index.mjs"));
+  servers["novahiz-crawl"] = local(join("novahiz-crawl", "index.mjs"));
+  if (agentDesktop) servers["agent-desktop"] = local(join("agent-desktop", "index.mjs"), ["--headed"]);
+  if (skillspectorBin) {
+    servers.skillspector = {
+      command: skillspectorBin,
+      args: ["mcp"],
+      timeoutSeconds: 120
+    };
+  }
+  return servers;
+}
+
+/**
+ * Aligne `skillRoots` sur le harness choisi sans ecraser les racines ajoutees
+ * par l'utilisateur : la racine de l'autre harness est retiree, celle du
+ * harness choisi est ajoutee. Le catalogue ne doit jamais indexer les skills
+ * d'un harness qui n'a pas ete installe.
+ */
+export function reconcileSkillRoots(configPath, harness) {
+  const configured = readJson(configPath, null);
+  if (!configured || typeof configured !== "object" || Array.isArray(configured)) return { state: "absent" };
+  const chosen = harness === "antigravity" ? "~/.gemini/config/skills" : "~/.config/opencode/skills";
+  const other = harness === "antigravity" ? "~/.config/opencode/skills" : "~/.gemini/config/skills";
+  const roots = Array.isArray(configured.skillRoots) ? [...configured.skillRoots] : [];
+  const next = roots.filter((entry) => typeof entry === "string" && entry !== other);
+  if (!next.includes("./skills")) next.unshift("./skills");
+  if (!next.includes(chosen)) next.push(chosen);
+  if (JSON.stringify(next) === JSON.stringify(roots)) return { state: "inchange" };
+  configured.skillRoots = next;
+  writeJson(configPath, configured);
+  return { state: "corrige", changes: ["skillRoots"] };
+}
+
+/**
+ * Merge Novahiz servers into an existing mcp_config.json. Entries the user
+ * already owns are never overwritten; a missing or invalid file is created
+ * from scratch (or reported as "illisible" when it holds non-JSON content).
+ */
+export function reconcileAntigravityMcp(configPath, servers) {
+  let parsed = { mcpServers: {} };
+  let existed = false;
+  try {
+    const raw = readFileSync(configPath, "utf8");
+    if (raw.trim().length > 0) {
+      const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+      parsed = JSON.parse(text);
+      existed = true;
+    }
+  } catch {
+    return { state: "illisible", changes: [] };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { state: "illisible", changes: [] };
+  if (!parsed.mcpServers || typeof parsed.mcpServers !== "object" || Array.isArray(parsed.mcpServers)) parsed.mcpServers = {};
+  const changes = [];
+  for (const [name, entry] of Object.entries(servers)) {
+    // An existing entry belongs to the user (or a previous install): keep it.
+    if (parsed.mcpServers[name]) continue;
+    parsed.mcpServers[name] = entry;
+    changes.push(`mcpServers.${name}`);
+  }
+  if (changes.length === 0) return { state: "inchange", changes: [] };
+  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes, created: !existed };
+}
+
+/**
+ * Convert an OpenCode custom agent .md into an Antigravity custom subagent.
+ * Antigravity requires `name` + `description` and rejects OpenCode-only keys
+ * (mode, color, permissions) in frontmatter. The body becomes the subagent's
+ * system prompt.
+ */
+export function antigravityAgentMarkdown(sourceText, name, primary = false) {
+  const lines = sourceText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").split("\n");
+  let description = "";
+  const body = [];
+  let inFrontmatter = false;
+  let closed = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (index === 0 && line.trim() === "---") {
+      inFrontmatter = true;
+      continue;
+    }
+    if (inFrontmatter && line.trim() === "---") {
+      inFrontmatter = false;
+      closed = true;
+      continue;
+    }
+    if (inFrontmatter) {
+      const match = line.match(/^description:\s*(.*)$/);
+      if (match) {
+        let value = match[1].trim();
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+          value = value.slice(1, -1);
+        }
+        description = value;
+      }
+      continue;
+    }
+    body.push(line);
+  }
+  if (!closed) return null;
+  const meta = [
+    `name: ${name}`,
+    `description: ${JSON.stringify(description || `${name} subagent for the Novahiz workflow.`)}`,
+    `subagent: ${primary ? "false" : "true"}`,
+    `mainAgent: ${primary ? "true" : "false"}`
+  ];
+  return `---\n${meta.join("\n")}\n---\n${body.join("\n").replace(/^\n+/, "")}`;
+}
+
 /**
  * Bloc `compaction` de la config OpenCode : un seul proprietaire du
  * declencheur, le plugin Novahiz (src/compaction.ts, un declenchement par
@@ -563,13 +730,15 @@ export function reconcileCompactionConfig(configPath) {
 
 // Config written on a fresh install. Lives here (not in install.mjs) so tests
 // can assert it without executing the installer.
-export function defaultConfig() {
+export function defaultConfig(harness = "opencode") {
   return {
     dbPath: "novahiz.sqlite",
-    // Mirrors novahiz.config.example.json: bundled skills, the harness skills
-    // dir, and the external packs (~/.agents/skills) must all be indexed, or
-    // gate-required pack skills are invisible on fresh installs.
-    skillRoots: ["./skills", "~/.config/opencode/skills", "~/.agents/skills"],
+    // Mirrors novahiz.config.example.json: bundled skills, the chosen harness's
+    // skills dir, and the external packs (~/.agents/skills) must all be
+    // indexed, or gate-required pack skills are invisible on fresh installs.
+    // Only the selected harness's root goes in: the other harness must not be
+    // read by the catalog.
+    skillRoots: ["./skills", harness === "antigravity" ? "~/.gemini/config/skills" : "~/.config/opencode/skills", "~/.agents/skills"],
     gate: {
       enabled: true,
       mode: "block",
@@ -854,19 +1023,29 @@ export function pruneEmptyDirs(paths, stops = []) {
  * absent obligeait a reinstaller un CLI deja present.
  */
 export function harnessCliPaths(name, env = process.env, platform = process.platform) {
+  if (name === "antigravity") {
+    if (platform === "win32") {
+      const local = env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local");
+      return [join(local, "agy", "bin", "agy.exe"), join(homedir(), ".local", "bin", "agy.exe")];
+    }
+    return [join(homedir(), ".local", "bin", "agy"), "/usr/local/bin/agy"];
+  }
   if (name !== "opencode" || platform === "win32") return [];
   return [join(homedir(), ".opencode", "bin", "opencode")];
 }
 
-export function harnessCliPresent(name, whichFn = which, env = process.env, platform = process.platform) {
-  return whichFn(name, env, platform) || harnessCliPaths(name, env, platform).some((path) => existsSync(path));
+export function harnessCliCommand(name) {
+  return name === "antigravity" ? "agy" : name;
 }
 
-// The only supported harness: opencode is on PATH, has a config dir
-// (desktop app, or a CLI that has already been launched once), or was installed
-// by the official script into the user-local bin directory.
+export function harnessCliPresent(name, whichFn = which, env = process.env, platform = process.platform) {
+  return whichFn(harnessCliCommand(name), env, platform) || harnessCliPaths(name, env, platform).some((path) => existsSync(path));
+}
+
+// Both harnesses can be present on the same machine. Detection only feeds the
+// default of the choice question; the user's answer decides what gets written.
 export function detectedHarnesses(dirs, whichFn = which) {
-  return ["opencode"].filter((name) => harnessCliPresent(name, whichFn) || existsSync(dirs[name]));
+  return HARNESS_IDS.filter((name) => harnessCliPresent(name, whichFn) || existsSync(dirs[name]));
 }
 
 // PATH scan plutot qu'un appel a `which`/`where` : ces binaires ne sont pas

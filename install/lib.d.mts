@@ -65,6 +65,30 @@ export declare function parseArgs(argv: string[]): Record<string, string | boole
 export declare function expandHome(value: string): string;
 export declare function repoRoot(metaUrl: string): string;
 export declare function opencodeConfigDir(env?: NodeJS.ProcessEnv): string;
+export declare const HARNESS_IDS: readonly string[];
+export declare const HARNESS_LABELS: Record<string, string>;
+export declare function antigravityConfigDir(env?: NodeJS.ProcessEnv): string;
+export declare function harnessConfigDir(name: string, env?: NodeJS.ProcessEnv): string;
+export declare function harnessCliCommand(name: string): string;
+export interface AntigravityMcpServer {
+  command: string;
+  args: string[];
+  env?: Record<string, string | undefined>;
+  timeoutSeconds?: number;
+}
+export declare function antigravityMcpServers(options: {
+  home: string;
+  nodeBin: string;
+  env?: Record<string, string | undefined>;
+  skillspectorBin?: string | null;
+  agentDesktop?: boolean;
+}): Record<string, AntigravityMcpServer>;
+export declare function reconcileAntigravityMcp(
+  configPath: string,
+  servers: Record<string, AntigravityMcpServer>,
+): { state: "absent" | "illisible" | "inchange" | "corrige"; changes: string[]; created?: boolean };
+export declare function reconcileSkillRoots(configPath: string, harness: string): { state: string; changes?: string[] };
+export declare function antigravityAgentMarkdown(sourceText: string, name: string, primary?: boolean): string | null;
 export declare function NovahizHome(flags?: Record<string, unknown>, env?: NodeJS.ProcessEnv): string;
 export declare function listFiles(root: string): string[];
 export declare function skillNamesIn(roots: string[]): Set<string>;
@@ -142,7 +166,7 @@ export declare function reconcileCompactionConfig(
   configPath: string,
 ): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
 
-export declare function defaultConfig(): NovahizConfig;
+export declare function defaultConfig(harness?: string): NovahizConfig;
 export declare function loadManifest(home: string): NovahizManifest;
 export declare function unsafeHostToken(tokens: string[]): string | null;
 export declare function spawnHost(cmd: string, args: string[], opts?: SpawnSyncOptions): SpawnSyncReturns<string>;

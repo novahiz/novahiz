@@ -10,6 +10,8 @@ import { resolveAgentDesktopBinary } from "../mcp/agent-desktop/resolve.mjs";
 import {
   AUTONOMY_PERMISSIONS,
   AUTONOMY_POLICIES,
+  antigravityAgentMarkdown,
+  antigravityMcpServers,
   canStripTypes,
   cleanupPreviousInstall,
   cliEntryChoice,
@@ -19,9 +21,12 @@ import {
   defaultConfig,
   deferOpencodePhase,
   detectedHarnesses,
+  HARNESS_IDS,
+  HARNESS_LABELS,
   agentDesktopHeadedFlag,
   findNpmAncestorPid,
   harnessCliPresent,
+  harnessConfigDir,
   installMode,
   loadManifest,
   mergeBackups,
@@ -37,11 +42,13 @@ import {
   playwrightProfileFlag,
   readJson,
   reconcileAgentDesktopCommand,
+  reconcileAntigravityMcp,
   reconcileAutonomyPolicy,
   reconcileCompactionConfig,
   reconcileGlobalMemory,
   reconcilePlaywrightCommand,
   reconcileSkillspectorMcp,
+  reconcileSkillRoots,
   repoRoot,
   saveManifest,
   shellSetting,
@@ -113,7 +120,7 @@ const STEPS = [
   "Configuration",
   "Catalog & dependencies",
   "MCP servers",
-  "opencode config",
+  "Harness config",
   "Obsidian vault (second-memory)",
   "Finalize",
   "Cleanup previous install"
@@ -166,9 +173,9 @@ const CORE_ITEMS = [
 async function main() {
   const flags = parseArgs(process.argv.slice(2));
   const dryRun = Boolean(flags["dry-run"]);
-  // Phase opencode rejetee hors du cycle de vie npm (voir lib.mjs) : sous
+  // Phase harness rejetee hors du cycle de vie npm (voir lib.mjs) : sous
   // postinstall, le passage synchronise n'ecrit plus que dans NOVAHIZ_HOME —
-  // jamais dans le dossier de config opencode que le serveur surveille.
+  // jamais dans le dossier de config du harness que le serveur surveille.
   const deferOpencode = deferOpencodePhase(flags);
   const force = Boolean(flags.force);
   // --clean : efface, a la fin du passage, les fichiers poses par une
@@ -186,7 +193,50 @@ async function main() {
   const withSkills = !flags["no-skills"];
   const root = repoRoot(import.meta.url);
   const home = NovahizHome(flags);
-  const configDir = flags.scope === "project" ? resolve(".opencode") : opencodeConfigDir();
+  const yes = Boolean(flags.yes) || Boolean(flags["yes"]);
+  const interactive = !yes && !dryRun && (Boolean(flags.interactive) || process.stdin.isTTY === true);
+
+  // Un seul installateur, un seul harness a la fois. Chaque harness a son
+  // dossier : ~/.config/opencode pour OpenCode, ~/.gemini/config pour
+  // Antigravity (App, CLI et IDE lisent ce dossier personnel). `--scope=project`
+  // ne concerne qu'OpenCode : Antigravity n'a pas de dossier de harness local.
+  const dirFor = (name) => {
+    if (flags.scope === "project") return name === "antigravity" ? resolve(".agents") : resolve(".opencode");
+    const inherited = process.env.NOVAHIZ_HARNESS_CONFIGDIR;
+    if (inherited && process.env.NOVAHIZ_HARNESS === name) return inherited;
+    return harnessConfigDir(name);
+  };
+  const harnessDirs = { opencode: dirFor("opencode"), antigravity: dirFor("antigravity") };
+  // Antigravity s'installe par son programme officiel, jamais via npm.
+  const harnessPackages = { opencode: "opencode-ai" };
+  const detected = detectedHarnesses(harnessDirs);
+
+  // Choix du harness : --harness > choix enregistre (phase differee, rejeu
+  // d'extras, manifeste) > question au terminal > detection > OpenCode.
+  // La question est posee meme avec --yes : ce drapeau ne concerne que les
+  // confirmations de providers, pas le harness cible.
+  const flagHarness = typeof flags.harness === "string" ? flags.harness.trim().toLowerCase() : "";
+  const manifestHarness = String(loadManifest(home)?.harness ?? "").toLowerCase();
+  const savedHarness = HARNESS_IDS.includes(manifestHarness) ? manifestHarness : "";
+  const deferredHarness = String(process.env.NOVAHIZ_HARNESS ?? "").toLowerCase();
+  const canAskHarness = !dryRun && (Boolean(flags.interactive) || process.stdin.isTTY === true);
+  const suggested = detected[0] ?? "opencode";
+  let harnessChoice = "";
+  if (HARNESS_IDS.includes(flagHarness)) harnessChoice = flagHarness;
+  else if (HARNESS_IDS.includes(deferredHarness)) harnessChoice = deferredHarness;
+  else if (savedHarness) harnessChoice = savedHarness;
+  else if (canAskHarness) {
+    const prompt = createPrompt();
+    harnessChoice = await prompt.choose(
+      "Which harness should Novahiz be installed on?",
+      HARNESS_IDS,
+      suggested
+    );
+    prompt.close();
+  } else harnessChoice = suggested;
+  const configured = [harnessChoice];
+  const configDir = harnessDirs[harnessChoice];
+  const harnessLabel = HARNESS_LABELS[harnessChoice];
   const skillsDir = join(configDir, "skills");
   const pluginsDir = join(configDir, "plugins");
 
@@ -198,7 +248,7 @@ async function main() {
   const note = (message) => ui.note(String(message).replace(/^\n+/, ""));
 
   note(`novahiz home: ${home}`);
-  note(`opencode config: ${configDir}`);
+  note(`${harnessLabel} config: ${configDir}`);
   note(
     mode.mode === "core"
       ? "mode: core (providers, vault and MCP globals run at the first novahiz call)"
@@ -221,9 +271,8 @@ async function main() {
 
   // Phase differee, spawn des le debut du postinstall : l'enfant attendra la
   // mort de ce postinstall puis de npm avant d'ecrire quoi que ce soit dans
-  // la config opencode. Detache tot (detached + unref) : un redemarrage
-  // opencode qui tuerait npm ne l'atteint plus — la configuration rejoint
-  // alors la nouvelle version au lieu de rester bloquee a l'ancienne.
+  // la config du harness. Detache tot (detached + unref) : un redemarrage
+  // du harness qui tuerait npm ne l'atteint plus.
   const deferLogPath = deferOpencode && !dryRun ? join(home, "install-deferred.log") : null;
   if (deferLogPath) {
     mkdirSync(home, { recursive: true });
@@ -236,15 +285,16 @@ async function main() {
       // inside node_modules\novahiz makes any npm retire of that directory
       // fail with EBUSY on Windows (that is what let the nested-update
       // rollback restore the old package). The child lives for minutes, so
-      // it must never hold the package dir. Consequence: with an explicit
-      // `--scope project`, configDir resolves against home instead of the
-      // caller's cwd (postinstall never passes --scope).
+      // it must never hold the package dir. ConfigDir is therefore passed in
+      // the environment so the child keeps the exact same harness choice.
       cwd: home,
       detached: true,
       stdio: ["ignore", logFd, logFd],
       env: {
         ...process.env,
         NOVAHIZ_DEFERRED: "1",
+        NOVAHIZ_HARNESS: harnessChoice,
+        NOVAHIZ_HARNESS_CONFIGDIR: configDir,
         NOVAHIZ_WAIT_PARENT_PID: String(process.pid),
         NOVAHIZ_WAIT_PID: npmAncestor === null ? "" : String(npmAncestor),
       },
@@ -252,15 +302,9 @@ async function main() {
     });
     child.unref();
     closeSync(logFd);
-    note(`Opencode config phase deferred (npm still running) - log: ${deferLogPath}`);
+    note(`${harnessLabel} config phase deferred (npm still running) - log: ${deferLogPath}`);
   }
 
-  const harnessDirs = { opencode: configDir };
-  const harnessPackages = { opencode: "opencode-ai" };
-  const detected = detectedHarnesses(harnessDirs);
-
-  const yes = Boolean(flags.yes) || Boolean(flags["yes"]);
-  const interactive = !yes && !dryRun && (Boolean(flags.interactive) || process.stdin.isTTY === true);
   let providersChoice = null;
 
   if (interactive) {
@@ -268,9 +312,8 @@ async function main() {
     const providers = readJson(join(root, "catalog", "providers.json"), []);
     process.stdout.write("\nnovahiz setup\n");
     process.stdout.write(`  Home:            ${home}\n`);
-    process.stdout.write(`  opencode config: ${configDir}\n`);
+    process.stdout.write(`  ${harnessLabel} config: ${configDir}\n`);
     process.stdout.write(`  Skills:          ${skillsDir}\n`);
-    process.stdout.write(`  Plugin:          ${join(pluginsDir, "novahiz-plugin.ts")}\n`);
     process.stdout.write(`  Agent:           ${join(configDir, "agent", "novahiz.md")}\n`);
     process.stdout.write("\nProviders (optional, installed on your machine, never copied into the repo):\n");
     for (const provider of providers) {
@@ -288,27 +331,12 @@ async function main() {
     prompt.close();
   }
 
-  // Harness resolution: --harness flag > detection (opencode is the only
-  // supported harness; --yes and non-interactive runs take the detection,
-  // falling back to opencode so a fresh machine still gets a baseline).
+  // Harness resolution: --harness flag > saved choice > terminal question >
+  // detection (fallback opencode so a fresh machine still gets a baseline).
+  // `configured` holds exactly one harness: nothing of the other one is ever
+  // installed, detected into the catalog, or written to disk.
   ui.step("Preflight & harnesses");
-  const flagHarnesses =
-    typeof flags.harness === "string"
-      ? flags.harness
-          .split(",")
-          .map((value) => value.trim().toLowerCase())
-          .filter((value) => value === "opencode")
-      : [];
-  const configured = [
-    ...new Set(
-      flagHarnesses.length > 0
-        ? flagHarnesses
-        : detected.length > 0
-          ? detected
-          : ["opencode"]
-    )
-  ];
-  note(`Harnesses to configure: ${configured.length > 0 ? configured.join(", ") : "(none)"}`);
+  note(`Harness to configure: ${harnessLabel}`);
 
   // Auto-install the CLI of every selected harness that is entirely absent
   // (no config dir and no binary). A harness already on the machine - CLI or
@@ -327,6 +355,10 @@ async function main() {
       continue;
     }
     const pkg = harnessPackages[name];
+    if (!pkg) {
+      note(`${name} CLI not found. Install it from its official installer; Novahiz will configure it when present. (non-blocking)`);
+      continue;
+    }
     if (!runExtras) {
       note(`${name} not detected. Global install deferred (extras run at the first novahiz call).`);
       continue;
@@ -422,13 +454,10 @@ async function main() {
     ui.finishStep("skip", "extras mode");
   }
   if (runCore && deferOpencode) {
-    note("Opencode skills copy deferred to the post-npm phase.");
+    note(`${harnessLabel} skills copy deferred to the post-npm phase.`);
     ui.finishStep("skip", "deferred");
   }
-  if (runCore && !deferOpencode && withSkills && !configured.includes("opencode")) {
-    note("Skipping opencode skills copy (opencode not selected).");
-  }
-  if (runCore && !deferOpencode && withSkills && configured.includes("opencode")) {
+  if (runCore && !deferOpencode && withSkills) {
     const skillsSource = existsSync(join(home, "skills")) ? join(home, "skills") : join(root, "skills");
     if (existsSync(skillsSource)) {
       // Dedup only against roots the catalog actually scans (see
@@ -525,6 +554,47 @@ async function main() {
     }
   }
 
+  // Antigravity has no TypeScript plugin loader: its equivalent is an
+  // always-on rule plus custom subagents under ~/.gemini/config/. Both are
+  // written only when Antigravity is the chosen harness.
+  if (runCore && !deferOpencode && configured.includes("antigravity")) {
+    const rulesSource = existsSync(join(home, "adapters", "antigravity", "rules"))
+      ? join(home, "adapters", "antigravity", "rules")
+      : join(root, "adapters", "antigravity", "rules");
+    const rulesTarget = join(configDir, "rules");
+    if (existsSync(rulesSource)) {
+      note(`Installing Novahiz rule in ${rulesTarget}`);
+      if (!dryRun) {
+        const result = copyInto(rulesSource, rulesTarget, true);
+        created.push(...result.created);
+        backups.push(...result.backups);
+      }
+    }
+    const agentsTarget = join(configDir, "agents");
+    if (existsSync(agentSource)) {
+      note(`Installing Novahiz custom subagents in ${agentsTarget}`);
+      if (!dryRun) {
+        mkdirSync(agentsTarget, { recursive: true });
+        let converted = 0;
+        for (const entry of readdirSync(agentSource, { withFileTypes: true })) {
+          if (!entry.isDirectory() && entry.name.endsWith(".md")) {
+            const text = readFileSync(join(agentSource, entry.name), "utf8");
+            const name = entry.name.replace(/\.md$/, "");
+            const markdown = antigravityAgentMarkdown(text, name, name === "novahiz");
+            if (!markdown) continue;
+            const target = join(agentsTarget, entry.name);
+            if (!existsSync(target)) {
+              writeFileSync(target, markdown, "utf8");
+              created.push(target);
+              converted += 1;
+            }
+          }
+        }
+        note(`  ${converted} custom subagents`);
+      }
+    }
+  }
+
   ui.step("Configuration");
   const configPath = join(home, "novahiz.config.json");
   if (!runCore) {
@@ -540,11 +610,15 @@ async function main() {
         if (!existsSync(backup)) cpSync(configPath, backup);
         backups.push({ path: configPath, backup });
       }
-      writeJson(configPath, defaultConfig());
+      writeJson(configPath, defaultConfig(harnessChoice));
       configCreated = !existedBefore;
     }
   } else if (runCore) {
     note(`Existing config preserved: ${configPath}`);
+  }
+  if (runCore && !dryRun) {
+    const roots = reconcileSkillRoots(configPath, harnessChoice);
+    if (roots.state === "corrige") note(`  skillRoots aligned on ${harnessLabel} (${roots.changes.join(", ")})`);
   }
 
   if (!dryRun) {
@@ -558,7 +632,7 @@ async function main() {
     saveManifest(home, {
       version: pkgVersion,
       installedAt: new Date().toISOString(),
-      harness: "opencode",
+      harness: harnessChoice,
       harnesses: [...configured],
       configDir,
       home,
@@ -817,14 +891,36 @@ async function main() {
     }
   }
 
-  // Generate opencode.jsonc
-  ui.step("opencode config");
+  // Generate the config of the chosen harness only.
+  ui.step("Harness config");
   if (!runCore) {
-    note("opencode.jsonc skipped (--extras): it is written by the core pass.");
+    note("Harness config skipped (--extras): it is written by the core pass.");
     ui.finishStep("skip", "extras mode");
+  }
+  if (configured.includes("antigravity")) {
+    note(`Configuring Antigravity in ${configDir} (opencode config left untouched).`);
   }
   if (runCore && !configured.includes("opencode")) {
     note("Skipping opencode.jsonc (opencode not selected).");
+  }
+  if (runCore && !dryRun && deferOpencode && configured.includes("antigravity")) {
+    note("\nmcp_config.json generation deferred to the post-npm phase.");
+  }
+  if (runCore && !dryRun && !deferOpencode && configured.includes("antigravity")) {
+    const mcpConfigPath = join(configDir, "mcp_config.json");
+    const servers = antigravityMcpServers({
+      home,
+      nodeBin: process.execPath,
+      env: { PATH: process.env.PATH ?? process.env.Path ?? "" },
+      skillspectorBin: skillspectorCommand(process.env, process.platform),
+      agentDesktop: Boolean(resolveAgentDesktopBinary())
+    });
+    const mcpReconcile = reconcileAntigravityMcp(mcpConfigPath, servers);
+    note(`\n${mcpConfigPath}: ${mcpReconcile.state} (${mcpReconcile.changes.length} server(s) added)`);
+    if (mcpReconcile.state === "illisible") stepFailure = stepFailure ?? "antigravity mcp_config.json";
+  }
+  if (runCore && dryRun && configured.includes("antigravity")) {
+    note(`\nWould create/verify ${join(configDir, "mcp_config.json")} (Antigravity MCP servers).`);
   }
   if (runCore && !dryRun && deferOpencode && configured.includes("opencode")) {
     note("\nopencode.jsonc generation deferred to the post-npm phase.");
@@ -1125,6 +1221,10 @@ async function main() {
     // ne cree pas de dossier parent manquant.
     if (!dryRun) mkdirSync(playwrightProfileDir(process.env), { recursive: true });
   }
+  // Antigravity's Playwright server uses the same persistent profile.
+  if (runCore && !dryRun && !deferOpencode && configured.includes("antigravity")) {
+    mkdirSync(playwrightProfileDir(process.env), { recursive: true });
+  }
 
   // T7: le vault officiel second-memory est cree a l'installation, avec ses
   // plugins Obsidian. Non bloquant : hors ligne, tout le reste de
@@ -1214,12 +1314,17 @@ async function main() {
   // manifeste, l'empreinte publiee dans `retired.json`. Un fichier pose par un
   // pack, par l'utilisateur, ou modifie a la main n'est jamais retenu.
   ui.step("Cleanup previous install");
-  const ownedRoots = [
-    { dest: skillsDir, src: join(home, "skills") },
-    { dest: pluginsDir, src: join(home, "adapters", "opencode") },
-    { dest: join(configDir, "agent"), src: join(home, "adapters", "opencode", "agent") },
-    { dest: join(configDir, "commands"), src: join(home, "adapters", "opencode", "commands") }
-  ];
+  const ownedRoots = configured.includes("antigravity")
+    ? [
+        { dest: skillsDir, src: join(home, "skills") },
+        { dest: join(configDir, "rules"), src: join(home, "adapters", "antigravity", "rules") }
+      ]
+    : [
+        { dest: skillsDir, src: join(home, "skills") },
+        { dest: pluginsDir, src: join(home, "adapters", "opencode") },
+        { dest: join(configDir, "agent"), src: join(home, "adapters", "opencode", "agent") },
+        { dest: join(configDir, "commands"), src: join(home, "adapters", "opencode", "commands") }
+      ];
   const retired = readRetired();
   const cleanup = cleanupPreviousInstall({ home, configDir, roots: ownedRoots, clean, dryRun, stepFailure, retired });
   for (const path of cleanup.removed) note(`  removed: ${relative(home, path)}`);
@@ -1230,7 +1335,7 @@ async function main() {
   // manifeste a deja ete reecrit par une installation precedente, retired.json
   // est la seule preuve de propriete restante. On n'efface que si l'empreinte
   // publiee correspond exactement au fichier present.
-  for (const retiredFile of retired.files) {
+  for (const retiredFile of configured.includes("opencode") ? retired.files : []) {
     const rel = typeof retiredFile.path === "string" ? retiredFile.path.replace(/\\/g, "/") : "";
     const prefix = "adapters/opencode/agent/";
     if (!rel.startsWith(prefix)) continue;
@@ -1267,12 +1372,12 @@ async function main() {
     if (cleanup.removed.length > 0) {
       summary.push(`${cleanup.removed.length} stale file(s) from a previous install removed.`);
     }
-    if (deferLogPath) summary.push(`opencode config phase: deferred - see ${deferLogPath} (runs once npm exits).`);
+    if (deferLogPath) summary.push(`${harnessLabel} config phase: deferred - see ${deferLogPath} (runs once npm exits).`);
     if (runCore && !runExtras) {
       summary.push("Extras (providers, global MCP servers, Obsidian vault) run at the first `novahiz` call.");
       summary.push("Replay them any time with `novahiz-install --extras`.");
     }
-    if (configured.length > 0 && runCore) summary.push("Restart opencode to activate the plugin and MCP server.");
+    if (configured.length > 0 && runCore) summary.push(`Restart ${harnessLabel} to activate the Novahiz customizations and MCP servers.`);
     summary.push("Gate can be disabled with the NOVAHIZ_GATE=off environment variable.");
     summary.push("Update anytime: `novahiz upgrade` (npm) or `/novahiz-upgrade` inside OpenCode.");
     ui.finish(summary);

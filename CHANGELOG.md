@@ -3,6 +3,14 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.29.0] - 2026-12-24
+
+### Added
+
+- **Antigravity comme harness au choix, avec un seul installateur.** Au premier lancement dans un terminal, l'installateur demande `Which harness should Novahiz be installed on?` (`opencode` ou `antigravity`). `--harness` et `NOVAHIZ_HARNESS` fixent le choix sans interaction ; le manifeste `.novahiz-install.json` le conserve pour les passes `--extras` et postinstall. Le choix est unique : seul le harness retenu reçoit ses customizations, l'autre dossier de config n'est ni lu ni écrit.
+- **Adaptateur Antigravity.** `~/.gemini/config/` reçoit les 165 skills (`skills/`), la règle toujours active `rules/novahiz.md` (frontmatter `trigger: always_on`), les sous-agents convertis depuis `adapters/opencode/agent/` (`agents/`, frontmatter `name`/`description`/`subagent`/`mainAgent`) et `mcp_config.json` au format `mcpServers` (`command` + `args` + `env` + `timeoutSeconds`). 12 serveurs MCP dont `novahiz-crawl`, `agent-desktop --headed` et `skillspector` quand leurs binaires existent. `reconcileAntigravityMcp` fusionne sans jamais écraser une entrée existante.
+- `defaultConfig(harness)` n'indexe que la racine de skills du harness choisi ; `detectedHarnesses` et `harnessCliPresent` connaissent `agy` et ses chemins d'installation.
+
 ## [0.28.0] - 2026-12-24
 
 ### Removed

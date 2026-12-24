@@ -39,6 +39,25 @@ export function createPrompt(input = process.stdin, output = process.stdout) {
       if (defaults.length > 0) return defaults;
       return choices.length > 0 ? [choices[0]] : [];
     },
+    // Single choice over a fixed list. Accepts the number, the choice name, or
+    // Enter for the default. Unrecognised input repeats the question instead of
+    // silently installing on the wrong harness.
+    async choose(question, choices, defaultChoice = choices[0]) {
+      for (;;) {
+        let text = `\n${question}\n`;
+        for (let index = 0; index < choices.length; index += 1) {
+          const marker = choices[index] === defaultChoice ? "*" : " ";
+          text += ` ${marker} ${index + 1}) ${choices[index]}\n`;
+        }
+        const answer = (await rl.question(`${text}Choice [${defaultChoice}]: `)).trim().toLowerCase();
+        if (answer.length === 0) return defaultChoice;
+        const index = Number.parseInt(answer, 10);
+        if (Number.isInteger(index) && index >= 1 && index <= choices.length) return choices[index - 1];
+        const matched = choices.find((choice) => choice.toLowerCase() === answer);
+        if (matched) return matched;
+        output.write(`Please enter a number between 1 and ${choices.length}.\n`);
+      }
+    },
     close() {
       rl.close();
     }
