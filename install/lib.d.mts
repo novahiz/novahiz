@@ -124,29 +124,6 @@ export declare function reconcileSkillspectorMcp(
 ): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
 
 /**
- * Serveur MCP Composio : URL du routeur d'outils SaaS. L'authentification est
- * OAuth (navigateur), aucun secret n'est ecrit dans la config.
- */
-export declare const COMPOSIO_MCP: {
-  url: string;
-};
-
-/** Entree MCP Composio (sans en-tete) partagee par la config neuve et la reconciliation. */
-export declare function composioMcpEntry(): {
-  type: "remote";
-  url: string;
-};
-
-/**
- * Ajoute `mcp.composio` a une config installee quand l'utilisateur l'a demande ;
- * desactive, aucune entree, et un bloc deja pose n'est jamais touche.
- */
-export declare function reconcileComposioMcp(
-  configPath: string,
-  enabled: boolean,
-): { state: "absent" | "illisible" | "inchange" | "corrige"; changes?: string[] };
-
-/**
  * Bloc `compaction` de la config OpenCode : le plugin Novahiz est le seul
  * proprietaire du declencheur (`auto: false`, `background: false`, plancher
  * verbatim `keep.tokens`).

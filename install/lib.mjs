@@ -509,57 +509,6 @@ export function reconcileSkillspectorMcp(configPath, command) {
 }
 
 /**
- * Serveur MCP Composio : routeur d'outils SaaS (Gmail, Slack, GitHub, Notion,
- * Linear...) derriere une seule connexion. L'authentification passe par OAuth
- * dans le navigateur : l'endpoint publie ses metadonnees OAuth et refuse une
- * cle de projet `ak_` en 401 (verifie le 2026-12-18). Aucun secret n'est donc
- * ecrit dans la config ; les comptes connectes restent heberges par Composio.
- */
-export const COMPOSIO_MCP = {
-  url: "https://connect.composio.dev/mcp"
-};
-
-/**
- * Entree MCP Composio, une seule forme partagee par la config neuve et la
- * reconciliation : sans en-tete, pour laisser le flux OAuth du navigateur
- * s'ouvrir au premier besoin.
- */
-export function composioMcpEntry() {
-  return {
-    type: "remote",
-    url: COMPOSIO_MCP.url
-  };
-}
-
-/**
- * Ajoute le serveur MCP Composio a une config deja installee quand
- * l'utilisateur l'a demande (`COMPOSIO_MCP=1` ou `--composio`). Le fichier
- * commente n'est pas reecrit (meme regle que reconcileSkillspectorMcp), et une
- * entree deja posee appartient a l'utilisateur : elle n'est pas touchee.
- */
-export function reconcileComposioMcp(configPath, enabled) {
-  if (!enabled) return { state: "absent" };
-  let raw;
-  try {
-    raw = readFileSync(configPath, "utf8");
-  } catch {
-    return { state: "absent" };
-  }
-  let parsed;
-  try {
-    const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
-    parsed = JSON.parse(text);
-  } catch {
-    return { state: "illisible" };
-  }
-  if (!parsed.mcp || typeof parsed.mcp !== "object" || Array.isArray(parsed.mcp)) parsed.mcp = {};
-  if (parsed.mcp.composio) return { state: "inchange" };
-  parsed.mcp.composio = composioMcpEntry();
-  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
-  return { state: "corrige", changes: ["mcp.composio"] };
-}
-
-/**
  * Bloc `compaction` de la config OpenCode : un seul proprietaire du
  * declencheur, le plugin Novahiz (src/compaction.ts, un declenchement par
  * franchissement, sur une frontiere de tour). Le declencheur natif est donc

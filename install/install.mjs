@@ -14,7 +14,6 @@ import {
   cleanupPreviousInstall,
   cliEntryChoice,
   COMPACTION_CONFIG,
-  composioMcpEntry,
   copyFileWithBackup,
   copyInto,
   defaultConfig,
@@ -40,7 +39,6 @@ import {
   reconcileAgentDesktopCommand,
   reconcileAutonomyPolicy,
   reconcileCompactionConfig,
-  reconcileComposioMcp,
   reconcileGlobalMemory,
   reconcilePlaywrightCommand,
   reconcileSkillspectorMcp,
@@ -839,12 +837,6 @@ async function main() {
     // Resolu une fois pour les deux branches : config neuve et config existante
     // doivent prendre la meme decision sur le meme binaire.
     const skillspectorBin = skillspectorCommand(process.env, process.platform);
-    // Composio (OAuth navigateur) : opt-in explicite par COMPOSIO_MCP=1.
-    // Aucun secret n'est ecrit dans la config : l'authentification se fait
-    // dans le navigateur au premier besoin.
-    const composioEnabled = ["1", "true", "yes", "on"].includes(
-      String(process.env.COMPOSIO_MCP ?? "").toLowerCase()
-    );
     // La memoire du harnais est toujours globale, meme en --scope=project :
     // configDir vaut alors `.opencode`, et y semer une memoire locale
     // reviendrait a donner a chaque projet son propre profil — exactement ce
@@ -1014,13 +1006,6 @@ async function main() {
         };
       }
 
-      // Composio : meme regle que skillspector, sans secret. L'entree n'est
-      // ecrite que si l'utilisateur l'a demandee ; la politique d'usage
-      // (allowlist, confirmation) vit dans la skill novahiz-composio.
-      if (composioEnabled) {
-        mcp["composio"] = composioMcpEntry();
-      }
-
       const openCodeConfig = {
         "$schema": "https://opencode.ai/config.json",
         // T3: sans ce champ, adapters/opencode/instructions.md n'est lu par
@@ -1134,12 +1119,6 @@ async function main() {
         note(`  skillspector: config avec commentaires, non modifiee — ajoutez manuellement le serveur MCP`);
       } else if (skillspectorReconcile.state === "absent" && !skillspectorBin) {
         note(`  skillspector: binaire absent, serveur MCP non ajoute`);
-      }
-      const composioReconcile = reconcileComposioMcp(configPath, composioEnabled);
-      if (composioReconcile.state === "corrige") {
-        note(`  composio: serveur MCP ajoute a la config existante`);
-      } else if (composioReconcile.state === "illisible") {
-        note(`  composio: config avec commentaires, non modifiee — ajoutez manuellement le serveur MCP`);
       }
     }
     // Le profil doit exister avant le premier lancement : le serveur Playwright

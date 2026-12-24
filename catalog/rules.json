@@ -794,35 +794,6 @@
     ]
   },
   {
-    "id": "R50-composio-connect",
-    "description": "Tout travail Composio charge la doctrine Novahiz : lecture libre, action externe sur confirmation explicite, bac a sable distant refuse par defaut, cle jamais en clair.",
-    "when": {
-      "match": "any",
-      "promptCategories": [
-        "integrations"
-      ]
-    },
-    "require": [
-      "novahiz-composio"
-    ]
-  },
-  {
-    "id": "R51-composio-config",
-    "description": "Modifier une configuration ou un skill Composio charge la doctrine et, pour le skill tiers, l'inspecteur : un skill externe s'audite avant copie.",
-    "when": {
-      "match": "any",
-      "pathGlobs": [
-        "**/composio/**",
-        "**/.agents/skills/composio/**",
-        "**/opencode.composio.json*"
-      ]
-    },
-    "require": [
-      "novahiz-composio",
-      "novahiz-skill-inspector"
-    ]
-  },
-  {
     "id": "R52-studio-project",
     "description": "Tout fichier sous .novahiz/studio/ ou toute demande classee studio charge la doctrine du studio video (store versionne, ops atomiques, file de rendu).",
     "when": {

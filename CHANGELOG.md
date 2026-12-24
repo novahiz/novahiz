@@ -3,6 +3,12 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.28.0] - 2026-12-24
+
+### Removed
+
+- **MCP Composio retiré du système.** Retrait de `mcp.composio`, de l'option `COMPOSIO_MCP`, de `composioMcpEntry` / `reconcileComposioMcp` (`install/lib.mjs`, `install/lib.d.mts`), de la skill `novahiz-composio`, de la catégorie `integrations` et des règles de gate `R50-composio-connect` et `R51-composio-config`. 45 catégories et 47 règles actives. Le fichier `opencode.jsonc` vivant n'a plus d'entrée `composio`.
+
 ## [0.27.2] - 2026-12-22
 
 ### Changed
