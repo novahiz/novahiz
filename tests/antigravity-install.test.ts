@@ -47,16 +47,17 @@ describe("harness choice", () => {
     assert.throws(() => antigravityConfigDir({ ANTIGRAVITY_CONFIG_DIR: "/tmp/outside" }));
   });
 
-  test("detection covers both harnesses and uses the agy binary", () => {
+  test("detection covers every harness and uses the agy binary", () => {
     assert.ok(harnessCliPaths("antigravity", {}, "win32").some((p) => p.endsWith("agy.exe")));
     assert.ok(harnessCliPaths("antigravity", {}, "linux").includes("/usr/local/bin/agy"));
     const dir = mkdtempSync(join(tmpdir(), "harness-detect-"));
     try {
-      const dirs = { opencode: join(dir, "opencode"), antigravity: join(dir, "antigravity") };
-      mkdirSync(dirs.opencode);
-      mkdirSync(dirs.antigravity);
-      assert.deepEqual(detectedHarnesses({ opencode: dirs.opencode, antigravity: dirs.antigravity }, () => false), [...HARNESS_IDS]);
-      const missing = { opencode: join(dir, "missing-oc"), antigravity: join(dir, "missing-ag") };
+      // One directory per harness id: detectedHarnesses reads the key of each
+      // id, so a missing key would silently drop that harness from the result.
+      const dirs = Object.fromEntries(HARNESS_IDS.map((id) => [id, join(dir, id)]));
+      for (const path of Object.values(dirs)) mkdirSync(path);
+      assert.deepEqual(detectedHarnesses(dirs, () => false), [...HARNESS_IDS]);
+      const missing = Object.fromEntries(HARNESS_IDS.map((id) => [id, join(dir, `missing-${id}`)]));
       const noPath = detectedHarnesses(missing, () => false);
       // opencode n'a aucun chemin de binaire local sous win32 : sans entree
       // PATH il ne peut pas etre detecte. Les deux autres dependent du CLI
