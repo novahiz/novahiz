@@ -3,6 +3,21 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.30.0] - 2026-12-24
+
+### Added
+
+- **Claude Code comme troisieme harness au choix.** `HARNESS_IDS` vaut `opencode`, `antigravity`, `claude-code` ; `--harness claude-code` ou la question du terminal selectionne le dossier `~/.claude` (`CLAUDE_CONFIG_DIR` respecte, refuse hors du home). `harnessCliCommand` et `harnessCliPaths` connaissent `claude` (`%LOCALAPPDATA%\claude\bin\claude.exe` et `~/.local/bin/claude.exe` sous Windows, `~/.local/bin/claude` ailleurs).
+- **Adaptateur Claude Code.** `~/.claude/` recoit les skills (`skills/`), la regle toujours active `rules/novahiz.md`, les 13 sous-agents convertis depuis `adapters/opencode/agent/` (`agents/`, frontmatter `name`/`description`/`subagent`/`mainAgent`) et le hook `hooks/novahiz-gate.mjs`. Les serveurs MCP vont dans `~/.claude.json` (portee utilisateur, `mcpServers`, `command` + `args` + `env`) via `claudeCodeMcpServers` et `reconcileClaudeCodeMcp`.
+- **Gate reellement applique sous Claude Code.** Le hook `PreToolUse` (Write, Edit, MultiEdit, NotebookEdit, Bash) appelle `novahiz gate`, en fail-closed ; le hook `Skill` enregistre les competences chargees et `UserPromptSubmit` classe le prompt pour la session. `reconcileClaudeCodeGateHook` inscrit les trois entrees dans `~/.claude/settings.json` sans toucher aux hooks existants, `reconcileClaudeCodePermissions` ajoute `mcp__<serveur>` pour les seuls serveurs Novahiz.
+- `claudeCodeMcpConfigPath()` place le fichier MCP a cote du dossier de config (`~/.claude.json`, ou `<configDir>/.claude.json` sous `CLAUDE_CONFIG_DIR`).
+
+### Changed
+
+- **Nettoyage des skills retirees.** `retired.json` gagne une section `skills` (nom, version, sha256 du `SKILL.md`) et `retiredSkillDirs` supprime un dossier uniquement quand son contenu porte encore l'empreinte publiee. Les alias retires `gate` et `memory` sont retires du dossier du harness et du miroir du home.
+- `novahiz sync` purge les lignes `skill_invocations` qui nomment une competence absente de l'index (`prunedSkills`), pour qu'une competence renommee ne bloque plus une session sur un nom introuvable.
+- Le dossier de config Claude Code suit `--scope=project` (`.claude`).
+
 ## [0.29.0] - 2026-12-24
 
 ### Added

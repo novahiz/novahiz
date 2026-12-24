@@ -35,7 +35,9 @@ function runInstaller(args: string[], options: { configDir?: string; cwd?: strin
   // autre chose. On simule un lancement direct, qui est le cas reel vise.
   const env: NodeJS.ProcessEnv = { ...process.env, OPENCODE_CONFIG_DIR: options.configDir ?? sandbox };
   delete env.npm_lifecycle_event;
-  const result = spawnSync(process.execPath, [installer, ...args], {
+  // --harness opencode: the manifest on the developer machine keeps the last
+  // chosen harness, and these tests describe OpenCode behaviour.
+  const result = spawnSync(process.execPath, [installer, ...args, "--harness", "opencode"], {
     encoding: "utf8",
     cwd: options.cwd ?? sandbox,
     env,

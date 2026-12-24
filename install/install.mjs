@@ -12,6 +12,9 @@ import {
   AUTONOMY_POLICIES,
   antigravityAgentMarkdown,
   antigravityMcpServers,
+  claudeCodeAgentMarkdown,
+  claudeCodeMcpConfigPath,
+  claudeCodeMcpServers,
   canStripTypes,
   cleanupPreviousInstall,
   cliEntryChoice,
@@ -43,6 +46,9 @@ import {
   readJson,
   reconcileAgentDesktopCommand,
   reconcileAntigravityMcp,
+  reconcileClaudeCodeMcp,
+  reconcileClaudeCodeGateHook,
+  reconcileClaudeCodePermissions,
   reconcileAutonomyPolicy,
   reconcileCompactionConfig,
   reconcileGlobalMemory,
@@ -50,6 +56,7 @@ import {
   reconcileSkillspectorMcp,
   reconcileSkillRoots,
   repoRoot,
+  retiredSkillDirs,
   saveManifest,
   shellSetting,
   skillNamesIn,
@@ -201,12 +208,20 @@ async function main() {
   // Antigravity (App, CLI et IDE lisent ce dossier personnel). `--scope=project`
   // ne concerne qu'OpenCode : Antigravity n'a pas de dossier de harness local.
   const dirFor = (name) => {
-    if (flags.scope === "project") return name === "antigravity" ? resolve(".agents") : resolve(".opencode");
+    if (flags.scope === "project") {
+      if (name === "antigravity") return resolve(".agents");
+      if (name === "claude-code") return resolve(".claude");
+      return resolve(".opencode");
+    }
     const inherited = process.env.NOVAHIZ_HARNESS_CONFIGDIR;
     if (inherited && process.env.NOVAHIZ_HARNESS === name) return inherited;
     return harnessConfigDir(name);
   };
-  const harnessDirs = { opencode: dirFor("opencode"), antigravity: dirFor("antigravity") };
+  const harnessDirs = {
+    opencode: dirFor("opencode"),
+    antigravity: dirFor("antigravity"),
+    "claude-code": dirFor("claude-code")
+  };
   // Antigravity s'installe par son programme officiel, jamais via npm.
   const harnessPackages = { opencode: "opencode-ai" };
   const detected = detectedHarnesses(harnessDirs);
@@ -591,6 +606,61 @@ async function main() {
           }
         }
         note(`  ${converted} custom subagents`);
+      }
+    }
+  }
+
+  // Claude Code has no TypeScript plugin loader: its equivalent is an
+  // always-on rule plus custom subagents under ~/.claude/. Both are written
+  // only when Claude Code is the chosen harness.
+  if (runCore && !deferOpencode && configured.includes("claude-code")) {
+    const rulesSource = existsSync(join(home, "adapters", "claude-code", "rules"))
+      ? join(home, "adapters", "claude-code", "rules")
+      : join(root, "adapters", "claude-code", "rules");
+    const rulesTarget = join(configDir, "rules");
+    if (existsSync(rulesSource)) {
+      note(`Installing Novahiz rule in ${rulesTarget}`);
+      if (!dryRun) {
+        const result = copyInto(rulesSource, rulesTarget, true);
+        created.push(...result.created);
+        backups.push(...result.backups);
+      }
+    }
+    const agentsTarget = join(configDir, "agents");
+    if (existsSync(agentSource)) {
+      note(`Installing Novahiz custom subagents in ${agentsTarget}`);
+      if (!dryRun) {
+        mkdirSync(agentsTarget, { recursive: true });
+        let converted = 0;
+        for (const entry of readdirSync(agentSource, { withFileTypes: true })) {
+          if (!entry.isDirectory() && entry.name.endsWith(".md")) {
+            const text = readFileSync(join(agentSource, entry.name), "utf8");
+            const name = entry.name.replace(/\.md$/, "");
+            const markdown = claudeCodeAgentMarkdown(text, name, name === "novahiz");
+            if (!markdown) continue;
+            const target = join(agentsTarget, entry.name);
+            if (!existsSync(target)) {
+              writeFileSync(target, markdown, "utf8");
+              created.push(target);
+              converted += 1;
+            }
+          }
+        }
+        note(`  ${converted} custom subagents`);
+      }
+    }
+    // The gate hook is Claude Code's only enforcement point: without it the
+    // gate stays a doctrine the model may ignore.
+    const hooksSource = existsSync(join(home, "adapters", "claude-code", "hooks"))
+      ? join(home, "adapters", "claude-code", "hooks")
+      : join(root, "adapters", "claude-code", "hooks");
+    const hooksTarget = join(configDir, "hooks");
+    if (existsSync(hooksSource)) {
+      note(`Installing Novahiz gate hook in ${hooksTarget}`);
+      if (!dryRun) {
+        const result = copyInto(hooksSource, hooksTarget, true);
+        created.push(...result.created);
+        backups.push(...result.backups);
       }
     }
   }
@@ -1226,6 +1296,55 @@ async function main() {
     mkdirSync(playwrightProfileDir(process.env), { recursive: true });
   }
 
+  // Claude Code's Playwright server uses the same persistent profile.
+  if (runCore && !dryRun && !deferOpencode && configured.includes("claude-code")) {
+    mkdirSync(playwrightProfileDir(process.env), { recursive: true });
+  }
+
+  // Generate Claude Code MCP config (~/.claude.json, user scope mcpServers).
+  if (runCore && !dryRun && configured.includes("claude-code")) {
+    const mcpConfigPath = claudeCodeMcpConfigPath();
+    const servers = claudeCodeMcpServers({
+      home,
+      nodeBin: process.execPath,
+      env: { PATH: process.env.PATH ?? process.env.Path ?? "" },
+      skillspectorBin: skillspectorCommand(process.env, process.platform),
+      agentDesktop: Boolean(resolveAgentDesktopBinary())
+    });
+    if (dryRun) {
+      note(`\nWould create/verify ${mcpConfigPath} (${Object.keys(servers).length} MCP servers).`);
+    } else {
+      const mcpReconcile = reconcileClaudeCodeMcp(mcpConfigPath, servers);
+      note(`\n${mcpConfigPath}: ${mcpReconcile.state} (${mcpReconcile.changes.length} server(s) added)`);
+      if (mcpReconcile.state === "illisible") stepFailure = stepFailure ?? "claude-code mcp config";
+    }
+  }
+  if (runCore && dryRun && configured.includes("claude-code")) {
+    note(`\nWould create/verify ${claudeCodeMcpConfigPath()} (Claude Code MCP servers).`);
+    note(`Would register the Novahiz gate hook in ${join(configDir, "settings.json")}.`);
+  }
+
+  // Claude Code enforces the gate through a hook: register it in the user
+  // settings, next to whatever hooks the user already has.
+  if (runCore && !dryRun && configured.includes("claude-code")) {
+    const settingsPath = join(configDir, "settings.json");
+    const hookScript = join(configDir, "hooks", "novahiz-gate.mjs");
+    const hookCommand = `"${process.execPath}" "${hookScript}"`;
+    const hookReconcile = reconcileClaudeCodeGateHook(settingsPath, hookCommand);
+    note(`\n${settingsPath}: gate hook ${hookReconcile.state} (${hookReconcile.changes.join(", ") || "already present"})`);
+    if (hookReconcile.state === "illisible") stepFailure = stepFailure ?? "claude-code settings.json";
+    // Without an allow rule every Novahiz MCP call would wait for a prompt.
+    const servers = claudeCodeMcpServers({
+      home,
+      nodeBin: process.execPath,
+      env: { PATH: process.env.PATH ?? process.env.Path ?? "" },
+      skillspectorBin: skillspectorCommand(process.env, process.platform),
+      agentDesktop: Boolean(resolveAgentDesktopBinary())
+    });
+    const allowReconcile = reconcileClaudeCodePermissions(settingsPath, Object.keys(servers));
+    note(`  Novahiz MCP servers allowed: ${allowReconcile.state}${allowReconcile.changes.length > 0 ? ` (${allowReconcile.changes.length} rule(s) added)` : ""}`);
+  }
+
   // T7: le vault officiel second-memory est cree a l'installation, avec ses
   // plugins Obsidian. Non bloquant : hors ligne, tout le reste de
   // l'installation reste valide et `novahiz second-memory init` refera le
@@ -1319,6 +1438,13 @@ async function main() {
         { dest: skillsDir, src: join(home, "skills") },
         { dest: join(configDir, "rules"), src: join(home, "adapters", "antigravity", "rules") }
       ]
+    : configured.includes("claude-code")
+    ? [
+        { dest: skillsDir, src: join(home, "skills") },
+        { dest: join(configDir, "rules"), src: join(home, "adapters", "claude-code", "rules") },
+        { dest: join(configDir, "agents"), src: join(home, "adapters", "opencode", "agent") },
+        { dest: join(configDir, "hooks"), src: join(home, "adapters", "claude-code", "hooks") }
+      ]
     : [
         { dest: skillsDir, src: join(home, "skills") },
         { dest: pluginsDir, src: join(home, "adapters", "opencode") },
@@ -1347,6 +1473,22 @@ async function main() {
     rmSync(target, { force: true });
     cleanup.removed.push(target);
     note(`  removed: ${relative(home, target)}`);
+  }
+
+  // Les skills renommes laissent leur ancien dossier derriere eux : le miroir
+  // les charge encore et le routage pointe vers un nom que le catalogue ne
+  // connait plus. Meme regle de propriete que ci-dessus : le contenu publie
+  // dans retired.json, jamais une supposition. Les deux endroits comptent : le
+  // dossier du harness ET le miroir du home, d'ou la copie est tiree.
+  const retiredDirs = [skillsDir, join(home, "skills")];
+  const retiredSkills = clean ? retiredDirs.map((dir) => ({ dir, ...retiredSkillDirs(retired, dir) })) : [];
+  for (const entry of retiredSkills) {
+    for (const dir of entry.removed) {
+      rmSync(dir, { recursive: true, force: true });
+      cleanup.removed.push(dir);
+      note(`  removed: ${relative(home, dir)}`);
+    }
+    for (const dir of entry.kept) note(`  kept (modified since install): ${relative(home, dir)}`);
   }
 
   if (cleanup.removed.length > 0) {

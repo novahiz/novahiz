@@ -68,6 +68,15 @@ export declare function opencodeConfigDir(env?: NodeJS.ProcessEnv): string;
 export declare const HARNESS_IDS: readonly string[];
 export declare const HARNESS_LABELS: Record<string, string>;
 export declare function antigravityConfigDir(env?: NodeJS.ProcessEnv): string;
+export declare function claudeCodeMcpConfigPath(env?: NodeJS.ProcessEnv): string;
+export declare function reconcileClaudeCodeGateHook(
+  settingsPath: string,
+  hookCommand: string,
+): { state: string; changes: string[]; created?: boolean };
+export declare function reconcileClaudeCodePermissions(
+  settingsPath: string,
+  serverNames: string[],
+): { state: string; changes: string[] };
 export declare function harnessConfigDir(name: string, env?: NodeJS.ProcessEnv): string;
 export declare function harnessCliCommand(name: string): string;
 export interface AntigravityMcpServer {
@@ -89,6 +98,24 @@ export declare function reconcileAntigravityMcp(
 ): { state: "absent" | "illisible" | "inchange" | "corrige"; changes: string[]; created?: boolean };
 export declare function reconcileSkillRoots(configPath: string, harness: string): { state: string; changes?: string[] };
 export declare function antigravityAgentMarkdown(sourceText: string, name: string, primary?: boolean): string | null;
+export declare function claudeCodeConfigDir(env?: NodeJS.ProcessEnv): string;
+export interface ClaudeCodeMcpServer {
+  command: string;
+  args: string[];
+  env?: Record<string, string | undefined>;
+}
+export declare function claudeCodeMcpServers(options: {
+  home: string;
+  nodeBin: string;
+  env?: Record<string, string | undefined>;
+  skillspectorBin?: string | null;
+  agentDesktop?: boolean;
+}): Record<string, ClaudeCodeMcpServer>;
+export declare function reconcileClaudeCodeMcp(
+  configPath: string,
+  servers: Record<string, ClaudeCodeMcpServer>,
+): { state: "absent" | "illisible" | "inchange" | "corrige"; changes: string[]; created?: boolean };
+export declare function claudeCodeAgentMarkdown(sourceText: string, name: string, primary?: boolean): string | null;
 export declare function NovahizHome(flags?: Record<string, unknown>, env?: NodeJS.ProcessEnv): string;
 export declare function listFiles(root: string): string[];
 export declare function skillNamesIn(roots: string[]): Set<string>;
@@ -213,8 +240,18 @@ export interface RetiredFile {
   sha256: string;
 }
 
+export interface RetiredSkill {
+  /** Dossier de skill sous son ancien nom. */
+  name: string;
+  /** Version du paquet qui le livrait encore. */
+  version: string;
+  /** sha256 du SKILL.md publie, fins de ligne normalisees en LF. */
+  sha256: string;
+}
+
 export interface RetiredInventory {
   files: RetiredFile[];
+  skills?: RetiredSkill[];
 }
 
 /** Empreinte d'un contenu, `\r\n` ramene a `\n` avant hachage. */
@@ -222,6 +259,12 @@ export declare function normalisedSha256(content: string | Buffer | Uint8Array):
 export declare function retiredOwnedPaths(
   retired: RetiredInventory | null | undefined,
   home: string,
+  readFile?: (path: string) => Buffer,
+  exists?: (path: string) => boolean,
+): { removed: string[]; kept: string[] };
+export declare function retiredSkillDirs(
+  retired: RetiredInventory | null | undefined,
+  skillsDir: string,
   readFile?: (path: string) => Buffer,
   exists?: (path: string) => boolean,
 ): { removed: string[]; kept: string[] };

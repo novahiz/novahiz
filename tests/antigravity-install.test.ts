@@ -29,10 +29,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const installSource = readFileSync(join(root, "install", "install.mjs"), "utf8");
 
 describe("harness choice", () => {
-  test("exactly two harnesses, opencode and antigravity", () => {
-    assert.deepEqual([...HARNESS_IDS], ["opencode", "antigravity"]);
+  test("three harnesses: opencode, antigravity, claude-code", () => {
+    assert.deepEqual([...HARNESS_IDS], ["opencode", "antigravity", "claude-code"]);
     assert.equal(harnessCliCommand("antigravity"), "agy");
     assert.equal(harnessCliCommand("opencode"), "opencode");
+    assert.equal(harnessCliCommand("claude-code"), "claude");
   });
 
   test("each harness resolves to its own config dir", () => {
@@ -56,9 +57,16 @@ describe("harness choice", () => {
       mkdirSync(dirs.antigravity);
       assert.deepEqual(detectedHarnesses({ opencode: dirs.opencode, antigravity: dirs.antigravity }, () => false), [...HARNESS_IDS]);
       const missing = { opencode: join(dir, "missing-oc"), antigravity: join(dir, "missing-ag") };
-      const localAgy = harnessCliPaths("antigravity", process.env, process.platform).some((p) => existsSync(p)) ? ["antigravity"] : [];
-      assert.deepEqual(detectedHarnesses(missing, () => false), localAgy);
-      assert.deepEqual(detectedHarnesses(missing, (cmd) => cmd === "agy"), ["antigravity"]);
+      const noPath = detectedHarnesses(missing, () => false);
+      // opencode n'a aucun chemin de binaire local sous win32 : sans entree
+      // PATH il ne peut pas etre detecte. Les deux autres dependent du CLI
+      // reellement installe sur la machine, donc on compare a l'etat du disque.
+      assert.ok(!noPath.includes("opencode"), "opencode sans binaire ne doit pas etre detecte");
+      for (const name of HARNESS_IDS.filter((id) => id !== "opencode")) {
+        const onDisk = harnessCliPaths(name, process.env, process.platform).some((p) => existsSync(p));
+        assert.equal(noPath.includes(name), onDisk, `${name} : detection alignee sur la presence du CLI`);
+      }
+      assert.ok(detectedHarnesses(missing, (cmd) => cmd === "agy").includes("antigravity"));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -26,7 +26,9 @@ function writeConfig(path: string, body: string) {
 function runInstaller(configDir: string, extraEnv: Record<string, string> = {}) {
   const env: NodeJS.ProcessEnv = { ...process.env, OPENCODE_CONFIG_DIR: configDir, ...extraEnv };
   delete env.npm_lifecycle_event;
-  const result = spawnSync(process.execPath, [installer, "--core"], {
+  // --harness opencode: the manifest on the developer machine keeps the last
+  // chosen harness, and these tests describe OpenCode behaviour.
+  const result = spawnSync(process.execPath, [installer, "--core", "--harness", "opencode"], {
     encoding: "utf8",
     cwd: configDir,
     env,

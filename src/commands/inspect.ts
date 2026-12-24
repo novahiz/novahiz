@@ -51,10 +51,18 @@ export function commandSync(): void {
   const catalogFile = writeCatalog(spec, skills);
   const db = openDb(dbPathFor(root, spec));
   persistCatalog(db, spec, skills);
+  // A renamed or retired skill leaves its invocations behind: the ledger then
+  // keeps requiring a skill the index no longer knows, and every session it
+  // touches stays blocked on a name nobody can load. Provenance is the index
+  // itself, so a sync is the moment to drop those rows.
+  const known = new Set(skills.map((skill) => skill.name));
+  const recorded = db.prepare("SELECT DISTINCT skill FROM skill_invocations").all() as { skill: string }[];
+  const stale = recorded.map((row) => row.skill).filter((name) => !known.has(name));
+  for (const name of stale) db.prepare("DELETE FROM skill_invocations WHERE skill = ?").run(name);
   const lastSync = new Date().toISOString();
   setMeta(db, "last_sync", lastSync);
   db.close();
-  print({ root, scanned: skills.length, index: indexFile, catalog: catalogFile, lastSync, scanErrors });
+  print({ root, scanned: skills.length, index: indexFile, catalog: catalogFile, lastSync, scanErrors, prunedSkills: stale });
 }
 
 export function commandClassify(parsed: Parsed): void {

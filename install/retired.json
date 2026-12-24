@@ -26,5 +26,17 @@
       "version": "0.14.0",
       "sha256": "34e2c67b30910eb3fbb696b660cee342aac4255dff6891baca0bf88901a42ca2"
     }
+  ],
+  "skills": [
+    {
+      "name": "gate",
+      "version": "0.29.0",
+      "sha256": "d6cfdb61afe479b9343fb88b2c7e58e20a6112d8534486dad7ab5a53abb4e5b6"
+    },
+    {
+      "name": "memory",
+      "version": "0.29.0",
+      "sha256": "8768c7220d19acbdb088bf7f5c73b3d91b6f4e282341d4d54d910500a481531b"
+    }
   ]
 }

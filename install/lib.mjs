@@ -62,9 +62,11 @@ export function opencodeConfigDir(env = process.env) {
 // One installer, one harness at a time. The user picks the harness; nothing
 // belonging to the other harness is ever written. `opencode` keeps the
 // historical config dir, `antigravity` uses Antigravity's personal global
-// customizations folder (App, CLI and IDE all read ~/.gemini/config/).
-export const HARNESS_IDS = ["opencode", "antigravity"];
-export const HARNESS_LABELS = { opencode: "OpenCode", antigravity: "Antigravity" };
+// customizations folder (App, CLI and IDE all read ~/.gemini/config/),
+// `claude-code` uses Claude Code's personal global customizations folder
+// (~/.claude/, read by the CLI, App and IDE).
+export const HARNESS_IDS = ["opencode", "antigravity", "claude-code"];
+export const HARNESS_LABELS = { opencode: "OpenCode", antigravity: "Antigravity", "claude-code": "Claude Code" };
 
 export function antigravityConfigDir(env = process.env) {
   const source = env.ANTIGRAVITY_CONFIG_DIR ? "ANTIGRAVITY_CONFIG_DIR" : null;
@@ -75,8 +77,31 @@ export function antigravityConfigDir(env = process.env) {
   return candidate;
 }
 
+export function claudeCodeConfigDir(env = process.env) {
+  const source = env.CLAUDE_CONFIG_DIR ? "CLAUDE_CONFIG_DIR" : null;
+  const candidate = source ? resolve(env.CLAUDE_CONFIG_DIR) : join(homedir(), ".claude");
+  if (source && !underHome(candidate)) {
+    throw new Error(`refusing to use ${source}=${candidate}: path is outside ${homedir()}. Unset the variable to use the default ~/.claude.`);
+  }
+  return candidate;
+}
+
+/**
+ * User-scope MCP config of Claude Code.
+ *
+ * The file is `~/.claude.json`, a sibling of `~/.claude/` — not a file inside
+ * it. A custom CLAUDE_CONFIG_DIR moves the pair, so the config follows the
+ * directory: `<configDir>/.claude.json`.
+ */
+export function claudeCodeMcpConfigPath(env = process.env) {
+  if (env.CLAUDE_CONFIG_DIR) return join(claudeCodeConfigDir(env), ".claude.json");
+  return join(homedir(), ".claude.json");
+}
+
 export function harnessConfigDir(name, env = process.env) {
-  return name === "antigravity" ? antigravityConfigDir(env) : opencodeConfigDir(env);
+  if (name === "antigravity") return antigravityConfigDir(env);
+  if (name === "claude-code") return claudeCodeConfigDir(env);
+  return opencodeConfigDir(env);
 }
 
 export function NovahizHome(flags = {}, env = process.env) {
@@ -585,8 +610,8 @@ export function antigravityMcpServers({ home, nodeBin, env = {}, skillspectorBin
 export function reconcileSkillRoots(configPath, harness) {
   const configured = readJson(configPath, null);
   if (!configured || typeof configured !== "object" || Array.isArray(configured)) return { state: "absent" };
-  const chosen = harness === "antigravity" ? "~/.gemini/config/skills" : "~/.config/opencode/skills";
-  const other = harness === "antigravity" ? "~/.config/opencode/skills" : "~/.gemini/config/skills";
+  const chosen = harness === "antigravity" ? "~/.gemini/config/skills" : harness === "claude-code" ? "~/.claude/skills" : "~/.config/opencode/skills";
+  const other = harness === "antigravity" ? "~/.config/opencode/skills" : harness === "claude-code" ? "~/.config/opencode/skills" : "~/.gemini/config/skills";
   const roots = Array.isArray(configured.skillRoots) ? [...configured.skillRoots] : [];
   const next = roots.filter((entry) => typeof entry === "string" && entry !== other);
   if (!next.includes("./skills")) next.unshift("./skills");
@@ -636,6 +661,227 @@ export function reconcileAntigravityMcp(configPath, servers) {
  * system prompt.
  */
 export function antigravityAgentMarkdown(sourceText, name, primary = false) {
+  const lines = sourceText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").split("\n");
+  let description = "";
+  const body = [];
+  let inFrontmatter = false;
+  let closed = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (index === 0 && line.trim() === "---") {
+      inFrontmatter = true;
+      continue;
+    }
+    if (inFrontmatter && line.trim() === "---") {
+      inFrontmatter = false;
+      closed = true;
+      continue;
+    }
+    if (inFrontmatter) {
+      const match = line.match(/^description:\s*(.*)$/);
+      if (match) {
+        let value = match[1].trim();
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+          value = value.slice(1, -1);
+        }
+        description = value;
+      }
+      continue;
+    }
+    body.push(line);
+  }
+  if (!closed) return null;
+  const meta = [
+    `name: ${name}`,
+    `description: ${JSON.stringify(description || `${name} subagent for the Novahiz workflow.`)}`,
+    `subagent: ${primary ? "false" : "true"}`,
+    `mainAgent: ${primary ? "true" : "false"}`
+  ];
+  return `---\n${meta.join("\n")}\n---\n${body.join("\n").replace(/^\n+/, "")}`;
+}
+
+/**
+ * MCP servers for the Claude Code harness, in the documented ~/.claude.json
+ * shape (user scope: top-level `mcpServers`). Local stdio servers use
+ * `command` + `args` (string command, array args). `env` carries PATH so
+ * local servers can still resolve `node` and `npx`.
+ */
+export function claudeCodeMcpServers({ home, nodeBin, env = {}, skillspectorBin = null, agentDesktop = false } = {}) {
+  const servers = {};
+  const local = (script, args = []) => ({
+    command: nodeBin,
+    args: [join(home, "mcp", script), ...args],
+    env: { ...env }
+  });
+  servers["novahiz-docs"] = local(join("novahiz-docs", "index.mjs"));
+  servers["novahiz-search"] = local(join("lodestone", "index.mjs"));
+  servers["git"] = local(join("git-mcp", "index.mjs"));
+  servers["novahiz-scheduler"] = local(join("clepsydre", "index.mjs"));
+  // playwright-launch.mjs lives in scripts/, not mcp/ — the shared `local`
+  // helper would join it under mcp/, so the entry is written out by hand.
+  servers["playwright"] = {
+    command: nodeBin,
+    args: [
+      join(home, "scripts", "playwright-launch.mjs"),
+      playwrightBrowserFlag(),
+      playwrightProfileFlag(env)
+    ],
+    env: { ...env }
+  };
+  servers["novahiz-core"] = local(join("novahiz-tools", "index.mjs"));
+  servers["novahiz-gate"] = local(join("novahiz-gate", "index.mjs"));
+  servers["novahiz-scan"] = local(join("argus", "src", "cli.mjs"));
+  servers["novahiz-studio"] = local(join("novahiz-studio", "index.mjs"));
+  servers["novahiz-crawl"] = local(join("novahiz-crawl", "index.mjs"));
+  if (agentDesktop) servers["agent-desktop"] = local(join("agent-desktop", "index.mjs"), ["--headed"]);
+  if (skillspectorBin) {
+    servers.skillspector = {
+      command: skillspectorBin,
+      args: ["mcp"],
+      env: { ...env }
+    };
+  }
+  return servers;
+}
+
+/**
+ * Merge Novahiz servers into an existing ~/.claude.json. The file holds
+ * user-scope MCP servers under the top-level `mcpServers` key and
+ * project-scoped servers under `projects.<path>.mcpServers`. We write only
+ * the top-level `mcpServers` (user scope), which makes the servers available
+ * in every project on this machine. Entries the user already owns are never
+ * overwritten; a missing or invalid file is created from scratch.
+ */
+export function reconcileClaudeCodeMcp(configPath, servers) {
+  let parsed = { mcpServers: {} };
+  let existed = false;
+  try {
+    const raw = readFileSync(configPath, "utf8");
+    if (raw.trim().length > 0) {
+      const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+      parsed = JSON.parse(text);
+      existed = true;
+    }
+  } catch {
+    return { state: "illisible", changes: [] };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { state: "illisible", changes: [] };
+  if (!parsed.mcpServers || typeof parsed.mcpServers !== "object" || Array.isArray(parsed.mcpServers)) parsed.mcpServers = {};
+  const changes = [];
+  for (const [name, entry] of Object.entries(servers)) {
+    // An existing entry belongs to the user (or a previous install): keep it.
+    if (parsed.mcpServers[name]) continue;
+    parsed.mcpServers[name] = entry;
+    changes.push(`mcpServers.${name}`);
+  }
+  if (changes.length === 0) return { state: "inchange", changes: [] };
+  writeFileSync(configPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes, created: !existed };
+}
+
+/**
+ * Register the Novahiz gate hook in Claude Code's user settings.
+ *
+ * Claude Code has no plugin, so enforcement lives in `hooks` of settings.json:
+ * a PreToolUse hook on the write tools and on Bash, a PreToolUse hook on the
+ * Skill tool (to record what was loaded) and a UserPromptSubmit hook (to keep
+ * the turn's prompt). The file is the user's — other hooks, permissions and
+ * env stay untouched; an entry is added only when no hook already runs our
+ * script, so repeated installs converge.
+ */
+export function reconcileClaudeCodeGateHook(settingsPath, hookCommand) {
+  const events = [
+    { event: "PreToolUse", matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash" },
+    { event: "PreToolUse", matcher: "Skill" },
+    { event: "UserPromptSubmit", matcher: null }
+  ];
+  let parsed = {};
+  let existed = false;
+  try {
+    const raw = readFileSync(settingsPath, "utf8");
+    if (raw.trim().length > 0) {
+      const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+      parsed = JSON.parse(text);
+      existed = true;
+    }
+  } catch {
+    return { state: "illisible", changes: [] };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { state: "illisible", changes: [] };
+  if (!parsed.hooks || typeof parsed.hooks !== "object" || Array.isArray(parsed.hooks)) parsed.hooks = {};
+  const changes = [];
+  for (const { event, matcher } of events) {
+    const list = Array.isArray(parsed.hooks[event]) ? parsed.hooks[event] : [];
+    // The same event carries several matchers (write tools, Skill): an entry
+    // counts as present only when it matches the same matcher, otherwise
+    // adding the first one would hide the second.
+    const present = list.some(
+      (entry) =>
+        entry &&
+        String(entry.matcher ?? "") === String(matcher ?? "") &&
+        Array.isArray(entry.hooks) &&
+        entry.hooks.some((hook) => typeof hook?.command === "string" && hook.command.includes("novahiz-gate.mjs"))
+    );
+    if (present) {
+      parsed.hooks[event] = list;
+      continue;
+    }
+    const entry = { hooks: [{ type: "command", command: hookCommand, timeout: 30 }] };
+    if (matcher) entry.matcher = matcher;
+    list.push(entry);
+    parsed.hooks[event] = list;
+    changes.push(`hooks.${event}${matcher ? `[${matcher}]` : ""}`);
+  }
+  if (changes.length === 0) return { state: "inchange", changes: [] };
+  writeFileSync(settingsPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes, created: !existed };
+}
+
+/**
+ * Allow the Novahiz MCP servers in Claude Code's permissions.
+ *
+ * Without a rule the user is prompted on every Novahiz tool call and the
+ * workflow stalls at the first classification. Only the servers Novahiz
+ * installs are allowed (`mcp__<server>`), and only when the list does not
+ * already allow them: the user's own rules and the default mode stay as they
+ * are.
+ */
+export function reconcileClaudeCodePermissions(settingsPath, serverNames) {
+  let parsed = {};
+  try {
+    const raw = readFileSync(settingsPath, "utf8");
+    if (raw.trim().length > 0) {
+      const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+      parsed = JSON.parse(text);
+    }
+  } catch {
+    return { state: "illisible", changes: [] };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { state: "illisible", changes: [] };
+  if (!parsed.permissions || typeof parsed.permissions !== "object" || Array.isArray(parsed.permissions)) {
+    parsed.permissions = {};
+  }
+  const allow = Array.isArray(parsed.permissions.allow) ? [...parsed.permissions.allow] : [];
+  const changes = [];
+  for (const name of serverNames) {
+    const rule = `mcp__${name}`;
+    if (allow.includes(rule)) continue;
+    allow.push(rule);
+    changes.push(rule);
+  }
+  if (changes.length === 0) return { state: "inchange", changes: [] };
+  parsed.permissions.allow = allow;
+  writeFileSync(settingsPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+  return { state: "corrige", changes };
+}
+
+/**
+ * Convert an OpenCode custom agent .md into a Claude Code custom subagent.
+ * Claude Code requires `name` + `description` and rejects OpenCode-only keys
+ * (mode, color, permissions) in frontmatter. The body becomes the subagent's
+ * system prompt.
+ */
+export function claudeCodeAgentMarkdown(sourceText, name, primary = false) {
   const lines = sourceText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").split("\n");
   let description = "";
   const body = [];
@@ -738,7 +984,7 @@ export function defaultConfig(harness = "opencode") {
     // indexed, or gate-required pack skills are invisible on fresh installs.
     // Only the selected harness's root goes in: the other harness must not be
     // read by the catalog.
-    skillRoots: ["./skills", harness === "antigravity" ? "~/.gemini/config/skills" : "~/.config/opencode/skills", "~/.agents/skills"],
+    skillRoots: ["./skills", harness === "antigravity" ? "~/.gemini/config/skills" : harness === "claude-code" ? "~/.claude/skills" : "~/.config/opencode/skills", "~/.agents/skills"],
     gate: {
       enabled: true,
       mode: "block",
@@ -911,6 +1157,37 @@ export function retiredOwnedPaths(retired, home, readFile = readFileSync, exists
 }
 
 /**
+ * Skill folders Novahiz shipped under an older name and no longer ships.
+ *
+ * A renamed skill leaves its old folder behind in the harness skills root, and
+ * the next session keeps loading it: the old routing entry points at a name the
+ * catalog no longer knows. Ownership rests on the content, exactly like
+ * `retiredOwnedPaths`: the folder is removed only when its SKILL.md still
+ * carries the published hash. A skill edited by hand no longer matches and is
+ * reported as kept.
+ */
+export function retiredSkillDirs(retired, skillsDir, readFile = readFileSync, exists = existsSync) {
+  const removed = [];
+  const kept = [];
+  for (const entry of retired?.skills ?? []) {
+    if (!entry || typeof entry.name !== "string" || typeof entry.sha256 !== "string") continue;
+    if (!/^[a-z0-9][a-z0-9._-]*$/i.test(entry.name)) continue;
+    const dir = join(skillsDir, entry.name);
+    const file = join(dir, "SKILL.md");
+    if (!exists(file)) continue;
+    let digest;
+    try {
+      digest = normalisedSha256(readFile(file));
+    } catch {
+      continue;
+    }
+    if (digest === entry.sha256.toLowerCase()) removed.push(dir);
+    else kept.push(dir);
+  }
+  return { removed: [...new Set(removed)], kept: [...new Set(kept)] };
+}
+
+/**
  * Decide et applique le nettoyage de l'installation precedente.
  *
  * Renvoie `{ status, detail, removed, kept }`, `status` etant la valeur attendue
@@ -1030,12 +1307,21 @@ export function harnessCliPaths(name, env = process.env, platform = process.plat
     }
     return [join(homedir(), ".local", "bin", "agy"), "/usr/local/bin/agy"];
   }
+  if (name === "claude-code") {
+    if (platform === "win32") {
+      const local = env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local");
+      return [join(local, "claude", "bin", "claude.exe"), join(homedir(), ".local", "bin", "claude.exe")];
+    }
+    return [join(homedir(), ".local", "bin", "claude"), "/usr/local/bin/claude"];
+  }
   if (name !== "opencode" || platform === "win32") return [];
   return [join(homedir(), ".opencode", "bin", "opencode")];
 }
 
 export function harnessCliCommand(name) {
-  return name === "antigravity" ? "agy" : name;
+  if (name === "antigravity") return "agy";
+  if (name === "claude-code") return "claude";
+  return name;
 }
 
 export function harnessCliPresent(name, whichFn = which, env = process.env, platform = process.platform) {
