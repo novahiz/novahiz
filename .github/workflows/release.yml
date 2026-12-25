@@ -19,6 +19,8 @@ jobs:
           registry-url: "https://registry.npmjs.org"
       - name: Install dependencies
         run: npm ci
+      - name: Install ffmpeg (reference frame extraction)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Run tests
         run: npm test
       - name: Publish to npm

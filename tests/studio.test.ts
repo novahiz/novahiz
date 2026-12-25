@@ -523,7 +523,12 @@ describe("novahiz-studio: brief de production complet et adaptatif", () => {
 });
 
 describe("novahiz-studio: reference video et style proprietaire", () => {
-  test("extrait entre 20 et 30 captures horodatees et ecrit VIDEO.md sur une vraie video", async () => {
+  test("extrait entre 20 et 30 captures horodatees et ecrit VIDEO.md sur une vraie video", async (t) => {
+    const probe = spawnSync("ffmpeg", ["-version"], { encoding: "utf8" });
+    if (probe.error || probe.status !== 0) {
+      t.skip("ffmpeg absent de cette machine");
+      return;
+    }
     const store = await load("lib/store.mjs");
     const { extractReferenceFrames } = await load("lib/reference.mjs");
     const root = tempRoot();

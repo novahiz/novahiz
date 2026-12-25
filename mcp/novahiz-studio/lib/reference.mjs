@@ -75,6 +75,11 @@ function fetchUrlWithYtDlp(url, outDir, rightsConfirmed) {
 
 /** Extract exactly 20-30 evenly spaced PNG frames and write a layered VIDEO.md. */
 export function extractReferenceFrames(projectRoot, projectId, options = {}) {
+  // Rights are checked before any tool runs: an unconfirmed URL must fail with
+  // its own code even on a machine where ffmpeg is absent.
+  if (options.sourceUrl && options.rightsConfirmed !== true) {
+    throw new Error("RIGHTS_NOT_CONFIRMED: set rightsConfirmed:true before fetching a reference URL");
+  }
   const ffmpeg = findBinary("ffmpeg");
   if (!ffmpeg) throw new Error("MISSING_TOOL: ffmpeg");
   loadProject(projectRoot, projectId);

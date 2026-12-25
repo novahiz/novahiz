@@ -35,6 +35,9 @@ jobs:
         run: node src/cli.ts sync
         env:
           NOVAHIZ_HOME: ${{ github.workspace }}
+      - name: Install ffmpeg on Linux (reference frame extraction)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Run tests
         # Without an explicit glob, node --test also executes Playwright's
         # own `lib/**/test/*.js` files from vendor/mcp/playwright/lib-deps.
