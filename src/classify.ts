@@ -130,6 +130,12 @@ const PATH_SIGNALS: { pattern: RegExp; category: string; weight: number; label: 
     weight: 2,
     label: "data path",
   },
+  {
+    pattern: /\.(glsl|vert|frag|gltf|glb|usdz|hdr)$|(^|\/)(three|threejs|r3f)\//i,
+    category: "threejs",
+    weight: 5,
+    label: "3D asset path",
+  },
 ];
 
 function pathSignalsFor(files: string[] | undefined, categoryId: string): string[] {

@@ -3,6 +3,20 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.31.0] - 2026-12-25
+
+### Added
+
+- **Doctrine Three.js propriétaire et versionnée, zéro plagiat mesuré.** Audit d'un dépôt tiers dans un dossier temporaire (grille de couverture seule, aucun texte copié, scan SkillSpector `CAUTION` sur des `npx` non épinglés), puis création de trois skills Novahiz originaux : `novahiz-threejs` (routeur, noyau stable, marqueurs de couche), `novahiz-threejs-performance` et `novahiz-threejs-lifecycle`. `scripts/threejs-originality.mjs` vérifie par n-grammes de 8 mots : 0 n-gramme partagé avec le corpus audité.
+- **Catégorie `threejs` et règle `R55-threejs`.** Classification déterministe (termes FR/EN, signaux `.glsl/.gltf/.glb/.usdz/.hdr`, priorité 62) ; le gate bloque toute édition 3D jusqu'au chargement de `novahiz-threejs`.
+- **Couche de version générée à la demande, fail-closed.** `src/threejs.ts` lit la version réelle de `three` installée dans le projet, vérifie les exports, les modules `three/addons/*` et les annotations `@deprecated` du paquet, puis écrit la couche entre marqueurs. Deux outils MCP dans `novahiz-core` (`novahiz_threejs_status`, `novahiz_threejs_sync`) et `novahiz threejs status|sync` au CLI. Aucun cron, aucun serveur MCP supplémentaire.
+- **Novahiz Studio : preflight avant rendu.** `novahiz_studio_preflight` vérifie les attributs de la racine de composition contre les métadonnées, les assets référencés et la doctrine Three.js sur une composition 3D ; `novahiz_studio_render_start` refuse avec `PREFLIGHT_FAILED` sur erreur bloquante (18 outils Studio).
+
+### Fixed
+
+- Installation Claude Code : `reconcileClaudeCodeMcp` et `reconcileClaudeCodeGateHook` réparent un chemin absolu de Node devenu inexistant (nvm/Homebrew) sans toucher aux arguments, à l'environnement ni aux hooks de l'utilisateur ; `playwright install-deps` limité à Linux.
+- `locateThreeSkill` résout `./skills` depuis le Novahiz home, jamais depuis le cwd.
+
 ## [0.30.0] - 2026-12-24
 
 ### Added

@@ -847,5 +847,24 @@
     "require": [
       "novahiz-gate"
     ]
+  },
+  {
+    "id": "R55-threejs",
+    "description": "Load novahiz-threejs on any Three.js, WebGL, WebGPU, React Three Fiber, glTF, GLSL, TSL or WebXR task: the installed three version decides which API exists.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "threejs"
+      ],
+      "pathGlobs": [
+        "**/*.glsl",
+        "**/*.gltf",
+        "**/*.glb",
+        "**/*.usdz"
+      ]
+    },
+    "require": [
+      "novahiz-threejs"
+    ]
   }
 ]

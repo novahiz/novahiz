@@ -900,12 +900,15 @@ async function main() {
         note("  Installing the WebKit browser (vendored Playwright)...");
         const browser = spawnSync(process.execPath, [pwCli, "install", "webkit"], { stdio: "inherit" });
         note(browser.status === 0 ? "  WebKit browser installed" : "  WARNING: WebKit browser download failed");
-        note("  Installing WebKit system libraries (may ask for your sudo password)...");
-        const deps = spawnSync(process.execPath, [pwCli, "install-deps", "webkit"], {
-          stdio: "inherit",
-          timeout: 60000
-        });
-        note(deps.status === 0 ? "  WebKit system libraries installed" : "  WARNING: WebKit system libraries could not be installed");
+        // install-deps is a Linux-only command: macOS ships the libraries.
+        if (process.platform === "linux") {
+          note("  Installing WebKit system libraries (may ask for your sudo password)...");
+          const deps = spawnSync(process.execPath, [pwCli, "install-deps", "webkit"], {
+            stdio: "inherit",
+            timeout: 60000
+          });
+          note(deps.status === 0 ? "  WebKit system libraries installed" : "  WARNING: WebKit system libraries could not be installed");
+        }
       }
     }
     if (!runExtras) ui.finishStep("skip", "extras deferred");

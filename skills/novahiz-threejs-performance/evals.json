@@ -1,0 +1,24 @@
+{
+  "skill": "novahiz-threejs-performance",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": "perf-01",
+      "prompt": "Ma scène 3D ralentit, comment savoir quoi optimiser ?",
+      "expected": { "contains": ["mesurer", "draw calls"] },
+      "shouldTrigger": true
+    },
+    {
+      "id": "perf-02",
+      "prompt": "J'ai mille objets identiques dans ma scène Three.js.",
+      "expected": { "contains": ["instancier"] },
+      "shouldTrigger": true
+    },
+    {
+      "id": "perf-03",
+      "prompt": "Écris un composant React pour un formulaire de connexion.",
+      "expected": { "not_contains": ["remplissage"] },
+      "shouldTrigger": false
+    }
+  ]
+}

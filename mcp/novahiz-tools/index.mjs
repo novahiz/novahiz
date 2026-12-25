@@ -33,6 +33,7 @@ const { applyRepair, repair } = await loadMain("repair");
 const { autoImproveState } = await loadMain("autoimprove");
 const { recordShortcutLedger } = await loadMain("shortcuts");
 const { runPhp } = await loadMain("php-exec");
+const { threeLayerStatus, syncThreeLayer } = await loadMain("threejs");
 
 // --- P1 degradation gracieuse: la memoire ne bloque jamais l'agent ---------
 // Le schema annonce la racine projet ou le dossier memoire (canonique
@@ -424,6 +425,29 @@ const TOOLS = [
         skills: { type: "array", items: { type: "string" }, description: "Explicit skill ids instead of a category." },
         maxChars: { type: "number", description: "Character budget for the whole pack (default 12000)." },
         session: { type: "string", description: "Session used to report what is already loaded." }
+      }
+    }
+  },
+  {
+    name: "novahiz_threejs_status",
+    description:
+      "Report the Three.js version installed in a project and whether the verified version layer of novahiz-threejs matches it. Read-only: call it before writing any 3D code or to check if a refresh is needed.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        cwd: { type: "string", description: "Project root to inspect (default: current working directory)." }
+      }
+    }
+  },
+  {
+    name: "novahiz_threejs_sync",
+    description:
+      "Generate or refresh the version layer inside the Novahiz-authored novahiz-threejs skill from the three package actually installed in the project. Verifies exports, addon paths and @deprecated annotations before writing; fails closed if the package is absent or the verification is incomplete. Call when the user asks to update Three.js skills or when novahiz_threejs_status reports an outdated version.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        cwd: { type: "string", description: "Project root to inspect (default: current working directory)." },
+        force: { type: "boolean", description: "Rewrite the layer even when the version already matches (default false)." }
       }
     }
   },
@@ -1274,6 +1298,24 @@ function callTool(name, args) {
       proposed: statusProposed ?? null,
       selection: fingerprint ? readCommit(home, session, fingerprint, Date.now(), spec) : null,
       mandatory: [...mandatorySkills(spec)]
+    });
+  }
+  if (name === "novahiz_threejs_status") {
+    const cwd = args?.cwd ? String(args.cwd) : process.cwd();
+    return toolResult(threeLayerStatus(cwd, spec));
+  }
+  if (name === "novahiz_threejs_sync") {
+    const cwd = args?.cwd ? String(args.cwd) : process.cwd();
+    const result = syncThreeLayer(cwd, spec, args?.force === true);
+    return toolResult({
+      ok: result.ok,
+      state: result.state,
+      version: result.version,
+      target: result.target,
+      exportsChecked: result.exportsChecked,
+      addonsChecked: result.addonsChecked,
+      deprecations: result.deprecations.length,
+      errors: result.errors
     });
   }
   if (name === "novahiz_skills_commit") {

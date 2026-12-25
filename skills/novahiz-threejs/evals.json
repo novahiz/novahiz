@@ -1,0 +1,40 @@
+{
+  "skill": "novahiz-threejs",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": "threejs-01",
+      "prompt": "Corrige le shader de mon projet Three.js qui utilise une API supprimée.",
+      "expected": {
+        "contains": ["novahiz_threejs_status", "version"],
+        "regex": "(package\\.json|lockfile|three@)"
+      },
+      "shouldTrigger": true
+    },
+    {
+      "id": "threejs-02",
+      "prompt": "Ajoute une scène WebGPU avec React Three Fiber et des ombres.",
+      "expected": {
+        "contains": ["novahiz-threejs", "setAnimationLoop", "WebGPU"]
+      },
+      "shouldTrigger": true
+    },
+    {
+      "id": "threejs-03",
+      "prompt": "Mon canvas 3D ralentit et les objets disparaissent mal de la mémoire.",
+      "expected": {
+        "contains": ["draw calls", "dispose"],
+        "regex": "(mesurer|instanciation|liberer)"
+      },
+      "shouldTrigger": true
+    },
+    {
+      "id": "threejs-04",
+      "prompt": "Crée une grille CSS à trois colonnes pour la page de connexion.",
+      "expected": {
+        "not_contains": ["novahiz_threejs_sync"]
+      },
+      "shouldTrigger": false
+    }
+  ]
+}

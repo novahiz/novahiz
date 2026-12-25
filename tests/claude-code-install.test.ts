@@ -177,6 +177,38 @@ describe("Claude Code MCP config", () => {
     }
   });
 
+  test("a dead Node interpreter is healed, the rest of the entry is kept", () => {
+    const dir = mkdtempSync(join(tmpdir(), "claude-code-heal-"));
+    try {
+      const path = join(dir, ".claude.json");
+      const gate = servers["novahiz-gate"];
+      // Node moved (nvm / homebrew): the stored interpreter is gone.
+      writeFileSync(
+        path,
+        JSON.stringify({
+          mcpServers: {
+            "novahiz-gate": { command: join(dir, "gone", "node"), args: [...gate.args], env: { PATH: "/usr/bin" } },
+            // A user who changed the arguments is not ours to touch.
+            "novahiz-core": { command: join(dir, "gone", "node"), args: ["/custom/entry.mjs"] }
+          }
+        }),
+        "utf8"
+      );
+      const result = reconcileClaudeCodeMcp(path, servers);
+      assert.equal(result.state, "corrige");
+      assert.ok(result.changes.includes("mcpServers.novahiz-gate.command"), "the heal is reported on its own");
+      const parsed = JSON.parse(readFileSync(path, "utf8"));
+      assert.equal(parsed.mcpServers["novahiz-gate"].command, gate.command);
+      assert.deepEqual(parsed.mcpServers["novahiz-gate"].args, gate.args);
+      assert.deepEqual(parsed.mcpServers["novahiz-gate"].env, { PATH: "/usr/bin" });
+      assert.equal(parsed.mcpServers["novahiz-core"].command, join(dir, "gone", "node"));
+      // A live interpreter is never rewritten.
+      assert.equal(reconcileClaudeCodeMcp(path, servers).state, "inchange");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   test("a non-JSON config is reported, never rewritten", () => {
     const dir = mkdtempSync(join(tmpdir(), "claude-code-broken-"));
     try {
@@ -254,6 +286,34 @@ describe("Claude Code gate hook", () => {
       const merged = JSON.parse(readFileSync(path, "utf8"));
       const mergedHooks = merged.hooks.PreToolUse as { hooks: { command: string }[] }[];
       assert.ok(mergedHooks.some((entry) => entry.hooks[0].command === "echo mine"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a dead Node interpreter in the hook command is healed", () => {
+    const dir = mkdtempSync(join(tmpdir(), "claude-code-hook-heal-"));
+    try {
+      const path = join(dir, "settings.json");
+      const dead = join(dir, "gone", "node");
+      const script = join(dir, "hooks", "novahiz-gate.mjs");
+      writeFileSync(
+        path,
+        JSON.stringify({
+          hooks: {
+            UserPromptSubmit: [
+              { hooks: [{ type: "command", command: `"${dead}" "${script}"`, timeout: 30 }] }
+            ]
+          }
+        }),
+        "utf8"
+      );
+      const fresh = `"${process.execPath}" "${script}"`;
+      const result = reconcileClaudeCodeGateHook(path, fresh);
+      assert.equal(result.state, "corrige");
+      const parsed = JSON.parse(readFileSync(path, "utf8"));
+      assert.equal(parsed.hooks.UserPromptSubmit[0].hooks[0].command, fresh);
+      assert.equal(reconcileClaudeCodeGateHook(path, fresh).state, "inchange");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

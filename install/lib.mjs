@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -623,6 +623,24 @@ export function reconcileSkillRoots(configPath, harness) {
 }
 
 /**
+ * Une entree dont seul l'interpreteur a bouge.
+ *
+ * Les serveurs portent un chemin absolu vers Node (`process.execPath`). Sous
+ * nvm, Homebrew ou un changement de version, ce chemin disparait : le serveur
+ * ne demarre plus alors que le script, lui, est toujours le notre. On compare
+ * donc le script (premier argument) avant de toucher a quoi que ce soit : une
+ * entree dont les arguments ne sont pas ceux d'aujourd'hui reste intacte.
+ */
+function isStaleOwnedCommand(existing, fresh) {
+  if (!existing || typeof existing !== "object") return false;
+  if (typeof existing.command !== "string" || existing.command.length === 0) return false;
+  if (existing.command === fresh.command) return false;
+  if (!isAbsolute(existing.command) || existsSync(existing.command)) return false;
+  if (!Array.isArray(existing.args) || !Array.isArray(fresh.args)) return false;
+  return existing.args[0] === fresh.args[0];
+}
+
+/**
  * Merge Novahiz servers into an existing mcp_config.json. Entries the user
  * already owns are never overwritten; a missing or invalid file is created
  * from scratch (or reported as "illisible" when it holds non-JSON content).
@@ -644,8 +662,18 @@ export function reconcileAntigravityMcp(configPath, servers) {
   if (!parsed.mcpServers || typeof parsed.mcpServers !== "object" || Array.isArray(parsed.mcpServers)) parsed.mcpServers = {};
   const changes = [];
   for (const [name, entry] of Object.entries(servers)) {
+    const existing = parsed.mcpServers[name];
     // An existing entry belongs to the user (or a previous install): keep it.
-    if (parsed.mcpServers[name]) continue;
+    if (existing) {
+      // Node moved (nvm, homebrew, a version switch): the stored absolute
+      // interpreter no longer exists while the script is still ours. Only the
+      // command is healed — args, env and any flag the user added stay as is.
+      if (isStaleOwnedCommand(existing, entry)) {
+        existing.command = entry.command;
+        changes.push(`mcpServers.${name}.command`);
+      }
+      continue;
+    }
     parsed.mcpServers[name] = entry;
     changes.push(`mcpServers.${name}`);
   }
@@ -769,8 +797,18 @@ export function reconcileClaudeCodeMcp(configPath, servers) {
   if (!parsed.mcpServers || typeof parsed.mcpServers !== "object" || Array.isArray(parsed.mcpServers)) parsed.mcpServers = {};
   const changes = [];
   for (const [name, entry] of Object.entries(servers)) {
+    const existing = parsed.mcpServers[name];
     // An existing entry belongs to the user (or a previous install): keep it.
-    if (parsed.mcpServers[name]) continue;
+    if (existing) {
+      // Node moved (nvm, homebrew, a version switch): the stored absolute
+      // interpreter no longer exists while the script is still ours. Only the
+      // command is healed — args, env and any flag the user added stay as is.
+      if (isStaleOwnedCommand(existing, entry)) {
+        existing.command = entry.command;
+        changes.push(`mcpServers.${name}.command`);
+      }
+      continue;
+    }
     parsed.mcpServers[name] = entry;
     changes.push(`mcpServers.${name}`);
   }
@@ -789,6 +827,19 @@ export function reconcileClaudeCodeMcp(configPath, servers) {
  * env stay untouched; an entry is added only when no hook already runs our
  * script, so repeated installs converge.
  */
+/**
+ * Meme derobade pour la commande du hook : elle cite un chemin absolu vers
+ * Node, qui disparait quand nvm change de version. Seule la commande est
+ * reecrite, et seulement quand ce binaire n'existe plus.
+ */
+function staleHookCommand(stored, fresh) {
+  if (typeof stored !== "string" || stored.length === 0) return false;
+  if (stored === fresh) return false;
+  const end = stored.indexOf('"', 1);
+  const token = stored.startsWith('"') && end > 1 ? stored.slice(1, end) : stored.split(/\s+/)[0];
+  return token.length > 0 && isAbsolute(token) && !existsSync(token);
+}
+
 export function reconcileClaudeCodeGateHook(settingsPath, hookCommand) {
   const events = [
     { event: "PreToolUse", matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash" },
@@ -823,6 +874,15 @@ export function reconcileClaudeCodeGateHook(settingsPath, hookCommand) {
         entry.hooks.some((hook) => typeof hook?.command === "string" && hook.command.includes("novahiz-gate.mjs"))
     );
     if (present) {
+      for (const entry of list) {
+        if (String(entry?.matcher ?? "") !== String(matcher ?? "")) continue;
+        for (const hook of Array.isArray(entry.hooks) ? entry.hooks : []) {
+          if (typeof hook?.command !== "string" || !hook.command.includes("novahiz-gate.mjs")) continue;
+          if (!staleHookCommand(hook.command, hookCommand)) continue;
+          hook.command = hookCommand;
+          changes.push(`hooks.${event}${matcher ? `[${matcher}]` : ""}.command`);
+        }
+      }
       parsed.hooks[event] = list;
       continue;
     }

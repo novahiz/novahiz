@@ -25,6 +25,7 @@ import { verifyRenderedFile } from "./lib/verify.mjs";
 import { getTemplate, listTemplates, loadCatalog } from "./lib/templates.mjs";
 import { importAsset, listAssets } from "./lib/assets.mjs";
 import { resolveMediaTools } from "./lib/media.mjs";
+import { studioPreflight } from "./lib/preflight.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 let SERVER_VERSION = "0.0.0";
@@ -157,6 +158,19 @@ const TOOLS = [
         projectRoot: projectRootProp
       },
       required: ["projectId", "path"]
+    }
+  },
+  {
+    name: "novahiz_studio_preflight",
+    description:
+      "Check a studio project before rendering: composition root attributes against project metadata, referenced assets present in the committed tree, and Three.js doctrine for 3D compositions. Read-only. novahiz_studio_render_start runs these checks automatically and refuses on errors.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: projectIdProp,
+        projectRoot: projectRootProp
+      },
+      required: ["projectId"]
     }
   },
   {
@@ -432,12 +446,24 @@ async function handleTool(name, args) {
       const summary = optionalString(args, "summary");
       return toolResult({ projectId, ...importAsset(root, projectId, { path, sourcePath, contentBase64, expectRevision, summary }) });
     }
+    case "novahiz_studio_preflight": {
+      const root = resolveRoot(args);
+      const projectId = requireProjectId(args);
+      return toolResult(studioPreflight(root, projectId));
+    }
     case "novahiz_studio_render_start": {
       const root = resolveRoot(args);
       const projectId = requireProjectId(args);
       const quality = optionalString(args, "quality") ?? "looks";
       const versionId = optionalString(args, "versionId");
-      return toolResult(startRender(root, projectId, { quality, versionId }));
+      const preflight = studioPreflight(root, projectId);
+      if (!preflight.ok) {
+        throw new StudioError(
+          "PREFLIGHT_FAILED",
+          `studio preflight found ${preflight.errors.length} blocking issue(s): ${preflight.errors.map((e) => e.detail).join("; ")}`
+        );
+      }
+      return toolResult({ ...startRender(root, projectId, { quality, versionId }), preflight });
     }
     case "novahiz_studio_render_status": {
       const root = resolveRoot(args);

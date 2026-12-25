@@ -1,0 +1,24 @@
+{
+  "skill": "novahiz-threejs-lifecycle",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": "life-01",
+      "prompt": "La mémoire de ma scène 3D augmente à chaque changement de page.",
+      "expected": { "contains": ["libérer", "géométries"] },
+      "shouldTrigger": true
+    },
+    {
+      "id": "life-02",
+      "prompt": "Un son continue après que j'ai retiré l'objet de la scène.",
+      "expected": { "contains": ["audio", "arrêter"] },
+      "shouldTrigger": true
+    },
+    {
+      "id": "life-03",
+      "prompt": "Corrige la requête SQL lente sur la table des commandes.",
+      "expected": { "not_contains": ["overlay HTML"] },
+      "shouldTrigger": false
+    }
+  ]
+}

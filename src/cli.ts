@@ -3,7 +3,8 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parse, print, flagOn, asString, splitList, type Parsed } from "./commands/context.ts";
-import { expandHome, NovahizHome } from "./spec.ts";
+import { expandHome, loadSpec, NovahizHome } from "./spec.ts";
+import { threeLayerStatus, syncThreeLayer } from "./threejs.ts";
 
 import { commandCheck, commandSync, commandClassify, commandSkills, commandCategories, commandRules, commandSessionLoad, commandSessionState, commandCatalog, commandRoadmap, commandStep, commandProviders, commandDeps, commandDispatch, commandResume, commandVerify, commandSkillpack, commandDev, commandSecrets } from "./commands/inspect.ts";
 import { commandRender } from "./commands/render.ts";
@@ -230,6 +231,28 @@ async function main(argv: string[]): Promise<void> {
       return commandTask(parsed);
     case "sync":
       return commandSync();
+    case "threejs": {
+      const sub = (parsed.positionals[1] ?? "status").toLowerCase();
+      const cwd = asString(parsed.flags.cwd) || process.cwd();
+      const spec = loadSpec(NovahizHome());
+      if (sub === "sync") {
+        const result = syncThreeLayer(cwd, spec, flagOn(parsed, "force"));
+        print({
+          state: result.state,
+          ok: result.ok,
+          version: result.version,
+          target: result.target,
+          exportsChecked: result.exportsChecked,
+          addonsChecked: result.addonsChecked,
+          deprecations: result.deprecations.length,
+          errors: result.errors
+        });
+        if (!result.ok) process.exitCode = 1;
+        return;
+      }
+      print(threeLayerStatus(cwd, spec));
+      return;
+    }
     case "classify":
       return commandClassify(parsed);
     case "gate": {

@@ -425,11 +425,11 @@ describe("novahiz-studio: verification et catalogue", () => {
     }
   });
 
-  test("surface MCP : 17 outils declares, 17 branches, et --call repond en JSON-RPC", async () => {
+  test("surface MCP : 18 outils declares, 18 branches, et --call repond en JSON-RPC", async () => {
     const declared = [...serverSource.matchAll(/name:\s*"(novahiz_studio_[a-z_]+)"/g)].map((match) => match[1]);
     const handled = [...serverSource.matchAll(/case\s+"(novahiz_studio_[a-z_]+)":/g)].map((match) => match[1]);
-    assert.equal(declared.length, 17, `outils declares: ${declared.join(", ")}`);
-    assert.equal(new Set(declared).size, 17, "aucun doublon de nom d'outil");
+    assert.equal(declared.length, 18, `outils declares: ${declared.join(", ")}`);
+    assert.equal(new Set(declared).size, 18, "aucun doublon de nom d'outil");
     assert.deepEqual([...handled].sort(), [...declared].sort(), "chaque outil declare a exactement un branchement");
 
     const run = spawnSync(
@@ -451,6 +451,58 @@ describe("novahiz-studio: verification et catalogue", () => {
       timeout: 30_000
     });
     assert.notEqual(unknown.status, 0, "un outil inconnu doit sortir en erreur");
+  });
+});
+
+describe("novahiz-studio: preflight avant rendu", () => {
+  test("un projet sain passe, un desaccord de metadonnees bloque, un asset absent bloque", async () => {
+    const store = await load("lib/store.mjs");
+    const { studioPreflight } = await load("lib/preflight.mjs");
+    const root = tempRoot();
+    store.createProject(root, { projectId: "demo", title: "Demo", ratio: "16:9", fps: 30, duration: 4 });
+
+    const clean = studioPreflight(root, "demo");
+    assert.equal(clean.ok, true, JSON.stringify(clean.errors));
+    assert.ok(clean.checks.some((c: any) => c.id === "fps-match" && c.status === "ok"));
+    assert.ok(clean.checks.some((c: any) => c.id === "root-attributes" && c.status === "ok"));
+
+    // Break root fps and reference a missing asset in one atomic commit.
+    const html = readProjectText(store, root, "demo", "index.html", null);
+    const revision = store.loadProject(root, "demo").meta.revision;
+    store.commitOps(root, "demo", {
+      expectRevision: revision,
+      summary: "introduce drift",
+      ops: [
+        { op: "write", path: "index.html", content: html.replace('data-fps="30"', 'data-fps="24"').replace("</head>", '<img src="assets/absent.png"></head>') }
+      ]
+    });
+    const broken = studioPreflight(root, "demo");
+    assert.equal(broken.ok, false);
+    assert.ok(broken.errors.some((e: any) => e.id === "fps-match"));
+    assert.ok(broken.errors.some((e: any) => e.id === "assets"));
+  });
+
+  test("une composition 3D signale la doctrine novahiz-threejs", async () => {
+    const store = await load("lib/store.mjs");
+    const { studioPreflight } = await load("lib/preflight.mjs");
+    const root = tempRoot();
+    store.createProject(root, { projectId: "demo3d", title: "3D", ratio: "16:9", fps: 30, duration: 4 });
+    const js = readProjectText(store, root, "demo3d", "compositions/main.js", null);
+    const revision = store.loadProject(root, "demo3d").meta.revision;
+    store.commitOps(root, "demo3d", {
+      expectRevision: revision,
+      summary: "add three scene",
+      ops: [{ op: "write", path: "compositions/main.js", content: `${js}\nimport * as THREE from "three";` }]
+    });
+    const report = studioPreflight(root, "demo3d", { detectedVersion: "0.188.0", upToDate: false });
+    assert.equal(report.ok, true, "3D doctrine is a warning, not a render blocker");
+    assert.ok(report.warnings.some((w: any) => w.id === "threejs-doctrine"));
+    assert.ok(report.warnings.some((w: any) => w.id === "threejs-version" && w.detail.includes("0.188.0")));
+  });
+
+  test("render_start expose preflight et l'outil est declare dans le serveur", () => {
+    assert.match(serverSource, /name: "novahiz_studio_preflight"/);
+    assert.match(serverSource, /throw new StudioError\(\s*"PREFLIGHT_FAILED"/);
   });
 });
 

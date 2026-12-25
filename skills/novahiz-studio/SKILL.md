@@ -2,9 +2,9 @@
 name: novahiz-studio
 description: |
   Novahiz Studio: versioned HyperFrames video projects under <projectRoot>/.novahiz/studio,
-  driven by the novahiz-studio MCP server (17 typed tools, no cloud, no queue server).
+  driven by the novahiz-studio MCP server (18 typed tools, no cloud, no queue server).
   Covers project creation, atomic file ops, revision locks, version restore, diff,
-  asset import, render jobs, cancellation and verification handoff.
+  asset import, pre-render preflight, render jobs, cancellation and verification handoff.
   Use when building or editing a studio video project, when the request mentions
   novahiz_studio_* tools, .novahiz/studio, "versionner la video", "annuler le rendu",
   or a render job that must be tracked and verified.
@@ -37,12 +37,17 @@ Operate the Novahiz Studio MCP server (`novahiz-studio`, stdio). Every tool is t
 1. novahiz_studio_project_create    {projectId, title, ratio, fps, duration, templateId?}
 2. novahiz_studio_project_get       -> revision, files, versions, recentJobs
 3. novahiz_studio_files_apply       {ops, expectRevision, summary}
-4. novahiz_studio_render_start      {quality: draft|looks|delivery}
-5. novahiz_studio_render_status     {jobId}   (poll until completed|failed|cancelled)
-6. novahiz_studio_verify_render     {jobId, extractFrames:true}   # or load novahiz-studio-verify
+4. novahiz_studio_preflight         {projectId}   # read-only checks; render_start also runs them
+5. novahiz_studio_render_start      {quality: draft|looks|delivery}
+6. novahiz_studio_render_status     {jobId}   (poll until completed|failed|cancelled)
+7. novahiz_studio_verify_render     {jobId, extractFrames:true}   # or load novahiz-studio-verify
 ```
 
 Quality guide: `draft` while iterating, `looks` for a review copy, `delivery` for the final. Only start a `delivery` render after the user approved what the preview shows.
+
+## Preflight before a render
+
+`novahiz_studio_preflight` is read-only and checks that the committed `index.html` carries `data-width`, `data-height`, `data-fps` and `data-duration` consistent with project metadata, that every referenced asset exists in the committed tree, and that a 3D composition signals the `novahiz-threejs` doctrine plus its version layer. `novahiz_studio_render_start` runs it and refuses with `PREFLIGHT_FAILED` on blocking errors; warnings stay advisory.
 
 ## Ops accepted by `novahiz_studio_files_apply`
 
@@ -74,6 +79,7 @@ Keep `data-width`/`data-height`/`data-fps`/`data-duration` on the root in sync w
 | `FILE_NOT_FOUND` / `FILE_EXISTS` | op targets a path that is absent / taken | read the file list first |
 | `INVALID_OP` | malformed op or splice out of range / splitting UTF-8 | fix the op, nothing was committed |
 | `JOB_IN_PROGRESS` | a job is still running/cancelled not yet observed | status, wait or cancel |
+| `PREFLIGHT_FAILED` | composition root metadata or asset references disagree with the project | run `novahiz_studio_preflight`, fix the committed tree, retry |
 | `JOB_LOST` | the previous server process died mid-job; the job was closed as failed | start a new render |
 | `RENDER_FAILED` | hyperframes exited non-zero; see `novahiz_studio_render_log` | read the log tail |
 | `MIME_MISMATCH` / `UNSUPPORTED_ASSET_TYPE` | asset rejected before storage | fix file or extension |

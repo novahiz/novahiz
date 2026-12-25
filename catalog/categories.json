@@ -3946,5 +3946,110 @@
         }
       ]
     }
+  },
+  {
+    "id": "threejs",
+    "label": "Three.js (versioned 3D)",
+    "priority": 62,
+    "keywords": [
+      {
+        "term": "three.js",
+        "weight": 6
+      },
+      {
+        "term": "threejs",
+        "weight": 6
+      },
+      {
+        "term": "webgl",
+        "weight": 5
+      },
+      {
+        "term": "webgpu",
+        "weight": 5
+      },
+      {
+        "term": "react three fiber",
+        "weight": 5
+      },
+      {
+        "term": "r3f",
+        "weight": 5
+      },
+      {
+        "term": "gltf",
+        "weight": 4
+      },
+      {
+        "term": "glb",
+        "weight": 4
+      },
+      {
+        "term": "glsl",
+        "weight": 4
+      },
+      {
+        "term": "shader",
+        "weight": 3
+      },
+      {
+        "term": "tsl",
+        "weight": 4
+      },
+      {
+        "term": "webxr",
+        "weight": 4
+      },
+      {
+        "term": "rapier",
+        "weight": 3
+      },
+      {
+        "term": "scene 3d",
+        "weight": 3
+      },
+      {
+        "term": "scène 3d",
+        "weight": 3
+      },
+      {
+        "term": "three/addons",
+        "weight": 4
+      }
+    ],
+    "defaultSkills": [
+      "novahiz-threejs",
+      "novahiz-threejs-performance",
+      "novahiz-threejs-lifecycle"
+    ],
+    "roadmap": {
+      "id": "threejs-delivery",
+      "steps": [
+        {
+          "id": "scope",
+          "label": "Lire la version de three installee et choisir le renderer",
+          "kind": "skill",
+          "requireSkills": [
+            "novahiz-threejs"
+          ]
+        },
+        {
+          "id": "implement",
+          "label": "Appliquer le noyau stable et la couche de version verifiee",
+          "kind": "edit",
+          "requireSkills": [
+            "novahiz-threejs"
+          ]
+        },
+        {
+          "id": "prove",
+          "label": "Verifier imports, symboles THREE et execution du rendu",
+          "kind": "verify",
+          "requireSkills": [
+            "novahiz-threejs"
+          ]
+        }
+      ]
+    }
   }
 ]
