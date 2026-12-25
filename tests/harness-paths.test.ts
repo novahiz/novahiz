@@ -85,7 +85,9 @@ describe("which without a platform-specific tool", () => {
   test("Windows PATH uses semicolons and PATHEXT for .cmd shims", () => {
     const dir = mkdtempSync(join(tmpdir(), "which-win-"));
     try {
-      writeFileSync(join(dir, "claude.cmd"), "@echo off\n", "utf8");
+      // PATHEXT is uppercase ".CMD": on a case-sensitive filesystem the
+      // looked-up name must match exactly, while Windows ignores case.
+      writeFileSync(join(dir, "claude.CMD"), "@echo off\n", "utf8");
       const env = { PATH: dir, PATHEXT: ".COM;.EXE;.BAT;.CMD" };
       assert.equal(which("claude", env, "win32"), true);
       assert.equal(which("claude", { PATH: dir, PATHEXT: ".EXE" }, "win32"), false);
