@@ -10,6 +10,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import os from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, test } from "node:test";
+import { claudeCodeAgentMarkdown } from "../install/lib.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -425,11 +426,11 @@ describe("novahiz-studio: verification et catalogue", () => {
     }
   });
 
-  test("surface MCP : 18 outils declares, 18 branches, et --call repond en JSON-RPC", async () => {
+  test("surface MCP : 23 outils declares, 23 branches, et --call repond en JSON-RPC", async () => {
     const declared = [...serverSource.matchAll(/name:\s*"(novahiz_studio_[a-z_]+)"/g)].map((match) => match[1]);
     const handled = [...serverSource.matchAll(/case\s+"(novahiz_studio_[a-z_]+)":/g)].map((match) => match[1]);
-    assert.equal(declared.length, 18, `outils declares: ${declared.join(", ")}`);
-    assert.equal(new Set(declared).size, 18, "aucun doublon de nom d'outil");
+    assert.equal(declared.length, 23, `outils declares: ${declared.join(", ")}`);
+    assert.equal(new Set(declared).size, 23, "aucun doublon de nom d'outil");
     assert.deepEqual([...handled].sort(), [...declared].sort(), "chaque outil declare a exactement un branchement");
 
     const run = spawnSync(
@@ -451,6 +452,139 @@ describe("novahiz-studio: verification et catalogue", () => {
       timeout: 30_000
     });
     assert.notEqual(unknown.status, 0, "un outil inconnu doit sortir en erreur");
+  });
+});
+
+describe("novahiz-studio: brief de production complet et adaptatif", () => {
+  test("demarre en production complete avec toutes les questions et leur justification", async () => {
+    const store = await load("lib/store.mjs");
+    const { startBrief, QUESTIONS, FOLLOW_UPS } = await load("lib/brief.mjs");
+    const root = tempRoot();
+    store.createProject(root, { projectId: "brief1", title: "Brief", ratio: "16:9", fps: 30, duration: 6 });
+    const brief = startBrief(root, "brief1");
+    assert.equal(brief.level, "production-complete");
+    assert.ok(QUESTIONS.length >= 25, `production complete: ${QUESTIONS.length} questions`);
+    assert.ok(FOLLOW_UPS.length >= 8, `relances: ${FOLLOW_UPS.length}`);
+    for (const q of QUESTIONS) {
+      assert.ok(q.prompt.length > 20 && q.why.length > 15, `${q.id} est pointe et justifie`);
+    }
+    assert.equal(brief.missingRequired.length, QUESTIONS.filter((q: any) => q.required).length);
+  });
+
+  test("les reponses vagues declenchent des relances pointues et le brief d'une page", async () => {
+    const store = await load("lib/store.mjs");
+    const { startBrief, answerBrief, QUESTIONS, briefStatus, renderBriefMarkdown } = await load("lib/brief.mjs");
+    const root = tempRoot();
+    store.createProject(root, { projectId: "brief2", title: "Brief", ratio: "16:9", fps: 30, duration: 6 });
+    startBrief(root, "brief2");
+
+    const vague = answerBrief(root, "brief2", "tone", "moderne et pop");
+    assert.ok(vague.pendingFollowUps.includes("vague_to_reference"), "adjectif vague -> demande de reference");
+    const multi = answerBrief(root, "brief2", "single_objective", "augmenter les ventes et recruter");
+    assert.ok(multi.pendingFollowUps.includes("multiple_objectives"), "objectifs multiples -> arbitrage unique");
+    const refs = answerBrief(root, "brief2", "references", "https://example.com/ref.mp4");
+    assert.ok(refs.pendingFollowUps.includes("reference_workflow"), "reference -> analyse VIDEO.md");
+    answerBrief(root, "brief2", "reference_workflow", "oui, analyser la reference");
+    const src = answerBrief(root, "brief2", "reference_source", "fichier local, droits verifies");
+    assert.ok(src.answers.reference_source.includes("droits"));
+
+    const invalid = (() => {
+      try {
+        answerBrief(root, "brief2", "viewing_context", "sur une lune");
+        return false;
+      } catch {
+        return true;
+      }
+    })();
+    assert.equal(invalid, true, "une option invalide est refusee");
+
+    // Answer all remaining required questions, including triggered follow-ups.
+    for (const q of QUESTIONS) {
+      const status = briefStatus(startBrief(root, "brief2"));
+      if (!status.missingRequired.includes(q.id)) continue;
+      answerBrief(root, "brief2", q.id, q.type === "single" ? q.options[0] : `reponse precise pour ${q.id}`);
+    }
+    for (const id of briefStatus(startBrief(root, "brief2")).pendingFollowUps) {
+      answerBrief(root, "brief2", id, `precision pour ${id}`);
+    }
+    const final = briefStatus(startBrief(root, "brief2"));
+    assert.equal(final.ready, true, `reste: ${[...final.missingRequired, ...final.pendingFollowUps].join(", ")}`);
+    const md = renderBriefMarkdown(startBrief(root, "brief2"));
+    assert.match(md, /Brief creatif/);
+    assert.match(md, /Signature client/);
+    assert.match(md, /reponse precise pour one_sentence/);
+  });
+
+  test("le serveur expose les 3 outils de brief", () => {
+    assert.match(serverSource, /name: "novahiz_studio_brief_start"/);
+    assert.match(serverSource, /name: "novahiz_studio_brief_answer"/);
+    assert.match(serverSource, /name: "novahiz_studio_brief_get"/);
+  });
+});
+
+describe("novahiz-studio: reference video et style proprietaire", () => {
+  test("extrait entre 20 et 30 captures horodatees et ecrit VIDEO.md sur une vraie video", async () => {
+    const store = await load("lib/store.mjs");
+    const { extractReferenceFrames } = await load("lib/reference.mjs");
+    const root = tempRoot();
+    store.createProject(root, { projectId: "ref1", title: "Ref", ratio: "16:9", fps: 30, duration: 6 });
+    const source = join(root, "sample.mp4");
+    const make = spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc=duration=12:size=160x90:rate=10", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-y", source], { encoding: "utf8", timeout: 60000 });
+    assert.equal(make.status, 0, make.stderr);
+
+    const report = extractReferenceFrames(root, "ref1", { sourcePath: source, refId: "sample" });
+    assert.ok(report.frameCount >= 20 && report.frameCount <= 30, `frameCount=${report.frameCount}`);
+    assert.equal(report.frameCount, report.frames.length);
+    assert.equal(existsSync(report.videoMdPath), true);
+    const md = readFileSync(report.videoMdPath, "utf8");
+    assert.match(md, /## Captures horodatees/);
+    assert.match(md, /### Implementation technique/);
+    assert.match(md, /observe.*infer/s);
+    assert.ok(existsSync(report.frames[0].path));
+    assert.equal(existsSync(join(root, ".novahiz", "studio", "ref1", "files", "references", "sample", "VIDEO.md")), false, "hors arbre de composition");
+  });
+
+  test("refuse une URL tant que les droits ne sont pas confirmes", async () => {
+    const store = await load("lib/store.mjs");
+    const { extractReferenceFrames } = await load("lib/reference.mjs");
+    const root = tempRoot();
+    store.createProject(root, { projectId: "ref2", title: "Ref" });
+    assert.throws(
+      () => extractReferenceFrames(root, "ref2", { sourceUrl: "https://example.com/v.mp4" }),
+      /RIGHTS_NOT_CONFIRMED/
+    );
+  });
+
+  test("cree un skill de style proprietaire dans le projet", async () => {
+    const store = await load("lib/store.mjs");
+    const { saveStyleSkill } = await load("lib/reference.mjs");
+    const root = tempRoot();
+    store.createProject(root, { projectId: "ref3", title: "Ref" });
+    const saved = saveStyleSkill(root, "ref3", {
+      styleName: "Charcoal Editorial",
+      palette: ["charcoal #18181b", "warm paper #f4f0e8", "signal amber #e0a458"],
+      typography: "grotesque + serif",
+      camera: "mouvement continu lent",
+      motion: "ease-out decelere",
+      sound: "voix possee, effets discrets",
+      mustHaves: ["logo en fin de plan"],
+      mustAvoids: ["degrade violet", "stock photos"]
+    });
+    assert.equal(saved.styleName, "charcoal-editorial");
+    const text = readFileSync(saved.skillPath, "utf8");
+    assert.match(text, /^name: novahiz-style-charcoal-editorial/m);
+    assert.match(text, /Aucun plan, aucune musique, aucun texte tiers/);
+    assert.match(text, /degrade violet/);
+  });
+
+  test("le sous-agent creative-director existe et est convertible", () => {
+    const agent = readFileSync(join(here, "..", "adapters", "opencode", "agent", "creative-director.md"), "utf8");
+    assert.match(agent, /description: Novahiz Creative Director/);
+    assert.match(agent, /20 to 30 extracted frames/);
+    const converted = claudeCodeAgentMarkdown(agent, "creative-director");
+    assert.ok(converted);
+    assert.match(converted, /^name: creative-director/m);
+    assert.match(converted, /^subagent: true$/m);
   });
 });
 

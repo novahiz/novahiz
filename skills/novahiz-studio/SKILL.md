@@ -2,9 +2,10 @@
 name: novahiz-studio
 description: |
   Novahiz Studio: versioned HyperFrames video projects under <projectRoot>/.novahiz/studio,
-  driven by the novahiz-studio MCP server (18 typed tools, no cloud, no queue server).
+  driven by the novahiz-studio MCP server (23 typed tools, no cloud, no queue server).
   Covers project creation, atomic file ops, revision locks, version restore, diff,
-  asset import, pre-render preflight, render jobs, cancellation and verification handoff.
+  asset import, adaptive production-complete video brief, reference frame extraction
+  and style skills, pre-render preflight, render jobs, cancellation and verification handoff.
   Use when building or editing a studio video project, when the request mentions
   novahiz_studio_* tools, .novahiz/studio, "versionner la video", "annuler le rendu",
   or a render job that must be tracked and verified.
@@ -35,13 +36,24 @@ Operate the Novahiz Studio MCP server (`novahiz-studio`, stdio). Every tool is t
 
 ```
 1. novahiz_studio_project_create    {projectId, title, ratio, fps, duration, templateId?}
-2. novahiz_studio_project_get       -> revision, files, versions, recentJobs
-3. novahiz_studio_files_apply       {ops, expectRevision, summary}
-4. novahiz_studio_preflight         {projectId}   # read-only checks; render_start also runs them
-5. novahiz_studio_render_start      {quality: draft|looks|delivery}
-6. novahiz_studio_render_status     {jobId}   (poll until completed|failed|cancelled)
-7. novahiz_studio_verify_render     {jobId, extractFrames:true}   # or load novahiz-studio-verify
+2. novahiz_studio_brief_start       {projectId}   # production-complete interview + follow-ups
+   novahiz_studio_brief_answer      {projectId, questionId, answer}
+   novahiz_studio_brief_get         {projectId}   # signed one-page brief when ready
+3. novahiz_studio_reference_frames  {projectId, sourcePath|sourceUrl, rightsConfirmed?}
+   novahiz_studio_style_save        {projectId, styleName, ...}
+4. novahiz_studio_project_get       -> revision, files, versions, recentJobs
+5. novahiz_studio_files_apply       {ops, expectRevision, summary}
+6. novahiz_studio_preflight         {projectId}   # read-only checks; render_start also runs them
+7. novahiz_studio_render_start      {quality: draft|looks|delivery}
+8. novahiz_studio_render_status     {jobId}   (poll until completed|failed|cancelled)
+9. novahiz_studio_verify_render     {jobId, extractFrames:true}   # or load novahiz-studio-verify
 ```
+
+For reference-based work, load `novahiz-creative-direction` and delegate to the
+`creative-director` subagent. The brief starts with the full production set and
+adds pointed follow-ups for vague adjectives, references, live shooting, 3D, UI
+capture and fixed budgets. Reference frames (20-30) and style drafts live outside
+`files/` so they never pollute the composition tree.
 
 Quality guide: `draft` while iterating, `looks` for a review copy, `delivery` for the final. Only start a `delivery` render after the user approved what the preview shows.
 
@@ -83,6 +95,9 @@ Keep `data-width`/`data-height`/`data-fps`/`data-duration` on the root in sync w
 | `JOB_LOST` | the previous server process died mid-job; the job was closed as failed | start a new render |
 | `RENDER_FAILED` | hyperframes exited non-zero; see `novahiz_studio_render_log` | read the log tail |
 | `MIME_MISMATCH` / `UNSUPPORTED_ASSET_TYPE` | asset rejected before storage | fix file or extension |
+| `RIGHTS_NOT_CONFIRMED` | reference URL requested without confirming analysis rights | set `rightsConfirmed:true` only when the user confirms rights |
+| `MISSING_TOOL` | ffmpeg, ffprobe or yt-dlp absent | install the missing tool and retry |
+| `INVALID_STYLE_NAME` | styleName is not a valid kebab-case slug | give a lowercase alphanumeric slug |
 
 ## Assets
 

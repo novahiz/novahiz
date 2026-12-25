@@ -3,6 +3,19 @@
 All notable changes to Novahiz are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.32.0] - 2026-12-25
+
+### Added
+
+- **Creative Director** (`creative-director`, sous-agent déployé sur les trois harnais) et doctrine `novahiz-creative-direction` : analyse en six couches d'une vidéo de référence (éclairage, caméra, animation, montage, son, implémentation technique), extraction de **20 à 30 captures horodatées**, `VIDEO.md` en niveaux séparant observations et inférences, création d'un skill de style propriétaire réutilisable, et questions pointues quand les spécifications de rendu manquent.
+- **Brief de production complet adaptatif dans Novahiz Studio** : `novahiz_studio_brief_start`, `novahiz_studio_brief_answer`, `novahiz_studio_brief_get`. 30 questions (22 obligatoires) avec justification, 8 relances déclenchées par les réponses (adjectifs vagues, objectifs multiples, référence, déclinaisons, budget fixe, capture UI, 3D), et fiche d'une page prête à signature (23 outils Studio).
+- **Extraction de référence et style** : `novahiz_studio_reference_frames` (ffmpeg/ffprobe, 20–30 PNG, `VIDEO.md` hors arbre de composition, `yt-dlp` externe derrière `rightsConfirmed`) et `novahiz_studio_style_save`.
+- Catégorie `studio` enrichie et règle `R56-creative-direction`.
+
+### Audits
+
+- Quatre dépôts étudiés dans un dossier temporaire comme grille de couverture, sans installation ni copie : `Moh4696/cinematic-skill`, `JuneYaooo/rea-video`, `anthropics/skills@webapp-testing`, `bradautomates/claude-video` (+ `yt-dlp/yt-dlp` en outil externe). Scan SkillSpector `REJECT` sur les trois premiers en l'état (scripts `sudo`/`curl`/`shell=True`) : tout est réécrit en propre. `novahiz-creative-direction` : **0 n-gramme de 8 mots partagé** avec les cinq corpus audités.
+
 ## [0.31.0] - 2026-12-25
 
 ### Added

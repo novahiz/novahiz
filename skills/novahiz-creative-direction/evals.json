@@ -1,0 +1,24 @@
+{
+  "skill": "novahiz-creative-direction",
+  "version": "1.0.0",
+  "evals": [
+    {
+      "id": "cd-01",
+      "prompt": "Reproduis le style de cette video de reference pour notre prochaine video produit.",
+      "expected": { "contains": ["novahiz_studio_reference_frames", "VIDEO.md", "20 a 30"] },
+      "shouldTrigger": true
+    },
+    {
+      "id": "cd-02",
+      "prompt": "Je veux la meme ambiance que la video precedente et que toutes les videos de la serie se ressemblent.",
+      "expected": { "contains": ["skill de style", "coherence"] },
+      "shouldTrigger": true
+    },
+    {
+      "id": "cd-03",
+      "prompt": "Corrige la migration MariaDB de ce projet.",
+      "expected": { "not_contains": ["VIDEO.md"] },
+      "shouldTrigger": false
+    }
+  ]
+}

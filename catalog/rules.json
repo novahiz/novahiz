@@ -866,5 +866,22 @@
     "require": [
       "novahiz-threejs"
     ]
+  },
+  {
+    "id": "R56-creative-direction",
+    "description": "Load novahiz-creative-direction before analysing a reference video, extracting 20-30 frames, or authoring a reusable style skill in Novahiz Studio.",
+    "when": {
+      "match": "any",
+      "promptCategories": [
+        "studio"
+      ],
+      "pathGlobs": [
+        "**/references/**",
+        "**/styles/**"
+      ]
+    },
+    "require": [
+      "novahiz-creative-direction"
+    ]
   }
 ]

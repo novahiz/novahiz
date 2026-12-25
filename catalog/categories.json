@@ -3892,6 +3892,34 @@
       {
         "term": "render status",
         "weight": 2
+      },
+      {
+        "term": "video de reference",
+        "weight": 4
+      },
+      {
+        "term": "reference video",
+        "weight": 4
+      },
+      {
+        "term": "creative director",
+        "weight": 4
+      },
+      {
+        "term": "style de video",
+        "weight": 4
+      },
+      {
+        "term": "reproduire une video",
+        "weight": 4
+      },
+      {
+        "term": "video.md",
+        "weight": 4
+      },
+      {
+        "term": "analyse de video",
+        "weight": 4
       }
     ],
     "defaultSkills": [],

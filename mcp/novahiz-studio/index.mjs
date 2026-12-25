@@ -26,6 +26,8 @@ import { getTemplate, listTemplates, loadCatalog } from "./lib/templates.mjs";
 import { importAsset, listAssets } from "./lib/assets.mjs";
 import { resolveMediaTools } from "./lib/media.mjs";
 import { studioPreflight } from "./lib/preflight.mjs";
+import { QUESTIONS, FOLLOW_UPS, startBrief, answerBrief, readBrief, briefStatus, renderBriefMarkdown } from "./lib/brief.mjs";
+import { extractReferenceFrames, saveStyleSkill } from "./lib/reference.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 let SERVER_VERSION = "0.0.0";
@@ -255,6 +257,82 @@ const TOOLS = [
     name: "novahiz_studio_template_get",
     description: "Read one motion guide: metadata, motion.md and TEMPLATE.md text.",
     inputSchema: { type: "object", properties: { id: { type: "string", description: "Template id motion-<uuid>." } }, required: ["id"] }
+  },
+  {
+    name: "novahiz_studio_brief_start",
+    description:
+      "Start or resume the production-complete adaptive video brief for a studio project. Returns the ordered questions with their rationale and the current status. Use before writing any composition.",
+    inputSchema: {
+      type: "object",
+      properties: { projectId: projectIdProp, projectRoot: projectRootProp },
+      required: ["projectId"]
+    }
+  },
+  {
+    name: "novahiz_studio_brief_answer",
+    description:
+      "Record one answer to the studio brief, then return the pointed follow-ups triggered by that answer and the next question. Vague adjectives, references, live shooting, 3D, UI capture and fixed budgets each open specific questions.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: projectIdProp,
+        questionId: { type: "string", description: "Question id from novahiz_studio_brief_start or a triggered follow-up." },
+        answer: { type: "string", description: "Client answer; for single-choice questions, one of the declared options." },
+        projectRoot: projectRootProp
+      },
+      required: ["projectId", "questionId", "answer"]
+    }
+  },
+  {
+    name: "novahiz_studio_brief_get",
+    description:
+      "Return the current brief status and, when ready for sign-off, the one-page creative brief markdown derived from the answers.",
+    inputSchema: {
+      type: "object",
+      properties: { projectId: projectIdProp, projectRoot: projectRootProp },
+      required: ["projectId"]
+    }
+  },
+  {
+    name: "novahiz_studio_reference_frames",
+    description:
+      "Extract 20-30 timestamped PNG frames from a reference video (local file or confirmed public URL via external yt-dlp) and write a layered VIDEO.md with six analysis sections. Frames live outside the composition tree. Refuses a URL until rightsConfirmed is true.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: projectIdProp,
+        sourcePath: { type: "string", description: "Absolute path to a local reference video." },
+        sourceUrl: { type: "string", description: "Public video URL fetched with external yt-dlp (requires rightsConfirmed)." },
+        rightsConfirmed: { type: "boolean", description: "The user confirmed rights to analyse this reference (required for sourceUrl)." },
+        minFrames: { type: "number", description: "Lower bound, clamped to 20." },
+        maxFrames: { type: "number", description: "Upper bound, clamped to 30." },
+        refId: { type: "string", description: "Optional stable reference id." },
+        projectRoot: projectRootProp
+      },
+      required: ["projectId"]
+    }
+  },
+  {
+    name: "novahiz_studio_style_save",
+    description:
+      "Create a Novahiz-authored reusable style skill inside the studio project from the Creative Director's six-layer findings, so later videos in the same family stay coherent. Returns a draft skill to be checked by the gate and the originality control before catalogue promotion.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: projectIdProp,
+        styleName: { type: "string", description: "Kebab-case style slug, e.g. charcoal-editorial." },
+        palette: { type: "array", items: { type: "string" } },
+        typography: { type: "string" },
+        camera: { type: "string" },
+        motion: { type: "string" },
+        sound: { type: "string" },
+        mustHaves: { type: "array", items: { type: "string" } },
+        mustAvoids: { type: "array", items: { type: "string" } },
+        referenceFrames: { type: "array", items: { type: "string" } },
+        projectRoot: projectRootProp
+      },
+      required: ["projectId", "styleName"]
+    }
   },
   {
     name: "novahiz_studio_doctor",
@@ -527,6 +605,67 @@ async function handleTool(name, args) {
     case "novahiz_studio_template_get": {
       const id = requireString(args, "id");
       return toolResult(getTemplate({ id }));
+    }
+    case "novahiz_studio_brief_start": {
+      const root = resolveRoot(args);
+      const projectId = requireProjectId(args);
+      const brief = startBrief(root, projectId);
+      return toolResult({
+        projectId,
+        level: brief.level,
+        state: brief.state ?? "started",
+        ...briefStatus(brief),
+        questions: QUESTIONS.map((q) => ({ id: q.id, block: q.block, prompt: q.prompt, why: q.why, type: q.type, options: q.options ?? null, required: q.required, follows: q.follows ?? null })),
+        followUpCatalogue: FOLLOW_UPS.map((f) => ({ id: f.id, prompt: f.prompt, why: f.why, type: f.type, options: f.options ?? null }))
+      });
+    }
+    case "novahiz_studio_brief_answer": {
+      const root = resolveRoot(args);
+      const projectId = requireProjectId(args);
+      const questionId = requireString(args, "questionId");
+      const answer = requireString(args, "answer");
+      return toolResult(answerBrief(root, projectId, questionId, answer));
+    }
+    case "novahiz_studio_brief_get": {
+      const root = resolveRoot(args);
+      const projectId = requireProjectId(args);
+      const brief = readBrief(root, projectId);
+      if (!brief) throw new StudioError("BRIEF_NOT_FOUND", `No brief for ${projectId}; call novahiz_studio_brief_start first`);
+      const status = briefStatus(brief);
+      return toolResult({
+        projectId,
+        level: brief.level,
+        ...status,
+        answers: brief.answers,
+        briefMarkdown: status.ready ? renderBriefMarkdown(brief) : null
+      });
+    }
+    case "novahiz_studio_reference_frames": {
+      const root = resolveRoot(args);
+      const projectId = requireProjectId(args);
+      return toolResult(extractReferenceFrames(root, projectId, {
+        sourcePath: optionalString(args, "sourcePath"),
+        sourceUrl: optionalString(args, "sourceUrl"),
+        rightsConfirmed: args?.rightsConfirmed === true,
+        minFrames: optionalNumber(args, "minFrames", 20, 20, 30),
+        maxFrames: optionalNumber(args, "maxFrames", 30, 20, 30),
+        refId: optionalString(args, "refId")
+      }));
+    }
+    case "novahiz_studio_style_save": {
+      const root = resolveRoot(args);
+      const projectId = requireProjectId(args);
+      return toolResult(saveStyleSkill(root, projectId, {
+        styleName: requireString(args, "styleName"),
+        palette: args?.palette,
+        typography: args?.typography,
+        camera: args?.camera,
+        motion: args?.motion,
+        sound: args?.sound,
+        mustHaves: args?.mustHaves,
+        mustAvoids: args?.mustAvoids,
+        referenceFrames: args?.referenceFrames
+      }));
     }
     case "novahiz_studio_doctor": {
       const root = resolveRoot(args);
